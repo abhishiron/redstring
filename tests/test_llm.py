@@ -1,0 +1,80 @@
+from types import SimpleNamespace
+
+import httpx
+import openai
+import pytest
+
+from redstring import llm
+
+MSGS = [{"role": "user", "content": "hi"}]
+
+
+class FakeClient:
+    def __init__(self, provider, log, fail=()):
+        self.provider, self.log, self.fail = provider, log, fail
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+
+    def create(self, model, messages, **kw):
+        self.log.append((self.provider, model))
+        if self.provider in self.fail:
+            raise openai.RateLimitError("429", response=httpx.Response(429, request=httpx.Request("POST", "x")), body=None)
+        msg = SimpleNamespace(content=f"from {self.provider}")
+        return SimpleNamespace(choices=[SimpleNamespace(message=msg)], usage=None)
+
+
+@pytest.fixture
+def calls(tmp_path, monkeypatch):
+    class Log(list):
+        fail = ()  # providers that raise 429
+
+    log = Log()
+    monkeypatch.setattr(llm, "CACHE_DIR", tmp_path)
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.delenv("REDSTRING_EVAL", raising=False)
+    monkeypatch.setattr(llm, "_client", lambda p: FakeClient(p, log, fail=log.fail))
+    return log
+
+
+def test_second_call_is_cached(calls):
+    a = llm.complete("answer", MSGS, prompt_version="v1")
+    b = llm.complete("answer", MSGS, prompt_version="v1")
+    assert (a["cached"], b["cached"], b["text"]) == (False, True, "from groq")
+    assert len(calls) == 1
+
+
+def test_cache_key_includes_prompt_version_and_chunk_hash(calls):
+    llm.complete("answer", MSGS, prompt_version="v1", chunk_hash="c1")
+    llm.complete("answer", MSGS, prompt_version="v2", chunk_hash="c1")
+    llm.complete("answer", MSGS, prompt_version="v1", chunk_hash="c2")
+    assert len(calls) == 3
+
+
+def test_failover_on_rate_limit(calls):
+    calls.fail = ("groq",)
+    r = llm.complete("answer", MSGS, prompt_version="v1")
+    assert r["provider"] == "openrouter"
+    assert [p for p, _ in calls] == ["groq", "openrouter"]
+
+
+def test_empty_choices_fail_over_and_are_not_cached(calls, monkeypatch, tmp_path):
+    empty = SimpleNamespace(choices=None, usage=None)
+    real = FakeClient.create
+    monkeypatch.setattr(FakeClient, "create",
+                        lambda self, model, messages, **kw: empty if self.provider == "groq" else real(self, model, messages))
+    assert llm.complete("answer", MSGS, prompt_version="v1")["provider"] == "openrouter"
+    assert len(list(tmp_path.iterdir())) == 1  # only the good openrouter reply
+
+
+def test_no_failover_during_evaluation(calls):
+    calls.fail = ("groq",)
+    with pytest.raises(openai.RateLimitError):
+        llm.complete("answer", MSGS, prompt_version="v1", evaluation=True)
+    assert [p for p, _ in calls] == ["groq"]
+
+
+def test_missing_keys_raise(calls, monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY")
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    with pytest.raises(RuntimeError, match="No API key"):
+        llm.complete("answer", MSGS, prompt_version="v1")
