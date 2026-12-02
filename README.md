@@ -4,7 +4,7 @@
 
 Turns a folder of documents into a knowledge graph of facts, each with its exact source text and a confidence score.
 
-**Status: Phase 1 gate passed.** Baseline to beat: vector-2000, 67.5% (95% CI 61.5–74.0) on MultiHop-RAG dev,
+**Status: Phase 1 gate passed.** Baseline to beat: vector-2000 at temperature 0, 68.5% (95% CI 62.0–75.0) on MultiHop-RAG dev,
 below the majority baseline on comparison, temporal and null. Details: [docs/phase1_baseline.md](docs/phase1_baseline.md).
 
 ## Layout
