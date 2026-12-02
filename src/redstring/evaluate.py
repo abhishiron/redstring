@@ -2,6 +2,7 @@
 
 python -m redstring.evaluate --provider groq --per-type 10 --samples 5   # smoke
 python -m redstring.evaluate --provider groq --per-type 50               # baseline (--per-type 0 = whole dev set)
+python -m redstring.evaluate --provider litellm --model redstring-main --per-type 1 --types inference_query  # via local proxy
 One run uses one provider and one model, never switching. Every LLM reply is cached, so an interrupted run
 (rate limit, daily cap) resumes where it stopped.
 """
@@ -20,7 +21,7 @@ import tiktoken
 
 from redstring import vector
 from redstring.data import load_multihop_corpus, load_multihop_questions, load_split
-from redstring.llm import complete
+from redstring.llm import LITELLM_DEFAULT_ALIAS, complete, litellm_backend
 
 PROMPT_VERSION = "baseline-v2"
 CONTEXT_TOKENS = 2000  # retrieved-context budget per prompt
@@ -114,14 +115,14 @@ def build_context(chunks: list[dict], budget: int | None = CONTEXT_TOKENS, token
 
 
 def answer(mode: str, query: str, provider: str, index=None, k: int = RETRIEVE_K, budget: int = CONTEXT_TOKENS,
-           tokenizer: str = "o200k_base") -> dict:
+           tokenizer: str = "o200k_base", model: str | None = None) -> dict:
     user = query if mode == "closed_book" else \
         f"Context:\n{build_context(index.search(query, k), budget, tokenizer)}\n\nQuestion: {query}"
     msgs = [{"role": "system", "content": SYSTEM.format(source=SOURCE[mode])}, {"role": "user", "content": user}]
     for attempt in range(20):
         try:
             return complete("answer", msgs, prompt_version=f"{PROMPT_VERSION}-{mode}", evaluation=True,
-                            provider=provider, reasoning_effort="low")
+                            provider=provider, model=model, reasoning_effort="low")
         except openai.RateLimitError as e:  # per-minute limit: wait. per-day limit: stop; rerun later resumes from cache
             if "day" in str(e).lower():
                 raise SystemExit(f"Daily limit hit on {provider}. Rerun the same command later; cached answers are reused.\n{e}")
@@ -156,7 +157,13 @@ def run(mode: str, provider: str, ids: list[int], questions: list[dict], index=N
         usage = r["usage"] or {}
         rows.append({"id": i, "type": q["question_type"], "gold": q["answer"], "raw": r["text"], "pred": parse_answer(r["text"]),
                      "tokens": usage.get("total_tokens", 0), "prompt_tokens": usage.get("prompt_tokens", 0),
-                     "provider": r["provider"], "model": r["model"]})
+                     "completion_tokens": usage.get("completion_tokens", 0),
+                     "provider": r["provider"], "model": r["model"],
+                     "backend_model": r.get("backend_model") or r["model"],  # cache entries older than this field
+                     "deployment_id": r.get("deployment_id"), "attempted_fallbacks": r.get("attempted_fallbacks")})
+        if rows[-1]["backend_model"] != rows[0]["backend_model"]:
+            raise RuntimeError(f"Backend model changed mid-run: row {i} got {rows[-1]['backend_model']!r}, "
+                               f"first row got {rows[0]['backend_model']!r}. Aborting; results not written.")
         if n % 25 == 0:
             print(f"  {mode}: {n}/{len(ids)}", flush=True)
     if len({(r["provider"], r["model"]) for r in rows}) != 1:
@@ -204,7 +211,8 @@ def print_samples(rows_by_mode: dict[str, list[dict]], n: int):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--provider", default=os.environ.get("REDSTRING_PROVIDER", "groq"), choices=["groq", "openrouter"])
+    p.add_argument("--provider", default=os.environ.get("REDSTRING_PROVIDER") or "groq", choices=["groq", "openrouter", "litellm"])
+    p.add_argument("--model", help=f"LiteLLM model alias (--provider litellm only; default {LITELLM_DEFAULT_ALIAS})")
     p.add_argument("--modes", nargs="+", default=["closed_book", "vector"], choices=["closed_book", "vector"])
     p.add_argument("--per-type", type=int, default=50)
     p.add_argument("--types", nargs="+", default=TYPES, choices=TYPES, help="run only these question types")
@@ -216,11 +224,16 @@ def main():
     args = p.parse_args()
     if args.report:
         return report(args.report)
+    if args.model and args.provider != "litellm":
+        p.error("--model selects a LiteLLM alias; use it with --provider litellm")
+    if args.provider == "litellm":
+        args.model = args.model or LITELLM_DEFAULT_ALIAS
+        litellm_backend(args.model)  # fail fast before loading data: proxy up, key accepted, alias served
 
     questions = load_multihop_questions()
     ids = [i for i in sample_dev(questions, args.per_type) if questions[i]["question_type"] in args.types]
     index = vector.VectorIndex(load_multihop_corpus()) if "vector" in args.modes else None
-    settings = {"k": args.k, "budget": args.context_tokens, "tokenizer": args.tokenizer}
+    settings = {"k": args.k, "budget": args.context_tokens, "tokenizer": args.tokenizer, "model": args.model}
     scores, all_rows = {}, {}
     RESULTS_DIR.mkdir(exist_ok=True)
     for mode in args.modes:
@@ -228,16 +241,17 @@ def main():
         rows = all_rows[label] = run(mode, args.provider, ids, questions, index, **settings)
         scores[label] = score(rows)
         meta = {"phase": 1, "split": "dev", "mode": mode, "label": label, "provider": rows[0]["provider"],
-                "model": rows[0]["model"], "prompt_version": PROMPT_VERSION, "per_type": args.per_type,
+                "model": rows[0]["model"], "backend_model": rows[0]["backend_model"], "prompt_version": PROMPT_VERSION, "per_type": args.per_type,
                 "types": args.types, "n": len(ids), "date": datetime.date.today().isoformat(), "scores": scores[label],
                 **({"context_token_budget": args.context_tokens, "retrieve_k": args.k, "tokenizer": args.tokenizer,
                     "chunk_words": vector.CHUNK_WORDS, "chunk_overlap": vector.OVERLAP,
                     "embedding_model": vector.MODEL} if mode == "vector" else {})}
-        out = RESULTS_DIR / f"dev_{meta['provider']}_{label}_n{len(ids)}.json"
+        tag = meta["provider"] if args.provider != "litellm" else f"litellm-{args.model}"
+        out = RESULTS_DIR / f"dev_{tag}_{label}_n{len(ids)}.json"
         out.write_text(json.dumps({"meta": meta, "rows": rows}, indent=1), encoding="utf-8")
         bad = [r for r in rows if r["pred"] is None]
         if bad:  # unparseable replies are logged, never silently fixed
-            (RESULTS_DIR / f"unparsed_{meta['provider']}_{label}_n{len(ids)}.jsonl").write_text(
+            (RESULTS_DIR / f"unparsed_{tag}_{label}_n{len(ids)}.jsonl").write_text(
                 "\n".join(json.dumps({"id": r["id"], "raw": r["raw"]}) for r in bad), encoding="utf-8")
     print(format_table(scores))
     if args.samples:

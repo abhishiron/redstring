@@ -1,0 +1,55 @@
+# Local LiteLLM proxy for Redstring (local testing only). Start: scripts/start_litellm.ps1
+# Checked against LiteLLM 1.112.0.
+#
+# One alias, redstring-main, one deployment per Groq key in .env. Never put literal keys here.
+# Groq rate limits are per organization: keys from one org share one RPM/TPM quota and add no capacity.
+# The four keys here were checked on 2026-12-02 (x-ratelimit-* response headers): each has its own counters
+# (30 RPM, 8K TPM, 1K requests/day on gpt-oss-120b). If keys ever share an org, lower rpm/tpm so their sum fits one quota,
+# keeping each tpm above the largest prompt (~2.3K tokens) or usage-based-routing-v2 will never pick that deployment.
+model_list:
+  - model_name: redstring-main
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+      rpm: 25    # under Groq free tier 30 RPM / 8K TPM per org
+      tpm: 7000
+    model_info:
+      id: groq-key-1  # returned per response in the x-litellm-model-id header
+  - model_name: redstring-main
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY_2
+      rpm: 25    # under Groq free tier 30 RPM / 8K TPM per org
+      tpm: 7000
+    model_info:
+      id: groq-key-2  # returned per response in the x-litellm-model-id header
+  - model_name: redstring-main
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY_3
+      rpm: 25    # under Groq free tier 30 RPM / 8K TPM per org
+      tpm: 7000
+    model_info:
+      id: groq-key-3  # returned per response in the x-litellm-model-id header
+  - model_name: redstring-main
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY_4
+      rpm: 25    # under Groq free tier 30 RPM / 8K TPM per org
+      tpm: 7000
+    model_info:
+      id: groq-key-4  # returned per response in the x-litellm-model-id header
+
+router_settings:
+  routing_strategy: usage-based-routing-v2  # picks the deployment with least TPM used; 429s locally once all are full
+  num_retries: 3
+  retry_after: 30      # seconds to wait before a retry
+  allowed_fails: 1     # failures in a minute before a deployment is cooled down
+  cooldown_time: 60    # seconds a failing key (e.g. daily cap hit) is skipped
+
+litellm_settings:
+  drop_params: true    # drop params Groq does not accept instead of erroring
+  cache: false         # Redstring has its own disk cache
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
