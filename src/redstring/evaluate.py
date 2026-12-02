@@ -255,11 +255,11 @@ def main():
                     "chunk_words": vector.CHUNK_WORDS, "chunk_overlap": vector.OVERLAP,
                     "embedding_model": vector.MODEL} if mode == "vector" else {})}
         tag = meta["provider"] if args.provider != "litellm" else f"litellm-{args.model}"
-        out = RESULTS_DIR / f"dev_{tag}_{label}_n{len(ids)}.json"
+        out = RESULTS_DIR / f"dev_{tag}_{label}_t{TEMPERATURE}_n{len(ids)}.json"
         out.write_text(json.dumps({"meta": meta, "rows": rows}, indent=1), encoding="utf-8")
         bad = [r for r in rows if r["pred"] is None]
         if bad:  # unparseable replies are logged, never silently fixed
-            (RESULTS_DIR / f"unparsed_{tag}_{label}_n{len(ids)}.jsonl").write_text(
+            (RESULTS_DIR / f"unparsed_{tag}_{label}_t{TEMPERATURE}_n{len(ids)}.jsonl").write_text(
                 "\n".join(json.dumps({"id": r["id"], "raw": r["raw"]}) for r in bad), encoding="utf-8")
     print(format_table(scores))
     if args.samples:
