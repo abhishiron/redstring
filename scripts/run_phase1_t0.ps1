@@ -7,7 +7,7 @@ $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'load_env.ps1')
 Set-Location $root
 $log = Join-Path $root '.redstring\phase1_t0_runs.log'
-$out = Join-Path $root '.redstring\phase1_t0_last_try_$PID.txt'  # per process: two windows never share it
+$out = Join-Path $root ".redstring\phase1_t0_last_try_$PID.txt"  # per process: two windows never share it
 $env:PYTHONIOENCODING = 'utf-8'
 $env:PYTHONPATH = Join-Path $root 'src'  # imports this checkout's redstring even without the editable install
 
