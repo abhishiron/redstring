@@ -110,3 +110,11 @@ def test_chunk_covers_every_word_with_overlap():
     assert set(words) == set(body.split())
     assert cs[1]["text"].split()[0] == str(CHUNK_WORDS - OVERLAP)
     assert len(chunk([{"body": "", "title": "t", "source": "s", "published_at": "d"}])) == 1
+
+
+def test_answer_sends_temperature_zero(monkeypatch):
+    import redstring.evaluate as ev
+    seen = {}
+    monkeypatch.setattr(ev, "complete", lambda *a, **kw: seen.update(kw) or {"text": "Yes"})
+    ev.answer("closed_book", "q?", "groq")
+    assert seen["temperature"] == ev.TEMPERATURE == 0

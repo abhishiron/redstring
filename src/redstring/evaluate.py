@@ -24,6 +24,7 @@ from redstring.data import load_multihop_corpus, load_multihop_questions, load_s
 from redstring.llm import LITELLM_DEFAULT_ALIAS, complete, litellm_backend
 
 PROMPT_VERSION = "baseline-v2"
+TEMPERATURE = 0  # greedy decoding: reruns and provider comparisons see the same answers; part of the cache key via params
 CONTEXT_TOKENS = 2000  # retrieved-context budget per prompt
 RETRIEVE_K = 12  # from results/retrieval_recall.json: smallest k where doc recall stops improving, within 2,000 tokens
 _O200K = tiktoken.get_encoding("o200k_base")  # gpt-oss tokenizer
@@ -123,7 +124,7 @@ def answer(mode: str, query: str, provider: str, index=None, k: int = RETRIEVE_K
     for attempt in range(20):
         try:
             r = complete("answer", msgs, prompt_version=f"{PROMPT_VERSION}-{mode}", evaluation=True,
-                         provider=provider, model=model, reasoning_effort="low")
+                         provider=provider, model=model, reasoning_effort="low", temperature=TEMPERATURE)
             return {**r, "rate_limit_waits": waits}
         except openai.RateLimitError as e:  # per-minute limit: wait. per-day limit: stop; rerun later resumes from cache
             waits.append(str(e)[:300])
@@ -248,7 +249,7 @@ def main():
         rows = all_rows[label] = run(mode, args.provider, ids, questions, index, **settings)
         scores[label] = score(rows)
         meta = {"phase": 1, "split": "dev", "mode": mode, "label": label, "provider": rows[0]["provider"],
-                "model": rows[0]["model"], "backend_model": rows[0]["backend_model"], "prompt_version": PROMPT_VERSION, "per_type": args.per_type,
+                "model": rows[0]["model"], "backend_model": rows[0]["backend_model"], "prompt_version": PROMPT_VERSION, "temperature": TEMPERATURE, "per_type": args.per_type,
                 "types": args.types, "n": len(ids), "date": datetime.date.today().isoformat(), "scores": scores[label],
                 **({"context_token_budget": args.context_tokens, "retrieve_k": args.k, "tokenizer": args.tokenizer,
                     "chunk_words": vector.CHUNK_WORDS, "chunk_overlap": vector.OVERLAP,
