@@ -40,23 +40,28 @@ def _client(provider: str) -> OpenAI:
     return OpenAI(base_url=base_url, api_key=os.environ[key_env], max_retries=3)
 
 
-def complete(task, messages, prompt_version, chunk_hash=None, evaluation=None, **params):
+def complete(task, messages, prompt_version, chunk_hash=None, evaluation=None, provider=None, **params):
     """Return {"text", "provider", "model", "usage", "cached"}.
 
     Cache key = prompt_version + model + chunk_hash (+ params). Without chunk_hash, the messages are hashed.
     evaluation=True (or REDSTRING_EVAL=1) disables provider failover so results stay on the pinned model.
+    provider="groq"|"openrouter" (or REDSTRING_PROVIDER) pins one provider: no failover, error if its key is missing.
     """
     if evaluation is None:
         evaluation = os.environ.get("REDSTRING_EVAL") == "1"
     content_hash = chunk_hash or sha256(json.dumps(messages, sort_keys=True))
-    routes = [r for r in ROUTES[task] if os.environ.get(PROVIDERS[r[0]][1])]
+    provider = provider or os.environ.get("REDSTRING_PROVIDER") or None
+    routes = [r for r in ROUTES[task] if provider in (None, r[0])]
+    if not routes:
+        raise ValueError(f"Task {task!r} has no route for provider {provider!r}: {ROUTES[task]}")
+    routes = [r for r in routes if os.environ.get(PROVIDERS[r[0]][1])]
     if not routes:
         raise RuntimeError(f"No API key set for any provider of task {task!r}: {ROUTES[task]}")
-    if evaluation:
+    if evaluation or provider:
         routes = routes[:1]
 
     for i, (provider, model) in enumerate(routes):
-        key = sha256(json.dumps([prompt_version, model, content_hash, params], sort_keys=True))
+        key = sha256(json.dumps([prompt_version, provider, model, content_hash, params], sort_keys=True))
         path = CACHE_DIR / f"{key}.json"
         if path.exists():
             return {**json.loads(path.read_text(encoding="utf-8")), "cached": True}

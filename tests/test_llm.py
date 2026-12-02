@@ -66,6 +66,30 @@ def test_empty_choices_fail_over_and_are_not_cached(calls, monkeypatch, tmp_path
     assert len(list(tmp_path.iterdir())) == 1  # only the good openrouter reply
 
 
+def test_pinned_provider_never_fails_over(calls):
+    calls.fail = ("groq",)
+    with pytest.raises(openai.RateLimitError):
+        llm.complete("answer", MSGS, prompt_version="v1", provider="groq")
+    assert [p for p, _ in calls] == ["groq"]  # openrouter key exists, still not used
+
+
+def test_pinned_provider_uses_its_own_model_and_cache_is_per_provider(calls, monkeypatch):
+    a = llm.complete("answer", MSGS, prompt_version="v1", provider="openrouter")
+    b = llm.complete("answer", MSGS, prompt_version="v1", provider="groq")
+    assert (a["provider"], a["model"], a["cached"]) == ("openrouter", llm.ROUTES["answer"][1][1], False)
+    assert (b["provider"], b["cached"]) == ("groq", False)
+
+
+def test_pinned_provider_via_env_and_errors(calls, monkeypatch):
+    monkeypatch.setenv("REDSTRING_PROVIDER", "openrouter")
+    assert llm.complete("answer", MSGS, prompt_version="v1")["provider"] == "openrouter"
+    with pytest.raises(ValueError, match="no route"):
+        llm.complete("answer", MSGS, prompt_version="v1", provider="nope")
+    monkeypatch.delenv("GROQ_API_KEY")
+    with pytest.raises(RuntimeError, match="No API key"):
+        llm.complete("answer", MSGS, prompt_version="v1", provider="groq")
+
+
 def test_no_failover_during_evaluation(calls):
     calls.fail = ("groq",)
     with pytest.raises(openai.RateLimitError):

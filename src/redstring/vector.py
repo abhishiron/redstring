@@ -8,7 +8,7 @@ from fastembed import TextEmbedding
 from redstring.llm import sha256
 
 MODEL = "BAAI/bge-small-en-v1.5"
-CHUNK_WORDS, OVERLAP = 200, 40
+CHUNK_WORDS, OVERLAP = 100, 20  # short chunks: ~5 fit in the 800-token context budget
 INDEX_DIR = Path(".redstring/index")
 
 

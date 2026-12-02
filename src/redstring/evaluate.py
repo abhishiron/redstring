@@ -1,42 +1,78 @@
 """Phase 1 baseline harness: closed-book and vector-RAG answers on MultiHop-RAG dev, scored per question type.
 
-python -m redstring.evaluate --per-type 50          # fixed stratified dev sample, both modes
-python -m redstring.evaluate --per-type 0           # whole dev set (needs ~2 days of Groq free quota)
-Every LLM reply is cached, so an interrupted run (rate limit, daily cap) resumes where it stopped.
+python -m redstring.evaluate --provider groq --per-type 10 --samples 5   # smoke
+python -m redstring.evaluate --provider groq --per-type 50               # baseline (--per-type 0 = whole dev set)
+One run uses one provider and one model, never switching. Every LLM reply is cached, so an interrupted run
+(rate limit, daily cap) resumes where it stopped.
 """
 import argparse
+import datetime
 import json
+import os
 import random
 import re
-import string
+import time
 from collections import Counter
 from pathlib import Path
 
+import openai
+
+from redstring import vector
 from redstring.data import load_multihop_corpus, load_multihop_questions, load_split
 from redstring.llm import complete
 
-PROMPT_VERSION = "baseline-v1"
+PROMPT_VERSION = "baseline-v2"
+CONTEXT_TOKENS = 800  # retrieved-context budget per prompt
+RETRIEVE_K = 10  # candidates searched; as many as fit the budget are used
+MAX_ANSWER_WORDS = 8
 REFUSAL = "Insufficient information."
 TYPES = ["comparison_query", "inference_query", "temporal_query", "null_query"]
 RESULTS_DIR = Path("results")
 
 SYSTEM = (
-    "Answer the question with a short answer only: a name, a short phrase, or Yes/No for yes-no questions. "
-    f'If the question cannot be answered reliably, reply exactly "{REFUSAL}"'
+    "{source}\n"
+    "Reply with ONLY the final answer, nothing else: no explanation, no full sentence, no markdown.\n"
+    "- Yes/no question: reply exactly `Yes` or `No`.\n"
+    '- Question offering two options ("A or B"): reply with the chosen option only, one or two words.\n'
+    "- Question asking who, which or what: reply with the name only.\n"
+    f"- If the question cannot be answered reliably: reply exactly `{REFUSAL}`"
 )
-_SYNONYMS = {"true": "yes", "agree": "yes", "agreement": "yes", "align": "yes", "aligned": "yes",
-             "consistent": "yes", "false": "no", "disagree": "no", "inconsistent": "no"}
+SOURCE = {"closed_book": "Answer the question from your own knowledge.",
+          "vector": "Answer the question using only the context provided."}
+
+# Canonical labels. Comparison/temporal gold mixes Yes/no with the option word of an "A or B" question
+# (Agree, Align, Similar, Consistent... = the affirmative option; Different aspects = the negative one).
+_YES = {"yes", "true", "agree", "agreement", "align", "aligned", "similar", "consistent", "consistently", "consistency"}
+_NO = {"no", "false", "disagree", "disagreement", "inconsistent", "different", "different aspects"}
+_INSUFFICIENT = {"insufficient", "not enough information", "no information", "cannot be determined",
+                 "unable to determine", "unanswerable", "unknown", "i do not know", "i dont know"}
 
 
 def normalize(text: str) -> str:
-    """Lowercase, drop punctuation, articles and extra spaces; map yes/no synonyms the gold labels use."""
-    text = "".join(ch for ch in text.lower() if ch not in string.punctuation)
-    text = " ".join(w for w in text.split() if w not in ("a", "an", "the"))
-    return _SYNONYMS.get(text, text)
+    """Canonical label: yes / no / insufficient, else the lowercased entity string without
+    parentheticals, punctuation and articles ("The European Commission." -> "european commission")."""
+    t = re.sub(r"\([^)]*\)", " ", text.lower()).replace("'", "").replace("’", "")
+    t = " ".join(w for w in re.sub(r"[^\w\s]", " ", t).split() if w not in ("a", "an", "the"))
+    if t in _YES:
+        return "yes"
+    if t in _NO:
+        return "no"
+    if t in _INSUFFICIENT or t.startswith("insufficient"):
+        return "insufficient"
+    return t
 
 
 def is_refusal(text: str) -> bool:
-    return normalize(text) == normalize(REFUSAL)
+    return normalize(text) == "insufficient"
+
+
+def parse_answer(text: str | None) -> str | None:
+    """Strict: exactly one non-empty line of at most MAX_ANSWER_WORDS words. Anything else is unparseable (None)."""
+    lines = [ln.strip() for ln in (text or "").strip().splitlines() if ln.strip()]
+    if len(lines) != 1:
+        return None
+    ans = lines[0].strip("*_`\"' ").rstrip(".").strip()
+    return ans if ans and len(ans.split()) <= MAX_ANSWER_WORDS else None
 
 
 def bootstrap_ci(xs: list[float], n: int = 2000, seed: int = 0) -> tuple[float, float]:
@@ -47,7 +83,7 @@ def bootstrap_ci(xs: list[float], n: int = 2000, seed: int = 0) -> tuple[float, 
 
 
 def sample_dev(questions: list[dict], per_type: int, seed: int = 0) -> list[int]:
-    """Fixed per-type sample of the dev split (0 = all). Same seed -> same, nested samples across runs."""
+    """Fixed per-type sample of the dev split (0 = all). Same seed -> nested samples (10 is a prefix of 50)."""
     by_type: dict[str, list[int]] = {}
     for i in load_split()["dev"]:
         by_type.setdefault(questions[i]["question_type"], []).append(i)
@@ -60,43 +96,68 @@ def sample_dev(questions: list[dict], per_type: int, seed: int = 0) -> list[int]
     return out
 
 
-def _context(chunks: list[dict]) -> str:
-    return "\n\n".join(f"[{n}] Source: {c['source']} | Published: {c['published_at'][:10]} | Title: {c['title']}\n{c['text']}"
-                       for n, c in enumerate(chunks, 1))
+def _est_tokens(text: str) -> int:
+    return len(text) // 4 + 1  # shortcut: chars/4 heuristic, not a real tokenizer; actual prompt_tokens is recorded per row
 
 
-def answer(mode: str, query: str, index=None, k: int = 5) -> dict:
-    user = query if mode == "closed_book" else f"Context:\n{_context(index.search(query, k))}\n\nQuestion: {query}"
-    msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
-    return complete("answer", msgs, prompt_version=f"{PROMPT_VERSION}-{mode}", evaluation=True, reasoning_effort="low")
+def build_context(chunks: list[dict], budget: int = CONTEXT_TOKENS) -> str:
+    """Best-ranked whole chunks, in rank order, until the next one would exceed the token budget."""
+    parts, used = [], 0
+    for c in chunks:
+        part = f"[{len(parts) + 1}] Source: {c['source']} | Published: {c['published_at'][:10]} | Title: {c['title']}\n{c['text']}"
+        if used + _est_tokens(part) > budget:
+            break
+        parts.append(part)
+        used += _est_tokens(part)
+    return "\n\n".join(parts)
+
+
+def answer(mode: str, query: str, provider: str, index=None) -> dict:
+    user = query if mode == "closed_book" else f"Context:\n{build_context(index.search(query, RETRIEVE_K))}\n\nQuestion: {query}"
+    msgs = [{"role": "system", "content": SYSTEM.format(source=SOURCE[mode])}, {"role": "user", "content": user}]
+    for attempt in range(20):
+        try:
+            return complete("answer", msgs, prompt_version=f"{PROMPT_VERSION}-{mode}", evaluation=True,
+                            provider=provider, reasoning_effort="low")
+        except openai.RateLimitError as e:  # per-minute limit: wait. per-day limit: stop; rerun later resumes from cache
+            if "day" in str(e).lower():
+                raise SystemExit(f"Daily limit hit on {provider}. Rerun the same command later; cached answers are reused.\n{e}")
+            time.sleep(30)
+    raise SystemExit(f"Still rate-limited on {provider} after 20 waits.")
 
 
 def score(rows: list[dict]) -> dict:
-    """rows: {type, gold, pred, tokens}. Per-type accuracy with CI, majority baseline, refusals, tokens."""
+    """rows: {type, gold, pred (None = unparseable), tokens}. Unparseable replies count as wrong."""
     out = {}
     for t in TYPES:
         rs = [r for r in rows if r["type"] == t]
         if not rs:
             continue
-        hits = [float(normalize(r["pred"]) == normalize(r["gold"])) for r in rs]
+        hits = [float(r["pred"] is not None and normalize(r["pred"]) == normalize(r["gold"])) for r in rs]
         majority = Counter(normalize(r["gold"]) for r in rs).most_common(1)[0][0]
         out[t] = {"n": len(rs), "acc": sum(hits) / len(rs), "ci": bootstrap_ci(hits),
                   "majority": sum(normalize(r["gold"]) == majority for r in rs) / len(rs)}
     answerable = [r for r in rows if r["type"] != "null_query"]
-    out["false_refusal_rate"] = sum(is_refusal(r["pred"]) for r in answerable) / max(len(answerable), 1)
+    out["false_refusal_rate"] = sum(r["pred"] is not None and is_refusal(r["pred"]) for r in answerable) / max(len(answerable), 1)
+    out["unparsed"] = sum(r["pred"] is None for r in rows)
     out["tokens_per_question"] = sum(r["tokens"] for r in rows) / len(rows)
+    out["prompt_tokens_per_question"] = sum(r["prompt_tokens"] for r in rows) / len(rows)
     return out
 
 
-def run(mode: str, ids: list[int], questions: list[dict], index=None) -> list[dict]:
+def run(mode: str, provider: str, ids: list[int], questions: list[dict], index=None) -> list[dict]:
     rows = []
     for n, i in enumerate(ids, 1):
         q = questions[i]
-        r = answer(mode, q["query"], index)
-        rows.append({"id": i, "type": q["question_type"], "gold": q["answer"], "pred": (r["text"] or "").strip(),
-                     "tokens": (r["usage"] or {}).get("total_tokens", 0), "model": r["model"]})
+        r = answer(mode, q["query"], provider, index)
+        usage = r["usage"] or {}
+        rows.append({"id": i, "type": q["question_type"], "gold": q["answer"], "raw": r["text"], "pred": parse_answer(r["text"]),
+                     "tokens": usage.get("total_tokens", 0), "prompt_tokens": usage.get("prompt_tokens", 0),
+                     "provider": r["provider"], "model": r["model"]})
         if n % 25 == 0:
             print(f"  {mode}: {n}/{len(ids)}", flush=True)
+    if len({(r["provider"], r["model"]) for r in rows}) != 1:
+        raise RuntimeError("Run mixed providers/models; refusing to report it")
     return rows
 
 
@@ -109,29 +170,52 @@ def print_table(scores: dict[str, dict]):
             continue
         cells = "".join(f"{s[t]['acc']:>9.1%} [{s[t]['ci'][0]:.1%}, {s[t]['ci'][1]:.1%}]".rjust(26) for s in scores.values())
         print(f"{t:<18}{first['n']:>5}{first['majority']:>10.1%}{cells}")
-    print(f"{'false refusals':<33}" + "".join(f"{s['false_refusal_rate']:>26.1%}" for s in scores.values()))
-    print(f"{'tokens / question':<33}" + "".join(f"{s['tokens_per_question']:>26.0f}" for s in scores.values()))
+    for label, key, fmt in [("false refusals", "false_refusal_rate", "{:.1%}"), ("unparsed replies", "unparsed", "{}"),
+                            ("prompt tokens / question", "prompt_tokens_per_question", "{:.0f}"),
+                            ("total tokens / question", "tokens_per_question", "{:.0f}")]:
+        print(f"{label:<33}" + "".join(fmt.format(s[key]).rjust(26) for s in scores.values()))
+
+
+def print_samples(rows_by_mode: dict[str, list[dict]], n: int):
+    for mode, rows in rows_by_mode.items():
+        for t in TYPES:
+            print(f"\n--- {mode} / {t}: prediction | gold | normalised pred -> gold | match")
+            for r in [r for r in rows if r["type"] == t][:n]:
+                p = normalize(r["pred"]) if r["pred"] is not None else "UNPARSED"
+                print(f"  {(r['pred'] if r['pred'] is not None else repr(r['raw']))[:40]!r:<44}| {r['gold'][:30]!r:<34}| {p[:25]} -> {normalize(r['gold'])[:25]}"
+                      f" | {'OK' if p == normalize(r['gold']) else 'X'}")
 
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--provider", default=os.environ.get("REDSTRING_PROVIDER", "groq"), choices=["groq", "openrouter"])
     p.add_argument("--modes", nargs="+", default=["closed_book", "vector"], choices=["closed_book", "vector"])
     p.add_argument("--per-type", type=int, default=50)
+    p.add_argument("--samples", type=int, default=0, help="print N predictions per type next to gold")
     args = p.parse_args()
 
     questions = load_multihop_questions()
     ids = sample_dev(questions, args.per_type)
-    index = None
-    if "vector" in args.modes:
-        from redstring.vector import VectorIndex  # heavy import, only when needed
-        index = VectorIndex(load_multihop_corpus())
-    scores = {}
+    index = vector.VectorIndex(load_multihop_corpus()) if "vector" in args.modes else None
+    scores, all_rows = {}, {}
     RESULTS_DIR.mkdir(exist_ok=True)
     for mode in args.modes:
-        rows = run(mode, ids, questions, index)
-        (RESULTS_DIR / f"dev_{mode}_n{len(ids)}.jsonl").write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+        rows = all_rows[mode] = run(mode, args.provider, ids, questions, index)
         scores[mode] = score(rows)
+        meta = {"phase": 1, "split": "dev", "mode": mode, "provider": rows[0]["provider"], "model": rows[0]["model"],
+                "prompt_version": PROMPT_VERSION, "per_type": args.per_type, "n": len(ids),
+                "date": datetime.date.today().isoformat(), "scores": scores[mode],
+                **({"context_token_budget": CONTEXT_TOKENS, "retrieve_k": RETRIEVE_K, "chunk_words": vector.CHUNK_WORDS,
+                    "chunk_overlap": vector.OVERLAP, "embedding_model": vector.MODEL} if mode == "vector" else {})}
+        out = RESULTS_DIR / f"dev_{meta['provider']}_{mode}_n{len(ids)}.json"
+        out.write_text(json.dumps({"meta": meta, "rows": rows}, indent=1), encoding="utf-8")
+        bad = [r for r in rows if r["pred"] is None]
+        if bad:  # unparseable replies are logged, never silently fixed
+            (RESULTS_DIR / f"unparsed_{meta['provider']}_{mode}_n{len(ids)}.jsonl").write_text(
+                "\n".join(json.dumps({"id": r["id"], "raw": r["raw"]}) for r in bad), encoding="utf-8")
     print_table(scores)
+    if args.samples:
+        print_samples(all_rows, args.samples)
 
 
 if __name__ == "__main__":
