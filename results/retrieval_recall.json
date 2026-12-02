@@ -1,0 +1,127 @@
+{
+ "split": "dev",
+ "n": {
+  "comparison_query": 257,
+  "inference_query": 245,
+  "temporal_query": 175
+ },
+ "embedding_model": "BAAI/bge-small-en-v1.5",
+ "chunk_words": 100,
+ "chunk_overlap": 20,
+ "tokenizer": "o200k_base",
+ "hits_definition": "MultiHop-RAG retrieval_evaluate.py",
+ "paper_hits_at_10": 0.747,
+ "by_type": {
+  "comparison_query": {
+   "4": {
+    "doc_recall": 0.5486381322957198,
+    "hits": 0.5214007782101168,
+    "context_tokens": 655.3735408560311
+   },
+   "8": {
+    "doc_recall": 0.6420233463035021,
+    "hits": 0.6459143968871596,
+    "context_tokens": 1318.5330739299611
+   },
+   "12": {
+    "doc_recall": 0.7055771725032425,
+    "hits": 0.7198443579766537,
+    "context_tokens": 1979.964980544747
+   },
+   "16": {
+    "doc_recall": 0.7431906614785991,
+    "hits": 0.7587548638132295,
+    "context_tokens": 2641.2645914396885
+   },
+   "20": {
+    "doc_recall": 0.7697795071335928,
+    "hits": 0.7782101167315175,
+    "context_tokens": 3302.0972762645915
+   }
+  },
+  "inference_query": {
+   "4": {
+    "doc_recall": 0.3568027210884353,
+    "hits": 0.43673469387755104,
+    "context_tokens": 630.7183673469387
+   },
+   "8": {
+    "doc_recall": 0.4731292517006802,
+    "hits": 0.5714285714285714,
+    "context_tokens": 1279.469387755102
+   },
+   "12": {
+    "doc_recall": 0.5812925170068027,
+    "hits": 0.6489795918367347,
+    "context_tokens": 1930.469387755102
+   },
+   "16": {
+    "doc_recall": 0.638095238095238,
+    "hits": 0.7183673469387755,
+    "context_tokens": 2586.624489795918
+   },
+   "20": {
+    "doc_recall": 0.7010204081632652,
+    "hits": 0.7795918367346939,
+    "context_tokens": 3244.6285714285714
+   }
+  },
+  "temporal_query": {
+   "4": {
+    "doc_recall": 0.5142857142857141,
+    "hits": 0.4057142857142857,
+    "context_tokens": 639.32
+   },
+   "8": {
+    "doc_recall": 0.6161904761904761,
+    "hits": 0.5657142857142857,
+    "context_tokens": 1297.857142857143
+   },
+   "12": {
+    "doc_recall": 0.6847619047619047,
+    "hits": 0.6628571428571428,
+    "context_tokens": 1959.2457142857143
+   },
+   "16": {
+    "doc_recall": 0.7457142857142859,
+    "hits": 0.7028571428571428,
+    "context_tokens": 2620.325714285714
+   },
+   "20": {
+    "doc_recall": 0.7733333333333339,
+    "hits": 0.7485714285714286,
+    "context_tokens": 3278.5257142857145
+   }
+  }
+ },
+ "overall": {
+  "4": {
+   "doc_recall": 0.47033481043820763,
+   "hits": 0.4608567208271787,
+   "context_tokens": 642.301329394387
+  },
+  "8": {
+   "doc_recall": 0.5742245199409158,
+   "hits": 0.5982274741506647,
+   "context_tokens": 1299.0516986706057
+  },
+  "12": {
+   "doc_recall": 0.6552191038897094,
+   "hits": 0.6794682422451994,
+   "context_tokens": 1956.6971935007386
+  },
+  "16": {
+   "doc_recall": 0.7058099458394879,
+   "hits": 0.7296898079763663,
+   "context_tokens": 2616.0782865583456
+  },
+  "20": {
+   "doc_recall": 0.7458148695224028,
+   "hits": 0.7710487444608567,
+   "context_tokens": 3275.2067946824222
+  }
+ },
+ "chosen_k": 12,
+ "chosen_because": "token cap: recall still rising, k=12 is the largest k within 2000 tokens",
+ "choice_rule": "smallest k where next k adds < 2% doc recall, context <= 2000 tokens"
+}

@@ -16,14 +16,18 @@ from collections import Counter
 from pathlib import Path
 
 import openai
+import tiktoken
 
 from redstring import vector
 from redstring.data import load_multihop_corpus, load_multihop_questions, load_split
 from redstring.llm import complete
 
 PROMPT_VERSION = "baseline-v2"
-CONTEXT_TOKENS = 800  # retrieved-context budget per prompt
-RETRIEVE_K = 10  # candidates searched; as many as fit the budget are used
+CONTEXT_TOKENS = 2000  # retrieved-context budget per prompt
+RETRIEVE_K = 12  # from results/retrieval_recall.json: smallest k where doc recall stops improving, within 2,000 tokens
+_O200K = tiktoken.get_encoding("o200k_base")  # gpt-oss tokenizer
+TOKENIZERS = {"o200k_base": lambda s: len(_O200K.encode(s)),
+              "chars/4": lambda s: len(s) // 4 + 1}  # chars/4 only to reproduce the vector-800 run, which used it
 MAX_ANSWER_WORDS = 8
 REFUSAL = "Insufficient information."
 TYPES = ["comparison_query", "inference_query", "temporal_query", "null_query"]
@@ -96,24 +100,23 @@ def sample_dev(questions: list[dict], per_type: int, seed: int = 0) -> list[int]
     return out
 
 
-def _est_tokens(text: str) -> int:
-    return len(text) // 4 + 1  # shortcut: chars/4 heuristic, not a real tokenizer; actual prompt_tokens is recorded per row
-
-
-def build_context(chunks: list[dict], budget: int = CONTEXT_TOKENS) -> str:
-    """Best-ranked whole chunks, in rank order, until the next one would exceed the token budget."""
+def build_context(chunks: list[dict], budget: int | None = CONTEXT_TOKENS, tokenizer: str = "o200k_base") -> str:
+    """Best-ranked whole chunks, in rank order, until the next one would exceed the token budget (None = no budget)."""
+    count = TOKENIZERS[tokenizer]
     parts, used = [], 0
     for c in chunks:
         part = f"[{len(parts) + 1}] Source: {c['source']} | Published: {c['published_at'][:10]} | Title: {c['title']}\n{c['text']}"
-        if used + _est_tokens(part) > budget:
+        if budget is not None and used + count(part) > budget:
             break
         parts.append(part)
-        used += _est_tokens(part)
+        used += count(part)
     return "\n\n".join(parts)
 
 
-def answer(mode: str, query: str, provider: str, index=None) -> dict:
-    user = query if mode == "closed_book" else f"Context:\n{build_context(index.search(query, RETRIEVE_K))}\n\nQuestion: {query}"
+def answer(mode: str, query: str, provider: str, index=None, k: int = RETRIEVE_K, budget: int = CONTEXT_TOKENS,
+           tokenizer: str = "o200k_base") -> dict:
+    user = query if mode == "closed_book" else \
+        f"Context:\n{build_context(index.search(query, k), budget, tokenizer)}\n\nQuestion: {query}"
     msgs = [{"role": "system", "content": SYSTEM.format(source=SOURCE[mode])}, {"role": "user", "content": user}]
     for attempt in range(20):
         try:
@@ -145,11 +148,11 @@ def score(rows: list[dict]) -> dict:
     return out
 
 
-def run(mode: str, provider: str, ids: list[int], questions: list[dict], index=None) -> list[dict]:
+def run(mode: str, provider: str, ids: list[int], questions: list[dict], index=None, **settings) -> list[dict]:
     rows = []
     for n, i in enumerate(ids, 1):
         q = questions[i]
-        r = answer(mode, q["query"], provider, index)
+        r = answer(mode, q["query"], provider, index, **settings)
         usage = r["usage"] or {}
         rows.append({"id": i, "type": q["question_type"], "gold": q["answer"], "raw": r["text"], "pred": parse_answer(r["text"]),
                      "tokens": usage.get("total_tokens", 0), "prompt_tokens": usage.get("prompt_tokens", 0),
@@ -161,19 +164,32 @@ def run(mode: str, provider: str, ids: list[int], questions: list[dict], index=N
     return rows
 
 
-def print_table(scores: dict[str, dict]):
+def format_table(scores: dict[str, dict]) -> str:
     modes = list(scores)
-    print(f"\n{'type':<18}{'n':>5}{'majority':>10}" + "".join(f"{m:>26}" for m in modes))
+    lines = [f"{'type':<18}{'n':>5}{'majority':>10}" + "".join(f"{m:>26}" for m in modes)]
     for t in TYPES:
         first = scores[modes[0]].get(t)
         if not first:
             continue
         cells = "".join(f"{s[t]['acc']:>9.1%} [{s[t]['ci'][0]:.1%}, {s[t]['ci'][1]:.1%}]".rjust(26) for s in scores.values())
-        print(f"{t:<18}{first['n']:>5}{first['majority']:>10.1%}{cells}")
+        lines.append(f"{t:<18}{first['n']:>5}{first['majority']:>10.1%}{cells}")
     for label, key, fmt in [("false refusals", "false_refusal_rate", "{:.1%}"), ("unparsed replies", "unparsed", "{}"),
                             ("prompt tokens / question", "prompt_tokens_per_question", "{:.0f}"),
                             ("total tokens / question", "tokens_per_question", "{:.0f}")]:
-        print(f"{label:<33}" + "".join(fmt.format(s[key]).rjust(26) for s in scores.values()))
+        lines.append(f"{label:<33}" + "".join(fmt.format(s[key]).rjust(26) for s in scores.values()))
+    return "\n".join(lines)
+
+
+def report(paths: list[str], out: Path = RESULTS_DIR / "phase1_baseline.md"):
+    """Combine finished result files into one table (printed and written as markdown)."""
+    metas = [json.loads(Path(p).read_text(encoding="utf-8"))["meta"] for p in paths]
+    table = format_table({m["label"]: m["scores"] for m in metas})
+    settings = "\n".join(f"- `{m['label']}`: {m['provider']} `{m['model']}`, n={m['n']}"
+                         + (f", k={m['retrieve_k']}, context budget {m['context_token_budget']} tokens ({m['tokenizer']}),"
+                            f" {m['chunk_words']}-word chunks" if m["mode"] == "vector" else "") for m in metas)
+    out.write_text(f"# Phase 1 baseline (MultiHop-RAG dev, 50 per type)\n\nAccuracy with 95% bootstrap CI.\n\n"
+                   f"```\n{table}\n```\n\n{settings}\n", encoding="utf-8")
+    print(table, f"\n\nwrote {out}")
 
 
 def print_samples(rows_by_mode: dict[str, list[dict]], n: int):
@@ -191,29 +207,39 @@ def main():
     p.add_argument("--provider", default=os.environ.get("REDSTRING_PROVIDER", "groq"), choices=["groq", "openrouter"])
     p.add_argument("--modes", nargs="+", default=["closed_book", "vector"], choices=["closed_book", "vector"])
     p.add_argument("--per-type", type=int, default=50)
+    p.add_argument("--types", nargs="+", default=TYPES, choices=TYPES, help="run only these question types")
+    p.add_argument("--context-tokens", type=int, default=CONTEXT_TOKENS)
+    p.add_argument("--k", type=int, default=RETRIEVE_K, help="chunks retrieved before packing to the budget")
+    p.add_argument("--tokenizer", default="o200k_base", choices=list(TOKENIZERS))
     p.add_argument("--samples", type=int, default=0, help="print N predictions per type next to gold")
+    p.add_argument("--report", nargs="+", metavar="RESULT_JSON", help="only combine finished result files into one table")
     args = p.parse_args()
+    if args.report:
+        return report(args.report)
 
     questions = load_multihop_questions()
-    ids = sample_dev(questions, args.per_type)
+    ids = [i for i in sample_dev(questions, args.per_type) if questions[i]["question_type"] in args.types]
     index = vector.VectorIndex(load_multihop_corpus()) if "vector" in args.modes else None
+    settings = {"k": args.k, "budget": args.context_tokens, "tokenizer": args.tokenizer}
     scores, all_rows = {}, {}
     RESULTS_DIR.mkdir(exist_ok=True)
     for mode in args.modes:
-        rows = all_rows[mode] = run(mode, args.provider, ids, questions, index)
-        scores[mode] = score(rows)
-        meta = {"phase": 1, "split": "dev", "mode": mode, "provider": rows[0]["provider"], "model": rows[0]["model"],
-                "prompt_version": PROMPT_VERSION, "per_type": args.per_type, "n": len(ids),
-                "date": datetime.date.today().isoformat(), "scores": scores[mode],
-                **({"context_token_budget": CONTEXT_TOKENS, "retrieve_k": RETRIEVE_K, "chunk_words": vector.CHUNK_WORDS,
-                    "chunk_overlap": vector.OVERLAP, "embedding_model": vector.MODEL} if mode == "vector" else {})}
-        out = RESULTS_DIR / f"dev_{meta['provider']}_{mode}_n{len(ids)}.json"
+        label = mode if mode == "closed_book" else f"vector-{args.context_tokens}"
+        rows = all_rows[label] = run(mode, args.provider, ids, questions, index, **settings)
+        scores[label] = score(rows)
+        meta = {"phase": 1, "split": "dev", "mode": mode, "label": label, "provider": rows[0]["provider"],
+                "model": rows[0]["model"], "prompt_version": PROMPT_VERSION, "per_type": args.per_type,
+                "types": args.types, "n": len(ids), "date": datetime.date.today().isoformat(), "scores": scores[label],
+                **({"context_token_budget": args.context_tokens, "retrieve_k": args.k, "tokenizer": args.tokenizer,
+                    "chunk_words": vector.CHUNK_WORDS, "chunk_overlap": vector.OVERLAP,
+                    "embedding_model": vector.MODEL} if mode == "vector" else {})}
+        out = RESULTS_DIR / f"dev_{meta['provider']}_{label}_n{len(ids)}.json"
         out.write_text(json.dumps({"meta": meta, "rows": rows}, indent=1), encoding="utf-8")
         bad = [r for r in rows if r["pred"] is None]
         if bad:  # unparseable replies are logged, never silently fixed
-            (RESULTS_DIR / f"unparsed_{meta['provider']}_{mode}_n{len(ids)}.jsonl").write_text(
+            (RESULTS_DIR / f"unparsed_{meta['provider']}_{label}_n{len(ids)}.jsonl").write_text(
                 "\n".join(json.dumps({"id": r["id"], "raw": r["raw"]}) for r in bad), encoding="utf-8")
-    print_table(scores)
+    print(format_table(scores))
     if args.samples:
         print_samples(all_rows, args.samples)
 
