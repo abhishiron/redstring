@@ -1,4 +1,4 @@
-# Dot-source: loads <repo>/.env into this process. Variables already set in the session win.
+# Dot-source: loads <repo>/.env into this process. .env wins over values already in the session (keys get rotated in .env).
 $envFile = Join-Path (Split-Path -Parent $PSScriptRoot) '.env'
 if (-not (Test-Path $envFile)) { throw "Missing $envFile. Copy .env.example to .env and fill in the keys." }
 foreach ($line in Get-Content $envFile) {
@@ -10,8 +10,6 @@ foreach ($line in Get-Content $envFile) {
     if ($value.Length -ge 2 -and (($value[0] -eq '"' -and $value[-1] -eq '"') -or ($value[0] -eq "'" -and $value[-1] -eq "'"))) {
         $value = $value.Substring(1, $value.Length - 2)
     }
-    if (-not [Environment]::GetEnvironmentVariable($name, 'Process')) {
-        [Environment]::SetEnvironmentVariable($name, $value, 'Process')
-    }
+    [Environment]::SetEnvironmentVariable($name, $value, 'Process')
 }
 
