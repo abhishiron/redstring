@@ -49,6 +49,7 @@ class FakeProxy(BaseHTTPRequestHandler):
                                       "message": {"role": "assistant", "content": f"via {body['model']}"}}],
                          "usage": {"prompt_tokens": 11, "completion_tokens": 3, "total_tokens": 14}},
                    headers=[("x-litellm-model-id", f"{body['model']}-1"), ("x-litellm-attempted-fallbacks", "0"),
+                            ("x-litellm-attempted-retries", "2"),
                             ("x-litellm-model-name", self.aliases[body["model"]])])
 
     def log_message(self, *a):
@@ -76,6 +77,7 @@ def test_success_records_alias_backend_deployment_and_tokens(proxy):
     assert (r["text"], r["provider"], r["model"], r["cached"]) == ("via redstring-main", "litellm", "redstring-main", False)
     assert (r["backend_model"], r["response_model"], r["deployment_id"], r["attempted_fallbacks"]) == (
         "groq/openai/gpt-oss-120b", "redstring-main", "redstring-main-1", 0)
+    assert (r["attempted_retries"], r["client_retries"]) == (2, 0) and r["latency_ms"] >= 0
     assert (r["usage"]["prompt_tokens"], r["usage"]["completion_tokens"], r["usage"]["total_tokens"]) == (11, 3, 14)
     assert proxy.requests[0]["model"] == "redstring-main"
 

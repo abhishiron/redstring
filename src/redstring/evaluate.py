@@ -119,11 +119,15 @@ def answer(mode: str, query: str, provider: str, index=None, k: int = RETRIEVE_K
     user = query if mode == "closed_book" else \
         f"Context:\n{build_context(index.search(query, k), budget, tokenizer)}\n\nQuestion: {query}"
     msgs = [{"role": "system", "content": SYSTEM.format(source=SOURCE[mode])}, {"role": "user", "content": user}]
+    waits = []  # rate-limit errors waited out for this question, kept in the row
     for attempt in range(20):
         try:
-            return complete("answer", msgs, prompt_version=f"{PROMPT_VERSION}-{mode}", evaluation=True,
-                            provider=provider, model=model, reasoning_effort="low")
+            r = complete("answer", msgs, prompt_version=f"{PROMPT_VERSION}-{mode}", evaluation=True,
+                         provider=provider, model=model, reasoning_effort="low")
+            return {**r, "rate_limit_waits": waits}
         except openai.RateLimitError as e:  # per-minute limit: wait. per-day limit: stop; rerun later resumes from cache
+            waits.append(str(e)[:300])
+            print(f"  rate limited ({len(waits)}): {str(e)[:160]}", flush=True)
             if "day" in str(e).lower():
                 raise SystemExit(f"Daily limit hit on {provider}. Rerun the same command later; cached answers are reused.\n{e}")
             time.sleep(30)
@@ -160,7 +164,10 @@ def run(mode: str, provider: str, ids: list[int], questions: list[dict], index=N
                      "completion_tokens": usage.get("completion_tokens", 0),
                      "provider": r["provider"], "model": r["model"],
                      "backend_model": r.get("backend_model") or r["model"],  # cache entries older than this field
-                     "deployment_id": r.get("deployment_id"), "attempted_fallbacks": r.get("attempted_fallbacks")})
+                     "deployment_id": r.get("deployment_id"), "attempted_fallbacks": r.get("attempted_fallbacks"),
+                     "attempted_retries": r.get("attempted_retries"), "client_retries": r.get("client_retries"),
+                     "latency_ms": r.get("latency_ms"),
+                     "cached": r.get("cached"), "rate_limit_waits": r.get("rate_limit_waits", [])})
         if rows[-1]["backend_model"] != rows[0]["backend_model"]:
             raise RuntimeError(f"Backend model changed mid-run: row {i} got {rows[-1]['backend_model']!r}, "
                                f"first row got {rows[0]['backend_model']!r}. Aborting; results not written.")

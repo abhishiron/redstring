@@ -3,6 +3,7 @@ import functools
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 
 import httpx
@@ -126,6 +127,7 @@ def _complete_litellm(task, messages, prompt_version, content_hash, alias, param
     path = CACHE_DIR / f"{key}.json"
     if path.exists():
         return {**json.loads(path.read_text(encoding="utf-8")), "cached": True}
+    start = time.perf_counter()
     try:
         raw = _client("litellm").chat.completions.with_raw_response.create(
             model=alias, messages=messages, name=task,
@@ -142,6 +144,9 @@ def _complete_litellm(task, messages, prompt_version, content_hash, alias, param
            "backend_model": raw.headers.get("x-litellm-model-name") or resp.model, "response_model": resp.model,
            "deployment_id": raw.headers.get("x-litellm-model-id"),
            "attempted_fallbacks": int(raw.headers.get("x-litellm-attempted-fallbacks") or 0),
+           "attempted_retries": int(raw.headers.get("x-litellm-attempted-retries") or 0),  # proxy-side retries
+           "client_retries": raw.retries_taken,  # OpenAI SDK retries (429/5xx/connection) before this response
+           "latency_ms": round((time.perf_counter() - start) * 1000),  # client wall time incl. SDK + proxy retries
            "usage": resp.usage.model_dump() if resp.usage else None}
     return _store(path, out)
 
