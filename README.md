@@ -53,6 +53,4 @@ missing, it stops with `Start LiteLLM: scripts/start_litellm.ps1`. Each result r
 model from the response and the LiteLLM deployment id; a run aborts if the backend model changes. LiteLLM answers
 are cached separately from direct-Groq answers.
 
-`redstring-main` has one deployment per Groq key (`GROQ_API_KEY`, `GROQ_API_KEY_2..4`), routed by
-`usage-based-routing-v2`. Groq rate limits are per organization: keys from the same org share one quota and add no
-RPM/TPM. The current keys each have their own counters (checked via Groq's `x-ratelimit-*` headers).
+`redstring-main` has one deployment: `GROQ_API_KEY` (one account; daily limits are waited out, resuming from cache).
