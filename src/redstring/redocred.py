@@ -44,8 +44,10 @@ def _prf(tp: int, n_pred: int, n_gold: int) -> dict:
             "f1": 2 * p * r / (p + r) if p + r else 0.0}
 
 
-def gold_set(docs: list[dict]) -> set[tuple]:
-    return {(d["title"], lab["r"], lab["h"], lab["t"]) for d in docs for lab in d["labels"]}
+def gold_set(docs: list[dict], evidence_only: bool = False) -> set[tuple]:
+    """(title, P-id, h, t) of every label; evidence_only: only labels with at least one evidence sentence."""
+    return {(d["title"], lab["r"], lab["h"], lab["t"]) for d in docs for lab in d["labels"]
+            if lab["evidence"] or not evidence_only}
 
 
 def resolve(docs: list[dict], preds: list[dict]) -> list[tuple | None]:
@@ -76,13 +78,15 @@ def resolve(docs: list[dict], preds: list[dict]) -> list[tuple | None]:
     return out
 
 
-def score(docs: list[dict], preds: list[dict]) -> dict:
+def score(docs: list[dict], preds: list[dict], evidence_only: bool = False) -> dict:
     """preds: {'title', 'h': [names], 'r': P-id, 't': [names]}. Relation scores overall (micro), macro over gold
-    relations, per relation; entity scores from the names used in predictions."""
+    relations, per relation; entity scores from the names used in predictions.
+    evidence_only: gold is the labels with evidence sentences; a prediction matching a label without evidence is
+    left out (neither right nor wrong), every other prediction counts as before."""
     by_title = {d["title"]: d for d in docs}
     lookup = {t: [{norm_name(m["name"]) for m in v} for v in d["vertexSet"]] for t, d in by_title.items()}
-    gold = gold_set(docs)
-    resolved = {k for k in resolve(docs, preds) if k is not None}
+    gold = gold_set(docs, evidence_only)
+    resolved = {k for k in resolve(docs, preds) if k is not None} - (gold_set(docs) - gold)
     ent_pred, ent_hit = set(), set()
     for p in preds:
         if p["title"] not in by_title:

@@ -1,5 +1,5 @@
 """Grounding: evidence is a span of whole source sentences chosen by id (built in code, never quoted by the model);
-a claim is kept only if both entities are named near it, and a stated/reported claim names its speaker in it."""
+a claim is kept only if one entity is named in it and the other in the document, and a stated/reported claim names its speaker in it."""
 import json
 import logging
 import re
@@ -10,6 +10,15 @@ from redstring.schema import Schema
 
 log = logging.getLogger(__name__)
 _WS = re.compile(r"\s+")
+_PUNCT = re.compile(r"\s*([^\w\s])\s*")
+
+
+def squash(s: str) -> str:
+    """Whitespace collapsed and dropped around punctuation, so tokenised text ("October 4 , 1824", "Zelda : The")
+    matches the model's written form ("October 4, 1824")."""
+    return _PUNCT.sub(r"\1", _WS.sub(" ", s)).strip()
+
+
 # Sentence end: .!? (+ closing quotes/brackets) + whitespace, or a newline. Not after an initial ("U.S.", "J.")
 # or a common abbreviation ("Mr.", "Inc.").
 _SENT_END = re.compile(r"(?<!\b[A-Z]\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bSt\.)(?<!\bJr\.)(?<!\bSr\.)(?<!\bvs\.)"
@@ -36,20 +45,15 @@ def evidence_at(doc_id: str, text: str, start: int, end: int) -> Evidence:
     return Evidence(doc_id=doc_id, start=start, end=end, sha256=text_hash(text[start:end]), text=text[start:end])
 
 
-def context_window(text: str, start: int, end: int) -> str:
-    """The span plus one whole sentence before and one after it."""
-    bounds = [0] + [m.end() for m in _SENT_END.finditer(text)] + [len(text)]
-    first = max(i for i, b in enumerate(bounds) if b <= start)
-    last = min(i for i, b in enumerate(bounds) if b >= end)
-    return text[bounds[max(first - 1, 0)]:bounds[min(last + 1, len(bounds) - 1)]]
-
-
 def _mentions(names: list[str], window: str, exact: list[str] = ()) -> bool:
-    """Whole-word match of any name (case-insensitive) or any `exact` form (case-sensitive) in the window."""
-    w = _WS.sub(" ", window)
+    """Whole-word match of any name (case-insensitive) or any `exact` form (case-sensitive) in the window, both
+    squashed."""
+    w = squash(window)
     for n, flags in [(n, re.I) for n in names] + [(n, 0) for n in exact]:
-        n = _WS.sub(" ", n).strip()
-        if n and re.search(rf"(?<!\w){re.escape(n)}(?!\w)", w, flags):
+        n = squash(n)
+        # word boundary only at a word-character edge: squash glues "worth $68.7" into "worth$68.7"
+        lb, la = ("(?<!\\w)" if n[:1].isalnum() else ""), ("(?!\\w)" if n[-1:].isalnum() else "")
+        if n and re.search(lb + re.escape(n) + la, w, flags):
             return True
     return False
 
@@ -69,7 +73,7 @@ _ATTRIBUTION = re.compile(
     r"\b(?:said|says|say|saying|told|tells|stated|states|statement|according to|claimed|claims|argued|argues|"
     r"believes?|believed|wrote|writes|added|adds|noted|notes|explained|insisted|warned|announced|reported|reports|"
     r"reporting|confirmed|denied|denies|acknowledged|admitted|called|described|testified|tweeted|"
-    r"interview|spokesperson|spokesman|spokeswoman)\b|[\"“”]", re.I)
+    r"interview|spokesperson|spokesman|spokeswoman)\b|(?-i:\bper\s+[A-Z])|[\"“”]", re.I)  # "per The Information"
 
 
 def check(claim: Claim, text: str, schema: Schema | None = None) -> str | None:
@@ -87,11 +91,14 @@ def check(claim: Claim, text: str, schema: Schema | None = None) -> str | None:
             return "no_attribution_cue"
         if not str(claim.properties.get("content", "")).strip():
             return "content_missing"  # "X has spoken out about Y" without what was said is no usable claim
-    window = context_window(text, ev.start, ev.end)
-    if not _found(claim.subject, window):
-        return "subject_not_in_context"
-    if not _found(claim.object, window):
-        return "object_not_in_context"
+    # One entity must be in the evidence; the other may be anywhere in the document (document-level facts:
+    # "Ganddal ... Norway" with Norway named three sentences on).
+    if not (_found(claim.subject, ev.text) or _found(claim.object, ev.text)):
+        return "no_entity_in_evidence"
+    if not _found(claim.subject, text):
+        return "subject_not_in_document"
+    if not _found(claim.object, text):
+        return "object_not_in_document"
     for key in GROUNDED_PROPERTIES:  # an amount or date from another sentence would put a wrong number on the edge
         if isinstance(v := claim.properties.get(key), str) and not _mentions([v], ev.text):
             return f"property_not_in_evidence:{key}"

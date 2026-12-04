@@ -44,6 +44,17 @@ def test_relation_scores():
     assert s["per_relation"]["P569"] == {"tp": 1, "pred": 1, "gold": 1, "precision": 1.0, "recall": 1.0, "f1": 1.0}
 
 
+def test_evidence_backed_scores_drop_labels_without_evidence():
+    gold = {(d["title"], x["r"], x["h"], x["t"]): bool(x["evidence"]) for d in DOCS for x in d["labels"]}
+    perfect = [p(d["title"], d["vertexSet"][x["h"]][0]["name"], x["r"], d["vertexSet"][x["t"]][0]["name"])
+               for d in DOCS for x in d["labels"]]
+    rel = score(DOCS, perfect, evidence_only=True)["relations"]
+    # predictions of evidence-less labels are left out, not counted wrong
+    assert rel["gold"] == rel["pred"] == rel["tp"] == sum(gold.values()) < len(gold)
+    wrong = score(DOCS, perfect + [p(STEEL, "Anthony Steel", "P106", "actor")], evidence_only=True)["relations"]
+    assert wrong["pred"] == rel["pred"] + 1
+
+
 def test_entity_scores():
     e = score(DOCS, PREDS)["entities"]
     assert e["gold"] == sum(len(d["vertexSet"]) for d in DOCS) == 44

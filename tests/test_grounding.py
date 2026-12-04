@@ -3,7 +3,7 @@ import json
 import pytest
 
 from redstring.claims import Claim, Entity
-from redstring.grounding import context_window, evidence_at, partition, sentence_spans
+from redstring.grounding import evidence_at, partition, sentence_spans
 from redstring.schema import load_schema
 
 TEXT = ("Microsoft agreed to buy Activision Blizzard in January 2022. The deal was worth $68.7 billion.\n\n"
@@ -34,24 +34,40 @@ def test_evidence_is_built_from_offsets():
     assert (ev.text, ev.start, ev.end) == ("Microsoft", 0, 9) and len(ev.sha256) == 64
 
 
-def test_context_window_is_span_plus_neighbour_sentences():
-    s = TEXT.index("The deal")
-    w = context_window(TEXT, s, s + 8)
-    assert w.startswith("Microsoft agreed") and "Regulators" in w and "Nadella" not in w
-
-
 def test_grounded_claim_kept():
     kept, rejected = partition([mk("Microsoft agreed to buy Activision Blizzard")], {"d1": TEXT}, NEWS)
     assert len(kept) == 1 and rejected == []
 
 
-def test_entity_in_adjacent_sentence_is_enough_but_two_away_is_not():
-    near = mk("The deal was worth $68.7 billion.", o=("$68.7 billion", "money"), rel="announced")
+def test_one_entity_in_evidence_the_other_anywhere_in_document():
     far = mk("Satya Nadella called the approval a big win for Microsoft.", s=("Activision Blizzard", "org"),
-             o=("Satya Nadella", "person"))
-    kept, rejected = partition([near, far], {"d1": TEXT})
-    assert kept == [near]
-    assert rejected[0]["reason"] == "subject_not_in_context"
+             o=("Satya Nadella", "person"))  # Activision Blizzard is named four sentences earlier: kept
+    neither = mk("The deal was worth $68.7 billion.", s=("Activision Blizzard", "org"), o=("Satya Nadella", "person"))
+    absent = mk("The deal was worth $68.7 billion.", s=("Nintendo", "org"), o=("$68.7 billion", "money"),
+                rel="announced")
+    kept, rejected = partition([far, neither, absent], {"d1": TEXT})
+    assert kept == [far]
+    assert [r["reason"] for r in rejected] == ["no_entity_in_evidence", "subject_not_in_document"]
+
+
+def test_tokenised_text_matches_written_names_and_dates():
+    text = "Laurence Massillon Keitt ( October 4 , 1824 – June 2 , 1864 ) was a planter from The Legend of Zelda : The Minish Cap ."
+    c = Claim(subject=Entity(name="Laurence Massillon Keitt", type="person"), relation="acquired",
+              object=Entity(name="The Legend of Zelda: The Minish Cap", type="product"),
+              properties={"date": "October 4, 1824"}, evidence=evidence_at("d", text, 0, len(text)),
+              confidence=0.9, prompt_version="v", model="m")
+    assert partition([c], {"d": text})[0] == [c]
+
+
+def test_per_outlet_is_an_attribution_cue():
+    text = "Google pays Apple 36 percent of search revenue, per The Information."
+    c = Claim(subject=Entity(name="The Information", type="org"), relation="reported",
+              object=Entity(name="Google", type="org"), properties={"content": "Google pays Apple 36 percent"},
+              evidence=evidence_at("d", text, 0, len(text)), confidence=0.9, prompt_version="v", model="m")
+    assert partition([c], {"d": text}, NEWS)[0] == [c]
+    no_cue = "Growth was 5 per cent at Google."
+    c2 = c.model_copy(update={"evidence": evidence_at("d", no_cue, 0, len(no_cue))})
+    assert partition([c2], {"d": no_cue}, NEWS)[1][0]["reason"] == "speaker_not_in_evidence"
 
 
 @pytest.mark.parametrize("claim, reason", [
@@ -117,7 +133,7 @@ def test_rejections_carry_reasons_and_are_logged(tmp_path):
     kept, rejected = partition([good, alias_ok, no_object, bad_type, tampered, other_doc], {"d1": TEXT},
                                NEWS, log_path=log)
     assert kept == [good, alias_ok]
-    assert [r["reason"] for r in rejected] == ["object_not_in_context", "type_not_allowed:object:place",
+    assert [r["reason"] for r in rejected] == ["object_not_in_document", "type_not_allowed:object:place",
                                                "span_mismatch", "unknown_document"]
     lines = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
     assert [x["reason"] for x in lines] == [r["reason"] for r in rejected] and "claim" in lines[0]
@@ -125,4 +141,4 @@ def test_rejections_carry_reasons_and_are_logged(tmp_path):
 
 def test_whole_word_match_only():
     c = mk("Microsoft agreed to buy Activision Blizzard", s=("Micro", "org"))
-    assert partition([c], {"d1": TEXT})[1][0]["reason"] == "subject_not_in_context"
+    assert partition([c], {"d1": TEXT})[1][0]["reason"] == "subject_not_in_document"

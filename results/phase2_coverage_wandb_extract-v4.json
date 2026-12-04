@@ -1,0 +1,142 @@
+{
+ "claims_file": "results/phase2_claims_all_wandb_extract-v4.json",
+ "meta": {
+  "provider": "wandb",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "extract-v4",
+  "params": {
+   "temperature": 0,
+   "reasoning_effort": "medium",
+   "max_completion_tokens": 6000
+  },
+  "two_pass": false,
+  "prompt_tokens": 620,
+  "articles": 609,
+  "packs": 1563,
+  "failed_packs": 0,
+  "claims_kept": 4081,
+  "claims_rejected": 3012,
+  "rejections": {
+   "entity_not_named:object": 561,
+   "speaker_not_in_evidence": 338,
+   "property_not_in_evidence:role": 300,
+   "object_not_in_document": 282,
+   "no_entity_in_evidence": 235,
+   "no_attribution_cue": 175,
+   "type_not_allowed:object:person": 153,
+   "entity_is_clause:object": 147,
+   "entity_not_named:subject": 94,
+   "type_not_allowed:subject:event": 89,
+   "type_not_allowed:object:product": 85,
+   "property_not_in_evidence:date": 84,
+   "property_not_in_evidence:amount": 64,
+   "evidence_too_long": 59,
+   "type_not_allowed:subject:product": 50,
+   "content_missing": 41,
+   "type_not_allowed:object:org": 40,
+   "subject_not_in_document": 27,
+   "type_not_allowed:object:quantity": 24,
+   "type_not_allowed:object:money": 23,
+   "unknown_type:object:movie": 20,
+   "invalid_claim:ValidationError": 19,
+   "invalid_claim:AttributeError": 16,
+   "unknown_type:subject:movie": 15,
+   "type_not_allowed:object:place": 14,
+   "entity_is_clause:subject": 12,
+   "type_not_allowed:object:event": 10,
+   "type_not_allowed:subject:person": 8,
+   "unknown_type:object:policy": 7,
+   "unknown_relation:testing": 6,
+   "unknown_type:object:content": 4,
+   "type_not_allowed:subject:org": 3,
+   "unknown_relation:planned": 2,
+   "type_not_allowed:subject:place": 2,
+   "unknown_relation:denied": 1,
+   "unknown_relation:offered": 1,
+   "same_entity": 1
+  },
+  "tokens": {
+   "prompt": 2676902,
+   "completion": 2529691
+  },
+  "cost_usd": 1.9193498999999998,
+  "cached_calls": 68,
+  "calls": 1567
+ },
+ "phase1_200": {
+  "comparison_query": {
+   "questions": 50,
+   "all_covered": 0,
+   "facts": 111,
+   "covered": 11,
+   "unlocated": 0,
+   "fact_coverage": 0.0990990990990991,
+   "question_coverage": 0.0
+  },
+  "inference_query": {
+   "questions": 50,
+   "all_covered": 0,
+   "facts": 170,
+   "covered": 28,
+   "unlocated": 0,
+   "fact_coverage": 0.16470588235294117,
+   "question_coverage": 0.0
+  },
+  "temporal_query": {
+   "questions": 50,
+   "all_covered": 1,
+   "facts": 125,
+   "covered": 20,
+   "unlocated": 0,
+   "fact_coverage": 0.16,
+   "question_coverage": 0.02
+  },
+  "all": {
+   "questions": 150,
+   "all_covered": 1,
+   "facts": 406,
+   "covered": 59,
+   "unlocated": 0,
+   "fact_coverage": 0.14532019704433496,
+   "question_coverage": 0.006666666666666667
+  }
+ },
+ "dev_all": {
+  "comparison_query": {
+   "questions": 257,
+   "all_covered": 1,
+   "facts": 574,
+   "covered": 62,
+   "unlocated": 0,
+   "fact_coverage": 0.10801393728222997,
+   "question_coverage": 0.0038910505836575876
+  },
+  "inference_query": {
+   "questions": 245,
+   "all_covered": 0,
+   "facts": 843,
+   "covered": 127,
+   "unlocated": 0,
+   "fact_coverage": 0.1506524317912218,
+   "question_coverage": 0.0
+  },
+  "temporal_query": {
+   "questions": 175,
+   "all_covered": 3,
+   "facts": 427,
+   "covered": 60,
+   "unlocated": 0,
+   "fact_coverage": 0.1405152224824356,
+   "question_coverage": 0.017142857142857144
+  },
+  "all": {
+   "questions": 677,
+   "all_covered": 4,
+   "facts": 1844,
+   "covered": 249,
+   "unlocated": 0,
+   "fact_coverage": 0.13503253796095444,
+   "question_coverage": 0.005908419497784343
+  }
+ }
+}

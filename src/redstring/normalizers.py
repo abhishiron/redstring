@@ -127,3 +127,28 @@ def strip_possessive(name: str) -> str:
     # shortcut: also cuts brand names with an inner possessive ("Moody's Analytics" -> "Analytics"); add an
     # exception list if such names show up in the claims.
     return _OWNER.sub("", name.strip())
+
+
+_DESCRIPTOR = re.compile(r"^(?:[a-z][a-z’'-]*\s+)+(?=[A-Z0-9])")  # "billionaire Elon Musk"; not "iPhone 15"
+_THE = re.compile(r"^the\s+(?=\S)", re.I)
+
+
+def split_title(name: str) -> tuple[str, str | None]:
+    """Person name without a leading job title or descriptor; the title is returned for the role property.
+    'Mozilla Senior Director of Content Carolyn O’Hara' -> ('Carolyn O’Hara', 'Mozilla Senior Director of Content');
+    'billionaire Elon Musk' -> ('Elon Musk', None). A trailing title ('Sam Altman, CEO') is left alone."""
+    title, last = None, None
+    for last in _ROLE_RE.finditer(name.lower()):
+        pass
+    if last:
+        # shortcut: "<title> of <one word>" only ("Director of Content"); a longer department stays in the name
+        of = re.match(r"\s+of\s+\S+", name[last.end():])
+        cut = last.end() + (of.end() if of else 0)
+        if re.search(r"[A-Z]", name[cut:]):
+            title, name = name[:cut].strip(" ,"), name[cut:].strip(" ,")
+    return _DESCRIPTOR.sub("", name), title
+
+
+def strip_the(name: str) -> str:
+    """'The DOJ' -> 'DOJ'. Callers keep the written form as an alias."""
+    return _THE.sub("", name.strip()) if len(name.split()) > 1 else name.strip()

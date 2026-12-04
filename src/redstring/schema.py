@@ -23,6 +23,7 @@ def is_clause(name: str) -> bool:
 class Relation(BaseModel):
     description: str
     id: str | None = None  # external label (Re-DocRED P-id) used for scoring
+    hint: str = ""  # direction / disambiguation line shown in the prompt of an untyped schema
     subject: list[str] = []  # allowed subject types; empty = any
     object: list[str] = []
 

@@ -100,12 +100,16 @@ the model's raw item and logged.
    - subject differs from object (`same_entity`).
 5. **Attribution** (`stated`, `reported`): the speaker is named in the evidence sentence itself
    (`speaker_not_in_evidence`), the sentence has an attribution cue (said, told, according to, quote marks...;
-   `no_attribution_cue`: the writer's own voice is not the subject's claim), and `p.content` says what was said
+   `no_attribution_cue`, "per The Information" counts: the writer's own voice is not the subject's claim), and `p.content` says what was said
    (`content_missing`).
-6. **Entities near the evidence.** Subject and object, by name or alias, appear as whole words (case-insensitive)
-   in the evidence or the sentence just before or after. A person also counts by first or last name alone,
-   matched case-sensitively ("Pichai", "Jada"; "Will" Smith is not found in "will"). Otherwise
-   `subject_not_in_context` / `object_not_in_context`.
+6. **Entities in evidence and document** (extract-v4). At least one of subject and object, by name or alias,
+   appears as whole words (case-insensitive) in the evidence (`no_entity_in_evidence`); the other may appear
+   anywhere in the same document (`subject_not_in_document` / `object_not_in_document`), so document-level facts
+   ("Ganddal ... Rogaland, Norway" two sentences on) are kept. A person also counts by first or last name alone,
+   matched case-sensitively ("Pichai", "Jada"; "Will" Smith is not found in "will"). Both sides are compared with
+   whitespace around punctuation removed (`grounding.squash`), so tokenised text ("October 4 , 1824",
+   "Zelda : The") matches the written form. Until extract-v3 both entities had to be within ±1 sentence; on
+   Re-DocRED that rejected 102 claims in 50 documents.
 7. **Properties as written.** `amount`, `date` and `role` values appear in the evidence
    (`property_not_in_evidence:<key>`), so a number from another sentence never lands on the edge.
 
@@ -197,7 +201,17 @@ User:
 </doc>
 ```
 
-A schema without a type table (Re-DocRED) lists its relation names on one line and its entity types instead.
+A schema without a type table (Re-DocRED) lists its relation names on one line and its entity types instead, then
+one line per relation that has a `hint` in the YAML: direction (subject > object) and how to tell confused
+relations apart (publisher vs record_label, member_of vs position_held, owned_by vs location, cast_member, author
+vs notable_work, country, inverse pairs such as part_of / has_part_s). 17 hints; the Re-DocRED prompt is 883 tokens.
+
+**Two-pass extraction** (`extract_pack(two_pass=True)`, off by default; on for Re-DocRED). Pass 1 (`entity_prompt`,
+version `entities-v1`) lists every entity mentioned, with its other written forms. Pass 2 gets the numbered text
+plus that list and one extra line: go through the sentences in order and give every relation each one states
+between the listed entities, routine ones too; be exhaustive. Both calls are cached; pass 2's cache key includes
+the entity list. On the news articles two-pass more than doubled the claims but let wrong ones through (see
+`docs/phase2_results.md`), so news stays single-pass.
 
 From reply to claims:
 
@@ -206,8 +220,10 @@ From reply to claims:
    valid JSON" reminder. A second failure rejects the pack; it is counted, never silently dropped.
 3. **Per claim.** Evidence from the sentence ids, pydantic validation, then the checks of section 3. Each
    rejection is kept with its reason and the raw item.
-4. **Normalise.** Owner possessives are cut from names ("Microsoft’s Bing" -> "Bing", the written form kept as an
-   alias). Dates use the article's publish date; normalised values go in `Entity.normalized` and properties
+4. **Normalise.** Owner possessives are cut from names ("Microsoft’s Bing" -> "Bing"); a person's leading job
+   title and lowercase descriptors are cut ("Mozilla Senior Director of Content Carolyn O’Hara" -> "Carolyn
+   O’Hara", the title becoming the claim's `role` when it has none; "billionaire Elon Musk" -> "Elon Musk"); a
+   leading "The" is dropped ("The DOJ" -> "DOJ"). The written form is always kept as an alias. Dates use the article's publish date; normalised values go in `Entity.normalized` and properties
    (`date_iso`, `amount_value`, `amount_currency`, `role_canonical`).
 5. **Status.** Every claim has one: asserted | planned | in_talks | testing | denied | reported_by_other. Only
    asserted claims become graph edges by default (`Claim.is_edge`); the rest stay as claims.
@@ -287,6 +303,10 @@ This needs a decision (open question 1).
 Tested on 3 real Re-DocRED dev documents (`tests/fixtures/redocred_dev_sample.json`, MIT licence) with hand-made
 predictions covering: correct, alias, case and leading-"the" variants, wrong relation, reversed direction,
 duplicate, unknown entity, out-of-set document, empty and perfect predictions.
+
+**Evidence-backed scores** (`score(evidence_only=True)`): 55–62% of Re-DocRED labels have no evidence sentence
+(inferred facts such as a city's country). Evidence-backed gold keeps only labels with evidence; a prediction that
+matches an evidence-less label is left out (neither right nor wrong), every other prediction counts as before.
 
 Known limits: matching is by name, not by mention position, so an entity named like another one can be credited
 to either. Re-DocRED documents are pre-tokenised (`Snoopy 's Christmas`), and normalisation absorbs most of that.
@@ -378,3 +398,11 @@ Recall: 13.9% where the gold evidence is one sentence, 2.7% where it spans sever
 evidence (55% of gold). The model writes 3.5 claims per document against 33 gold; 102 more were rejected as
 subject/object not within ±1 sentence, many of them document-level facts or tokenisation mismatches
 ("October 4 , 1824"). Results: `results/redocred_test50_wandb_extract-v3_medium.json`.
+
+### extract-v4 (2026-12-04)
+
+Grounding: one entity in the evidence, the other anywhere in the document; spaces around punctuation ignored;
+"per <Outlet>" is an attribution cue. Names lose job titles (to `role`), lowercase descriptors and a leading "The".
+Re-DocRED: 17 relation hints and two-pass extraction (dev-tuned, 3 rounds); test micro F1 0.094 -> 0.237. News:
+two-pass doubled claims but about 1 in 5 sampled claims was wrong, so news stays single-pass. Full corpus: 4,081
+claims from 609 articles for $1.92; gold-evidence coverage 14.5% of facts. Results: `docs/phase2_results.md`.

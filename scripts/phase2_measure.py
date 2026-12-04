@@ -66,8 +66,10 @@ def main():
     ap.add_argument("--provider", default="groq", choices=["groq", "wandb"])
     ap.add_argument("--efforts", nargs="+", default=["medium"], choices=EFFORTS)
     ap.add_argument("--route-small", action="store_true", help="20b first, 120b on failure (off by default)")
+    ap.add_argument("--two-pass", action="store_true", help="entity list first, then exhaustive extraction")
     args = ap.parse_args()
-    out_path = Path(f"results/phase2_measure_5articles_{args.provider}_{PROMPT_VERSION}.json")
+    out_path = Path(f"results/phase2_measure_5articles_{args.provider}_{PROMPT_VERSION}"
+                    f"{'_2pass' if args.two_pass else ''}.json")
     route = {task: next(m for p, m in ROUTES[task] if p == args.provider) for task in (SMALL, LARGE)}
     tasks = (SMALL, LARGE) if args.route_small else (LARGE,)
     configs = [None if e == "default" else e for e in args.efforts]
@@ -81,6 +83,7 @@ def main():
         chunks = chunk_text(str(i), docs[i]["body"])
         packs[str(i)] = pack([c for c in chunks if skip_reason(c["text"]) is None])
     result = {"provider": args.provider, "models": {t: route[t] for t in tasks}, "prompt_version": PROMPT_VERSION,
+              "two_pass": args.two_pass,
               "prompt_tokens": prompt_tokens(schema), "articles": [{"id": i, "title": docs[i]["title"], "source": docs[i]["source"],
                             "published": docs[i]["published_at"][:10], "packs": len(packs[str(i)])} for i in ids],
               "runs": {}, "probes": []}
@@ -99,7 +102,7 @@ def main():
                 if empty_streak >= 2:  # reasoning ran to the cap twice in a row with no text: stop burning quota
                     break
                 out = with_429_wait(extract_pack, p, texts, meta, schema, tasks=tasks, params=params,
-                                    provider=args.provider)
+                                    provider=args.provider, two_pass=args.two_pass)
                 rows.append({"article": i, "pack": k, "failed": out["failed"], "calls": out["calls"],
                              "claims": [c.model_dump() for c in out["claims"]],
                              "rejected": out["rejected"]})  # {reason, item}: every rejection kept for review
