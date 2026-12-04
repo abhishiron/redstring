@@ -178,9 +178,11 @@ def cost_summary(rows: list[dict]) -> dict:
 
 
 def check(n: int, provider: str):
-    """Print the parses of the first n tuning questions next to the gold sources and publish dates."""
+    """Print the parses of n tuning questions (question types in turn) next to the gold sources and publish dates."""
     questions, url_to_doc, retr = setup()
-    for i in tuning_ids(questions)[:n]:
+    ids = tuning_ids(questions)
+    by_t = [[i for i in ids if questions[i]["question_type"] == t] for t in sorted({questions[i]["question_type"] for i in ids})]
+    for i in [x for grp in itertools.zip_longest(*by_t) for x in grp if x is not None][:n]:  # types in turn
         q = questions[i]
         d = decompose(q["query"], provider)
         print(f"\n#{i} [{q['question_type']}] {q['query']}")
