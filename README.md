@@ -12,6 +12,10 @@ Turns a folder of documents into a knowledge graph of facts, each with its exact
 - Coverage: the claims cover only 14.5% of the gold evidence facts of the Phase 1 dev questions, so retrieval
   cannot rely on claims alone.
 
+Phase 3 step 1 (retrieval only, no LLM calls): claim entities as an index to chunks, plus source/date filters and
+vector fill, put every gold article in the 2,000-token context for 42.7% of answerable dev questions vs 31.3% for
+vector-2000 (p = 0.006); no gain on inference questions ([docs/phase3_retrieval_feasibility.md](docs/phase3_retrieval_feasibility.md)).
+
 Details: [docs/phase2_results.md](docs/phase2_results.md). Phase 1 baseline to beat: vector-2000 at temperature 0,
 68.5% (95% CI 62.0–75.0) on MultiHop-RAG dev ([docs/phase1_baseline.md](docs/phase1_baseline.md)).
 
