@@ -35,7 +35,7 @@ from rapidfuzz import fuzz, process
 
 from redstring import vector
 from redstring.data import load_multihop_corpus, load_multihop_questions
-from redstring.evaluate import CONTEXT_TOKENS, RESULTS_DIR, RETRIEVE_K, TOKENIZERS, pack, sample_dev
+from redstring.evaluate import CONTEXT_TOKENS, RESULTS_DIR, RETRIEVE_K, TOKENIZERS, code_commit, pack, sample_dev
 from redstring.recall import _squash
 
 CLAIMS_FILE = RESULTS_DIR / "phase2_claims_all_wandb_extract-v4.json"
@@ -46,6 +46,9 @@ FUZZY_MIN_CHARS = 6  # shorter n-grams only match exactly; fuzzy on short string
 FUZZY_MIN_WORDS = 2  # one-word fuzzy matches were noise on dev ('Garcia' -> 'arcia', 'Williams' -> 'william')
 STRATEGIES = ["vector", "entity", "filtered", "hybrid", "meta"]
 HITS_KS = [4, 10]
+RETRIEVAL = {"context_token_budget": CONTEXT_TOKENS, "tokenizer": "o200k_base", "chunk_words": vector.CHUNK_WORDS,
+             "chunk_overlap": vector.OVERLAP, "embedding_model": vector.MODEL, "vector_k": RETRIEVE_K,
+             "claims_file": str(CLAIMS_FILE), "fuzzy_min": FUZZY_MIN}
 
 _WORD = re.compile(r"[a-z0-9]+")
 _MONTHS = {m: i + 1 for i, m in enumerate(
@@ -308,8 +311,9 @@ def score(q: dict, ids: list[int], chunks: list[dict], url_to_doc: dict[str, int
     gold = {url_to_doc[e["url"]] for e in q["evidence_list"]}
     got = {chunks[ci]["doc_id"] for ci in ids}
     texts = [_squash(chunks[ci]["text"]) for ci in ids]
-    return {"doc_recall": len(gold & got) / len(gold), "all_docs": gold <= got,
-            "hit": any(_squash(e["fact"]) in t for e in q["evidence_list"] for t in texts)}
+    facts = [any(_squash(e["fact"]) in t for t in texts) for e in q["evidence_list"]]
+    return {"doc_recall": len(gold & got) / len(gold), "all_docs": gold <= got, "hit": any(facts),
+            "fact_recall": sum(facts) / len(facts)}
 
 
 def hits_at(q: dict, ranked: list[int], chunks: list[dict], k: int) -> bool:
@@ -371,7 +375,7 @@ def evaluate_rows(ids, questions, retr: Retriever, url_to_doc, configs: dict[str
     return rows
 
 
-METRICS = ("doc_recall", "all_docs", "hit", *(f"hits@{k}" for k in HITS_KS), "tokens", "n_chunks")
+METRICS = ("doc_recall", "all_docs", "hit", "fact_recall", *(f"hits@{k}" for k in HITS_KS), "tokens", "n_chunks")
 
 
 def summary(rs: list[dict]) -> dict:
@@ -397,11 +401,11 @@ def paired(rows: list[dict], a: str, b: str, m: str) -> dict:
 
 
 def print_table(bt: dict, strategies: list[str]):
-    print(f"{'type':<18}{'strategy':<34}{'docRec':>8}{'allDocs':>8}{'Hits@ctx':>9}{'Hits@4':>8}{'Hits@10':>8}{'tokens':>8}")
+    print(f"{'type':<18}{'strategy':<34}{'docRec':>8}{'allDocs':>8}{'factRec':>8}{'Hits@ctx':>9}{'Hits@4':>8}{'Hits@10':>8}{'tokens':>8}")
     for t, m in bt.items():
         for s in strategies:
             x = m[s]
-            print(f"{t:<18}{s:<34}{x['doc_recall']:>8.1%}{x['all_docs']:>8.1%}{x['hit']:>9.1%}{x['hits@4']:>8.1%}"
+            print(f"{t:<18}{s:<34}{x['doc_recall']:>8.1%}{x['all_docs']:>8.1%}{x['fact_recall']:>8.1%}{x['hit']:>9.1%}{x['hits@4']:>8.1%}"
                   f"{x['hits@10']:>8.1%}{x['tokens']:>8.0f}")
 
 
@@ -422,7 +426,7 @@ def feasibility():
              for a in ("hybrid", "meta")}
     tests["hybrid_vs_meta"] = {"all": {m: paired(rows, "hybrid", "meta", m) for m in ("all_docs", "hit")}}
     out = {"split": "dev", "questions": "Phase 1 sample (sample_dev per_type=50, seed 0), null questions left out",
-           "n": len(rows), "llm_calls": 0, "context_token_budget": CONTEXT_TOKENS, "vector_k": RETRIEVE_K,
+           "n": len(rows), "llm_calls": 0, "code_commit": code_commit(), "retrieval": RETRIEVAL, "context_token_budget": CONTEXT_TOKENS, "vector_k": RETRIEVE_K,
            "chunks": len(retr.chunks), "entities": len(retr.entities), "entities_with_mentions": len(retr.ment),
            "claims_file": str(CLAIMS_FILE), "fuzzy_min": FUZZY_MIN,
            "hybrid_vs_vector_doc_recall": {"better": sum(d > 0 for d in hv), "worse": sum(d < 0 for d in hv),
@@ -438,13 +442,20 @@ def feasibility():
     print(json.dumps(tests, indent=1))
 
 
-# Grids (step 3). Selection on the tuning set: all-docs rate, then doc recall, then Hits@ctx.
+# Grids (step 3). Selection on the tuning set, primary: fact recall (share of gold evidence sentences inside the
+# context), then all-docs, then Hits@ctx. A first pass selected on all-docs; it picked cap=1, which raised all-docs
+# by putting one chunk of many articles in context while lowering fact recall, so the primary rule was changed to
+# fact recall before the 150 were looked at. The all-docs pick is kept as a declared alternative.
 CAPS = [1, 2, 3, 4, 6]
 DATE_BOOSTS = [0.5, 1, 2, 4]
 IDF_POWERS = [0.5, 1, 2]
 
 
 def _key(m: dict) -> tuple:
+    return (round(m["fact_recall"], 6), round(m["all_docs"], 6), round(m["hit"], 6))
+
+
+def _key_all_docs(m: dict) -> tuple:
     return (round(m["all_docs"], 6), round(m["doc_recall"], 6), round(m["hit"], 6))
 
 
@@ -462,46 +473,62 @@ def tune():
     allm = summary(rows)
     by = by_type(rows)
 
-    def best(prefix_filter):
+    def best(prefix_filter, key=_key):
         names = [n for n in grid if prefix_filter(n)]
-        return max(names, key=lambda n: _key(allm[n]))
+        return max(names, key=lambda n: key(allm[n]))
 
-    picks = {"cap": best(lambda n: n.startswith("cap") and "_" not in n),
-             "boost": best(lambda n: n.startswith("boost")),
-             "cap+boost": best(lambda n: n.startswith("cap") and n.count("_") == 1),
-             "idf": best(lambda n: n.startswith("idf")),
-             "cap+boost+idf": best(lambda n: n.count("_") == 2)}
+    groups = {"cap": lambda n: n.startswith("cap") and "_" not in n, "boost": lambda n: n.startswith("boost"),
+              "cap+boost": lambda n: n.startswith("cap") and n.count("_") == 1, "idf": lambda n: n.startswith("idf"),
+              "cap+boost+idf": lambda n: n.count("_") == 2}
+    picks = {g: best(f) for g, f in groups.items()}
+    picks_all_docs = {g: best(f, _key_all_docs) for g, f in groups.items()}
     overall = max(["as_built", *picks.values()], key=lambda n: _key(allm[n]))
+    overall_all_docs = max(["as_built", *picks_all_docs.values()], key=lambda n: _key_all_docs(allm[n]))
     out = {"split": "dev", "set": "tuning: answerable dev questions not in the 200 (sample_dev seed-0 order)",
-           "n": len(rows), "ids": ids, "llm_calls": 0, "selection": "all_docs, then doc_recall, then Hits@ctx",
+           "n": len(rows), "ids": ids, "llm_calls": 0, "code_commit": code_commit(), "retrieval": RETRIEVAL,
+           "selection": "fact_recall, then all_docs, then Hits@ctx (alternative: all_docs, then doc_recall, then Hits@ctx)",
            "configs": {n: asdict(c) for n, c in grid.items()}, "picks": picks, "best": overall,
-           "best_config": asdict(grid[overall]), "provisional": "idf is retuned after entity resolution",
+           "best_config": asdict(grid[overall]), "picks_all_docs": picks_all_docs, "best_all_docs": overall_all_docs,
+           "best_all_docs_config": asdict(grid[overall_all_docs]),
+           "provisional": "idf is retuned after entity resolution",
            "by_type": {t: {k: v for k, v in m.items()} for t, m in by.items()},
            "parse_rates": {k: v for k, v in allm.items() if not isinstance(v, dict)}}
     (RESULTS_DIR / "phase3_tuning.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
     print(f"tuning set n={len(rows)} ({', '.join(f'{t} {m['n']}' for t, m in by.items() if t != 'all')})")
-    print_table({"all": allm}, ["vector", "meta", "as_built", *sorted(set(picks.values()), key=list(grid).index)])
+    shown = sorted(set(picks.values()) | set(picks_all_docs.values()) - {"as_built"}, key=list(grid).index)
+    print_table({"all": allm}, ["vector", "meta", "as_built", *shown])
     for g, names in [("cap", [f"cap{c}" for c in CAPS]), ("boost", [f"boost{b:g}" for b in DATE_BOOSTS]),
                      ("idf", [f"idf{a:g}" for a in IDF_POWERS])]:
-        print(g, {n: f"{allm[n]['all_docs']:.3f}/{allm[n]['doc_recall']:.3f}" for n in names})
-    print("picks", picks, "best", overall)
+        print(g, {n: f"all {allm[n]['all_docs']:.3f} doc {allm[n]['doc_recall']:.3f} fact {allm[n]['fact_recall']:.3f} hit {allm[n]['hit']:.3f}" for n in names})
+    print("combined, top 8 by fact recall:")
+    for n in sorted(grid, key=lambda n: -allm[n]["fact_recall"])[:8]:
+        x = allm[n]
+        print(f"  {n:<22} all {x['all_docs']:.3f} doc {x['doc_recall']:.3f} fact {x['fact_recall']:.3f} hit {x['hit']:.3f}")
+    print("picks (fact recall)", picks, "best", overall)
+    print("picks (all docs)", picks_all_docs, "best", overall_all_docs)
 
 
 def final():
     tuned = json.loads((RESULTS_DIR / "phase3_tuning.json").read_text(encoding="utf-8"))
-    cfg = Config(**tuned["best_config"])
+    cfg, alt = Config(**tuned["best_config"]), Config(**tuned["best_all_docs_config"])
     questions, url_to_doc, retr = setup()
-    rows = evaluate_rows(comparison_ids(questions), questions, retr, url_to_doc, {"best": cfg})
+    rows = evaluate_rows(comparison_ids(questions), questions, retr, url_to_doc, {"best": cfg, "alt_all_docs": alt})
     bt = by_type(rows)
     types = sorted({r["type"] for r in rows})
-    tests = {f"best_vs_{b}": {t: {m: paired([r for r in rows if t == "all" or r["type"] == t], "best", b, m)
-                                  for m in ("all_docs", "hit")} for t in [*types, "all"]} for b in ("vector", "hybrid")}
-    out = {"split": "dev", "questions": "the 150 answerable comparison questions", "n": len(rows), "llm_calls": 0,
-           "best": tuned["best"], "best_config": asdict(cfg), "label": cfg.label(),
-           "provisional": bool(cfg.idf), "paired_tests": tests, "by_type": bt, "rows": rows}
+    tests = {f"{a}_vs_{b}": {t: {m: paired([r for r in rows if t == "all" or r["type"] == t], a, b, m)
+                                 for m in ("all_docs", "hit")} for t in [*types, "all"]}
+             for a in ("best", "alt_all_docs") for b in ("vector", "hybrid")}
+    for a in ("best", "alt_all_docs"):  # fact recall is a share per question: count questions higher / lower
+        for b in ("vector", "hybrid"):
+            d = [r["strategies"][a]["fact_recall"] - r["strategies"][b]["fact_recall"] for r in rows]
+            tests[f"{a}_vs_{b}"]["all"]["fact_recall_higher_lower"] = [sum(x > 0 for x in d), sum(x < 0 for x in d)]
+    out = {"split": "dev", "questions": "the 150 answerable comparison questions", "n": len(rows), "llm_calls": 0, "code_commit": code_commit(), "retrieval": RETRIEVAL,
+           "best": tuned["best"], "best_config": asdict(cfg), "label": cfg.label(), "provisional": bool(cfg.idf),
+           "alt_all_docs": tuned["best_all_docs"], "alt_all_docs_config": asdict(alt), "alt_label": alt.label(),
+           "paired_tests": tests, "by_type": bt, "rows": rows}
     (RESULTS_DIR / "phase3_retrieval_final.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
-    print(f"best on tuning: {tuned['best']} = {cfg.label()}")
-    print_table(bt, [*STRATEGIES, "best"])
+    print(f"best on tuning: {tuned['best']} = {cfg.label()}; all-docs alternative: {tuned['best_all_docs']} = {alt.label()}")
+    print_table(bt, [*STRATEGIES, "best", "alt_all_docs"])
     print(json.dumps(tests, indent=1))
 
 
