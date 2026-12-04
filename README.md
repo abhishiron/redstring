@@ -7,9 +7,9 @@ Turns a folder of documents into a knowledge graph of facts, each with its exact
 **Status: Phase 2 done.** Claim extraction with gpt-oss-120b on W&B Inference:
 - Re-DocRED (50 test documents, end to end, no gold entities): micro F1 0.238 (range 0.236–0.242 over 3 runs),
   evidence-backed F1 0.283.
-- All 609 MultiHop-RAG articles: 3,553 claims after strict news grounding (5.8 per article) for $1.92; precision
-  73% correct (95% CI 57–85%) and 97% correct or borderline on the graded sample.
-- Coverage: the claims cover only 13.8% of the gold evidence facts of the Phase 1 dev questions, so retrieval
+- All 609 MultiHop-RAG articles: 4,081 claims (6.7 per article) for $1.92; precision 72.5% correct (95% CI
+  57–84%) and 97.5% correct or borderline on 40 graded claims.
+- Coverage: the claims cover only 14.5% of the gold evidence facts of the Phase 1 dev questions, so retrieval
   cannot rely on claims alone.
 
 Details: [docs/phase2_results.md](docs/phase2_results.md). Phase 1 baseline to beat: vector-2000 at temperature 0,

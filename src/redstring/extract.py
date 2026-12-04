@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from redstring.chunking import n_tokens
 from redstring.claims import STATUSES, Claim, Entity
-from redstring.grounding import check, evidence_at, sentence_spans
+from redstring.grounding import check, evidence_at, grounding_distance, sentence_spans
 from redstring.llm import complete, sha256
 from redstring.normalizers import (normalize_date, normalize_money, normalize_title, split_title, strip_possessive,
                                    strip_the)
@@ -245,7 +245,7 @@ def build_claims(items: list, sents: list[tuple], texts: dict[str, str], meta: d
         if reason := check(claim, texts[doc_id], schema):
             rejected.append({"reason": reason, "item": it})
         else:
-            kept.append(claim)
+            kept.append(claim.model_copy(update={"grounding_distance": grounding_distance(claim, texts[doc_id])}))
     kept = mark_reported(mark_shared_amounts(kept))
     for r in rejected:
         log.info("rejected %s: %s", r["reason"], json.dumps(r["item"], ensure_ascii=False)[:200])

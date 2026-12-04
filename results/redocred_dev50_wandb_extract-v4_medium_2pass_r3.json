@@ -101,6 +101,11 @@
    "property_not_in_evidence:date": 4,
    "entity_not_named:object": 1,
    "entity_not_named:subject": 1
+  },
+  "grounding_distance": {
+   "document": 91,
+   "same_sentence": 295,
+   "adjacent": 77
   }
  },
  "top_relations": {
@@ -924,7 +929,8 @@
     18,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -958,7 +964,8 @@
     19,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -992,7 +999,8 @@
     "simon crean",
     "minister for trade"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1029,7 +1037,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1066,7 +1075,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1103,7 +1113,8 @@
     0,
     18
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -1140,7 +1151,8 @@
     0,
     10
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -1179,7 +1191,8 @@
     "carl gösta björn joachim von der esch",
     "member of the riksdag"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1213,7 +1226,8 @@
     5,
     18
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -1253,7 +1267,8 @@
     0,
     8
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1287,7 +1302,8 @@
     8,
     18
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -1324,7 +1340,8 @@
     0,
     11
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -1361,7 +1378,8 @@
     0,
     14
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -1395,7 +1413,8 @@
     11,
     18
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -1429,7 +1448,8 @@
     "1995 european parliament election in sweden",
     "sweden"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1466,7 +1486,8 @@
     22,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -1508,7 +1529,8 @@
     0,
     22
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -1542,7 +1564,8 @@
     22,
     18
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -1576,7 +1599,8 @@
     17,
     15
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -1613,7 +1637,8 @@
     0,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1651,7 +1676,8 @@
     5,
     6
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1688,7 +1714,8 @@
     0,
     7
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1727,7 +1754,8 @@
     "zakhary lyapunov",
     "commander"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -1767,7 +1795,8 @@
     "zakhary lyapunov",
     "diplomatic mission"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -1803,7 +1832,8 @@
     16,
     15
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1840,7 +1870,8 @@
     0,
     17
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -1874,7 +1905,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1908,7 +1940,8 @@
     0,
     10
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -1942,7 +1975,8 @@
     0,
     6
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -1979,7 +2013,8 @@
     8,
     0
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2013,7 +2048,8 @@
     10,
     11
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2050,7 +2086,8 @@
     0,
     13
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2084,7 +2121,8 @@
     0,
     11
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2118,7 +2156,8 @@
     4,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2152,7 +2191,8 @@
     5,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2186,7 +2226,8 @@
     "anglican churches",
     "christianity"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2220,7 +2261,8 @@
     8,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2254,7 +2296,8 @@
     9,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2288,7 +2331,8 @@
     "protestant denominations",
     "christianity"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2322,7 +2366,8 @@
     10,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -2356,7 +2401,8 @@
     "church",
     "christianity"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -2390,7 +2436,8 @@
     0,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2424,7 +2471,8 @@
     0,
     6
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2458,7 +2506,8 @@
     9,
     8
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2492,7 +2541,8 @@
     7,
     8
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2526,7 +2576,8 @@
     1,
     0
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2560,7 +2611,8 @@
     2,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2594,7 +2646,8 @@
     6,
     3
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2628,7 +2681,8 @@
     3,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2662,7 +2716,8 @@
     8,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2696,7 +2751,8 @@
     10,
     9
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2730,7 +2786,8 @@
     10,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -2764,7 +2821,8 @@
     "gateway arch national park",
     "greater st louis"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -2798,7 +2856,8 @@
     1,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2832,7 +2891,8 @@
     1,
     2
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2866,7 +2926,8 @@
     5,
     6
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2900,7 +2961,8 @@
     7,
     9
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2934,7 +2996,8 @@
     8,
     9
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -2968,7 +3031,8 @@
     11,
     9
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3002,7 +3066,8 @@
     12,
     9
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3036,7 +3101,8 @@
     "meramec state park",
     "greater st louis"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -3070,7 +3136,8 @@
     13,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3104,7 +3171,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3138,7 +3206,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3172,7 +3241,8 @@
     "kurt tucholsky",
     "berlin moabit"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -3206,7 +3276,8 @@
     "berlin moabit",
     "berlin"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3243,7 +3314,8 @@
     0,
     12
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -3277,7 +3349,8 @@
     0,
     13
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -3313,7 +3386,8 @@
     3,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3349,7 +3423,8 @@
     9,
     8
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3383,7 +3458,8 @@
     "live at the grand olympic auditorium dvd",
     "2003"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3417,7 +3493,8 @@
     19,
     20
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3451,7 +3528,8 @@
     20,
     21
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3485,7 +3563,8 @@
     20,
     22
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3522,7 +3601,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3559,7 +3639,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -3596,7 +3677,8 @@
     0,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -3633,7 +3715,8 @@
     0,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -3670,7 +3753,8 @@
     0,
     6
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -3704,7 +3788,8 @@
     8,
     11
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3741,7 +3826,8 @@
     0,
     8
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -3775,7 +3861,8 @@
     3,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -3809,7 +3896,8 @@
     4,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -3843,7 +3931,8 @@
     3,
     4
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3877,7 +3966,8 @@
     13,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -3911,7 +4001,8 @@
     13,
     4
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -3945,7 +4036,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -3979,7 +4071,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4013,7 +4106,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4047,7 +4141,8 @@
     2,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4083,7 +4178,8 @@
     "mehmet çetingöz",
     "beşiktaş jk wheelchair basketball team"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -4117,7 +4213,8 @@
     "mehmet çetingöz",
     "turkey men s junior national wheelchair basketball team"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -4153,7 +4250,8 @@
     "mehmet çetingöz",
     "u23 team"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -4187,7 +4285,8 @@
     "turkey men s junior national wheelchair basketball team",
     "turkey"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4221,7 +4320,8 @@
     5,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -4255,7 +4355,8 @@
     10,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -4289,7 +4390,8 @@
     12,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -4326,7 +4428,8 @@
     "mehmet çetingöz",
     "5th fazza international wheelchair basketball championships"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4363,7 +4466,8 @@
     "turkey men s junior national wheelchair basketball team",
     "5th fazza international wheelchair basketball championships"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -4397,7 +4501,8 @@
     "5th fazza international wheelchair basketball championships",
     "dubai"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4433,7 +4538,8 @@
     "mehmet çetingöz",
     "top scorer"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4467,7 +4573,8 @@
     "tire district",
     "i zmir province"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -4501,7 +4608,8 @@
     "tire district",
     "turkey"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -4535,7 +4643,8 @@
     1,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4569,7 +4678,8 @@
     1,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4603,7 +4713,8 @@
     4,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4637,7 +4748,8 @@
     6,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -4671,7 +4783,8 @@
     7,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4705,7 +4818,8 @@
     8,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4739,7 +4853,8 @@
     9,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4773,7 +4888,8 @@
     10,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4807,7 +4923,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4841,7 +4958,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4875,7 +4993,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4909,7 +5028,8 @@
     0,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -4945,7 +5065,8 @@
     0,
     7
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -4982,7 +5103,8 @@
     0,
     9
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -5016,7 +5138,8 @@
     9,
     10
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5050,7 +5173,8 @@
     "hamburg eppendorf hospital",
     "hamburg"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5084,7 +5208,8 @@
     "university medical clinic",
     "breslau"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5121,7 +5246,8 @@
     0,
     17
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -5159,7 +5285,8 @@
     0,
     19
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -5193,7 +5320,8 @@
     19,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5230,7 +5358,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5269,7 +5398,8 @@
     0,
     4
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -5310,7 +5440,8 @@
     0,
     16
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -5344,7 +5475,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5378,7 +5510,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5412,7 +5545,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5446,7 +5580,8 @@
     2,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5480,7 +5615,8 @@
     5,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -5514,7 +5650,8 @@
     14,
     15
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5548,7 +5685,8 @@
     13,
     14
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5584,7 +5722,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5620,7 +5759,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5656,7 +5796,8 @@
     0,
     3
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5692,7 +5833,8 @@
     0,
     4
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5728,7 +5870,8 @@
     0,
     5
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5764,7 +5907,8 @@
     0,
     6
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5798,7 +5942,8 @@
     6,
     7
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5832,7 +5977,8 @@
     10,
     9
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5866,7 +6012,8 @@
     12,
     11
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5902,7 +6049,8 @@
     "gregorio pacheco leyes",
     "mid 19th century"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5938,7 +6086,8 @@
     "adachi kenzō",
     "home minister"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -5972,7 +6121,8 @@
     1,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6006,7 +6156,8 @@
     6,
     8
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6040,7 +6191,8 @@
     7,
     8
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6077,7 +6229,8 @@
     "kokumin dōmei",
     "japan"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6111,7 +6264,8 @@
     "diet of japan",
     "japan"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6147,7 +6301,8 @@
     "saitō makoto",
     "prime minister"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6184,7 +6339,8 @@
     6,
     20
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6218,7 +6374,8 @@
     7,
     22
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6255,7 +6412,8 @@
     "kokumin dōmei",
     "1937 general election"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -6292,7 +6450,8 @@
     8,
     27
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6326,7 +6485,8 @@
     "imperial rule assistance association",
     "japan"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6360,7 +6520,8 @@
     0,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6394,7 +6555,8 @@
     0,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6428,7 +6590,8 @@
     0,
     6
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6462,7 +6625,8 @@
     4,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6496,7 +6660,8 @@
     6,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -6530,7 +6695,8 @@
     0,
     7
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -6564,7 +6730,8 @@
     7,
     3
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6598,7 +6765,8 @@
     0,
     8
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6632,7 +6800,8 @@
     8,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6666,7 +6835,8 @@
     0,
     11
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6700,7 +6870,8 @@
     11,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6734,7 +6905,8 @@
     0,
     12
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6768,7 +6940,8 @@
     12,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6802,7 +6975,8 @@
     0,
     13
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6836,7 +7010,8 @@
     13,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6870,7 +7045,8 @@
     0,
     14
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6904,7 +7080,8 @@
     14,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6938,7 +7115,8 @@
     0,
     15
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -6972,7 +7150,8 @@
     15,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -7006,7 +7185,8 @@
     0,
     17
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -7040,7 +7220,8 @@
     17,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -7074,7 +7255,8 @@
     21,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7108,7 +7290,8 @@
     22,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7142,7 +7325,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -7176,7 +7360,8 @@
     0,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7210,7 +7395,8 @@
     1,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7247,7 +7433,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7281,7 +7468,8 @@
     2,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7318,7 +7506,8 @@
     4,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -7355,7 +7544,8 @@
     5,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -7392,7 +7582,8 @@
     6,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7429,7 +7620,8 @@
     9,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7466,7 +7658,8 @@
     10,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7503,7 +7696,8 @@
     11,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7540,7 +7734,8 @@
     12,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7576,7 +7771,8 @@
     0,
     2
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7612,7 +7808,8 @@
     2,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -7646,7 +7843,8 @@
     0,
     3
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -7680,7 +7878,8 @@
     0,
     4
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -7714,7 +7913,8 @@
     0,
     5
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -7748,7 +7948,8 @@
     0,
     6
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -7782,7 +7983,8 @@
     "shonda rhimes",
     "showrunner"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -7818,7 +8020,8 @@
     9,
     2
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -7852,7 +8055,8 @@
     "how to save a life",
     "ellen pompeo"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -7886,7 +8090,8 @@
     0,
     10
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -7920,7 +8125,8 @@
     0,
     14
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -7954,7 +8160,8 @@
     0,
     15
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -7988,7 +8195,8 @@
     0,
     16
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -8022,7 +8230,8 @@
     0,
     17
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -8056,7 +8265,8 @@
     "how to save a life",
     "dr penelope blake"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8090,7 +8300,8 @@
     "rick porter",
     "critic"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8124,7 +8335,8 @@
     "statue of jan smuts",
     "jacob epstein"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8158,7 +8370,8 @@
     "statue of jan smuts",
     "parliament square"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8192,7 +8405,8 @@
     3,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8228,7 +8442,8 @@
     4,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8266,7 +8481,8 @@
     2,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8300,7 +8516,8 @@
     "jan smuts",
     "army general"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8334,7 +8551,8 @@
     0,
     8
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8368,7 +8586,8 @@
     "jan smuts",
     "field marshal"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -8404,7 +8623,8 @@
     15,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8438,7 +8658,8 @@
     0,
     18
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8475,7 +8696,8 @@
     "winston churchill",
     "prime minister"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8512,7 +8734,8 @@
     "william morrison",
     "speaker of the house of commons"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8549,7 +8772,8 @@
     "statue of jan smuts",
     "grade ii listed building"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -8585,7 +8809,8 @@
     "piton des neiges",
     "shield volcano"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8621,7 +8846,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8655,7 +8881,8 @@
     2,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8689,7 +8916,8 @@
     "mascarene archipelago",
     "southwestern indian ocean"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8723,7 +8951,8 @@
     "southwestern indian ocean",
     "indian ocean"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8759,7 +8988,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8793,7 +9023,8 @@
     12,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8831,7 +9062,8 @@
     "piton des neiges",
     "two million years ago"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -8869,7 +9101,8 @@
     0,
     8
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -8905,7 +9138,8 @@
     "réunion",
     "three million years"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -8943,7 +9177,8 @@
     "piton des neiges",
     "biological reserve"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -8977,7 +9212,8 @@
     0,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9011,7 +9247,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9045,7 +9282,8 @@
     0,
     11
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -9079,7 +9317,8 @@
     0,
     12
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -9113,7 +9352,8 @@
     0,
     13
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -9147,7 +9387,8 @@
     0,
     14
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -9181,7 +9422,8 @@
     0,
     15
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -9215,7 +9457,8 @@
     0,
     16
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -9253,7 +9496,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9291,7 +9535,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9329,7 +9574,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9367,7 +9613,8 @@
     0,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -9405,7 +9652,8 @@
     8,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9439,7 +9687,8 @@
     "cambodia",
     "second millennia bc"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9473,7 +9722,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9507,7 +9757,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9541,7 +9792,8 @@
     9,
     10
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9575,7 +9827,8 @@
     6,
     7
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9609,7 +9862,8 @@
     "prince eugene of savoy",
     "chiari"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -9643,7 +9897,8 @@
     0,
     17
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -9677,7 +9932,8 @@
     "prince eugene of savoy",
     "lombardy"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -9711,7 +9967,8 @@
     20,
     23
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9745,7 +10002,8 @@
     21,
     23
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9779,7 +10037,8 @@
     22,
     23
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9817,7 +10076,8 @@
     "lewis of luxembourg",
     "archbishop of rouen"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9855,7 +10115,8 @@
     "lewis of luxembourg",
     "bishop of ely"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9893,7 +10154,8 @@
     "lewis of luxembourg",
     "cardinal"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9931,7 +10193,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -9967,7 +10230,8 @@
     "john of luxembourg",
     "lord of beauvoir"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10006,7 +10270,8 @@
     "lewis of luxembourg",
     "archbishop of rouen"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10042,7 +10307,8 @@
     "lewis of luxembourg",
     "lancastrian regime"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -10076,7 +10342,8 @@
     2,
     8
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10110,7 +10377,8 @@
     "charles vii of france",
     "france"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10144,7 +10412,8 @@
     3,
     12
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -10183,7 +10452,8 @@
     0,
     14
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -10217,7 +10487,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10253,7 +10524,8 @@
     0,
     7
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10287,7 +10559,8 @@
     0,
     9
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10321,7 +10594,8 @@
     0,
     10
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10355,7 +10629,8 @@
     0,
     11
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10389,7 +10664,8 @@
     0,
     12
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -10425,7 +10701,8 @@
     0,
     13
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -10459,7 +10736,8 @@
     0,
     14
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10493,7 +10771,8 @@
     0,
     15
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10529,7 +10808,8 @@
     4,
     0
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -10563,7 +10843,8 @@
     4,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10599,7 +10880,8 @@
     6,
     0
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -10633,7 +10915,8 @@
     "parks and recreation",
     "chief ken hotate"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10667,7 +10950,8 @@
     0,
     16
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10701,7 +10985,8 @@
     16,
     17
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10737,7 +11022,8 @@
     3,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10771,7 +11057,8 @@
     1,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10805,7 +11092,8 @@
     4,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10839,7 +11127,8 @@
     4,
     0
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -10875,7 +11164,8 @@
     10,
     0
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -10909,7 +11199,8 @@
     15,
     14
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -10943,7 +11234,8 @@
     0,
     3
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -10977,7 +11269,8 @@
     0,
     4
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -11014,7 +11307,8 @@
     0,
     9
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -11048,7 +11342,8 @@
     0,
     11
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -11082,7 +11377,8 @@
     0,
     2
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -11119,7 +11415,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11153,7 +11450,8 @@
     1,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11187,7 +11485,8 @@
     2,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11221,7 +11520,8 @@
     4,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11255,7 +11555,8 @@
     5,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11292,7 +11593,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11326,7 +11628,8 @@
     1,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11360,7 +11663,8 @@
     1,
     2
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11397,7 +11701,8 @@
     0,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11431,7 +11736,8 @@
     2,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11465,7 +11771,8 @@
     3,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11502,7 +11809,8 @@
     12,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11541,7 +11849,8 @@
     13,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11578,7 +11887,8 @@
     0,
     15
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11615,7 +11925,8 @@
     0,
     15
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -11652,7 +11963,8 @@
     0,
     16
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11686,7 +11998,8 @@
     16,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -11726,7 +12039,8 @@
     "4th house of orléans",
     "prince philippe duke of anjou"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -11760,7 +12074,8 @@
     "4th house of orléans",
     "1661"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -11800,7 +12115,8 @@
     5,
     5
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11834,7 +12150,8 @@
     0,
     0
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11868,7 +12185,8 @@
     0,
     6
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -11902,7 +12220,8 @@
     6,
     2
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -11936,7 +12255,8 @@
     2,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -11970,7 +12290,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12004,7 +12325,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12038,7 +12360,8 @@
     6,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -12072,7 +12395,8 @@
     2,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12106,7 +12430,8 @@
     0,
     4
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -12140,7 +12465,8 @@
     4,
     5
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12174,7 +12500,8 @@
     0,
     6
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12208,7 +12535,8 @@
     0,
     7
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12244,7 +12572,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12280,7 +12609,8 @@
     0,
     6
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -12318,7 +12648,8 @@
     "fatih terim",
     "association football manager"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12356,7 +12687,8 @@
     0,
     4
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -12390,7 +12722,8 @@
     "turkish national football team",
     "turkey"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12424,7 +12757,8 @@
     "rothenburg germany",
     "germany"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12464,7 +12798,8 @@
     "fatih terim",
     "best coach at uefa euro 2008"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12500,7 +12835,8 @@
     0,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12536,7 +12872,8 @@
     "devi chandraguptam",
     "political drama"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12570,7 +12907,8 @@
     "ramagupta",
     "king"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12604,7 +12942,8 @@
     "dhruvadevi",
     "queen"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12638,7 +12977,8 @@
     11,
     8
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12672,7 +13012,8 @@
     11,
     8
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12706,7 +13047,8 @@
     11,
     9
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12740,7 +13082,8 @@
     7,
     6
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12774,7 +13117,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12808,7 +13152,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12842,7 +13187,8 @@
     1,
     2
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12876,7 +13222,8 @@
     1,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12910,7 +13257,8 @@
     4,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12944,7 +13292,8 @@
     5,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -12980,7 +13329,8 @@
     "radu berceanu",
     "minister of transport"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13014,7 +13364,8 @@
     12,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13048,7 +13399,8 @@
     12,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -13082,7 +13434,8 @@
     10,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -13116,7 +13469,8 @@
     "yandina",
     "town"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13150,7 +13504,8 @@
     0,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13184,7 +13539,8 @@
     1,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13218,7 +13574,8 @@
     2,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13252,7 +13609,8 @@
     3,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13286,7 +13644,8 @@
     0,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13320,7 +13679,8 @@
     1,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13354,7 +13714,8 @@
     2,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13388,7 +13749,8 @@
     3,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13422,7 +13784,8 @@
     "yandina",
     "port"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -13456,7 +13819,8 @@
     "yandina",
     "airport"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -13490,7 +13854,8 @@
     "yandina",
     "diving destination"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13526,7 +13891,8 @@
     3,
     3
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13562,7 +13928,8 @@
     5,
     5
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13596,7 +13963,8 @@
     8,
     5
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13630,7 +13998,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13664,7 +14033,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13698,7 +14068,8 @@
     0,
     3
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13732,7 +14103,8 @@
     "jonathan sayeed",
     "conservative front bench"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -13766,7 +14138,8 @@
     "jonathan sayeed",
     "member of parliament"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13800,7 +14173,8 @@
     "jonathan sayeed",
     "member of parliament"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -13834,7 +14208,8 @@
     12,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -13868,7 +14243,8 @@
     12,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -13902,7 +14278,8 @@
     11,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -13936,7 +14313,8 @@
     "conservative front bench",
     "united kingdom"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -13970,7 +14348,8 @@
     14,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -14004,7 +14383,8 @@
     0,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14038,7 +14418,8 @@
     "sonic the hedgehog",
     "video game franchise"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -14072,7 +14453,8 @@
     "sonic the hedgehog",
     "speed based platform games"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -14106,7 +14488,8 @@
     8,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14142,7 +14525,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14178,7 +14562,8 @@
     0,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -14212,7 +14597,8 @@
     "rachel perry",
     "gloucester massachusetts"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -14246,7 +14632,8 @@
     "rachel perry",
     "brooklyn new york"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -14280,7 +14667,8 @@
     "gloucester massachusetts",
     "united states"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14314,7 +14702,8 @@
     "brooklyn new york",
     "united states"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14348,7 +14737,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14382,7 +14772,8 @@
     0,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14416,7 +14807,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14450,7 +14842,8 @@
     1,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14484,7 +14877,8 @@
     1,
     2
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14518,7 +14912,8 @@
     1,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14552,7 +14947,8 @@
     2,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14586,7 +14982,8 @@
     2,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14620,7 +15017,8 @@
     6,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -14654,7 +15052,8 @@
     7,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -14688,7 +15087,8 @@
     8,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -14722,7 +15122,8 @@
     9,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -14756,7 +15157,8 @@
     "u s post office at silverthorne",
     "silverthorne"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14793,7 +15195,8 @@
     0,
     12
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14830,7 +15233,8 @@
     0,
     13
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -14864,7 +15268,8 @@
     0,
     4
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -14898,7 +15303,8 @@
     0,
     5
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -14932,7 +15338,8 @@
     0,
     6
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -14966,7 +15373,8 @@
     0,
     7
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -15000,7 +15408,8 @@
     0,
     8
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -15034,7 +15443,8 @@
     0,
     9
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -15068,7 +15478,8 @@
     "floods",
     "tyche"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15102,7 +15513,8 @@
     "droughts",
     "tyche"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15136,7 +15548,8 @@
     "frosts",
     "tyche"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15170,7 +15583,8 @@
     "politics",
     "tyche"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15204,7 +15618,8 @@
     0,
     2
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15238,7 +15653,8 @@
     0,
     1
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15272,7 +15688,8 @@
     0,
     4
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15306,7 +15723,8 @@
     0,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15340,7 +15758,8 @@
     1,
     15
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -15376,7 +15795,8 @@
     0,
     12
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15410,7 +15830,8 @@
     0,
     9
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -15446,7 +15867,8 @@
     0,
     14
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -15482,7 +15904,8 @@
     "attack on richard steele",
     "delarivier manley"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15516,7 +15939,8 @@
     "l oblat the oblate",
     "joris karl huysmans"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15553,7 +15977,8 @@
     "l oblat the oblate",
     "1903"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15587,7 +16012,8 @@
     2,
     12
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -15621,7 +16047,8 @@
     "l oblat the oblate",
     "huysmans cycle of four novels"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -15655,7 +16082,8 @@
     "l oblat the oblate",
     "durtal"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -15689,7 +16117,8 @@
     6,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15723,7 +16152,8 @@
     7,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15757,7 +16187,8 @@
     8,
     5
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15791,7 +16222,8 @@
     0,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15825,7 +16257,8 @@
     4,
     3
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15859,7 +16292,8 @@
     8,
     7
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15893,7 +16327,8 @@
     10,
     9
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15929,7 +16364,8 @@
     14,
     13
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15963,7 +16399,8 @@
     "extras",
     "simone lewis"
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -15997,7 +16434,8 @@
     20,
     0
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -16031,7 +16469,8 @@
     21,
     0
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -16065,7 +16504,8 @@
     22,
     0
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -16099,7 +16539,8 @@
     0,
     6
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16133,7 +16574,8 @@
     0,
     7
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16167,7 +16609,8 @@
     0,
     8
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16203,7 +16646,8 @@
     0,
     9
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16239,7 +16683,8 @@
     0,
     10
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16275,7 +16720,8 @@
     0,
     11
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16311,7 +16757,8 @@
     0,
     12
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16347,7 +16794,8 @@
     9,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16381,7 +16829,8 @@
     0,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16415,7 +16864,8 @@
     0,
     2
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -16449,7 +16899,8 @@
     2,
     3
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16483,7 +16934,8 @@
     2,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -16517,7 +16969,8 @@
     3,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -16551,7 +17004,8 @@
     4,
     2
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16585,7 +17039,8 @@
     4,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -16622,7 +17077,8 @@
     0,
     5
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -16656,7 +17112,8 @@
     0,
     6
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -16690,7 +17147,8 @@
     10,
     9
    ],
-   "correct": true
+   "correct": true,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16724,7 +17182,8 @@
     13,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -16758,7 +17217,8 @@
     14,
     1
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -16792,7 +17252,8 @@
     14,
     13
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16826,7 +17287,8 @@
     7,
     6
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16860,7 +17322,8 @@
     9,
     8
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16894,7 +17357,8 @@
     13,
     14
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16928,7 +17392,8 @@
     15,
     16
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   },
   {
    "subject": {
@@ -16962,7 +17427,8 @@
     22,
     13
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "adjacent"
   },
   {
    "subject": {
@@ -16996,7 +17462,8 @@
     22,
     16
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "document"
   },
   {
    "subject": {
@@ -17030,7 +17497,8 @@
     22,
     16
    ],
-   "correct": false
+   "correct": false,
+   "grounding_distance": "same_sentence"
   }
  ],
  "rejected": [

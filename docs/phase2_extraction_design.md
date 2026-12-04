@@ -102,10 +102,10 @@ the model's raw item and logged.
    (`speaker_not_in_evidence`), the sentence has an attribution cue (said, told, according to, quote marks...;
    `no_attribution_cue`, "per The Information" counts: the writer's own voice is not the subject's claim), and `p.content` says what was said
    (`content_missing`).
-6. **Entities near the evidence, per schema** (`grounding:` in the YAML). **strict** (news): subject and object,
-   by name or alias, appear in the evidence or the sentence just before or after (`subject_not_in_context` /
-   `object_not_in_context`); a price or streaming line that names only the services cannot carry a title from
-   further up. **loose** (Re-DocRED), described next:
+6. **Entities near the evidence, per schema** (`grounding:` in the YAML; news and Re-DocRED both run **loose**).
+   **strict** (an option, not used): subject and object, by name or alias, appear in the evidence or the sentence
+   just before or after (`subject_not_in_context` / `object_not_in_context`). On the news corpus it dropped 13% of
+   the claims without raising precision (`docs/phase2_results.md` section 8). **loose**, described next:
    at least one of subject and object, by name or alias,
    appears as whole words (case-insensitive) in the evidence (`no_entity_in_evidence`); the other may appear
    anywhere in the same document (`subject_not_in_document` / `object_not_in_document`), so document-level facts
@@ -416,6 +416,15 @@ claims from 609 articles for $1.92; gold-evidence coverage 14.5% of facts. Resul
 ### Strict grounding for news (2026-12-04, no LLM calls)
 
 `grounding: strict | loose` per schema YAML; news strict (both entities within the evidence ±1 sentence),
-Re-DocRED loose (unchanged). Stored corpus output reground: 4,081 -> 3,553 claims (5.8 per article, 55 articles
+Re-DocRED loose (unchanged). Experiment, reverted below: the stored corpus output reground went 4,081 -> 3,553 claims (5.8 per article, 55 articles
 with none), fact coverage 14.5% -> 13.8%. Re-DocRED test F1 unchanged (0.238 mean). Details:
 `docs/phase2_results.md` section 8.
+
+### grounding_distance (2026-12-04, no LLM calls)
+
+News is back to `grounding: loose`; strict stays available per schema. Every kept claim records
+`grounding_distance`: `same_sentence` (both entities in the evidence), `adjacent` (one only in the sentence before
+or after) or `document` (one only elsewhere in the document). News corpus: 71% / 16% / 13%. **It will feed the
+Phase 3 confidence score**: on Re-DocRED test, same-sentence triples are 0.62 precise against 0.41–0.44 for
+adjacent and document ones, so distance is a confidence input rather than a hard filter. Details:
+`docs/phase2_results.md` section 9.

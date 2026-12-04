@@ -120,7 +120,7 @@ still marks Nadella's claim `asserted`, not `reported_by_other`.
 | | |
 |---|---|
 | Packs | 1,563 (0 failed) |
-| Claims kept | 4,081 (6.7 per article; 43 articles with none) as extracted; **3,553 (5.8 per article; 55 with none) after strict news grounding (section 8)** |
+| Claims kept | 4,081 (6.7 per article; 43 articles with none) |
 | Claims rejected | 3,012 (42%) |
 | Tokens | 2,676,902 prompt + 2,529,691 completion |
 | Cost | $1.92 |
@@ -130,9 +130,6 @@ Top rejections: `entity_not_named:object` 561, `speaker_not_in_evidence` 338, `p
 `no_attribution_cue` 175. File: `results/phase2_claims_all_wandb_extract-v4.json`.
 
 ## 4. Gold-evidence coverage (design doc section 9)
-
-Figures below are for the claims as extracted (loose grounding). After strict news grounding (section 8) fact
-coverage is **13.8%** on the Phase 1 questions (0.0% of questions fully covered) and 13.1% on all dev.
 
 A gold fact is covered when a kept claim from its article has evidence overlapping at least half of the fact (or
 lying inside it). All 1,844 dev facts were located in their articles. Null questions have no evidence and are
@@ -250,16 +247,20 @@ by 16 dev questions. These questions cannot be covered by claims at all.
 | 592 | Polygon | Rogue Trader’s role-playing embraces the brutality and freedom of Warh… | game review; model returned none | 0 |
 | 599 | TechCrunch | Consistent policy is key to unlocking the climate tech boom, but the U… | opinion piece; 2 claims rejected (clause, unnamed) | 0 |
 
-## 8. Strict grounding for news (no LLM calls)
+## 8. Strict grounding for news: a recorded experiment (no LLM calls)
 
-Grounding strictness is now set per schema in its YAML (`grounding: strict | loose`, `Schema.grounding`):
+**Outcome: news stays loose.** Strict grounding dropped 13% of the claims, lowered coverage and did not raise
+precision, so `news.yaml` is back to `grounding: loose`; strict stays available as an option, and the distance it
+used is now recorded on every claim instead (section 9). The stored corpus output is the loose one (4,081 claims).
+
+Grounding strictness is set per schema in its YAML (`grounding: strict | loose`, `Schema.grounding`):
 
 - **strict** (news): subject and object, by name or alias, both appear in the evidence sentence(s) or the sentence
   just before or after (`subject_not_in_context` / `object_not_in_context`).
 - **loose** (Re-DocRED): one entity in the evidence, the other anywhere in the document (extract-v4 rule).
 
-Reapplied to the stored 609-article output (`scripts/phase2_reground.py`; dropped claims move to `rejected` with
-`"stage": "reground"`):
+Applied to the stored 609-article output as an experiment (`scripts/phase2_reground.py`; dropped claims move to
+`rejected` with `"stage": "reground"`; the result was not kept):
 
 | | Before | After |
 |---|---|---|
@@ -287,3 +288,83 @@ the evidence sentence itself to name both entities.
 
 Re-DocRED unchanged: rescoring the stored test predictions gives F1 0.237 / 0.236 / 0.242 (mean 0.238), equal to
 the stored scores, and none of the 1,477 stored claims is rejected when re-checked under the loose rule.
+
+## 9. grounding_distance on every claim
+
+Every kept claim now records where its entities were found (`Claim.grounding_distance`, computed in code after
+grounding, no LLM calls; `scripts/phase2_distance.py` added it to all stored news and Re-DocRED claims):
+
+- **same_sentence**: both entities named in the evidence;
+- **adjacent**: one of them only in the sentence just before or after;
+- **document**: one of them only elsewhere in the document.
+
+Summary: `results/phase2_grounding_distance.json`.
+
+### News, 609 articles (4,081 claims)
+
+| Distance | Claims | Share |
+|---|---|---|
+| same_sentence | 2,902 | 71.1% |
+| adjacent | 651 | 16.0% |
+| document | 528 | 12.9% |
+
+The 528 `document` claims are exactly the ones strict grounding dropped in section 8.
+
+| Relation | Claims | same_sentence | adjacent | document |
+|---|---|---|---|---|
+| stated | 644 | 85% | 7% | 8% |
+| available_on | 475 | 54% | 19% | 27% |
+| has_record | 442 | 66% | 18% | 16% |
+| works_for | 438 | 77% | 10% | 13% |
+| offers | 366 | 55% | 29% | 16% |
+| announced | 286 | 64% | 24% | 13% |
+| located_in | 256 | 85% | 10% | 5% |
+| partnered_with | 187 | 72% | 19% | 10% |
+| released | 181 | 78% | 11% | 11% |
+| competed_against | 159 | 86% | 8% | 7% |
+| acquired | 143 | 70% | 23% | 7% |
+| invested_in | 124 | 60% | 29% | 11% |
+| plans | 124 | 66% | 20% | 14% |
+| reported | 70 | 87% | 9% | 4% |
+| ceo_of | 63 | 73% | 10% | 17% |
+| paid | 36 | 78% | 8% | 14% |
+| sued | 32 | 78% | 19% | 3% |
+| accused_of | 26 | 73% | 12% | 15% |
+| charged_with | 13 | 92% | 8% | 0% |
+| testified_in | 11 | 45% | 36% | 18% |
+| pleaded | 5 | 40% | 40% | 20% |
+
+### Re-DocRED test (three runs of the r3 setting)
+
+| Run | Claims | same_sentence | adjacent | document |
+|---|---|---|---|---|
+| 1 | 506 | 55.7% | 22.1% | 22.1% |
+| 2 | 487 | 53.8% | 23.8% | 22.4% |
+| 3 | 484 | 52.9% | 23.8% | 23.3% |
+
+Per relation (run 1, top 10 by claims): date_of_birth and date_of_death 100% same_sentence; located_in_admin 76% /
+9% / 15%; country 51% / 13% / 36%; part_of 50% / 21% / 29%; cast_member 19% / 58% / 23%; position_held 17% / 61% /
+22% (the person is named in the previous sentence and referred to as "he" or "she"); has_part_s 46% / 15% / 38%.
+
+### Precision by distance
+
+News, the graded 40-claim sample (counts are small):
+
+| Distance | n | Correct | Borderline | Wrong | Correct rate |
+|---|---|---|---|---|---|
+| same_sentence | 29 | 22 | 6 | 1 | 76% |
+| adjacent | 8 | 5 | 3 | 0 | 62% |
+| document | 3 | 2 | 1 | 0 | 67% |
+
+Re-DocRED test, against the gold labels (unique predicted triples, three runs pooled; a triple takes the distance
+of its first claim):
+
+| Distance | Correct / predicted | Precision |
+|---|---|---|
+| same_sentence | 488 / 791 | 0.617 |
+| adjacent | 138 / 337 | 0.409 |
+| document | 143 / 328 | 0.436 |
+
+Same-sentence claims are the most reliable in both sets; adjacent and document claims are about 20 points less
+precise on Re-DocRED but still carry a third of its correct triples, so they are kept and the distance goes into
+the Phase 3 confidence score instead of a hard filter.

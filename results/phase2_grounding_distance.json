@@ -1,0 +1,913 @@
+{
+ "news": {
+  "overall": {
+   "same_sentence": 2902,
+   "adjacent": 651,
+   "document": 528
+  },
+  "per_relation": {
+   "offers": {
+    "same_sentence": 203,
+    "adjacent": 106,
+    "document": 57
+   },
+   "acquired": {
+    "same_sentence": 100,
+    "adjacent": 33,
+    "document": 10
+   },
+   "has_record": {
+    "same_sentence": 293,
+    "adjacent": 80,
+    "document": 69
+   },
+   "stated": {
+    "same_sentence": 547,
+    "adjacent": 44,
+    "document": 53
+   },
+   "sued": {
+    "same_sentence": 25,
+    "adjacent": 6,
+    "document": 1
+   },
+   "ceo_of": {
+    "same_sentence": 46,
+    "adjacent": 6,
+    "document": 11
+   },
+   "testified_in": {
+    "same_sentence": 5,
+    "adjacent": 4,
+    "document": 2
+   },
+   "works_for": {
+    "same_sentence": 338,
+    "adjacent": 44,
+    "document": 56
+   },
+   "located_in": {
+    "same_sentence": 218,
+    "adjacent": 25,
+    "document": 13
+   },
+   "announced": {
+    "same_sentence": 182,
+    "adjacent": 68,
+    "document": 36
+   },
+   "competed_against": {
+    "same_sentence": 136,
+    "adjacent": 12,
+    "document": 11
+   },
+   "invested_in": {
+    "same_sentence": 74,
+    "adjacent": 36,
+    "document": 14
+   },
+   "paid": {
+    "same_sentence": 28,
+    "adjacent": 3,
+    "document": 5
+   },
+   "accused_of": {
+    "same_sentence": 19,
+    "adjacent": 3,
+    "document": 4
+   },
+   "plans": {
+    "same_sentence": 82,
+    "adjacent": 25,
+    "document": 17
+   },
+   "partnered_with": {
+    "same_sentence": 134,
+    "adjacent": 35,
+    "document": 18
+   },
+   "reported": {
+    "same_sentence": 61,
+    "adjacent": 6,
+    "document": 3
+   },
+   "released": {
+    "same_sentence": 141,
+    "adjacent": 20,
+    "document": 20
+   },
+   "pleaded": {
+    "same_sentence": 2,
+    "adjacent": 2,
+    "document": 1
+   },
+   "available_on": {
+    "same_sentence": 256,
+    "adjacent": 92,
+    "document": 127
+   },
+   "charged_with": {
+    "same_sentence": 12,
+    "adjacent": 1,
+    "document": 0
+   }
+  }
+ },
+ "redocred_test50_wandb_extract-v4_medium_2pass_final": {
+  "overall": {
+   "same_sentence": 282,
+   "adjacent": 112,
+   "document": 112
+  },
+  "per_relation": {
+   "located_in_the_administrative_territorial_entity": {
+    "same_sentence": 68,
+    "adjacent": 8,
+    "document": 13
+   },
+   "country": {
+    "same_sentence": 34,
+    "adjacent": 9,
+    "document": 24
+   },
+   "date_of_birth": {
+    "same_sentence": 20,
+    "adjacent": 0,
+    "document": 0
+   },
+   "member_of": {
+    "same_sentence": 9,
+    "adjacent": 5,
+    "document": 7
+   },
+   "position_held": {
+    "same_sentence": 4,
+    "adjacent": 14,
+    "document": 5
+   },
+   "country_of_citizenship": {
+    "same_sentence": 4,
+    "adjacent": 2,
+    "document": 5
+   },
+   "creator": {
+    "same_sentence": 3,
+    "adjacent": 3,
+    "document": 3
+   },
+   "publication_date": {
+    "same_sentence": 6,
+    "adjacent": 4,
+    "document": 0
+   },
+   "has_part_s": {
+    "same_sentence": 6,
+    "adjacent": 2,
+    "document": 5
+   },
+   "publisher": {
+    "same_sentence": 6,
+    "adjacent": 1,
+    "document": 0
+   },
+   "location": {
+    "same_sentence": 16,
+    "adjacent": 4,
+    "document": 6
+   },
+   "award_received": {
+    "same_sentence": 1,
+    "adjacent": 3,
+    "document": 2
+   },
+   "part_of": {
+    "same_sentence": 14,
+    "adjacent": 6,
+    "document": 8
+   },
+   "inception": {
+    "same_sentence": 4,
+    "adjacent": 2,
+    "document": 2
+   },
+   "start_time": {
+    "same_sentence": 2,
+    "adjacent": 3,
+    "document": 1
+   },
+   "author": {
+    "same_sentence": 8,
+    "adjacent": 0,
+    "document": 0
+   },
+   "end_time": {
+    "same_sentence": 1,
+    "adjacent": 2,
+    "document": 0
+   },
+   "owned_by": {
+    "same_sentence": 4,
+    "adjacent": 3,
+    "document": 2
+   },
+   "country_of_origin": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "continent": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "record_label": {
+    "same_sentence": 2,
+    "adjacent": 9,
+    "document": 0
+   },
+   "producer": {
+    "same_sentence": 0,
+    "adjacent": 1,
+    "document": 4
+   },
+   "date_of_death": {
+    "same_sentence": 12,
+    "adjacent": 0,
+    "document": 0
+   },
+   "place_of_birth": {
+    "same_sentence": 9,
+    "adjacent": 0,
+    "document": 0
+   },
+   "place_of_death": {
+    "same_sentence": 3,
+    "adjacent": 1,
+    "document": 0
+   },
+   "educated_at": {
+    "same_sentence": 2,
+    "adjacent": 2,
+    "document": 2
+   },
+   "dissolved_abolished_or_demolished": {
+    "same_sentence": 0,
+    "adjacent": 3,
+    "document": 0
+   },
+   "head_of_state": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "instance_of": {
+    "same_sentence": 5,
+    "adjacent": 0,
+    "document": 0
+   },
+   "contains_the_administrative_territorial_entity": {
+    "same_sentence": 3,
+    "adjacent": 3,
+    "document": 0
+   },
+   "notable_work": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "part_of_the_series": {
+    "same_sentence": 2,
+    "adjacent": 0,
+    "document": 0
+   },
+   "cast_member": {
+    "same_sentence": 5,
+    "adjacent": 15,
+    "document": 6
+   },
+   "sibling": {
+    "same_sentence": 3,
+    "adjacent": 0,
+    "document": 0
+   },
+   "participant_in": {
+    "same_sentence": 1,
+    "adjacent": 1,
+    "document": 4
+   },
+   "genre": {
+    "same_sentence": 9,
+    "adjacent": 0,
+    "document": 0
+   },
+   "platform": {
+    "same_sentence": 0,
+    "adjacent": 1,
+    "document": 1
+   },
+   "characters": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 3
+   },
+   "founder": {
+    "same_sentence": 3,
+    "adjacent": 1,
+    "document": 1
+   },
+   "point_in_time": {
+    "same_sentence": 1,
+    "adjacent": 2,
+    "document": 1
+   },
+   "employer": {
+    "same_sentence": 0,
+    "adjacent": 1,
+    "document": 2
+   },
+   "product_or_material_produced": {
+    "same_sentence": 2,
+    "adjacent": 0,
+    "document": 0
+   },
+   "child": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "replaced_by": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "member_of_political_party": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "legislative_body": {
+    "same_sentence": 2,
+    "adjacent": 0,
+    "document": 0
+   },
+   "influenced_by": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 2
+   },
+   "participant": {
+    "same_sentence": 0,
+    "adjacent": 1,
+    "document": 0
+   },
+   "head_of_government": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "capital_of": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "official_language": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "languages_spoken_written_or_signed": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   }
+  }
+ },
+ "redocred_test50_wandb_extract-v4_medium_2pass_final_rep2": {
+  "overall": {
+   "same_sentence": 262,
+   "adjacent": 116,
+   "document": 109
+  },
+  "per_relation": {
+   "located_in_the_administrative_territorial_entity": {
+    "same_sentence": 65,
+    "adjacent": 13,
+    "document": 2
+   },
+   "country": {
+    "same_sentence": 34,
+    "adjacent": 15,
+    "document": 27
+   },
+   "date_of_birth": {
+    "same_sentence": 19,
+    "adjacent": 0,
+    "document": 0
+   },
+   "member_of": {
+    "same_sentence": 10,
+    "adjacent": 9,
+    "document": 8
+   },
+   "position_held": {
+    "same_sentence": 6,
+    "adjacent": 10,
+    "document": 4
+   },
+   "country_of_citizenship": {
+    "same_sentence": 1,
+    "adjacent": 2,
+    "document": 7
+   },
+   "creator": {
+    "same_sentence": 3,
+    "adjacent": 3,
+    "document": 7
+   },
+   "publication_date": {
+    "same_sentence": 7,
+    "adjacent": 5,
+    "document": 0
+   },
+   "publisher": {
+    "same_sentence": 4,
+    "adjacent": 10,
+    "document": 0
+   },
+   "award_received": {
+    "same_sentence": 1,
+    "adjacent": 5,
+    "document": 3
+   },
+   "inception": {
+    "same_sentence": 6,
+    "adjacent": 1,
+    "document": 2
+   },
+   "part_of": {
+    "same_sentence": 14,
+    "adjacent": 7,
+    "document": 8
+   },
+   "has_part_s": {
+    "same_sentence": 6,
+    "adjacent": 7,
+    "document": 5
+   },
+   "owned_by": {
+    "same_sentence": 3,
+    "adjacent": 2,
+    "document": 3
+   },
+   "author": {
+    "same_sentence": 9,
+    "adjacent": 0,
+    "document": 1
+   },
+   "influenced_by": {
+    "same_sentence": 3,
+    "adjacent": 0,
+    "document": 1
+   },
+   "location": {
+    "same_sentence": 8,
+    "adjacent": 3,
+    "document": 13
+   },
+   "record_label": {
+    "same_sentence": 4,
+    "adjacent": 0,
+    "document": 0
+   },
+   "contains_the_administrative_territorial_entity": {
+    "same_sentence": 4,
+    "adjacent": 3,
+    "document": 0
+   },
+   "place_of_birth": {
+    "same_sentence": 9,
+    "adjacent": 0,
+    "document": 0
+   },
+   "date_of_death": {
+    "same_sentence": 10,
+    "adjacent": 0,
+    "document": 0
+   },
+   "place_of_death": {
+    "same_sentence": 3,
+    "adjacent": 1,
+    "document": 0
+   },
+   "end_time": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "instance_of": {
+    "same_sentence": 4,
+    "adjacent": 0,
+    "document": 0
+   },
+   "educated_at": {
+    "same_sentence": 2,
+    "adjacent": 1,
+    "document": 2
+   },
+   "location_of_formation": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "father": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "point_in_time": {
+    "same_sentence": 1,
+    "adjacent": 1,
+    "document": 1
+   },
+   "cast_member": {
+    "same_sentence": 3,
+    "adjacent": 9,
+    "document": 7
+   },
+   "genre": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "start_time": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "sibling": {
+    "same_sentence": 2,
+    "adjacent": 0,
+    "document": 0
+   },
+   "participant_in": {
+    "same_sentence": 2,
+    "adjacent": 1,
+    "document": 2
+   },
+   "part_of_the_series": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "developer": {
+    "same_sentence": 0,
+    "adjacent": 2,
+    "document": 0
+   },
+   "operator": {
+    "same_sentence": 0,
+    "adjacent": 1,
+    "document": 0
+   },
+   "platform": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "parent_organization_or_unit": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "founder": {
+    "same_sentence": 4,
+    "adjacent": 4,
+    "document": 1
+   },
+   "headquarters_location": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 1
+   },
+   "employer": {
+    "same_sentence": 0,
+    "adjacent": 1,
+    "document": 0
+   },
+   "child": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "replaced_by": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "legislative_body": {
+    "same_sentence": 2,
+    "adjacent": 0,
+    "document": 0
+   },
+   "director": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "dissolved_abolished_or_demolished": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "participant": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "capital": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "official_language": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "languages_spoken_written_or_signed": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   }
+  }
+ },
+ "redocred_test50_wandb_extract-v4_medium_2pass_final_rep3": {
+  "overall": {
+   "same_sentence": 256,
+   "adjacent": 115,
+   "document": 113
+  },
+  "per_relation": {
+   "located_in_the_administrative_territorial_entity": {
+    "same_sentence": 65,
+    "adjacent": 11,
+    "document": 17
+   },
+   "country": {
+    "same_sentence": 40,
+    "adjacent": 13,
+    "document": 23
+   },
+   "date_of_birth": {
+    "same_sentence": 17,
+    "adjacent": 0,
+    "document": 0
+   },
+   "member_of": {
+    "same_sentence": 8,
+    "adjacent": 8,
+    "document": 5
+   },
+   "position_held": {
+    "same_sentence": 4,
+    "adjacent": 5,
+    "document": 5
+   },
+   "country_of_citizenship": {
+    "same_sentence": 2,
+    "adjacent": 2,
+    "document": 5
+   },
+   "part_of": {
+    "same_sentence": 13,
+    "adjacent": 7,
+    "document": 10
+   },
+   "creator": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "award_received": {
+    "same_sentence": 1,
+    "adjacent": 3,
+    "document": 2
+   },
+   "inception": {
+    "same_sentence": 4,
+    "adjacent": 1,
+    "document": 2
+   },
+   "has_part_s": {
+    "same_sentence": 3,
+    "adjacent": 4,
+    "document": 1
+   },
+   "location": {
+    "same_sentence": 4,
+    "adjacent": 4,
+    "document": 11
+   },
+   "publisher": {
+    "same_sentence": 2,
+    "adjacent": 9,
+    "document": 0
+   },
+   "author": {
+    "same_sentence": 7,
+    "adjacent": 0,
+    "document": 0
+   },
+   "publication_date": {
+    "same_sentence": 9,
+    "adjacent": 6,
+    "document": 1
+   },
+   "genre": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "operator": {
+    "same_sentence": 2,
+    "adjacent": 1,
+    "document": 0
+   },
+   "end_time": {
+    "same_sentence": 0,
+    "adjacent": 1,
+    "document": 2
+   },
+   "owned_by": {
+    "same_sentence": 3,
+    "adjacent": 3,
+    "document": 2
+   },
+   "country_of_origin": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "record_label": {
+    "same_sentence": 4,
+    "adjacent": 0,
+    "document": 0
+   },
+   "producer": {
+    "same_sentence": 1,
+    "adjacent": 1,
+    "document": 4
+   },
+   "point_in_time": {
+    "same_sentence": 1,
+    "adjacent": 2,
+    "document": 2
+   },
+   "notable_work": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "place_of_birth": {
+    "same_sentence": 9,
+    "adjacent": 0,
+    "document": 0
+   },
+   "date_of_death": {
+    "same_sentence": 10,
+    "adjacent": 0,
+    "document": 0
+   },
+   "place_of_death": {
+    "same_sentence": 3,
+    "adjacent": 1,
+    "document": 0
+   },
+   "educated_at": {
+    "same_sentence": 2,
+    "adjacent": 2,
+    "document": 1
+   },
+   "employer": {
+    "same_sentence": 2,
+    "adjacent": 2,
+    "document": 3
+   },
+   "dissolved_abolished_or_demolished": {
+    "same_sentence": 0,
+    "adjacent": 2,
+    "document": 0
+   },
+   "located_in_or_next_to_body_of_water": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "head_of_state": {
+    "same_sentence": 1,
+    "adjacent": 1,
+    "document": 0
+   },
+   "instance_of": {
+    "same_sentence": 1,
+    "adjacent": 1,
+    "document": 0
+   },
+   "part_of_the_series": {
+    "same_sentence": 2,
+    "adjacent": 0,
+    "document": 0
+   },
+   "sibling": {
+    "same_sentence": 3,
+    "adjacent": 0,
+    "document": 0
+   },
+   "cast_member": {
+    "same_sentence": 1,
+    "adjacent": 11,
+    "document": 6
+   },
+   "performer": {
+    "same_sentence": 8,
+    "adjacent": 4,
+    "document": 0
+   },
+   "founder": {
+    "same_sentence": 5,
+    "adjacent": 1,
+    "document": 1
+   },
+   "headquarters_location": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "participant_in": {
+    "same_sentence": 1,
+    "adjacent": 9,
+    "document": 3
+   },
+   "influenced_by": {
+    "same_sentence": 4,
+    "adjacent": 0,
+    "document": 1
+   },
+   "participant": {
+    "same_sentence": 3,
+    "adjacent": 0,
+    "document": 1
+   },
+   "replaces": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "child": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "replaced_by": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "member_of_political_party": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "legislative_body": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "start_time": {
+    "same_sentence": 0,
+    "adjacent": 0,
+    "document": 1
+   },
+   "capital_of": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "official_language": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "languages_spoken_written_or_signed": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   },
+   "contains_the_administrative_territorial_entity": {
+    "same_sentence": 1,
+    "adjacent": 0,
+    "document": 0
+   }
+  }
+ }
+}

@@ -56,6 +56,9 @@ class Claim(BaseModel):
     status: Status = "asserted"
     evidence: Evidence
     confidence: float = Field(ge=0.0, le=1.0)  # extraction confidence; Phase 3 replaces the model's self-report
+    # where the entities were found: both in the evidence, one only in the sentence before/after, or one only
+    # elsewhere in the document (grounding.grounding_distance); a Phase 3 confidence input
+    grounding_distance: Literal["same_sentence", "adjacent", "document"] | None = None
     prompt_version: str
     model: str
 

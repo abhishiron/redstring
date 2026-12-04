@@ -68,11 +68,12 @@ def test_build_claims_from_sentence_ids():
         item(e=(9,)),  # no such sentence
         item(e=(1,), r="ceo_of", o=("Apple", "place")),  # type table: ceo_of needs an org object
         item(s=("Vision Pro", "product"), r="has_record", o=("the Vision Pro will cost $3,499", "money")),  # clause
-        item(e=(2,)),  # Tim Cook / Apple only in sentence 1, a neighbour: kept under strict (news) grounding
+        item(e=(2,)),  # neither Tim Cook nor Apple is named in sentence 2
         item(st="rumoured"),  # not a status
     ]
     kept, rejected = ex.build_claims(items, SENTS, TEXTS, META, NEWS, "openai/gpt-oss-120b")
-    assert [c.relation for c in kept] == ["ceo_of", "has_record", "works_for", "released", "ceo_of"]
+    assert [c.relation for c in kept] == ["ceo_of", "has_record", "works_for", "released"]
+    assert [c.grounding_distance for c in kept] == ["same_sentence", "same_sentence", "same_sentence", "same_sentence"]
     c = kept[0]
     assert (c.evidence.doc_id, c.evidence.start, c.evidence.text) == ("7", 0, TEXT[SENTS[0][1]:SENTS[0][2]])
     assert c.properties["role_canonical"] == "CEO" and c.properties["date_iso"] == "2023-10-02"
@@ -80,7 +81,8 @@ def test_build_claims_from_sentence_ids():
     assert kept[2].properties == {"role": "Senior Director of Content", "role_canonical": "director"}
     assert kept[3].status == "planned" and not kept[3].is_edge and kept[3].evidence.end == SENTS[1][2]
     assert [r["reason"] for r in rejected] == ["bad_sentence_id", "type_not_allowed:object:place",
-                                               "entity_is_clause:object", "invalid_claim:ValidationError"]
+                                               "entity_is_clause:object", "no_entity_in_evidence",
+                                               "invalid_claim:ValidationError"]
 
 
 def test_evidence_limits():

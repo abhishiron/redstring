@@ -121,6 +121,18 @@ def check(claim: Claim, text: str, schema: Schema | None = None) -> str | None:
     return None
 
 
+def grounding_distance(claim: Claim, text: str) -> str:
+    """same_sentence: both entities named in the evidence; adjacent: one only in the sentence just before or after;
+    document: one only elsewhere in the document. For a kept claim (both are in the document)."""
+    ev = claim.evidence
+    if _found(claim.subject, ev.text) and _found(claim.object, ev.text):
+        return "same_sentence"
+    window = context_window(text, ev.start, ev.end)
+    if _found(claim.subject, window) and _found(claim.object, window):
+        return "adjacent"
+    return "document"
+
+
 def partition(claims: list[Claim], texts: dict[str, str], schema: Schema | None = None,
               log_path: Path | None = None) -> tuple[list[Claim], list[dict]]:
     """Split claims into kept and rejected; every rejection is logged with its reason (and appended to log_path)."""

@@ -3,7 +3,7 @@
 # prompt one line each, so keep them short.
 name: news
 description: Facts from late-2023 news articles (technology, business, sports, entertainment, science).
-grounding: strict  # both entities in the evidence or the sentence before/after
+grounding: loose  # strict (both entities within the evidence +-1 sentence) dropped 13% of claims for no precision gain
 entity_types:
   person: a named human
   org: a company, team, agency, court, government body, publication or other named group
