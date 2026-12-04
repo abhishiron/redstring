@@ -8,7 +8,7 @@ TEXT = ("Microsoft agreed to buy Activision Blizzard in January 2022. The deal w
         "Regulators in the UK  blocked\nit at first. Satya Nadella called the approval a big win.")
 
 
-def mk(quote, s=("Microsoft", "organisation"), o=("Activision Blizzard", "organisation"), rel="acquired", aliases=()):
+def mk(quote, s=("Microsoft", "org"), o=("Activision Blizzard", "org"), rel="acquired", aliases=()):
     return Claim(subject=Entity(name=s[0], type=s[1], aliases=aliases), relation=rel,
                  object=Entity(name=o[0], type=o[1]), evidence=evidence_for("d1", TEXT, quote),
                  confidence=0.8, prompt_version="v", model="m")
@@ -37,7 +37,7 @@ def test_grounded_claim_kept():
 
 def test_entity_in_adjacent_sentence_is_enough_but_two_away_is_not():
     near = mk("The deal was worth $68.7 billion.", o=("$68.7 billion", "money"), rel="announced")
-    far = mk("Satya Nadella called the approval a big win.", s=("Activision Blizzard", "organisation"),
+    far = mk("Satya Nadella called the approval a big win.", s=("Activision Blizzard", "org"),
              o=("Satya Nadella", "person"), rel="stated")
     kept, rejected = partition([near, far], {"d1": TEXT})
     assert kept == [near]
@@ -46,9 +46,9 @@ def test_entity_in_adjacent_sentence_is_enough_but_two_away_is_not():
 
 def test_rejections_carry_reasons_and_are_logged(tmp_path):
     good = mk("Microsoft agreed to buy Activision Blizzard")
-    alias_ok = mk("Microsoft agreed to buy Activision Blizzard", s=("Microsoft Corp", "organisation"),
+    alias_ok = mk("Microsoft agreed to buy Activision Blizzard", s=("Microsoft Corp", "org"),
                   aliases=("Microsoft",))
-    no_object = mk("Microsoft agreed to buy Activision Blizzard", o=("Nintendo", "organisation"))
+    no_object = mk("Microsoft agreed to buy Activision Blizzard", o=("Nintendo", "org"))
     bad_type = mk("Microsoft agreed to buy Activision Blizzard", o=("Activision Blizzard", "place"))
     tampered = good.model_copy(update={"evidence": good.evidence.model_copy(update={"start": 1, "end": 44})})
     other_doc = good.model_copy(update={"evidence": good.evidence.model_copy(update={"doc_id": "d2"})})
@@ -63,5 +63,5 @@ def test_rejections_carry_reasons_and_are_logged(tmp_path):
 
 
 def test_whole_word_match_only():
-    c = mk("Microsoft agreed to buy Activision Blizzard", s=("Micro", "organisation"))
+    c = mk("Microsoft agreed to buy Activision Blizzard", s=("Micro", "org"))
     assert partition([c], {"d1": TEXT})[1][0]["reason"] == "subject_not_in_context"

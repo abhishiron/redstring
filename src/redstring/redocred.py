@@ -4,11 +4,20 @@ Matching: a predicted entity name (or alias) matches a gold entity if it equals 
 after normalisation (case, punctuation, spacing, leading 'the'). A triple is correct when subject and object match
 the gold head and tail and the relation id is exactly the gold one (direction matters). Duplicates are removed per
 (document, head, relation, tail), as in the official script."""
+import random
 import re
 from collections import Counter
 
 from redstring.claims import Claim
 from redstring.schema import Schema
+
+
+EVAL_N, EVAL_SEED = 50, 0
+
+
+def eval_docs(test_docs: list[dict], n: int = EVAL_N, seed: int = EVAL_SEED) -> list[dict]:
+    """The fixed Re-DocRED evaluation set: n test documents drawn by seed, in file order."""
+    return [test_docs[i] for i in sorted(random.Random(seed).sample(range(len(test_docs)), n))]
 
 
 def doc_text(doc: dict) -> str:

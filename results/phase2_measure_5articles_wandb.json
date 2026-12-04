@@ -1,0 +1,2263 @@
+{
+ "provider": "wandb",
+ "models": {
+  "extract_small": "openai/gpt-oss-20b",
+  "extract": "openai/gpt-oss-120b"
+ },
+ "articles": [
+  {
+   "id": 26,
+   "title": "Why Mozilla is betting on a decentralized social networking future",
+   "source": "TechCrunch",
+   "published": "2023-11-03",
+   "packs": 2
+  },
+  {
+   "id": 159,
+   "title": "Will Smith speaks to crowd about ‘tumultuous’ relationship with Jada Pinkett Smith",
+   "source": "The Independent - Life and Style",
+   "published": "2023-10-19",
+   "packs": 1
+  },
+  {
+   "id": 237,
+   "title": "5 things we learned so far about the Google antitrust case",
+   "source": "TechCrunch",
+   "published": "2023-10-31",
+   "packs": 2
+  },
+  {
+   "id": 259,
+   "title": "College football odds, lines, schedule for Week 6: Texas, Alabama, Notre Dame among favorites in ranked games",
+   "source": "CBSSports.com",
+   "published": "2023-10-01",
+   "packs": 2
+  },
+  {
+   "id": 546,
+   "title": "Manchester United out of Europe after defeat to Bayern Munich",
+   "source": "The Independent - Sports",
+   "published": "2023-12-12",
+   "packs": 1
+  }
+ ],
+ "runs": {
+  "openai/gpt-oss-20b|low": [
+   {
+    "article": 26,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract_small",
+      "model": "openai/gpt-oss-20b",
+      "usage": {
+       "completion_tokens": 692,
+       "prompt_tokens": 1780,
+       "total_tokens": 2472,
+       "completion_tokens_details": null,
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 32,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 12,
+      "n_kept": 2
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "announced",
+      "object": {
+       "name": "private beta for Mozilla.social",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "May 2023",
+       "date_iso": "2023-05"
+      },
+      "evidence": {
+       "doc_id": "26",
+       "start": 2026,
+       "end": 2077,
+       "sha256": "68a253dac70f46b471e7908a4269cf038d1cddda7c6fe97ed174008425628cc5",
+       "text": "this May launched a private beta for Mozilla.social"
+      },
+      "confidence": 0.95,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "announced",
+      "object": {
+       "name": "Mastodon server",
+       "type": "product",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "May 2023",
+       "date_iso": "2023-05"
+      },
+      "evidence": {
+       "doc_id": "26",
+       "start": 2026,
+       "end": 2077,
+       "sha256": "68a253dac70f46b471e7908a4269cf038d1cddda7c6fe97ed174008425628cc5",
+       "text": "this May launched a private beta for Mozilla.social"
+      },
+      "confidence": 0.95,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "rejected": [
+     "unknown_relation:investing_in",
+     "unknown_relation:investing_in",
+     "unknown_relation:investing_in",
+     "quote_not_found",
+     "unknown_relation:uses",
+     "quote_not_found",
+     "object_not_in_context",
+     "unknown_relation:provides",
+     "unknown_relation:experimenting_with",
+     "quote_not_found"
+    ]
+   },
+   {
+    "article": 26,
+    "pack": 1,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract_small",
+      "model": "openai/gpt-oss-20b",
+      "usage": {
+       "completion_tokens": 599,
+       "prompt_tokens": 1573,
+       "total_tokens": 2172,
+       "completion_tokens_details": null,
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 32,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 8,
+      "n_kept": 3
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "O’Hara",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "role": "lead"
+      },
+      "evidence": {
+       "doc_id": "26",
+       "start": 6597,
+       "end": 6661,
+       "sha256": "8cec61d53a26cd70416be1455ab0c613083e4de222fa3e0ef48c8e92601748ec",
+       "text": "O’Hara says Mozilla is now in active discussions with publishers"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "O’Hara",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "focus": "trust and safety"
+      },
+      "evidence": {
+       "doc_id": "26",
+       "start": 8673,
+       "end": 8728,
+       "sha256": "00c01c0a7b3c74d908956f1c8bcb7a2da25a84019c80459486774fc35305954c",
+       "text": "trust and safety will also be key to Mozilla’s instance"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "O’Hara",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "moderation": "human moderators will grow when instance launches"
+      },
+      "evidence": {
+       "doc_id": "26",
+       "start": 9558,
+       "end": 9690,
+       "sha256": "baa34cd7494d4e771738f25608736681637e3a018538279ae5ffdf99f92b749a",
+       "text": "Mozilla’s instance, still in private testing, has a small team of moderators that will grow when the instance launches to the public"
+      },
+      "confidence": 0.85,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "rejected": [
+     "quote_not_found",
+     "quote_not_found",
+     "quote_not_found",
+     "type_not_allowed:object:org",
+     "object_not_in_context"
+    ]
+   },
+   {
+    "article": 159,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract_small",
+      "model": "openai/gpt-oss-20b",
+      "usage": {
+       "completion_tokens": 3183,
+       "prompt_tokens": 1688,
+       "total_tokens": 4871,
+       "completion_tokens_details": null,
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 32,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": false,
+      "n_items": 0,
+      "n_kept": 0
+     },
+     {
+      "task": "extract_small",
+      "model": "openai/gpt-oss-20b",
+      "usage": {
+       "completion_tokens": 725,
+       "prompt_tokens": 1701,
+       "total_tokens": 2426,
+       "completion_tokens_details": null,
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 32,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 2,
+      "json_ok": true,
+      "n_items": 5,
+      "n_kept": 0
+     }
+    ],
+    "claims": [],
+    "rejected": [
+     "object_not_in_context",
+     "quote_not_found",
+     "quote_not_found",
+     "type_not_allowed:object:person",
+     "quote_not_found"
+    ]
+   },
+   {
+    "article": 237,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract_small",
+      "model": "openai/gpt-oss-20b",
+      "usage": {
+       "completion_tokens": 579,
+       "prompt_tokens": 1527,
+       "total_tokens": 2106,
+       "completion_tokens_details": null,
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 32,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 7,
+      "n_kept": 2
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Sundar Pichai",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Google",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "Monday",
+       "date_iso": "2023-10-30"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 0,
+       "end": 41,
+       "sha256": "0563406bb88509fb01a602b8dc9802c97f4d008d46f4aa5c1d5c0a336d35c5e0",
+       "text": "Google CEO Sundar Pichai testified Monday"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Google",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "announced",
+      "object": {
+       "name": "$26.3 billion",
+       "type": "money",
+       "aliases": [],
+       "normalized": "26300000000.00 USD"
+      },
+      "properties": {
+       "year": "2021"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 1111,
+       "end": 1202,
+       "sha256": "bc933d73a29357cf6f98d8687ca58eade360d282bd2ac09b07c82df73f62b855",
+       "text": "$26.3 billion Google spent making itself the default search engine across platforms in 2021"
+      },
+      "confidence": 0.95,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "rejected": [
+     "quote_not_found",
+     "quote_not_found",
+     "quote_not_found",
+     "quote_not_found",
+     "quote_not_found"
+    ]
+   },
+   {
+    "article": 237,
+    "pack": 1,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract_small",
+      "model": "openai/gpt-oss-20b",
+      "usage": {
+       "completion_tokens": 1373,
+       "prompt_tokens": 1058,
+       "total_tokens": 2431,
+       "completion_tokens_details": null,
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 32,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 19,
+      "n_kept": 11
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Pichai",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "history to be turned off in a group chat",
+       "type": "product",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "2021",
+       "date_iso": "2021"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 4851,
+       "end": 4908,
+       "sha256": "1134d212e35c3e1b8c9925629cb97bf63a25a384253e93e647116449ff5038d3",
+       "text": "Pichai asked for history to be turned off in a group chat"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Pichai",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "litigation hold",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "2021",
+       "date_iso": "2021"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 4976,
+       "end": 5030,
+       "sha256": "2faef7102b26af4e1c9153ac2f11244f8505e9bbfa0b9e92f10abb26dd3655cc",
+       "text": "the subject had nothing to do with the litigation hold"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Microsoft",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Internet Explorer became the default search engine",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "2005",
+       "date_iso": "2005"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 5166,
+       "end": 5228,
+       "sha256": "15179af5f6ab384a9ad47ba043bee291d152580bbbdedd14605e097161025c5b",
+       "text": "Microsoft’s Internet Explorer became the default search engine"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "DOJ",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Google has become the monopoly it denounced years ago",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "2023",
+       "date_iso": "2023"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 5944,
+       "end": 6034,
+       "sha256": "79c792213d6d9d583902f930c2bbbab7d1b76ac4d51359735621041fa631d1a9",
+       "text": "The DOJ doubled down on this, saying Google has become the monopoly it denounced years ago"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Judge",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "if the judge rules against Google, the outcome could look a lot like the Microsoft deal",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "2023",
+       "date_iso": "2023"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 6230,
+       "end": 6317,
+       "sha256": "a7a1393b39b52eeea00c4b1122ee47bcbc66e480eb6008469f035bfc7cdba8d0",
+       "text": "If the judge rules against Google, the outcome could look a lot like the Microsoft deal"
+      },
+      "confidence": 0.8,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Microsoft",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "banned from making anticompetitive and exclusive deals with computer manufacturers",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "1990s"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 6433,
+       "end": 6534,
+       "sha256": "00c9edfabb2624e36cd272504838761a7d5f262b42ec03ce3a63de004dcd5bc0",
+       "text": "Microsoft was also banned from making anticompetitive and exclusive deals with computer manufacturers"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "DOJ",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Google gets 16 times more data than Bing does everyday",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "2023",
+       "date_iso": "2023"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 6701,
+       "end": 6777,
+       "sha256": "a8010e6d39255c9f8a9f279a8229e5e1f61fb0bcc104182942cf98d13635603c",
+       "text": "The DOJ has said that Google gets 16 times more data than Bing does everyday"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "FTC",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "sued Amazon in September for using anticompetitive and unfair strategies to illegally maintain its monopoly power",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "2023",
+       "date_iso": "2023"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 6856,
+       "end": 6977,
+       "sha256": "14539767caeb64e7385b2bae49ed1f72a19936acb513a458c14da59ab87aa9d9",
+       "text": "The FTC sued Amazon in September for using anticompetitive and unfair strategies to illegally maintain its monopoly power"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "DOJ",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "investigating Apple for years over the company’s policy for third-party apps on its devices and whether it unfairly favors its own products",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "2023",
+       "date_iso": "2023"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 6979,
+       "end": 7135,
+       "sha256": "43a1de64fe45d1a24d97689e5618bf8f2d438d3575c788703ca1852dd39bd57a",
+       "text": "The DOJ has been investigating Apple for years over the company’s policy for third-party apps on its devices and whether it unfairly favors its own products"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "FTC",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "ongoing case between the FTC and Facebook, wherein the agency calls on Facebook to sell Instagram and WhatsApp",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "2023",
+       "date_iso": "2023"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 7137,
+       "end": 7258,
+       "sha256": "8219a291dfa5b63944047be5204b0bc165f650ba70f2ff15da1ad8e83377333e",
+       "text": "There’s an ongoing case between the FTC and Facebook, wherein the agency calls on Facebook to sell Instagram and WhatsApp"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Enforcers",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "show that antitrust law is still relevant and can successfully take on the biggest, most powerful companies in the world",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "2023",
+       "date_iso": "2023"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 7261,
+       "end": 7404,
+       "sha256": "19d1d7835618117a70c0afce3a909cd8ca8ae1423aa35792b4085a95126e156f",
+       "text": "Enforcers will want to show that antitrust law is still relevant and can successfully take on the biggest, most powerful companies in the world"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "rejected": [
+     "quote_not_found",
+     "object_not_in_context",
+     "quote_not_found",
+     "quote_not_found",
+     "object_not_in_context",
+     "quote_not_found",
+     "quote_not_found",
+     "object_not_in_context"
+    ]
+   },
+   {
+    "article": 259,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract_small",
+      "model": "openai/gpt-oss-20b",
+      "usage": {
+       "completion_tokens": 1191,
+       "prompt_tokens": 1553,
+       "total_tokens": 2744,
+       "completion_tokens_details": null,
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 32,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 16,
+      "n_kept": 9
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Texas",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "located_in",
+      "object": {
+       "name": "Cotton Bowl Stadium",
+       "type": "place",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "October 1, 2023",
+       "date_iso": "2023-10-01"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 286,
+       "end": 385,
+       "sha256": "83b4e4ca9bd8f7e194bc74eebf81cc3e39df3f6f3d348c2fdb9ef3ad545d8442",
+       "text": "Red River Rivalry game between No. 3 Texas and No. 12 Oklahoma at the Cotton Bowl Stadium in Dallas"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Oklahoma",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "located_in",
+      "object": {
+       "name": "Cotton Bowl Stadium",
+       "type": "place",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "October 1, 2023",
+       "date_iso": "2023-10-01"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 286,
+       "end": 385,
+       "sha256": "83b4e4ca9bd8f7e194bc74eebf81cc3e39df3f6f3d348c2fdb9ef3ad545d8442",
+       "text": "Red River Rivalry game between No. 3 Texas and No. 12 Oklahoma at the Cotton Bowl Stadium in Dallas"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Louisville",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "located_in",
+      "object": {
+       "name": "ACC territory",
+       "type": "place",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "October 1, 2023",
+       "date_iso": "2023-10-01"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 969,
+       "end": 1081,
+       "sha256": "5b0cc6ba6d9655041dbd0aa420354d216daa1f98f6934cdd7b00fbd9d5bb2f5e",
+       "text": "No. 25 Louisville, sitting 5-0 in its first season under coach Jeff Brohm, sees No. 10 Notre Dame roll into town"
+      },
+      "confidence": 0.8,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Notre Dame",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "located_in",
+      "object": {
+       "name": "ACC territory",
+       "type": "place",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "October 1, 2023",
+       "date_iso": "2023-10-01"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 969,
+       "end": 1081,
+       "sha256": "5b0cc6ba6d9655041dbd0aa420354d216daa1f98f6934cdd7b00fbd9d5bb2f5e",
+       "text": "No. 25 Louisville, sitting 5-0 in its first season under coach Jeff Brohm, sees No. 10 Notre Dame roll into town"
+      },
+      "confidence": 0.8,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Georgia",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "heavy favorite",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "Georgia is still the heavy favorite for its first ranked matchup of the season"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 2592,
+       "end": 2670,
+       "sha256": "c99556b766fc505bfd52b2731fd9070cc8441500a97bfa90d87c25bb26198797",
+       "text": "Georgia is still the heavy favorite for its first ranked matchup of the season"
+      },
+      "confidence": 0.7,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Mizzou",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "impressive start",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "Mizzou finds itself looking to improve on an impressive start"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 3074,
+       "end": 3135,
+       "sha256": "7ebd2aa159e22d381e741e5c51d20875810782dab2a9ed8ccbf7332da288b094",
+       "text": "Mizzou finds itself looking to improve on an impressive start"
+      },
+      "confidence": 0.7,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Mizzou",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Brady Cook",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "Mizzou quarterback Brady Cook ranks fourth in passing within the SEC"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 3497,
+       "end": 3565,
+       "sha256": "c0b3258e33cafcb2cfb28da6544814f52f2c941b304975579d6a6b6ec65eb9d6",
+       "text": "Mizzou quarterback Brady Cook ranks fourth in passing within the SEC"
+      },
+      "confidence": 0.7,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Notre Dame",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "more battle tested",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "Notre Dame is the more battle tested of the two"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 4204,
+       "end": 4251,
+       "sha256": "06d7a39a1a40fd54f6587dea7d4d1989872185282f7892188875310256a5ecab",
+       "text": "Notre Dame is the more battle tested of the two"
+      },
+      "confidence": 0.7,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Louisville",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "first time facing ranked competition in 2023",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "This is Louisville's first time facing ranked competition in 2023"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 4327,
+       "end": 4392,
+       "sha256": "c4704290a60b2015168f139ec4a19d5e5a07aadfe5b78fa7ae6f361cefd6a0fd",
+       "text": "This is Louisville's first time facing ranked competition in 2023"
+      },
+      "confidence": 0.7,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "rejected": [
+     "object_not_in_context",
+     "object_not_in_context",
+     "quote_not_found",
+     "subject_not_in_context",
+     "object_not_in_context",
+     "quote_not_found",
+     "object_not_in_context"
+    ]
+   },
+   {
+    "article": 259,
+    "pack": 1,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract_small",
+      "model": "openai/gpt-oss-20b",
+      "usage": {
+       "completion_tokens": 432,
+       "prompt_tokens": 935,
+       "total_tokens": 1367,
+       "completion_tokens_details": null,
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 480,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 6,
+      "n_kept": 4
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Alabama",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "has_record",
+      "object": {
+       "name": "2-0",
+       "type": "quantity",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "type": "SEC play"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 4593,
+       "end": 4676,
+       "sha256": "fd09aeb6996ba8b319f5da3f570ffac8d0fbf94087d0039265d871f41e3fae98",
+       "text": "beating Ole Miss and Mississippi State a combined 64-27 for a 2-0 start in SEC play"
+      },
+      "confidence": 0.8,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Texas A&M",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "has_record",
+      "object": {
+       "name": "5-1",
+       "type": "quantity",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "type": "overall"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 5055,
+       "end": 5120,
+       "sha256": "cee432de27e59ff908fa97fd868f9eec1da24e87a64f43c987a1bebc6bbf1147",
+       "text": "An upset victory this weekend would move Texas A&M to 5-1 overall"
+      },
+      "confidence": 0.8,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Texas A&M",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "has_record",
+      "object": {
+       "name": "3-0",
+       "type": "quantity",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "type": "SEC play"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 5091,
+       "end": 5140,
+       "sha256": "c05a1a8580a8a5e105bb44141956d22b2d5bdfa195bf76ae5503b90561d581ca",
+       "text": "move Texas A&M to 5-1 overall and 3-0 in SEC play"
+      },
+      "confidence": 0.8,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     },
+     {
+      "subject": {
+       "name": "Max Johnson",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "has_record",
+      "object": {
+       "name": "backup",
+       "type": "quantity",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "type": "quarterback",
+       "org": "Texas A&M"
+      },
+      "evidence": {
+       "doc_id": "259",
+       "start": 5261,
+       "end": 5385,
+       "sha256": "0d5d866e28483cdf75e2cbf79416cca30ed86e1f80d8b8fe20796d515b4b0a4c",
+       "text": "backup Max Johnson brings no shortage of SEC experience as the former LSU transfer prepares for his second consecutive start"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "rejected": [
+     "type_not_allowed:object:org",
+     "object_not_in_context"
+    ]
+   },
+   {
+    "article": 546,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract_small",
+      "model": "openai/gpt-oss-20b",
+      "usage": {
+       "completion_tokens": 566,
+       "prompt_tokens": 1737,
+       "total_tokens": 2303,
+       "completion_tokens_details": null,
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 32,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 7,
+      "n_kept": 1
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Manchester United",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "announced",
+      "object": {
+       "name": "knocked out of Europe",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "2023-12-12",
+       "date_iso": "2023-12-12"
+      },
+      "evidence": {
+       "doc_id": "546",
+       "start": 4501,
+       "end": 4575,
+       "sha256": "40f6f684e9fefeb930bf5048e975bc6fd5859f16cc2ba2d62057cd1c2657396e",
+       "text": "Kingsley Coman’s goal ensured Manchester United were knocked out of Europe"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "rejected": [
+     "object_not_in_context",
+     "object_not_in_context",
+     "subject_not_in_context",
+     "unknown_relation:scored",
+     "unknown_relation:assisted",
+     "quote_not_found"
+    ]
+   }
+  ],
+  "openai/gpt-oss-120b|low": [
+   {
+    "article": 26,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 679,
+       "prompt_tokens": 1785,
+       "total_tokens": 2464,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 116,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 9,
+      "n_kept": 7
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Elon Musk",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "acquired",
+      "object": {
+       "name": "Twitter",
+       "type": "org",
+       "aliases": [
+        "X"
+       ],
+       "normalized": null
+      },
+      "properties": {
+       "date": "last year",
+       "date_iso": "2022"
+      },
+      "evidence": {
+       "doc_id": "26",
+       "start": 923,
+       "end": 964,
+       "sha256": "3c3564668d99801dc9a05a824ada6448f02fa9f932d203c3af4d61cc98689fb3",
+       "text": "when billionaire Elon Musk bought Twitter"
+      },
+      "confidence": 0.85,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [
+        "Mozilla Corporation"
+       ],
+       "normalized": null
+      },
+      "relation": "released",
+      "object": {
+       "name": "Mozilla.social",
+       "type": "product",
+       "aliases": [
+        "Mastodon server"
+       ],
+       "normalized": null
+      },
+      "properties": {
+       "date": "May 2023",
+       "type": "private beta",
+       "date_iso": "2023-05"
+      },
+      "evidence": {
+       "doc_id": "26",
+       "start": 2026,
+       "end": 2096,
+       "sha256": "db697dee289a062dac556cdd42873a3c15a0da5a189eb3c580f517282e41f3c4",
+       "text": "this May launched a private beta for Mozilla.social, a Mastodon server"
+      },
+      "confidence": 0.95,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Carolyn O’Hara",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "works_for",
+      "object": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [
+        "Mozilla Corporation"
+       ],
+       "normalized": null
+      },
+      "properties": {
+       "title": "Senior Director of Content"
+      },
+      "evidence": {
+       "doc_id": "26",
+       "start": 1740,
+       "end": 1789,
+       "sha256": "d106d98546ff5944c2df5bb2631ee5cc2372a7379c427f23f2b0e62b0e9cc111",
+       "text": "Mozilla Senior Director of Content Carolyn O’Hara"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Mozilla.social",
+       "type": "product",
+       "aliases": [
+        "Mastodon instance"
+       ],
+       "normalized": null
+      },
+      "relation": "available_on",
+      "object": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [
+        "Mozilla Corporation"
+       ],
+       "normalized": null
+      },
+      "properties": {},
+      "evidence": {
+       "doc_id": "26",
+       "start": 4053,
+       "end": 4124,
+       "sha256": "d550f5fc6aca6e37cde219bb10ae47c4be30a0a04975a783f91cb0a4aeb5825c",
+       "text": "users will join the Mozilla.social instance with their Mozilla accounts"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Mozilla.social",
+       "type": "product",
+       "aliases": [
+        "Mastodon instance"
+       ],
+       "normalized": null
+      },
+      "relation": "has_record",
+      "object": {
+       "name": "users",
+       "type": "quantity",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "approximate": "hundreds"
+      },
+      "evidence": {
+       "doc_id": "26",
+       "start": 4311,
+       "end": 4366,
+       "sha256": "3e2a0a272cf4059823e4eebe7f7764ecf43c582d306eea857029aacefc4c3555",
+       "text": "experimenting with hundreds of users for the time being"
+      },
+      "confidence": 0.85,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [
+        "Mozilla Corporation"
+       ],
+       "normalized": null
+      },
+      "relation": "announced",
+      "object": {
+       "name": "Discover feed",
+       "type": "product",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {},
+      "evidence": {
+       "doc_id": "26",
+       "start": 4814,
+       "end": 4869,
+       "sha256": "e2fc89040e0de806d0d0fcaa972f7246b96581d757624baa9aedc1ce39c6cd57",
+       "text": "Mozilla is currently experimenting with a Discover feed"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [
+        "Mozilla Corporation"
+       ],
+       "normalized": null
+      },
+      "relation": "released",
+      "object": {
+       "name": "@Pocket_Recommends@mozilla.social",
+       "type": "product",
+       "aliases": [
+        "Mastodon account"
+       ],
+       "normalized": null
+      },
+      "properties": {},
+      "evidence": {
+       "doc_id": "26",
+       "start": 5726,
+       "end": 5816,
+       "sha256": "b919df6235e281d5a66dd73a3c897568c10307fd112b7cb4ea0880b56e550cd7",
+       "text": "Initially, the company is running a Mastodon account, “@Pocket_Recommends@mozilla.social,”"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "rejected": [
+     "quote_not_found",
+     "object_not_in_context"
+    ]
+   },
+   {
+    "article": 26,
+    "pack": 1,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 643,
+       "prompt_tokens": 1578,
+       "total_tokens": 2221,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 340,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 5,
+      "n_kept": 2
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "partnered_with",
+      "object": {
+       "name": "publishers",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {},
+      "evidence": {
+       "doc_id": "26",
+       "start": 6609,
+       "end": 6661,
+       "sha256": "111365ebcc90e5161ff2a08d7ace2ddbddc84dc3a4eda17b937f7264dc0d9ae3",
+       "text": "Mozilla is now in active discussions with publishers"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "invested_in",
+      "object": {
+       "name": "Mammoth",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {},
+      "evidence": {
+       "doc_id": "26",
+       "start": 10488,
+       "end": 10546,
+       "sha256": "beccdbd27e2a46f18e8c2d13f6a5c32f2e1f1a465e05211c8b281e425227d5b3",
+       "text": "The company has also financially backed a startup, Mammoth"
+      },
+      "confidence": 0.95,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "rejected": [
+     "invalid_claim:ValueError",
+     "type_not_allowed:object:person",
+     "invalid_claim:ValueError"
+    ]
+   },
+   {
+    "article": 159,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 1068,
+       "prompt_tokens": 1693,
+       "total_tokens": 2761,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 351,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 10,
+      "n_kept": 0
+     }
+    ],
+    "claims": [],
+    "rejected": [
+     "object_not_in_context",
+     "quote_not_found",
+     "unknown_relation:has_child",
+     "unknown_relation:has_child",
+     "subject_not_in_context",
+     "quote_not_found",
+     "quote_not_found",
+     "quote_not_found",
+     "subject_not_in_context",
+     "quote_not_found"
+    ]
+   },
+   {
+    "article": 237,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 984,
+       "prompt_tokens": 1532,
+       "total_tokens": 2516,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 500,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 7,
+      "n_kept": 3
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Sundar Pichai",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "testified_in",
+      "object": {
+       "name": "U.S. government’s antitrust trial",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "Monday",
+       "date_iso": "2023-10-30"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 0,
+       "end": 41,
+       "sha256": "0563406bb88509fb01a602b8dc9802c97f4d008d46f4aa5c1d5c0a336d35c5e0",
+       "text": "Google CEO Sundar Pichai testified Monday"
+      },
+      "confidence": 0.96,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Google",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "paid",
+      "object": {
+       "name": "Apple",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "amount": "$18 billion",
+       "amount_value": 18000000000.0,
+       "amount_currency": "USD"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 1622,
+       "end": 1683,
+       "sha256": "e35a7cc0760806f7b5e403cad15a7a1c53061df242c3f56869680be263aea102",
+       "text": "About $18 billion of that total amount went directly to Apple"
+      },
+      "confidence": 0.93,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Google",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "partnered_with",
+      "object": {
+       "name": "Apple",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "since": "2003"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 1752,
+       "end": 1806,
+       "sha256": "77ac98464ceb8583701ee760dde35232360a0b23b13fa8a9d1ebc784ffd76fe0",
+       "text": "Google has had its deal with Apple in place since 2003"
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "rejected": [
+     "quote_not_found",
+     "invalid_claim:ValidationError",
+     "subject_not_in_context",
+     "invalid_claim:ValidationError"
+    ]
+   },
+   {
+    "article": 237,
+    "pack": 1,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 523,
+       "prompt_tokens": 1063,
+       "total_tokens": 1586,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 288,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 3,
+      "n_kept": 3
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "David Drummond",
+       "type": "person",
+       "aliases": [
+        "Google’s legal chief"
+       ],
+       "normalized": null
+      },
+      "relation": "accused_of",
+      "object": {
+       "name": "Microsoft",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "making Internet Explorer the search default was anticompetitive"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 5241,
+       "end": 5385,
+       "sha256": "d3b91a9c21fe1b9af0891390a72d0b702e6b658db709ce40cdb1da4c2b3425f1",
+       "text": "Google’s legal chief David Drummond sent Microsoft an angry letter, saying that making Internet Explorer the search default was anticompetitive."
+      },
+      "confidence": 0.92,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "DOJ",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "reported",
+      "object": {
+       "name": "Google",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "data_ratio": "16 times more data than Bing daily"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 6701,
+       "end": 6778,
+       "sha256": "a1c9b7edc4f760530b0cd302744bb2b8e911c0c24f3274729211b9c5fe0d1bfa",
+       "text": "The DOJ has said that Google gets 16 times more data than Bing does everyday."
+      },
+      "confidence": 0.88,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "FTC",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "sued",
+      "object": {
+       "name": "Amazon",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "using anticompetitive and unfair strategies to illegally maintain its monopoly power"
+      },
+      "evidence": {
+       "doc_id": "237",
+       "start": 6856,
+       "end": 6978,
+       "sha256": "ebe589599ad10e09a1c67eeda757db577feb1684bc7b2bba5e9e457c14d03e9f",
+       "text": "The FTC sued Amazon in September for using anticompetitive and unfair strategies to illegally maintain its monopoly power."
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "rejected": []
+   },
+   {
+    "article": 259,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 198,
+       "prompt_tokens": 1558,
+       "total_tokens": 1756,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 190,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 0,
+      "n_kept": 0
+     }
+    ],
+    "claims": [],
+    "rejected": []
+   },
+   {
+    "article": 259,
+    "pack": 1,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 129,
+       "prompt_tokens": 940,
+       "total_tokens": 1069,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 121,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 0,
+      "n_kept": 0
+     }
+    ],
+    "claims": [],
+    "rejected": []
+   },
+   {
+    "article": 546,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 584,
+       "prompt_tokens": 1742,
+       "total_tokens": 2326,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 68,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 9,
+      "n_kept": 1
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Manchester United",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "competed_against",
+      "object": {
+       "name": "Bayern Munich",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "result": "1-0 defeat"
+      },
+      "evidence": {
+       "doc_id": "546",
+       "start": 639,
+       "end": 666,
+       "sha256": "2c88bc4c1eb5d058b9c076330d49d416149f99d2a0fc8eaa79558a3c271efc12",
+       "text": "1-0 defeat to Bayern Munich"
+      },
+      "confidence": 0.95,
+      "prompt_version": "extract-v1-c1f02aea",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "rejected": [
+     "subject_not_in_context",
+     "unknown_relation:exited",
+     "invalid_claim:ValueError",
+     "quote_not_found",
+     "unknown_relation:assisted",
+     "unknown_relation:missed",
+     "unknown_relation:former_manager_of",
+     "unknown_relation:had"
+    ]
+   }
+  ]
+ },
+ "probes": [
+  {
+   "model": "openai/gpt-oss-20b",
+   "calls": [
+    {
+     "t": 1796369741.28,
+     "usage": {
+      "completion_tokens": 17,
+      "prompt_tokens": 2683,
+      "total_tokens": 2700,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 32,
+       "image_tokens": null,
+       "text_tokens": null
+      }
+     },
+     "latency_ms": 1811,
+     "ratelimit_headers": {},
+     "limit_tokens_per_min": null,
+     "remaining_tokens_per_min": null,
+     "limit_requests_per_day": null,
+     "remaining_requests_per_day": null
+    },
+    {
+     "t": 1796369744.09,
+     "usage": {
+      "completion_tokens": 17,
+      "prompt_tokens": 2683,
+      "total_tokens": 2700,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 32,
+       "image_tokens": null,
+       "text_tokens": null
+      }
+     },
+     "latency_ms": 407,
+     "ratelimit_headers": {},
+     "limit_tokens_per_min": null,
+     "remaining_tokens_per_min": null,
+     "limit_requests_per_day": null,
+     "remaining_requests_per_day": null
+    },
+    {
+     "t": 1796369745.5,
+     "usage": {
+      "completion_tokens": 17,
+      "prompt_tokens": 2683,
+      "total_tokens": 2700,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 32,
+       "image_tokens": null,
+       "text_tokens": null
+      }
+     },
+     "latency_ms": 393,
+     "ratelimit_headers": {},
+     "limit_tokens_per_min": null,
+     "remaining_tokens_per_min": null,
+     "limit_requests_per_day": null,
+     "remaining_requests_per_day": null
+    }
+   ]
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "calls": [
+    {
+     "t": 1796369746.9,
+     "usage": {
+      "completion_tokens": 64,
+      "prompt_tokens": 2688,
+      "total_tokens": 2752,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 18,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 64,
+       "image_tokens": null,
+       "text_tokens": null
+      }
+     },
+     "latency_ms": 1403,
+     "ratelimit_headers": {},
+     "limit_tokens_per_min": null,
+     "remaining_tokens_per_min": null,
+     "limit_requests_per_day": null,
+     "remaining_requests_per_day": null
+    },
+    {
+     "t": 1796369749.31,
+     "usage": {
+      "completion_tokens": 64,
+      "prompt_tokens": 2688,
+      "total_tokens": 2752,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 60,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 64,
+       "image_tokens": null,
+       "text_tokens": null
+      }
+     },
+     "latency_ms": 1471,
+     "ratelimit_headers": {},
+     "limit_tokens_per_min": null,
+     "remaining_tokens_per_min": null,
+     "limit_requests_per_day": null,
+     "remaining_requests_per_day": null
+    },
+    {
+     "t": 1796369751.78,
+     "usage": {
+      "completion_tokens": 64,
+      "prompt_tokens": 2688,
+      "total_tokens": 2752,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 18,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 64,
+       "image_tokens": null,
+       "text_tokens": null
+      }
+     },
+     "latency_ms": 1766,
+     "ratelimit_headers": {},
+     "limit_tokens_per_min": null,
+     "remaining_tokens_per_min": null,
+     "limit_requests_per_day": null,
+     "remaining_requests_per_day": null
+    }
+   ]
+  }
+ ],
+ "stopped_early": {
+  "openai/gpt-oss-20b|low": false,
+  "openai/gpt-oss-120b|low": false
+ }
+}
