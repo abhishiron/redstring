@@ -102,7 +102,11 @@ the model's raw item and logged.
    (`speaker_not_in_evidence`), the sentence has an attribution cue (said, told, according to, quote marks...;
    `no_attribution_cue`, "per The Information" counts: the writer's own voice is not the subject's claim), and `p.content` says what was said
    (`content_missing`).
-6. **Entities in evidence and document** (extract-v4). At least one of subject and object, by name or alias,
+6. **Entities near the evidence, per schema** (`grounding:` in the YAML). **strict** (news): subject and object,
+   by name or alias, appear in the evidence or the sentence just before or after (`subject_not_in_context` /
+   `object_not_in_context`); a price or streaming line that names only the services cannot carry a title from
+   further up. **loose** (Re-DocRED), described next:
+   at least one of subject and object, by name or alias,
    appears as whole words (case-insensitive) in the evidence (`no_entity_in_evidence`); the other may appear
    anywhere in the same document (`subject_not_in_document` / `object_not_in_document`), so document-level facts
    ("Ganddal ... Rogaland, Norway" two sentences on) are kept. A person also counts by first or last name alone,
@@ -408,3 +412,10 @@ Grounding: one entity in the evidence, the other anywhere in the document; space
 Re-DocRED: 17 relation hints and two-pass extraction (dev-tuned, 3 rounds); test micro F1 0.094 -> 0.237. News:
 two-pass doubled claims but about 1 in 5 sampled claims was wrong, so news stays single-pass. Full corpus: 4,081
 claims from 609 articles for $1.92; gold-evidence coverage 14.5% of facts. Results: `docs/phase2_results.md`.
+
+### Strict grounding for news (2026-12-04, no LLM calls)
+
+`grounding: strict | loose` per schema YAML; news strict (both entities within the evidence ±1 sentence),
+Re-DocRED loose (unchanged). Stored corpus output reground: 4,081 -> 3,553 claims (5.8 per article, 55 articles
+with none), fact coverage 14.5% -> 13.8%. Re-DocRED test F1 unchanged (0.238 mean). Details:
+`docs/phase2_results.md` section 8.

@@ -45,6 +45,14 @@ def evidence_at(doc_id: str, text: str, start: int, end: int) -> Evidence:
     return Evidence(doc_id=doc_id, start=start, end=end, sha256=text_hash(text[start:end]), text=text[start:end])
 
 
+def context_window(text: str, start: int, end: int) -> str:
+    """The span plus one whole sentence before and one after it."""
+    bounds = [0] + [m.end() for m in _SENT_END.finditer(text)] + [len(text)]
+    first = max(i for i, b in enumerate(bounds) if b <= start)
+    last = min(i for i, b in enumerate(bounds) if b >= end)
+    return text[bounds[max(first - 1, 0)]:bounds[min(last + 1, len(bounds) - 1)]]
+
+
 def _mentions(names: list[str], window: str, exact: list[str] = ()) -> bool:
     """Whole-word match of any name (case-insensitive) or any `exact` form (case-sensitive) in the window, both
     squashed."""
@@ -91,9 +99,17 @@ def check(claim: Claim, text: str, schema: Schema | None = None) -> str | None:
             return "no_attribution_cue"
         if not str(claim.properties.get("content", "")).strip():
             return "content_missing"  # "X has spoken out about Y" without what was said is no usable claim
-    # One entity must be in the evidence; the other may be anywhere in the document (document-level facts:
+    if (schema.grounding if schema is not None else "loose") == "strict":
+        # news: both entities in the evidence or the sentence just before or after, so a list line that names
+        # only the services ("Rentable on Amazon, Vudu, YouTube") cannot carry a title from further up
+        window = context_window(text, ev.start, ev.end)
+        if not _found(claim.subject, window):
+            return "subject_not_in_context"
+        if not _found(claim.object, window):
+            return "object_not_in_context"
+    # loose (Re-DocRED): one entity in the evidence, the other anywhere in the document (document-level facts:
     # "Ganddal ... Norway" with Norway named three sentences on).
-    if not (_found(claim.subject, ev.text) or _found(claim.object, ev.text)):
+    elif not (_found(claim.subject, ev.text) or _found(claim.object, ev.text)):
         return "no_entity_in_evidence"
     if not _found(claim.subject, text):
         return "subject_not_in_document"

@@ -120,7 +120,7 @@ still marks Nadella's claim `asserted`, not `reported_by_other`.
 | | |
 |---|---|
 | Packs | 1,563 (0 failed) |
-| Claims kept | 4,081 (6.7 per article; 43 articles with none) |
+| Claims kept | 4,081 (6.7 per article; 43 articles with none) as extracted; **3,553 (5.8 per article; 55 with none) after strict news grounding (section 8)** |
 | Claims rejected | 3,012 (42%) |
 | Tokens | 2,676,902 prompt + 2,529,691 completion |
 | Cost | $1.92 |
@@ -130,6 +130,9 @@ Top rejections: `entity_not_named:object` 561, `speaker_not_in_evidence` 338, `p
 `no_attribution_cue` 175. File: `results/phase2_claims_all_wandb_extract-v4.json`.
 
 ## 4. Gold-evidence coverage (design doc section 9)
+
+Figures below are for the claims as extracted (loose grounding). After strict news grounding (section 8) fact
+coverage is **13.8%** on the Phase 1 questions (0.0% of questions fully covered) and 13.1% on all dev.
 
 A gold fact is covered when a kept claim from its article has evidence overlapping at least half of the fact (or
 lying inside it). All 1,844 dev facts were located in their articles. Null questions have no evidence and are
@@ -246,3 +249,41 @@ by 16 dev questions. These questions cannot be covered by claims at all.
 | 554 | Sporting News | Totals Betting - What is an Over/Under Bet? | betting explainer; 8 claims with unnamed subjects | 2 |
 | 592 | Polygon | Rogue Trader’s role-playing embraces the brutality and freedom of Warh… | game review; model returned none | 0 |
 | 599 | TechCrunch | Consistent policy is key to unlocking the climate tech boom, but the U… | opinion piece; 2 claims rejected (clause, unnamed) | 0 |
+
+## 8. Strict grounding for news (no LLM calls)
+
+Grounding strictness is now set per schema in its YAML (`grounding: strict | loose`, `Schema.grounding`):
+
+- **strict** (news): subject and object, by name or alias, both appear in the evidence sentence(s) or the sentence
+  just before or after (`subject_not_in_context` / `object_not_in_context`).
+- **loose** (Re-DocRED): one entity in the evidence, the other anywhere in the document (extract-v4 rule).
+
+Reapplied to the stored 609-article output (`scripts/phase2_reground.py`; dropped claims move to `rejected` with
+`"stage": "reground"`):
+
+| | Before | After |
+|---|---|---|
+| Claims kept | 4,081 | **3,553** (528 dropped, 12.9%) |
+| Claims per article | 6.70 | **5.83** |
+| Articles with no claims | 43 | **55** |
+| Fact coverage, Phase 1 questions | 14.5% | **13.8%** |
+| Questions with every fact covered, Phase 1 | 0.7% | 0.0% |
+| Fact coverage, all dev | 13.5% | 13.1% |
+
+Dropped: subject not in the window 306, object not in the window 222. By relation (dropped / before):
+available_on 127 / 475 (27%), has_record 69 / 442 (16%), offers 57 / 366 (16%), works_for 56 / 438 (13%),
+stated 53 / 644 (8%), announced 36 / 286 (13%), released 20 / 181 (11%), partnered_with 18 / 187 (10%),
+plans 17 / 124 (14%), invested_in 14 / 124 (11%), located_in 13 / 256 (5%), competed_against 11 / 159 (7%),
+ceo_of 11 / 63 (17%), acquired 10 / 143 (7%), paid 5 / 36 (14%), accused_of 4 / 26 (15%), reported 3 / 70 (4%),
+testified_in 2 / 11, pleaded 1 / 5, sued 1 / 32.
+
+**The 4 "entity missing from the evidence line" claims of the spot check: only 1 is now rejected** (#5, the
+"Rentable on Amazon, Vudu, YouTube" line two lines below its film title). In the other 3 (#6, #7 and #21, "$310 at
+Amazon") the title is on the line directly above, which is inside the ±1-sentence window, so they pass. Strict
+grounding also drops 2 claims graded correct (#13 Kynan Brown's disposals, #40 Shea Ili, where the text says
+"Melbourne", not "Melbourne United"). On the 37 sample claims left: 27 correct (73.0%, 95% CI 57.0–84.6%),
+9 borderline, 1 wrong. Precision is unchanged within the noise; list lines with the title one line up would need
+the evidence sentence itself to name both entities.
+
+Re-DocRED unchanged: rescoring the stored test predictions gives F1 0.237 / 0.236 / 0.242 (mean 0.238), equal to
+the stored scores, and none of the 1,477 stored claims is rejected when re-checked under the loose rule.

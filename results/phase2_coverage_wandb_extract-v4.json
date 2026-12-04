@@ -61,16 +61,77 @@
   },
   "cost_usd": 1.9193498999999998,
   "cached_calls": 68,
-  "calls": 1567
+  "calls": 1567,
+  "status_fix": {
+   "changed_to_reported_by_other": 34,
+   "by_relation": {
+    "stated": 12,
+    "has_record": 7,
+    "paid": 3,
+    "works_for": 3,
+    "partnered_with": 2,
+    "reported": 2,
+    "plans": 1,
+    "ceo_of": 1,
+    "announced": 1,
+    "located_in": 1,
+    "offers": 1
+   },
+   "credited_but_other_status_kept": {
+    "planned": 2,
+    "denied": 1
+   },
+   "statuses_after": {
+    "asserted": 3971,
+    "planned": 49,
+    "reported_by_other": 55,
+    "denied": 2,
+    "in_talks": 4
+   }
+  },
+  "reground": {
+   "grounding": "strict",
+   "claims_before": 4081,
+   "claims_after": 3553,
+   "dropped": 528,
+   "by_relation": {
+    "available_on": 127,
+    "has_record": 69,
+    "offers": 57,
+    "works_for": 56,
+    "stated": 53,
+    "announced": 36,
+    "released": 20,
+    "partnered_with": 18,
+    "plans": 17,
+    "invested_in": 14,
+    "located_in": 13,
+    "competed_against": 11,
+    "ceo_of": 11,
+    "acquired": 10,
+    "paid": 5,
+    "accused_of": 4,
+    "reported": 3,
+    "testified_in": 2,
+    "pleaded": 1,
+    "sued": 1
+   },
+   "by_reason": {
+    "subject_not_in_context": 306,
+    "object_not_in_context": 222
+   },
+   "claims_per_article": 5.834154351395731,
+   "zero_claim_articles": 55
+  }
  },
  "phase1_200": {
   "comparison_query": {
    "questions": 50,
    "all_covered": 0,
    "facts": 111,
-   "covered": 11,
+   "covered": 10,
    "unlocated": 0,
-   "fact_coverage": 0.0990990990990991,
+   "fact_coverage": 0.09009009009009009,
    "question_coverage": 0.0
   },
   "inference_query": {
@@ -84,21 +145,21 @@
   },
   "temporal_query": {
    "questions": 50,
-   "all_covered": 1,
+   "all_covered": 0,
    "facts": 125,
-   "covered": 20,
+   "covered": 18,
    "unlocated": 0,
-   "fact_coverage": 0.16,
-   "question_coverage": 0.02
+   "fact_coverage": 0.144,
+   "question_coverage": 0.0
   },
   "all": {
    "questions": 150,
-   "all_covered": 1,
+   "all_covered": 0,
    "facts": 406,
-   "covered": 59,
+   "covered": 56,
    "unlocated": 0,
-   "fact_coverage": 0.14532019704433496,
-   "question_coverage": 0.006666666666666667
+   "fact_coverage": 0.13793103448275862,
+   "question_coverage": 0.0
   }
  },
  "dev_all": {
@@ -106,9 +167,9 @@
    "questions": 257,
    "all_covered": 1,
    "facts": 574,
-   "covered": 62,
+   "covered": 58,
    "unlocated": 0,
-   "fact_coverage": 0.10801393728222997,
+   "fact_coverage": 0.10104529616724739,
    "question_coverage": 0.0038910505836575876
   },
   "inference_query": {
@@ -122,21 +183,21 @@
   },
   "temporal_query": {
    "questions": 175,
-   "all_covered": 3,
+   "all_covered": 1,
    "facts": 427,
-   "covered": 60,
+   "covered": 56,
    "unlocated": 0,
-   "fact_coverage": 0.1405152224824356,
-   "question_coverage": 0.017142857142857144
+   "fact_coverage": 0.13114754098360656,
+   "question_coverage": 0.005714285714285714
   },
   "all": {
    "questions": 677,
-   "all_covered": 4,
+   "all_covered": 2,
    "facts": 1844,
-   "covered": 249,
+   "covered": 241,
    "unlocated": 0,
-   "fact_coverage": 0.13503253796095444,
-   "question_coverage": 0.005908419497784343
+   "fact_coverage": 0.1306941431670282,
+   "question_coverage": 0.0029542097488921715
   }
  }
 }

@@ -133,7 +133,7 @@ def test_rejections_carry_reasons_and_are_logged(tmp_path):
     kept, rejected = partition([good, alias_ok, no_object, bad_type, tampered, other_doc], {"d1": TEXT},
                                NEWS, log_path=log)
     assert kept == [good, alias_ok]
-    assert [r["reason"] for r in rejected] == ["object_not_in_document", "type_not_allowed:object:place",
+    assert [r["reason"] for r in rejected] == ["object_not_in_context", "type_not_allowed:object:place",
                                                "span_mismatch", "unknown_document"]
     lines = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
     assert [x["reason"] for x in lines] == [r["reason"] for r in rejected] and "claim" in lines[0]
@@ -142,3 +142,40 @@ def test_rejections_carry_reasons_and_are_logged(tmp_path):
 def test_whole_word_match_only():
     c = mk("Microsoft agreed to buy Activision Blizzard", s=("Micro", "org"))
     assert partition([c], {"d1": TEXT})[1][0]["reason"] == "subject_not_in_document"
+
+
+REDOCRED = load_schema("redocred")
+LIST = ("Bad Times at the El Royale (2018)\n\nA hotel with a past hosts seven strangers on one stormy night.\n\n"
+        "Rentable on Amazon, Vudu, YouTube\n\nSunset Boulevard (1950)\n\nRentable on Amazon, Vudu, YouTube")
+
+
+def listing(title, line_no=0):
+    s, e = sentence_spans(LIST)[line_no] if line_no else (0, 0)
+    return Claim(subject=Entity(name=title, type="product"), relation="available_on",
+                 object=Entity(name="YouTube", type="org"), evidence=evidence_at("d", LIST, s, e),
+                 confidence=0.9, prompt_version="v", model="m")
+
+
+def test_strict_grounding_rejects_list_lines_without_the_title():
+    # real case: the evidence line names the services, the film title sits two lines up
+    c = listing("Bad Times at the El Royale", line_no=2)
+    assert c.evidence.text == "Rentable on Amazon, Vudu, YouTube"
+    assert partition([c], {"d": LIST}, NEWS)[1][0]["reason"] == "subject_not_in_context"
+    rd = c.model_copy(update={"relation": "publisher", "subject": Entity(name="Bad Times at the El Royale", type="misc")})
+    assert partition([rd], {"d": LIST}, REDOCRED)[0] == [rd]  # loose: title elsewhere in the document is enough
+    near = listing("Sunset Boulevard", line_no=4)  # title on the line just before: within the window
+    assert partition([near], {"d": LIST}, NEWS)[0] == [near]
+
+
+def test_strict_grounding_keeps_same_sentence_claims_and_loose_is_unchanged():
+    text = "Wheels on Meals is available to stream for free with ads on Plex and FreeVee."
+    c = Claim(subject=Entity(name="Wheels on Meals", type="product"), relation="available_on",
+              object=Entity(name="FreeVee", type="org"), evidence=evidence_at("d", text, 0, len(text)),
+              confidence=0.9, prompt_version="v", model="m")
+    assert partition([c], {"d": text}, NEWS)[0] == [c]
+    assert NEWS.grounding == "strict" and REDOCRED.grounding == "loose"
+    far = mk("Satya Nadella called the approval a big win for Microsoft.", s=("Satya Nadella", "person"),
+             o=("Activision Blizzard", "org"), rel="works_for")  # object four sentences away
+    assert partition([far], {"d1": TEXT}, NEWS)[1][0]["reason"] == "object_not_in_context"
+    rd = far.model_copy(update={"relation": "employer"})
+    assert partition([rd], {"d1": TEXT}, REDOCRED)[0] == [rd]

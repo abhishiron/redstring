@@ -2,6 +2,7 @@
 object types (the type table). Built-ins live in redstring/schemas/."""
 import re
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
@@ -33,6 +34,9 @@ class Schema(BaseModel):
     description: str = ""
     entity_types: dict[str, str] = Field(min_length=1)
     relations: dict[str, Relation] = Field(min_length=1)
+    # strict: both entities in the evidence or the sentence before/after (news); loose: one in the evidence, the
+    # other anywhere in the document (Re-DocRED, whose facts span the document)
+    grounding: Literal["strict", "loose"] = "strict"
 
     @model_validator(mode="after")
     def _types_declared(self):

@@ -3,6 +3,7 @@
 # Types are Re-DocRED's own (PER ORG LOC TIME NUM MISC); relations carry no type constraint, like the dataset.
 name: redocred
 description: Relations between entities in English Wikipedia introductions (Re-DocRED, EMNLP 2022).
+grounding: loose  # one entity in the evidence, the other anywhere in the document
 entity_types:
   person: PER, a person
   org: ORG, an organisation
