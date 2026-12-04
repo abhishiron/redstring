@@ -57,7 +57,7 @@ def test_schema_check_relation_and_types():
     assert news.check(claim(relation="likes")) == "unknown_relation:likes"
     assert news.check(claim(s=("OpenAI", "org"))) == "type_not_allowed:subject:org"
     assert news.check(claim(o=("OpenAI", "company"))) == "unknown_type:object:company"
-    assert load_schema("redocred").check(claim(relation="country", s=("x", "place"), o=("y", "place"))) is None
+    assert load_schema("redocred").check(claim(relation="country", s=("X", "place"), o=("Y", "place"))) is None
 
 
 def test_schema_rejects_undeclared_types_and_loads_paths(tmp_path):

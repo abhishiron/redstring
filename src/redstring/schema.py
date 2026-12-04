@@ -1,4 +1,6 @@
-"""Extraction schemas (YAML): entity types and relations a run may extract. Built-ins live in redstring/schemas/."""
+"""Extraction schemas (YAML): entity types and relations a run may extract, with each relation's allowed subject and
+object types (the type table). Built-ins live in redstring/schemas/."""
+import re
 from pathlib import Path
 
 import yaml
@@ -7,6 +9,15 @@ from pydantic import BaseModel, Field, model_validator
 from redstring.claims import Claim
 
 SCHEMA_DIR = Path(__file__).parent / "schemas"
+MAX_ENTITY_WORDS = 8
+NAMED_TYPES = {"person", "org", "product", "place"}  # must be proper names; events may be descriptive ("the trial")
+# A finite verb inside a name means the model packed a clause ("the Vision Pro costs $3,499") into an entity slot.
+_CLAUSE = re.compile(r"\b(?:is|are|was|were|be|been|has|have|had|will|would|can|could|should|may|might|must|"
+                     r"said|says|became|becomes|costs?|plans?|wants?|did|does|do)\b")  # lowercase only: "Will Smith"
+
+
+def is_clause(name: str) -> bool:
+    return len(name.split()) > MAX_ENTITY_WORDS or bool(_CLAUSE.search(name))
 
 
 class Relation(BaseModel):
@@ -43,6 +54,13 @@ class Schema(BaseModel):
                 return f"unknown_type:{role}:{ent.type}"
             if allowed and ent.type not in allowed:
                 return f"type_not_allowed:{role}:{ent.type}"
+        for role, ent in (("subject", claim.subject), ("object", claim.object)):
+            if is_clause(ent.name):
+                return f"entity_is_clause:{role}"
+            if ent.type in NAMED_TYPES and not any(ch.isupper() or ch.isdigit() for ch in ent.name):
+                return f"entity_not_named:{role}"  # "publishers", "fediverse": a common noun, not a named entity
+        if claim.subject.name.casefold() == claim.object.name.casefold():
+            return "same_entity"
         return None
 
 

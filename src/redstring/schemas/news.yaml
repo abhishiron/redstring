@@ -1,4 +1,6 @@
-# News extraction schema (MultiHop-RAG). Relation keys are what the model returns; subject/object list allowed types.
+# News extraction schema (MultiHop-RAG). Relation keys are what the model returns. subject/object are the type table:
+# allowed entity types per side, enforced in code (schema.Schema.check); empty = any type. Descriptions go into the
+# prompt one line each, so keep them short.
 name: news
 description: Facts from late-2023 news articles (technology, business, sports, entertainment, science).
 entity_types:
@@ -12,25 +14,25 @@ entity_types:
   quantity: a count, percentage, score, record or other number that is not money ("8-4", "94%", "four losses")
 relations:
   # requested core set
-  acquired: {subject: [org, person], object: [org, product], description: "subject bought or took over object"}
-  invested_in: {subject: [org, person], object: [org, product], description: "subject put money into object"}
-  sued: {subject: [org, person], object: [org, person], description: "subject filed a lawsuit or legal complaint against object"}
-  partnered_with: {subject: [org, person], object: [org, person], description: "subject entered a partnership or deal with object"}
-  ceo_of: {subject: [person], object: [org], description: "subject is or was chief executive of object"}
-  works_for: {subject: [person], object: [org], description: "subject is employed by or holds a role at object (role goes in properties.role)"}
-  announced: {subject: [org, person], object: [product, event, money, quantity], description: "subject publicly announced object"}
-  released: {subject: [org, person], object: [product], description: "subject launched or published object"}
-  located_in: {subject: [], object: [place], description: "subject is based in or took place in object"}
-  reported: {subject: [org, person], object: [event, org, person, product], description: "a publication or journalist reported on object"}
-  stated: {subject: [person, org], object: [], description: "subject said, claimed, argued or believes something about object (the quote is the evidence; a short paraphrase goes in properties.content)"}
+  acquired: {subject: [org, person], object: [org, product], description: "bought or took over"}
+  invested_in: {subject: [org, person], object: [org, product], description: "put money into"}
+  sued: {subject: [org, person], object: [org, person], description: "took legal action against"}
+  partnered_with: {subject: [org, person], object: [org, person], description: "signed a partnership or deal with"}
+  ceo_of: {subject: [person], object: [org], description: "is or was chief executive of"}
+  works_for: {subject: [person], object: [org], description: "holds a job at; job title in p.role"}
+  announced: {subject: [org, person], object: [product, event, money, quantity], description: "publicly announced"}
+  released: {subject: [org, person], object: [product], description: "launched or published"}
+  located_in: {subject: [org, event, person, place], object: [place], description: "is based in or took place in"}
+  reported: {subject: [org, person], object: [event, org, person, product], description: "an outlet or journalist reported on"}
+  stated: {subject: [person, org], object: [person, org, product, event, place], description: "a speaker said something about; p.content = paraphrase"}
   # added from 10 dev comparison/temporal questions (see docs/phase2_extraction_design.md)
-  available_on: {subject: [product], object: [product, org], description: "subject can be watched, streamed, bought or used on object (properties.condition e.g. 'with a subscription', 'free with ads')"}
-  offers: {subject: [org], object: [product, money], description: "subject offers a deal, promotion, bonus or price to customers (properties.amount, properties.condition)"}
-  paid: {subject: [org, person], object: [org, person], description: "subject paid object (properties.amount, properties.date, properties.purpose)"}
-  charged_with: {subject: [person, org], object: [event], description: "subject faces criminal or regulatory charges (the charges are the object event)"}
-  pleaded: {subject: [person, org], object: [event], description: "subject entered a plea in object (properties.plea guilty/not guilty)"}
-  accused_of: {subject: [person, org], object: [person, org], description: "subject accused object of wrongdoing (properties.content)"}
-  testified_in: {subject: [person], object: [event], description: "subject gave testimony in object"}
-  has_record: {subject: [person, org, product], object: [quantity, money], description: "subject has a statistic, record, score, price or other measured value"}
-  competed_against: {subject: [person, org], object: [person, org], description: "subject played or fought against object (properties.event, properties.result)"}
-  plans: {subject: [org, person], object: [product, event], description: "subject plans or does not plan object (properties.negated true for 'no plans')"}
+  available_on: {subject: [product], object: [product, org], description: "can be watched, bought or used on"}
+  offers: {subject: [org], object: [product, money], description: "offers a deal, bonus or price"}
+  paid: {subject: [org, person], object: [org, person], description: "paid"}
+  charged_with: {subject: [person, org], object: [event], description: "faces charges (object = the charges)"}
+  pleaded: {subject: [person, org], object: [event], description: "entered a plea in; p.plea"}
+  accused_of: {subject: [person, org], object: [person, org], description: "accused of wrongdoing; p.content"}
+  testified_in: {subject: [person], object: [event], description: "gave testimony in"}
+  has_record: {subject: [person, org, product], object: [quantity, money], description: "has a statistic, score or price"}
+  competed_against: {subject: [person, org], object: [person, org], description: "played or fought against; p.result"}
+  plans: {subject: [org, person], object: [product, event], description: "intends to do or launch"}

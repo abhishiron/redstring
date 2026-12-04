@@ -1,7 +1,7 @@
-"""Phase 2 5-article measurement: real extraction tokens per article for gpt-oss-20b and -120b at low and default
-reasoning effort, claims per article, grounding pass rate, routing, and Groq caching/limit probes.
-Writes results/phase2_measure_5articles[_<provider>].json.
-Run: python scripts/phase2_measure.py [--provider wandb] [--efforts low]   (provider key set)"""
+"""Phase 2 5-article measurement: extraction tokens per article, claims per article, every rejection with its reason,
+and caching/rate-limit probes. 120b only by default; --route-small runs 20b first.
+Writes results/phase2_measure_5articles_<provider>_<prompt version>.json.
+Run: python scripts/phase2_measure.py --provider wandb [--efforts low default] [--route-small]   (provider key set)"""
 import argparse
 import json
 import random
@@ -12,7 +12,7 @@ import openai
 
 from redstring.chunking import chunk_text, pack, skip_reason
 from redstring.data import load_multihop_corpus, load_multihop_questions, load_split
-from redstring.extract import LARGE, MAX_COMPLETION, SMALL, extract_pack, system_prompt
+from redstring.extract import LARGE, MAX_COMPLETION, PROMPT_VERSION, SMALL, extract_pack, prompt_tokens, system_prompt
 from redstring.llm import ROUTES, _client
 from redstring.schema import load_schema
 
@@ -64,11 +64,13 @@ def probe(provider: str, model: str, system: str, filler: str) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--provider", default="groq", choices=["groq", "wandb"])
-    ap.add_argument("--efforts", nargs="+", default=EFFORTS, choices=EFFORTS)
+    ap.add_argument("--efforts", nargs="+", default=["low"], choices=EFFORTS)
+    ap.add_argument("--route-small", action="store_true", help="20b first, 120b on failure (off by default)")
     args = ap.parse_args()
-    out_path = Path(f"results/phase2_measure_5articles{'' if args.provider == 'groq' else '_' + args.provider}.json")
+    out_path = Path(f"results/phase2_measure_5articles_{args.provider}_{PROMPT_VERSION}.json")
     route = {task: next(m for p, m in ROUTES[task] if p == args.provider) for task in (SMALL, LARGE)}
-    configs = [(task, None if e == "default" else e) for task in (SMALL, LARGE) for e in args.efforts]
+    tasks = (SMALL, LARGE) if args.route_small else (LARGE,)
+    configs = [None if e == "default" else e for e in args.efforts]
     docs = load_multihop_corpus()
     ids = pick_articles()
     texts = {str(i): docs[i]["body"] for i in ids}
@@ -78,28 +80,29 @@ def main():
     for i in ids:
         chunks = chunk_text(str(i), docs[i]["body"])
         packs[str(i)] = pack([c for c in chunks if skip_reason(c["text"]) is None])
-    result = {"provider": args.provider, "models": route, "articles": [{"id": i, "title": docs[i]["title"], "source": docs[i]["source"],
+    result = {"provider": args.provider, "models": {t: route[t] for t in tasks}, "prompt_version": PROMPT_VERSION,
+              "prompt_tokens": prompt_tokens(schema), "articles": [{"id": i, "title": docs[i]["title"], "source": docs[i]["source"],
                             "published": docs[i]["published_at"][:10], "packs": len(packs[str(i)])} for i in ids],
               "runs": {}, "probes": []}
 
     filler = docs[ids[0]]["body"][:12000]
-    for task in (SMALL, LARGE):
+    for task in tasks:
         result["probes"].append(with_429_wait(probe, args.provider, route[task], system_prompt(schema), filler))
 
-    for task, effort in configs:
+    for effort in configs:
         params = {"temperature": 0, "max_completion_tokens": MAX_COMPLETION,
                   **({"reasoning_effort": effort} if effort else {})}
-        name = f"{route[task]}|{effort or 'default'}"
+        name = f"{'>'.join(route[t] for t in tasks)}|{effort or 'default'}"
         rows, empty_streak = [], 0
         for i in ids:
             for k, p in enumerate(packs[str(i)]):
                 if empty_streak >= 2:  # reasoning ran to the cap twice in a row with no text: stop burning quota
                     break
-                out = with_429_wait(extract_pack, p, texts, meta, schema, tasks=(task,), params=params,
-                               provider=args.provider)
+                out = with_429_wait(extract_pack, p, texts, meta, schema, tasks=tasks, params=params,
+                                    provider=args.provider)
                 rows.append({"article": i, "pack": k, "failed": out["failed"], "calls": out["calls"],
                              "claims": [c.model_dump() for c in out["claims"]],
-                             "rejected": [r["reason"] for r in out["rejected"]]})
+                             "rejected": out["rejected"]})  # {reason, item}: every rejection kept for review
                 capped = out["failed"] and all((c["usage"] or {}).get("completion_tokens") == MAX_COMPLETION
                                                for c in out["calls"])
                 empty_streak = empty_streak + 1 if capped else 0

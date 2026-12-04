@@ -102,6 +102,9 @@ _ROLES = {
     "chair": ["chair", "chairman", "chairwoman", "chairperson", "executive chairman", "board chair"],
     "founder": ["founder", "co-founder", "cofounder", "co founder"],
     "head coach": ["head coach", "coach"],
+    "director": ["director", "senior director", "managing director", "executive director"],
+    "spokesperson": ["spokesperson", "spokesman", "spokeswoman"],
+    "editor": ["editor", "editor-in-chief", "editor in chief"],
 }
 _ROLE_OF = {alias: role for role, aliases in _ROLES.items() for alias in aliases}
 _ROLE_RE = re.compile(r"(?<!\w)(" + "|".join(re.escape(a) for a in sorted(_ROLE_OF, key=len, reverse=True)) + r")(?!\w)")

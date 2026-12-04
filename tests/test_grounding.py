@@ -1,27 +1,37 @@
 import json
 
+import pytest
+
 from redstring.claims import Claim, Entity
-from redstring.grounding import context_window, evidence_for, find_span, partition
+from redstring.grounding import context_window, evidence_at, partition, sentence_spans
 from redstring.schema import load_schema
 
 TEXT = ("Microsoft agreed to buy Activision Blizzard in January 2022. The deal was worth $68.7 billion.\n\n"
-        "Regulators in the UK  blocked\nit at first. Satya Nadella called the approval a big win.")
+        "Regulators in the U.K. blocked\nit at first. Satya Nadella called the approval a big win for Microsoft. "
+        "Mizzou looks to improve on an impressive start. Later, Nadella said Activision would stay independent.")
+NEWS = load_schema("news")
 
 
-def mk(quote, s=("Microsoft", "org"), o=("Activision Blizzard", "org"), rel="acquired", aliases=()):
+def mk(sentence, s=("Microsoft", "org"), o=("Activision Blizzard", "org"), rel="acquired", aliases=(), **kw):
+    start = TEXT.index(sentence)  # test helper only: production evidence comes from sentence ids
     return Claim(subject=Entity(name=s[0], type=s[1], aliases=aliases), relation=rel,
-                 object=Entity(name=o[0], type=o[1]), evidence=evidence_for("d1", TEXT, quote),
-                 confidence=0.8, prompt_version="v", model="m")
+                 object=Entity(name=o[0], type=o[1]), evidence=evidence_at("d1", TEXT, start, start + len(sentence)),
+                 confidence=0.8, prompt_version="v", model="m", **kw)
 
 
-def test_find_span_is_exact_up_to_whitespace():
-    assert find_span(TEXT, "worth $68.7 billion") == (TEXT.index("worth"), TEXT.index("billion") + 7)
-    s, e = find_span(TEXT, "Regulators in the UK blocked it at first.")  # double space and newline in source
-    assert TEXT[s:e] == "Regulators in the UK  blocked\nit at first."
-    assert find_span(TEXT, "Regulators in the UK stopped it") is None  # one word changed
-    assert find_span(TEXT, "microsoft agreed") is None  # case matters
-    assert find_span(TEXT, "Microsoft", lo=10) is None  # outside the search window
-    assert evidence_for("d1", TEXT, "   ") is None
+def test_sentence_spans_keep_initials_and_decimals():
+    got = [TEXT[a:b] for a, b in sentence_spans(TEXT)]
+    assert got == ["Microsoft agreed to buy Activision Blizzard in January 2022.", "The deal was worth $68.7 billion.",
+                   "Regulators in the U.K. blocked", "it at first.", "Satya Nadella called the approval a big win for Microsoft.",
+                   "Mizzou looks to improve on an impressive start.",
+                   "Later, Nadella said Activision would stay independent."]
+    lo = TEXT.index("The deal")
+    assert [TEXT[a:b] for a, b in sentence_spans(TEXT, lo, lo + 33)] == ["The deal was worth $68.7 billion."]
+
+
+def test_evidence_is_built_from_offsets():
+    ev = evidence_at("d1", TEXT, 0, 9)
+    assert (ev.text, ev.start, ev.end) == ("Microsoft", 0, 9) and len(ev.sha256) == 64
 
 
 def test_context_window_is_span_plus_neighbour_sentences():
@@ -31,17 +41,68 @@ def test_context_window_is_span_plus_neighbour_sentences():
 
 
 def test_grounded_claim_kept():
-    kept, rejected = partition([mk("Microsoft agreed to buy Activision Blizzard")], {"d1": TEXT}, load_schema("news"))
+    kept, rejected = partition([mk("Microsoft agreed to buy Activision Blizzard")], {"d1": TEXT}, NEWS)
     assert len(kept) == 1 and rejected == []
 
 
 def test_entity_in_adjacent_sentence_is_enough_but_two_away_is_not():
     near = mk("The deal was worth $68.7 billion.", o=("$68.7 billion", "money"), rel="announced")
-    far = mk("Satya Nadella called the approval a big win.", s=("Activision Blizzard", "org"),
-             o=("Satya Nadella", "person"), rel="stated")
+    far = mk("Satya Nadella called the approval a big win for Microsoft.", s=("Activision Blizzard", "org"),
+             o=("Satya Nadella", "person"))
     kept, rejected = partition([near, far], {"d1": TEXT})
     assert kept == [near]
     assert rejected[0]["reason"] == "subject_not_in_context"
+
+
+@pytest.mark.parametrize("claim, reason", [
+    (mk("Satya Nadella called the approval a big win for Microsoft.", s=("Satya Nadella", "person"), o=("Microsoft", "org"),
+        rel="stated"), None),  # speaker named + attribution cue in the evidence sentence
+    (mk("The deal was worth $68.7 billion.", s=("Satya Nadella", "person"), o=("Microsoft", "org"), rel="stated"),
+     "speaker_not_in_evidence"),  # speaker only in a neighbouring sentence
+    (mk("Mizzou looks to improve on an impressive start.", s=("Mizzou", "org"), o=("Mizzou", "org"), rel="stated"),
+     "same_entity"),
+    (mk("Mizzou looks to improve on an impressive start.", s=("Mizzou", "org"), o=("Satya Nadella", "person"),
+        rel="stated"), "no_attribution_cue"),  # writer's voice, not Mizzou's claim
+    (mk("Later, Nadella said Activision would stay independent.", s=("Satya Nadella", "person"),
+        o=("Activision", "org"), rel="stated"), None),  # a person may be named by surname only
+    (mk("Later, Nadella said Activision would stay independent.", s=("Satya Nadella", "person"),
+        o=("independent", "org"), rel="stated"), "entity_not_named:object"),
+])
+def test_attribution(claim, reason):
+    _, rejected = partition([claim], {"d1": TEXT}, NEWS)
+    assert (rejected[0]["reason"] if rejected else None) == reason
+
+
+def test_objects_must_be_entities_not_clauses():
+    c = mk("The deal was worth $68.7 billion.", o=("the deal was worth $68.7 billion", "money"), rel="announced")
+    assert partition([c], {"d1": TEXT}, NEWS)[1][0]["reason"] == "entity_is_clause:object"
+    from redstring.schema import is_clause
+    assert not is_clause("Will Smith") and not is_clause("May Mobility") and is_clause("Apple will buy it")
+
+
+def test_person_found_by_first_name_case_sensitively():
+    def said(text):
+        return Claim(subject=Entity(name="Will Smith", type="person"), relation="stated",
+                     object=Entity(name="Jada", type="person"), evidence=evidence_at("d", text, 0, len(text)),
+                     confidence=0.9, prompt_version="v", model="m")
+    ok, bad = "Will said Jada was resilient.", "They will say Jada was resilient."
+    assert partition([said(ok)], {"d": ok}, NEWS)[0]
+    assert partition([said(bad)], {"d": bad}, NEWS)[1][0]["reason"] == "speaker_not_in_evidence"
+
+
+def test_properties_as_written_must_be_in_the_evidence():
+    s = "Microsoft agreed to buy Activision Blizzard in January 2022."
+    ok = mk(s, properties={"date": "January 2022"})
+    wrong = mk(s, properties={"amount": "$68.7 billion"})  # true, but stated in the next sentence
+    kept, rejected = partition([ok, wrong], {"d1": TEXT}, NEWS)
+    assert kept == [ok] and rejected[0]["reason"] == "property_not_in_evidence:amount"
+
+
+def test_status_and_edge_policy():
+    assert mk("Microsoft agreed to buy Activision Blizzard").is_edge
+    assert not mk("Microsoft agreed to buy Activision Blizzard", status="in_talks").is_edge
+    with pytest.raises(ValueError):
+        mk("Microsoft agreed to buy Activision Blizzard", status="rumoured")
 
 
 def test_rejections_carry_reasons_and_are_logged(tmp_path):
@@ -54,7 +115,7 @@ def test_rejections_carry_reasons_and_are_logged(tmp_path):
     other_doc = good.model_copy(update={"evidence": good.evidence.model_copy(update={"doc_id": "d2"})})
     log = tmp_path / "rejected.jsonl"
     kept, rejected = partition([good, alias_ok, no_object, bad_type, tampered, other_doc], {"d1": TEXT},
-                               load_schema("news"), log_path=log)
+                               NEWS, log_path=log)
     assert kept == [good, alias_ok]
     assert [r["reason"] for r in rejected] == ["object_not_in_context", "type_not_allowed:object:place",
                                                "span_mismatch", "unknown_document"]

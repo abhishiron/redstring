@@ -1,12 +1,20 @@
 """Claim records: one extracted relationship with its own verbatim evidence span. Graph edges later summarise claims."""
 import hashlib
 import json
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 def text_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+# asserted: the text states it as fact. planned / in_talks / testing: not done yet. denied: the text says it is not so.
+# reported_by_other: the article attributes it to another outlet or source. Only EDGE_STATUSES become graph edges.
+STATUSES = ("asserted", "planned", "in_talks", "testing", "denied", "reported_by_other")
+Status = Literal["asserted", "planned", "in_talks", "testing", "denied", "reported_by_other"]
+EDGE_STATUSES = frozenset({"asserted"})
 
 
 class Entity(BaseModel):
@@ -45,10 +53,16 @@ class Claim(BaseModel):
     relation: str = Field(min_length=1)
     object: Entity
     properties: dict[str, str | int | float | bool] = {}
+    status: Status = "asserted"
     evidence: Evidence
     confidence: float = Field(ge=0.0, le=1.0)  # extraction confidence; Phase 3 replaces the model's self-report
     prompt_version: str
     model: str
+
+    @property
+    def is_edge(self) -> bool:
+        """Default graph policy: only asserted claims become edges; the rest stay as claims."""
+        return self.status in EDGE_STATUSES
 
     @property
     def id(self) -> str:

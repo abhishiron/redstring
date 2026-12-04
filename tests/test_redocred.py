@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from redstring.claims import Claim, Entity
-from redstring.grounding import evidence_for
+from redstring.grounding import evidence_at
 from redstring.redocred import doc_text, norm_name, score, triples_from_claims
 from redstring.schema import load_schema
 
@@ -65,7 +65,7 @@ def test_claims_map_to_p_ids_through_the_schema():
     text = doc_text(d)
     c = Claim(subject=Entity(name="Anthony Maitland Steel", type="person"), relation="date_of_birth",
               object=Entity(name="21 May 1920", type="date"),
-              evidence=evidence_for(STEEL, text, "Anthony Maitland Steel ( 21 May 1920"),
+              evidence=evidence_at(STEEL, text, text.index("Anthony Maitland Steel"), text.index("1920") + 4),
               confidence=0.9, prompt_version="v", model="m")
     triples = triples_from_claims([c], schema)
     assert triples == [p(STEEL, "Anthony Maitland Steel", "P569", "21 May 1920")]

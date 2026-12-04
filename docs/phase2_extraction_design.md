@@ -310,3 +310,34 @@ question needs. Claim correctness is Re-DocRED's job (section 8) and the Phase 3
 8. **Coverage threshold:** "overlaps at least half of the gold fact" as above, or stricter (the claim's entities
    must also appear in the question)?
 9. **Confidence:** use the model's self-reported `k` only as a placeholder until Phase 3. Agree?
+
+## 11. extract-v2 (2026-12-04): replaces the quote-based design in sections 3 and 6
+
+Changes after the first 5-article run, where about half of the routed claims were wrong:
+
+- **Sentence-id evidence.** Every sentence in a pack is numbered `[n]`. The model returns ids (`"e":[n]`, one
+  sentence or 2-3 consecutive ones); code builds the evidence span, offsets and hash. No quote matching remains.
+- **Type rules in code** (`schema.Schema.check`): the per-relation subject/object type table in `news.yaml`, plus
+  entities must be names (not clauses, not common nouns for person/org/product/place) and subject != object.
+- **Grounding** (`grounding.check`): both entities named in the evidence or a neighbouring sentence (a person also
+  by first or last name, case-sensitive); `stated`/`reported` need the speaker in the evidence sentence and an
+  attribution cue (said, according to, quote marks...); `amount`, `date` and `role` values must appear in the
+  evidence. Every rejection is kept with its reason.
+- **Status** on every claim: asserted | planned | in_talks | testing | denied | reported_by_other. Only asserted
+  claims become graph edges by default (`Claim.is_edge`).
+- **Prompt** 616 tokens: one line per relation with its type signature; job titles in `p.role`, normalised to
+  `role_canonical`.
+- **Routing:** gpt-oss-120b only; 20b-first routing is behind `extract.ROUTE_SMALL` (off).
+- **Strict json_schema** (enums from the schema config) is implemented but off (`extract.STRICT_SCHEMA`): on
+  W&B, gpt-oss-120b under it loops on whitespace up to the token cap; `json_object` mode is rejected. It works on
+  Groq. The same enums are enforced in code.
+
+5 articles on W&B, gpt-oss-120b (`results/phase2_measure_5articles_wandb_extract-v2.json`):
+
+| effort | claims kept / returned | per article | type-rule pass | grounding pass | cost | all 609 articles |
+|---|---|---|---|---|---|---|
+| low | 9 / 24 | 1.8 | 92% | 41% | $0.005 | ~$1.00 |
+| default (medium) | 26 / 43 | 5.2 | 91% | 67% | $0.011 | ~$1.99 |
+
+Grounding pass is over claims that passed the type rules. Low effort returns few claims and nothing for 2 of 5
+articles; reruns at temperature 0 varied between 8 and 13 kept claims.
