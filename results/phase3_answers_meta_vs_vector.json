@@ -1,0 +1,277 @@
+{
+ "split": "dev",
+ "n": 200,
+ "llm_calls": 0,
+ "files": {
+  "vector": "results\\dev_wandb_vector-2000_t0_n200.json",
+  "meta": "results\\dev_wandb_meta-2000_t0_n200.json"
+ },
+ "metas": {
+  "vector": {
+   "provider": "wandb",
+   "model": "openai/gpt-oss-120b",
+   "temperature": 0,
+   "prompt_sha256": "8da2b962437598a529ca5d9de01619c5a8e090cd202f07729f6266031988ab50",
+   "code_commit": "f3f95075053a047c54d09091c72a2cfcf20d8be6",
+   "retrieval": {
+    "context_token_budget": 2000,
+    "retrieve_k": 12,
+    "tokenizer": "o200k_base",
+    "chunk_words": 100,
+    "chunk_overlap": 20,
+    "embedding_model": "BAAI/bge-small-en-v1.5"
+   },
+   "usage": {
+    "prompt_tokens": 426325,
+    "completion_tokens": 9470,
+    "total_tokens": 435795,
+    "context_tokens": 379804,
+    "cost_usd": 0.0696,
+    "uncached_calls": 0
+   }
+  },
+  "meta": {
+   "provider": "wandb",
+   "model": "openai/gpt-oss-120b",
+   "temperature": 0,
+   "prompt_sha256": "8da2b962437598a529ca5d9de01619c5a8e090cd202f07729f6266031988ab50",
+   "code_commit": "360a535e8606e9064d3715fc76aa534d4ac22281",
+   "retrieval": {
+    "context_token_budget": 2000,
+    "retrieve_k": 60,
+    "tokenizer": "o200k_base",
+    "chunk_words": 100,
+    "chunk_overlap": 20,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "strategy": "meta",
+    "config": {
+     "cap": null,
+     "dates": "filter",
+     "date_boost": 1.0,
+     "idf": 0.0,
+     "mode": "meta",
+     "articles": 4,
+     "per_article": 3
+    },
+    "claims_file": "results\\phase2_claims_all_wandb_extract-v4.json"
+   },
+   "usage": {
+    "prompt_tokens": 431849,
+    "completion_tokens": 9850,
+    "total_tokens": 441699,
+    "context_tokens": 385309,
+    "cost_usd": 0.0707,
+    "uncached_calls": 96,
+    "retrieval_prompt_tokens": 0,
+    "retrieval_completion_tokens": 0,
+    "retrieval_cost_usd": 0.0,
+    "total_cost_usd": 0.0707
+   }
+  }
+ },
+ "accuracy": {
+  "comparison_query": {
+   "n": 50,
+   "vector": {
+    "acc": 0.48,
+    "ci": [
+     0.34,
+     0.62
+    ]
+   },
+   "meta": {
+    "acc": 0.54,
+    "ci": [
+     0.4,
+     0.68
+    ]
+   },
+   "mcnemar": {
+    "only_vector": 0,
+    "only_meta": 3,
+    "p": 0.25
+   },
+   "same_context": 26
+  },
+  "inference_query": {
+   "n": 50,
+   "vector": {
+    "acc": 0.96,
+    "ci": [
+     0.9,
+     1.0
+    ]
+   },
+   "meta": {
+    "acc": 0.92,
+    "ci": [
+     0.84,
+     0.98
+    ]
+   },
+   "mcnemar": {
+    "only_vector": 2,
+    "only_meta": 0,
+    "p": 0.5
+   },
+   "same_context": 24
+  },
+  "temporal_query": {
+   "n": 50,
+   "vector": {
+    "acc": 0.4,
+    "ci": [
+     0.26,
+     0.54
+    ]
+   },
+   "meta": {
+    "acc": 0.6,
+    "ci": [
+     0.46,
+     0.74
+    ]
+   },
+   "mcnemar": {
+    "only_vector": 2,
+    "only_meta": 12,
+    "p": 0.0129
+   },
+   "same_context": 11
+  },
+  "null_query": {
+   "n": 50,
+   "vector": {
+    "acc": 0.9,
+    "ci": [
+     0.8,
+     0.98
+    ]
+   },
+   "meta": {
+    "acc": 0.88,
+    "ci": [
+     0.78,
+     0.96
+    ]
+   },
+   "mcnemar": {
+    "only_vector": 1,
+    "only_meta": 0,
+    "p": 1.0
+   },
+   "same_context": 34
+  },
+  "answerable": {
+   "n": 150,
+   "vector": {
+    "acc": 0.6133333333333333,
+    "ci": [
+     0.5333333333333333,
+     0.6866666666666666
+    ]
+   },
+   "meta": {
+    "acc": 0.6866666666666666,
+    "ci": [
+     0.6066666666666667,
+     0.76
+    ]
+   },
+   "mcnemar": {
+    "only_vector": 4,
+    "only_meta": 15,
+    "p": 0.0192
+   },
+   "same_context": 61
+  },
+  "all": {
+   "n": 200,
+   "vector": {
+    "acc": 0.685,
+    "ci": [
+     0.62,
+     0.75
+    ]
+   },
+   "meta": {
+    "acc": 0.735,
+    "ci": [
+     0.675,
+     0.795
+    ]
+   },
+   "mcnemar": {
+    "only_vector": 5,
+    "only_meta": 15,
+    "p": 0.0414
+   },
+   "same_context": 95
+  }
+ },
+ "false_refusal_rate": {
+  "vector": 0.3,
+  "meta": 0.22666666666666666
+ },
+ "usage": {
+  "vector": {
+   "prompt_tokens": 426325,
+   "completion_tokens": 9470,
+   "total_tokens": 435795,
+   "context_tokens": 379804,
+   "cost_usd": 0.0696,
+   "uncached_calls": 0
+  },
+  "meta": {
+   "prompt_tokens": 431849,
+   "completion_tokens": 9850,
+   "total_tokens": 441699,
+   "context_tokens": 385309,
+   "cost_usd": 0.0707,
+   "uncached_calls": 96,
+   "retrieval_prompt_tokens": 0,
+   "retrieval_completion_tokens": 0,
+   "retrieval_cost_usd": 0.0,
+   "total_cost_usd": 0.0707
+  }
+ },
+ "four_groups": {
+  "A both": {
+   "n": 40,
+   "vector": 0.8,
+   "meta": 0.825,
+   "right": {
+    "vector": 32,
+    "meta": 33
+   }
+  },
+  "B only meta": {
+   "n": 12,
+   "vector": 0.3333333333333333,
+   "meta": 0.75,
+   "right": {
+    "vector": 4,
+    "meta": 9
+   }
+  },
+  "C only vector": {
+   "n": 7,
+   "vector": 0.8571428571428571,
+   "meta": 0.5714285714285714,
+   "right": {
+    "vector": 6,
+    "meta": 4
+   }
+  },
+  "D neither": {
+   "n": 91,
+   "vector": 0.5494505494505495,
+   "meta": 0.6263736263736264,
+   "right": {
+    "vector": 50,
+    "meta": 57
+   }
+  }
+ },
+ "four_groups_note": "association, not causation: which questions retrieve well is not randomised"
+}

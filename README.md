@@ -12,14 +12,19 @@ Turns a folder of documents into a knowledge graph of facts, each with its exact
 - Coverage: the claims cover only 14.5% of the gold evidence facts of the Phase 1 dev questions, so retrieval
   cannot rely on claims alone.
 
-**Phase 3 (in progress)**, [docs/phase3_retrieval_feasibility.md](docs/phase3_retrieval_feasibility.md), all on the frozen
+**Phase 3 (in progress)**, [docs/phase3_retrieval.md](docs/phase3_retrieval.md), all on the frozen
 200 Phase 1 dev questions (150 answerable, 50 null); tuning only on the other 527 answerable dev questions:
 - Hybrid retrieval (claim entities as an index to chunks, source/date filter, vector fill; no LLM calls) puts every
   gold article in the 2,000-token context for 42.7% of answerable questions vs 31.3% for vector-2000 (p = 0.006).
 - Answers (W&B, gpt-oss-120b, temperature 0): hybrid-2000 72.5% vs vector-2000 68.5% on all 200 (p = 0.27);
   temporal 58% vs 40% (p = 0.049); false refusals 18% vs 30%; comparison unchanged at 48%; $0.06 for the run.
 - Ranking fixes (cap per article, dates as boost, provisional IDF entity weights) raise article coverage but
-  lower the share of gold evidence sentences in context; none beats the step 1 hybrid, which stays selected.
+  lower the share of gold evidence sentences in context; none beats the step 1 hybrid.
+- Source/date filtering without entities (meta) answers as well as the hybrid (73.5% vs 72.5%, p = 0.86): the
+  entity index adds nothing at the answer level. Two-stage chunk selection did not hold up on the 150.
+- **LLM question decomposition** (one extra gpt-oss-120b call, $0.0002/question) + per-sub-query vector search
+  filtered by source and publish date: **86.5%** on the 200 vs 68.5% vector-2000 and 72.5% hybrid (p < 0.001);
+  comparison 80%, temporal 82% (first system above both majority baselines); false refusals 2%.
 
 Details: [docs/phase2_results.md](docs/phase2_results.md). Phase 1 baseline to beat: vector-2000 at temperature 0,
 68.5% (95% CI 62.0–75.0) on MultiHop-RAG dev ([docs/phase1_baseline.md](docs/phase1_baseline.md)).

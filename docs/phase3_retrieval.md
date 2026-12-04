@@ -1,8 +1,15 @@
-# Phase 3 retrieval: feasibility, answer accuracy and ranking fixes (MultiHop-RAG dev)
+# Phase 3 retrieval: graph index, ranking fixes, question decomposition (MultiHop-RAG dev)
 
 Sections 1–5: step 1, retrieval feasibility (no LLM calls). Section 6: step 2, answer accuracy of the hybrid.
 Sections 7–8: step 3, ranking fixes tuned on other dev questions and checked once on the comparison set.
-Section 9: reading of steps 2–3.
+Section 9: reading of steps 2–3. Section 10: step 4, answers with source/date filtering only (meta).
+Section 11: step 5, two-stage chunk selection. Section 12: step 6, LLM question decomposition.
+Section 13: where Phase 3 retrieval stands.
+
+**Summary.** Best system so far: **LLM question decomposition + per-sub-query vector search filtered by the
+parsed source and publish date** (no entity index). On the frozen 200: **86.5%** (82–91) vs 68.5% for vector-2000
+and 72.5% for the step 1 hybrid (32 vs 4 discordant, p < 0.001); comparison 80% and temporal 82%, both now above
+their majority baselines (74%, 60%); false refusals 2%. One extra call per question, $0.0002.
 
 ## Evaluation protocol (fixed from step 2 on)
 
@@ -386,3 +393,232 @@ The 150 reproduce the tuning result: cap 1 + boost 1 puts every gold article in 
 
 Caveats: one seed, temperature-0 answers are not bit-for-bit reproducible across runs (Phase 1 section 3), the
 group analysis is observational, and the IDF results are provisional until entity resolution.
+
+---
+
+# Step 4: does the entity index add value at the answer level?
+
+`python -m redstring.evaluate --provider wandb --modes meta` (code commit `360a535`), same settings as the hybrid
+run (W&B, gpt-oss-120b, temperature 0, reasoning low, vector answer prompt, 2,000 tokens). **meta** = vector ranking
+with chunks from the parsed sources and dates first, then the rest; no entities. `scripts/phase3_answers.py hybrid
+meta` and `vector meta`; files `results/dev_wandb_meta-2000_t0_n200.json`, `results/phase3_answers_meta_vs_*.json`.
+
+## 10. Results
+
+| subset | n | vector-2000 | hybrid-2000 | meta-2000 | meta vs vector (only vector / only meta), p | meta vs hybrid (only hybrid / only meta), p |
+|---|---|---|---|---|---|---|
+| comparison | 50 | 48.0% (34–62) | 48.0% (34–62) | 54.0% (40–68) | 0 / 3, 0.25 | 7 / 10, 0.63 |
+| inference | 50 | 96.0% (90–100) | 96.0% (90–100) | 92.0% (84–98) | 2 / 0, 0.50 | 2 / 0, 0.50 |
+| temporal | 50 | 40.0% (26–54) | 58.0% (44–72) | 60.0% (46–74) | 2 / 12, **0.013** | 5 / 6, 1.0 |
+| null | 50 | 90.0% (80–98) | 88.0% (78–96) | 88.0% (78–96) | 1 / 0, 1.0 | 2 / 2, 1.0 |
+| answerable | 150 | 61.3% (53–69) | 67.3% (59–75) | 68.7% (61–76) | 4 / 15, **0.019** | 14 / 16, 0.86 |
+| all | 200 | 68.5% (62–75) | 72.5% (66–79) | **73.5% (68–80)** | 5 / 15, **0.041** | 16 / 18, 0.86 |
+
+False refusals (answerable): vector 30.0%, hybrid 18.0%, meta 22.7%. Meta cost $0.071 at list prices (96 new
+calls; the rest had the vector run's exact prompt). Context tokens per question 1,927.
+
+Four groups, meta vs hybrid (every gold article in context; association only):
+
+| group | n | hybrid | meta |
+|---|---|---|---|
+| A: both | 43 | 79.1% (34/43) | 81.4% (35/43) |
+| B: only meta | 9 | 22.2% (2/9) | 77.8% (7/9) |
+| C: only hybrid | 21 | 66.7% (14/21) | 33.3% (7/21) |
+| D: neither | 77 | 66.2% (51/77) | 70.1% (54/77) |
+
+**Reading.** No: at the answer level the entity index adds nothing over source/date filtering. Meta matches the
+hybrid (73.5% vs 72.5%, 18 vs 16 discordant) and is the one of the two that beats vector significantly. The
+hybrid's extra article coverage (group C, 21 questions) did not turn into answers there as often as meta's
+smaller coverage gain (group B, 9).
+
+---
+
+# Step 5: two-stage chunk selection (no LLM calls)
+
+`Config(mode="twostage", articles=N, per_article=M)`: stage 1 takes the articles of entity-linked chunks that pass
+the source/date filter, ranked by the distinct question entities they name, then by their best chunk's similarity;
+the top N stay (0 = all). Stage 2 takes from each its M chunks most similar to the question (any chunk of the
+article, linked or not), orders all of them by similarity, then fills with vector results. `python -m
+redstring.entity_retrieval --tune-twostage` / `--final-twostage`; files `results/phase3_twostage_tuning.json`,
+`results/phase3_twostage_final.json`. Selection by fact recall.
+
+## 11. Results
+
+Grid: N ∈ {2, 3, 4, 5, 6, 8} × M ∈ {1, 2, 3, 4, 6} first. The best (8, 6) was on the grid edge, so N = 10, 12,
+16 and M = 8 were added; the best (16, 6) was on the edge again, so N = 24 and "all" were added. Fact recall
+plateaus from N = 16 (tuning set, all 527):
+
+| N \ M | 1 | 2 | 3 | 4 | 6 | 8 |
+|---|---|---|---|---|---|---|
+| 2 | 35.0 | 36.0 | 37.4 | 38.0 | 36.0 | 36.0 |
+| 4 | 35.6 | 36.0 | 35.1 | 35.7 | 37.8 | 37.8 |
+| 8 | 35.1 | 33.9 | 35.6 | 36.3 | 38.5 | 38.5 |
+| 12 | 32.4 | 34.5 | 36.2 | 36.8 | 39.2 | 39.2 |
+| 16 | 31.8 | 34.6 | 36.4 | 37.0 | 39.4 | 39.3 |
+| all | 31.9 | 34.9 | 36.5 | 37.2 | **39.4** | 39.4 |
+
+Winner: all candidate articles, at most 6 chunks each, by similarity (`twostage[articles=0,per_article=6]`). In
+effect "vector search restricted to the entity-linked, source/date-filtered articles": which articles rank first no
+longer matters.
+
+| set | strategy | doc recall | all docs | fact recall | Hits@ctx | Hits@4 | Hits@10 | tokens |
+|---|---|---|---|---|---|---|---|---|
+| tuning (527) | vector | 65.6% | 34.0% | 34.1% | 67.0% | 45.7% | 64.5% | 1,899 |
+| | meta | 69.1% | 38.9% | 38.1% | 72.1% | 50.1% | 69.4% | 1,928 |
+| | hybrid | 70.6% | 42.1% | 37.5% | 72.5% | 49.0% | 69.4% | 1,929 |
+| | **two-stage** | 71.1% | 42.3% | **39.4%** | 73.4% | 48.6% | 71.0% | 1,928 |
+| **150, once** | vector | 63.7% | 31.3% | 36.3% | 68.7% | 47.3% | 66.0% | 1,895 |
+| | hybrid | 71.0% | 42.7% | **38.8%** | 74.0% | 52.0% | 66.7% | 1,933 |
+| | meta | 67.1% | 34.7% | 39.4% | 74.0% | 51.3% | 70.0% | 1,928 |
+| | two-stage | 70.7% | 42.0% | 38.0% | 72.0% | 49.3% | 68.0% | 1,932 |
+
+On the 150 by type, two-stage vs hybrid fact recall: comparison 41.3% vs 42.0%, inference 24.0% vs 25.8%,
+temporal 48.7% vs 48.7%. Paired vs hybrid: all docs 10 / 11 (p = 1.0), Hits@ctx 8 / 11 (p = 0.65), fact recall
+higher on 17 questions, lower on 19.
+
+**Reading.** The +1.9-point tuning gain did not hold on the 150 (−0.8). Two-stage does not beat the hybrid on
+fact recall, so **no answer run** (the step's condition). Choosing chunks by similarity instead of entity count
+helps on the tuning set's comparison and temporal questions (+2.5 and +4.8 points) and nowhere on the 150.
+
+---
+
+# Step 6: LLM question decomposition
+
+`src/redstring/decompose.py`. One call per question: W&B `openai/gpt-oss-120b`, temperature 0, reasoning low,
+prompt `decompose-v1` (`decompose_prompt_sha256` 0186b0f7…), JSON reply, cached like every call. It returns 1–3
+sub-queries, each with its entities, source names and dates labelled `publish` or `content`. Mapping: entities go
+through the step 1 linker against the claim-entity index; sources through the source parser; only `publish`
+dates become windows (day ±1, month, or range). Retrieval: each sub-query is run through a base retriever on its
+own share of the budget (2,000 / number of sub-queries; chunks already taken are skipped); leftover budget is
+filled with vector results for the whole question. A reply that does not parse falls back to the base retriever
+on the question (0 cases).
+
+The base retriever was a tuning choice: step 5's tuning winner (two-stage) did not hold on the 150, so hybrid,
+meta and two-stage were all tried under decomposition on the tuning set, by fact recall.
+
+## 12.1 Parse check: 20 tuning questions (7 comparison, 7 inference, 6 temporal)
+
+Output: `.redstring/decomp_check20.txt` (`python -m redstring.decompose --check 20`).
+
+- **Splits and sources: right in all 20.** Every comparison and temporal question got one sub-query per article
+  it names, each with the right outlet; short names map ("Business Today", "Live Science", "CNBC").
+- **Dates: right in all 20.** All 10 dated temporal sub-queries were labelled `publish` with the right day,
+  including ISO dates in the question; the one content date ("banned ... in 1999") was labelled `content`.
+- **The model inserts its own guess of the answer** into 3 of 7 inference questions: "Google" (right), "China"
+  (right), and "Apple" for an antitrust suit that is Google's (wrong). A wrong guess steers that sub-query's
+  vector search; with the meta base it does not filter anything, but it is closed-book knowledge entering
+  retrieval.
+- **Single broad sub-query for multi-outlet inference questions** (3 of 7): "individual facing criminal trial ...
+  reported by TechCrunch, The Verge and CNBC" becomes one sub-query with three sources rather than one per
+  report.
+- **Entities missing from the claim-entity index** (6 of 20 questions): A.J. Dillon, Samaje Perine, Derrick
+  Henry, Scharff/Dimon/Moynihan/Citigroup, Falun Gong, Jane Street. A graph coverage gap, not a parse error.
+- **Generic phrases and outlets as entities** (6 of 20): "news publisher", "aquatic organisms", "Inflammation in
+  dogs", "Sporting News", "Music Business Worldwide". Harmless (they link to nothing).
+- **Premise copied into sub-queries**: "claims Google's behaviour ... is supportive" keeps the question's possibly
+  false claim in the search text. No visible harm.
+
+Over all 527 tuning questions: 0 parse failures; 127 questions got 1 sub-query, 329 got 2, 71 got 3.
+
+## 12.2 Tuning (527 questions)
+
+| strategy | doc recall | all docs | fact recall | Hits@ctx | Hits@4 | Hits@10 |
+|---|---|---|---|---|---|---|
+| meta (no decomposition) | 69.1% | 38.9% | 38.1% | 72.1% | 50.1% | 69.4% |
+| hybrid (no decomposition) | 70.6% | 42.1% | 37.5% | 72.5% | 49.0% | 69.4% |
+| decomp + hybrid | 81.4% | **61.5%** | 47.1% | 78.4% | 52.8% | 75.3% |
+| **decomp + meta** | 80.8% | 59.4% | **50.0%** | **82.2%** | **54.1%** | **80.1%** |
+| decomp + two-stage | 79.7% | 57.3% | 49.3% | 81.2% | 52.8% | 78.9% |
+
+By type, fact recall, decomp + meta vs meta: comparison 64.7% vs 46.9%, inference 32.6% vs 25.7%, temporal 52.5%
+vs 42.9%. Winner: **decomp + meta**. Decomposition cost on the tuning set: 219,336 prompt + 120,596 completion
+tokens, $0.105 (527 calls).
+
+## 12.3 Retrieval, once on the 150
+
+| type | strategy | doc recall | all docs | fact recall | Hits@ctx | Hits@4 | Hits@10 | tokens |
+|---|---|---|---|---|---|---|---|---|
+| comparison (50) | vector | 65.7% | 36.0% | 42.3% | 72.0% | 52.0% | 68.0% | 1,908 |
+| | hybrid | 76.0% | 54.0% | 42.0% | 72.0% | 58.0% | 66.0% | 1,926 |
+| | meta | 67.3% | 40.0% | 46.0% | 74.0% | 58.0% | 68.0% | 1,934 |
+| | **decomp + meta** | **91.0%** | **80.0%** | **63.0%** | **88.0%** | 58.0% | **84.0%** | 1,935 |
+| inference (50) | vector | 57.5% | 20.0% | 24.0% | 64.0% | 50.0% | 62.0% | 1,879 |
+| | hybrid | 56.7% | 18.0% | 25.8% | 64.0% | 44.0% | 58.0% | 1,940 |
+| | meta | 59.7% | 20.0% | 27.3% | 72.0% | 52.0% | 68.0% | 1,931 |
+| | **decomp + meta** | 58.7% | 20.0% | **34.5%** | **74.0%** | 52.0% | 68.0% | 1,935 |
+| temporal (50) | vector | 68.0% | 38.0% | 42.7% | 70.0% | 40.0% | 68.0% | 1,899 |
+| | hybrid | 80.3% | 56.0% | 48.7% | **86.0%** | **54.0%** | 76.0% | 1,934 |
+| | meta | 74.3% | 44.0% | 45.0% | 76.0% | 44.0% | 74.0% | 1,919 |
+| | **decomp + meta** | **86.7%** | **62.0%** | **52.0%** | 80.0% | 50.0% | **78.0%** | 1,915 |
+| **all (150)** | vector | 63.7% | 31.3% | 36.3% | 68.7% | 47.3% | 66.0% | 1,895 |
+| | hybrid | 71.0% | 42.7% | 38.8% | 74.0% | 52.0% | 66.7% | 1,933 |
+| | meta | 67.1% | 34.7% | 39.4% | 74.0% | 51.3% | 70.0% | 1,928 |
+| | **decomp + meta** | **78.8%** | **54.0%** | **49.8%** | **80.7%** | **53.3%** | **76.7%** | 1,928 |
+
+Paired, all 150: vs vector all docs 44 / 10 (p < 0.001), Hits@ctx 24 / 6 (p = 0.001), fact recall higher on 53
+questions, lower on 8; vs hybrid all docs 30 / 13 (p = 0.014), Hits@ctx 19 / 9 (p = 0.087), fact recall higher
+51 / lower 17. The tuning gain holds (fact recall +11 points on both sets).
+
+## 12.4 Answers on the 200
+
+`python -m redstring.evaluate --provider wandb --modes decomp` (code commit `3061a29`); answer settings as before.
+The context articles match the retrieval check for all 150. File `results/dev_wandb_decomp-2000_t0_n200.json`,
+comparisons `results/phase3_answers_decomp_vs_*.json`.
+
+| subset | n | vector-2000 | hybrid-2000 | meta-2000 | **decomp-2000** | decomp vs hybrid (only hybrid / only decomp), p | decomp vs vector, p | decomp vs meta, p |
+|---|---|---|---|---|---|---|---|---|
+| comparison | 50 | 48.0% (34–62) | 48.0% (34–62) | 54.0% (40–68) | **80.0% (68–90)** | 1 / 17, p < 0.001 | 2 / 18, p < 0.001 | 2 / 15, p = 0.002 |
+| inference | 50 | 96.0% (90–100) | 96.0% (90–100) | 92.0% (84–98) | 94.0% (86–100) | 2 / 1, 1.0 | 3 / 2, 1.0 | 2 / 3, 1.0 |
+| temporal | 50 | 40.0% (26–54) | 58.0% (44–72) | 60.0% (46–74) | **82.0% (70–92)** | 0 / 12, p < 0.001 | 1 / 22, p < 0.001 | 3 / 14, p = 0.013 |
+| null | 50 | 90.0% (80–98) | 88.0% (78–96) | 88.0% (78–96) | 90.0% (80–98) | 1 / 2, 1.0 | 2 / 2, 1.0 | 1 / 2, 1.0 |
+| answerable | 150 | 61.3% (53–69) | 67.3% (59–75) | 68.7% (61–76) | **85.3% (79–91)** | 3 / 30, p < 0.001 | 6 / 42, p < 0.001 | 7 / 32, p < 0.001 |
+| **all** | 200 | 68.5% (62–75) | 72.5% (66–79) | 73.5% (68–80) | **86.5% (82–91)** | 4 / 32, p < 0.001 | 8 / 44, p < 0.001 | 8 / 34, p < 0.001 |
+
+Exact p: decomp vs hybrid on all 200, 1.9 × 10⁻⁶; vs vector, 4 × 10⁻⁷. Majority baselines: comparison 74%,
+temporal 60%, null 100%; decomposition is the first system above majority on comparison and temporal.
+
+| | vector | hybrid | meta | decomp |
+|---|---|---|---|---|
+| false refusals (answerable 150) | 30.0% | 18.0% | 22.7% | **2.0%** |
+| null accuracy (50) | 90.0% | 88.0% | 88.0% | 90.0% |
+| answer tokens (prompt + completion, 200 q) | 426,325 + 9,470 | 432,715 + 9,836 | 431,849 + 9,850 | 431,789 + 10,531 |
+| decomposition tokens (200 q) | — | — | — | 83,179 + 46,281 |
+| cost at list prices, 200 q | $0.070 | $0.071 | $0.071 | $0.071 + $0.040 = $0.111 |
+| **added cost per question** | | | | **$0.00020** (416 prompt + 231 completion tokens), +57% |
+
+Four groups, decomp vs hybrid (every gold article in context; association only):
+
+| group | n | hybrid | decomp |
+|---|---|---|---|
+| A: both | 51 | 70.6% (36/51) | 86.3% (44/51) |
+| B: only decomp | 30 | 30.0% (9/30) | **83.3% (25/30)** |
+| C: only hybrid | 13 | 92.3% (12/13) | 92.3% (12/13) |
+| D: neither | 56 | 78.6% (44/56) | 83.9% (47/56) |
+
+**Not majority guessing.** Of the 29 comparison and temporal questions decomp gets right and the hybrid does not,
+21 were hybrid refusals. Decomp's comparison answers are 31 Yes / 19 No (gold 37 / 13), and it gets more
+gold-"No" questions right than the hybrid (comparison 11/13 vs 8/13; temporal 14/20 vs 8/20), so the gain is not
+a shift towards the majority label.
+
+## 13. Where Phase 3 retrieval stands
+
+1. **Decomposition is the large win**: +18 points over vector-2000 and +14 over the hybrid on all 200, all of it
+   on comparison (+32 vs the hybrid) and temporal (+24); inference and null unchanged. One sub-query per article
+   with that article's outlet and publish date is what the multi-article questions needed; splitting the budget
+   evenly guarantees each article gets context instead of one article filling it.
+2. **The claim graph is not on the winning path.** The best base retriever under decomposition is meta, which
+   uses sources and dates but no entities (decomp + hybrid has the best all-docs, 61.5% on tuning, but lower fact
+   recall). At the answer level the entity index added nothing over the source/date filter (step 4), and better
+   chunk selection inside entity-linked articles did not hold up (step 5). So far the graph's value for
+   MultiHop-RAG retrieval is not shown; what helps is parsing the question well (sources, publish dates,
+   per-article sub-queries).
+3. **Group A improves too** (70.6% → 86.3% with every gold article present in both): decomposition also helps
+   once the articles are in context — more of the gold sentences (fact recall +11 points) and a context grouped by
+   sub-query.
+4. **Open risks**: the decomposer sometimes writes its guess of the answer into inference sub-queries (3 of 7
+   checked); all four answer runs are single temperature-0 runs on one seed; the comparison set is 200 questions.
+   The test split is still untouched.
+5. **Next**, for discussion before building: entity resolution (planned) would mainly serve the graph path, which
+   currently adds nothing at the answer level; an answer run of decomp + hybrid (better all-docs) would show
+   whether entities help *under* decomposition; the comparison questions' remaining errors (10 of 50) are the
+   place to look for what the graph could still add.
