@@ -212,12 +212,16 @@ class Config:
     dates: str = "filter"  # "filter" (step 1) or "boost"
     date_boost: float = 1.0  # rank bonus for a chunk inside a parsed publish-date window (dates="boost")
     idf: float = 0.0  # 0 = each question entity counts 1; a > 0: log(N / df) ** a (provisional)
+    mode: str = "hybrid"  # hybrid | meta (vector + source/date filter only) | twostage (step 5)
+    articles: int = 4  # twostage: candidate articles kept in stage 1
+    per_article: int = 3  # twostage: chunks per article, the most question-similar ones
 
     def label(self) -> str:
         parts = [f"cap={self.cap}"] if self.cap else []
         parts += [f"boost={self.date_boost:g}"] if self.dates == "boost" else []
         parts += [f"idf={self.idf:g}"] if self.idf else []
-        return "hybrid" + ("[" + ",".join(parts) + "]" if parts else "")
+        parts += [f"articles={self.articles},per_article={self.per_article}"] if self.mode == "twostage" else []
+        return self.mode + ("[" + ",".join(parts) + "]" if parts else "")
 
 
 class Retriever:
@@ -231,6 +235,9 @@ class Retriever:
         self.ment = mention_index(self.chunks, self.name_set)
         self.src_alias = source_aliases(sources)
         self.pub = [date.fromisoformat(c["published_at"][:10]) for c in self.chunks]
+        self.doc_chunks: dict[int, list[int]] = defaultdict(list)
+        for ci, c in enumerate(self.chunks):
+            self.doc_chunks[c["doc_id"]].append(ci)
         df = {e: len({self.chunks[ci]["doc_id"] for ci in cis}) for e, cis in self.ment.items()}
         self.idf = {e: math.log(len(corpus) / n) for e, n in df.items()}
 
@@ -292,13 +299,67 @@ class Retriever:
             head = capped
         seen = set(head)
         out["hybrid"] = head + [ci for ci in by_vec if ci not in seen]
+        if cfg.mode == "twostage":
+            out["twostage"] = self._twostage(parsed, linked, qents, weight, sims, by_vec, cfg, in_source, in_dates)
+        out["main"] = out[cfg.mode]  # the configured strategy
         return out
+
+    def _twostage(self, parsed, linked, qents, weight, sims, by_vec, cfg, in_source, in_dates) -> list[int]:
+        """Stage 1: candidate articles = articles of entity-linked chunks passing the source (and date) filter,
+        ranked by the weight of distinct question entities they name, then their best chunk's similarity; top
+        cfg.articles kept. Stage 2: from each, its cfg.per_article chunks most similar to the question (any chunk
+        of the article, linked or not), all ordered by similarity; then the vector fill."""
+        filt = parsed["dates"] if cfg.dates == "filter" else []
+        win = parsed["publish_dates"] if cfg.dates == "boost" else []
+        ents_in: dict[int, set[str]] = defaultdict(set)
+        for e in qents:
+            for ci in self.ment.get(e, ()):
+                if ci in linked and in_source(ci) and (not filt or in_dates(ci, filt)):
+                    ents_in[self.chunks[ci]["doc_id"]].add(e)
+        best = {d: max(sims[ci] for ci in self.doc_chunks[d]) for d in ents_in}
+
+        def art_score(d):
+            bonus = cfg.date_boost if win and in_dates(self.doc_chunks[d][0], win) else 0.0
+            return sum(weight(e) for e in ents_in[d]) + bonus
+
+        docs = sorted(ents_in, key=lambda d: (-art_score(d), -best[d]))[:cfg.articles]
+        head = [ci for d in docs for ci in sorted(self.doc_chunks[d], key=lambda ci: -sims[ci])[:cfg.per_article]]
+        head.sort(key=lambda ci: -sims[ci])
+        seen = set(head)
+        return head + [ci for ci in by_vec if ci not in seen]
+
+    def describe(self) -> dict:
+        """Retrieval config for result-file metadata."""
+        return {"strategy": self.config.label(), "config": asdict(self.config), "claims_file": str(CLAIMS_FILE)}
 
     def search(self, query: str, k: int) -> list[dict]:
         """Hybrid ranking as chunk dicts (VectorIndex.search interface, used by evaluate.answer)."""
         sims = self.sims(query)
         return [{**self.chunks[ci], "score": float(sims[ci])}
-                for ci in self.ranked(self.parse(query), sims)["hybrid"][:k]]
+                for ci in self.ranked(self.parse(query), sims)["main"][:k]]
+
+
+TWOSTAGE_FILE = RESULTS_DIR / "phase3_twostage_tuning.json"
+DECOMP_FILE = RESULTS_DIR / "phase3_decomp_tuning.json"
+
+
+def tuned_config(path) -> Config:
+    """The tuning-set winner stored by --tune-twostage / decompose --tune."""
+    return Config(**json.loads(path.read_text(encoding="utf-8"))["best_config"])
+
+
+def make_retriever(mode: str, corpus: list[dict], index: vector.VectorIndex, provider: str | None = None):
+    """Retriever for an evaluate.py mode. twostage and decomp use their tuning-set winners."""
+    if mode == "hybrid":
+        return Retriever(corpus, index, Config())
+    if mode == "meta":
+        return Retriever(corpus, index, Config(mode="meta"))
+    if mode == "twostage":
+        return Retriever(corpus, index, tuned_config(TWOSTAGE_FILE))
+    if mode == "decomp":
+        from redstring.decompose import DecompRetriever
+        return DecompRetriever(Retriever(corpus, index, tuned_config(DECOMP_FILE)), provider)
+    raise ValueError(mode)
 
 
 def packed(ranked: list[int], chunks: list[dict], count) -> tuple[list[int], int]:
@@ -354,7 +415,7 @@ def evaluate_rows(ids, questions, retr: Retriever, url_to_doc, configs: dict[str
         ranked = retr.ranked(parsed, sims, by_vec) if base else {}
         ranked = {s: ranked[s] for s in STRATEGIES if s in ranked}
         for label, cfg in (configs or {}).items():
-            ranked[label] = retr.ranked(parsed, sims, by_vec, cfg)["hybrid"]
+            ranked[label] = retr.ranked(parsed, sims, by_vec, cfg)["main"]
         gold_src = {e["source"] for e in q["evidence_list"]}
         row = {"id": i, "type": q["question_type"], "query": q["query"],
                "entities": parsed["entities"], "sources": sorted(parsed["sources"]),

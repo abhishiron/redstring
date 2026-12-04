@@ -51,7 +51,8 @@ SYSTEM = (
 )
 SOURCE = {"closed_book": "Answer the question from your own knowledge.",
           "vector": "Answer the question using only the context provided."}
-PROMPT = {"closed_book": "closed_book", "vector": "vector", "hybrid": "vector"}  # hybrid uses the vector answer prompt
+RETRIEVER_MODES = ("hybrid", "meta", "twostage", "decomp")  # Phase 3 retrievers (entity_retrieval.make_retriever)
+PROMPT = {"closed_book": "closed_book", "vector": "vector"} | {m: "vector" for m in RETRIEVER_MODES}  # same answer prompt
 
 # Canonical labels. Comparison/temporal gold mixes Yes/no with the option word of an "A or B" question
 # (Agree, Align, Similar, Consistent... = the affirmative option; Different aspects = the negative one).
@@ -138,6 +139,7 @@ def answer(mode: str, query: str, provider: str, index=None, k: int = RETRIEVE_K
         user = query
     else:
         chunks = index.search(query, k)
+        retrieval_usage = getattr(index, "last_usage", None)  # decomp: the question-decomposition call
         parts = pack(chunks, budget, tokenizer)
         ctx_docs = [c["doc_id"] for c in chunks[:len(parts)]]
         ctx_tokens = TOKENIZERS[tokenizer]("\n\n".join(parts))
@@ -148,7 +150,8 @@ def answer(mode: str, query: str, provider: str, index=None, k: int = RETRIEVE_K
         try:
             r = complete("answer", msgs, prompt_version=f"{PROMPT_VERSION}-{PROMPT[mode]}", evaluation=True,
                          provider=provider, model=model, reasoning_effort="low", temperature=TEMPERATURE)
-            return {**r, "rate_limit_waits": waits, "context_docs": ctx_docs, "context_tokens": ctx_tokens}
+            return {**r, "rate_limit_waits": waits, "context_docs": ctx_docs, "context_tokens": ctx_tokens,
+                    "retrieval_usage": None if mode == "closed_book" else retrieval_usage}
         except openai.RateLimitError as e:  # per-minute limit: wait. per-day limit: stop; rerun later resumes from cache
             waits.append(str(e)[:300])
             print(f"  rate limited ({len(waits)}): {str(e)[:160]}", flush=True)
@@ -192,7 +195,8 @@ def run(mode: str, provider: str, ids: list[int], questions: list[dict], index=N
                      "attempted_retries": r.get("attempted_retries"), "client_retries": r.get("client_retries"),
                      "latency_ms": r.get("latency_ms"),
                      "cached": r.get("cached"), "rate_limit_waits": r.get("rate_limit_waits", []),
-                     "context_docs": r.get("context_docs"), "context_tokens": r.get("context_tokens")})
+                     "context_docs": r.get("context_docs"), "context_tokens": r.get("context_tokens"),
+                     "retrieval_usage": r.get("retrieval_usage")})
         if rows[-1]["backend_model"] != rows[0]["backend_model"]:
             raise RuntimeError(f"Backend model changed mid-run: row {i} got {rows[-1]['backend_model']!r}, "
                                f"first row got {rows[0]['backend_model']!r}. Aborting; results not written.")
@@ -252,17 +256,22 @@ def code_commit() -> str:
 def usage(rows: list[dict]) -> dict:
     """Token totals (cached answers report the usage of their original call) and USD cost at W&B list prices."""
     p, c = sum(r["prompt_tokens"] for r in rows), sum(r["completion_tokens"] for r in rows)
+    rus = [r["retrieval_usage"] for r in rows if r.get("retrieval_usage")]
+    rp, rc = sum(u["prompt_tokens"] for u in rus), sum(u["completion_tokens"] for u in rus)
     pin, pout = PRICE.get(rows[0]["model"], (0.0, 0.0))
     return {"prompt_tokens": p, "completion_tokens": c, "total_tokens": p + c,
             "context_tokens": sum(r.get("context_tokens") or 0 for r in rows),
-            "cost_usd": round((p * pin + c * pout) / 1e6, 4), "uncached_calls": sum(not r["cached"] for r in rows)}
+            "cost_usd": round((p * pin + c * pout) / 1e6, 4), "uncached_calls": sum(not r["cached"] for r in rows),
+            "retrieval_prompt_tokens": rp, "retrieval_completion_tokens": rc,
+            "retrieval_cost_usd": round((rp * pin + rc * pout) / 1e6, 4),
+            "total_cost_usd": round(((p + rp) * pin + (c + rc) * pout) / 1e6, 4)}
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--provider", default=os.environ.get("REDSTRING_PROVIDER") or "groq", choices=["groq", "openrouter", "wandb", "litellm"])
     p.add_argument("--model", help=f"LiteLLM model alias (--provider litellm only; default {LITELLM_DEFAULT_ALIAS})")
-    p.add_argument("--modes", nargs="+", default=["closed_book", "vector"], choices=["closed_book", "vector", "hybrid"])
+    p.add_argument("--modes", nargs="+", default=["closed_book", "vector"], choices=["closed_book", "vector", *RETRIEVER_MODES])
     p.add_argument("--per-type", type=int, default=50)
     p.add_argument("--types", nargs="+", default=TYPES, choices=TYPES, help="run only these question types")
     p.add_argument("--context-tokens", type=int, default=CONTEXT_TOKENS)
@@ -282,30 +291,26 @@ def main():
     questions = load_multihop_questions()
     ids = [i for i in sample_dev(questions, args.per_type) if questions[i]["question_type"] in args.types]
     corpus = load_multihop_corpus()
-    index = vector.VectorIndex(corpus) if {"vector", "hybrid"} & set(args.modes) else None
-    retriever = None
-    if "hybrid" in args.modes:
-        from redstring.entity_retrieval import Config, Retriever  # imports evaluate: load lazily
-        retriever = Retriever(corpus, index, Config())
+    index = vector.VectorIndex(corpus) if set(args.modes) - {"closed_book"} else None
+    retrievers = {}
+    if set(RETRIEVER_MODES) & set(args.modes):
+        from redstring.entity_retrieval import make_retriever  # imports evaluate: load lazily
+        retrievers = {m: make_retriever(m, corpus, index, args.provider) for m in args.modes if m in RETRIEVER_MODES}
     settings = {"k": args.k, "budget": args.context_tokens, "tokenizer": args.tokenizer, "model": args.model}
     commit = code_commit()
     scores, all_rows = {}, {}
     RESULTS_DIR.mkdir(exist_ok=True)
     for mode in args.modes:
         label = mode if mode == "closed_book" else f"{mode}-{args.context_tokens}"
-        mode_settings = {**settings, "k": HYBRID_K if mode == "hybrid" else args.k}
-        rows = all_rows[label] = run(mode, args.provider, ids, questions, retriever if mode == "hybrid" else index,
-                                     **mode_settings)
+        mode_settings = {**settings, "k": HYBRID_K if mode in retrievers else args.k}
+        rows = all_rows[label] = run(mode, args.provider, ids, questions, retrievers.get(mode, index), **mode_settings)
         scores[label] = score(rows)
         retrieval = {} if mode == "closed_book" else {
             "context_token_budget": args.context_tokens, "retrieve_k": mode_settings["k"], "tokenizer": args.tokenizer,
             "chunk_words": vector.CHUNK_WORDS, "chunk_overlap": vector.OVERLAP, "embedding_model": vector.MODEL}
-        if mode == "hybrid":
-            from dataclasses import asdict
-            from redstring.entity_retrieval import CLAIMS_FILE
-            retrieval |= {"strategy": "hybrid (entity-linked, source/date filtered, vector fill)",
-                          "config": asdict(retriever.config), "claims_file": str(CLAIMS_FILE)}
-        meta = {"phase": 1 if mode != "hybrid" else 3, "split": "dev", "mode": mode, "label": label,
+        if mode in retrievers:
+            retrieval |= retrievers[mode].describe()
+        meta = {"phase": 3 if mode in retrievers else 1, "split": "dev", "mode": mode, "label": label,
                 "provider": rows[0]["provider"], "model": rows[0]["model"], "backend_model": rows[0]["backend_model"],
                 "prompt_version": PROMPT_VERSION, "prompt_sha256": sha256(system_prompt(mode)),
                 "temperature": TEMPERATURE, "reasoning_effort": "low", "code_commit": commit,
