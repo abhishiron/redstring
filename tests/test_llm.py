@@ -102,3 +102,23 @@ def test_missing_keys_raise(calls, monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY")
     with pytest.raises(RuntimeError, match="No API key"):
         llm.complete("answer", MSGS, prompt_version="v1")
+
+
+def test_wandb_only_when_pinned(calls, monkeypatch):
+    monkeypatch.setenv("WANDB_API_KEY", "k")
+    calls.fail = ("groq", "openrouter")
+    with pytest.raises(openai.RateLimitError):  # paid provider is never unpinned failover
+        llm.complete("answer", MSGS, prompt_version="v1")
+    assert "wandb" not in [p for p, _ in calls]
+    calls.fail = ()
+    r = llm.complete("extract_small", MSGS, prompt_version="v1", provider="wandb")
+    assert (r["provider"], r["model"]) == ("wandb", "openai/gpt-oss-20b")
+
+
+def test_wandb_client_needs_project(monkeypatch):
+    monkeypatch.setenv("WANDB_API_KEY", "k")
+    monkeypatch.delenv("WANDB_PROJECT", raising=False)
+    with pytest.raises(RuntimeError, match="WANDB_PROJECT"):
+        llm._client("wandb")
+    monkeypatch.setenv("WANDB_PROJECT", "team/redstring")
+    assert llm._client("wandb").project == "team/redstring"

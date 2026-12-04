@@ -15,6 +15,7 @@ PROVIDERS = {  # name -> (base_url, api-key env var); all speak the OpenAI API
     "openrouter": ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY"),
     "custom": (os.environ.get("OPENAI_BASE_URL"), "OPENAI_API_KEY"),
     "litellm": ("http://localhost:4000", "LITELLM_MASTER_KEY"),  # local proxy, see litellm.config.yaml
+    "wandb": ("https://api.inference.wandb.ai/v1", "WANDB_API_KEY"),  # W&B Inference; also needs WANDB_PROJECT
 }
 LITELLM_DEFAULT_ALIAS = "redstring-main"
 START_LITELLM = "Start LiteLLM: scripts/start_litellm.ps1"
@@ -22,9 +23,13 @@ START_LITELLM = "Start LiteLLM: scripts/start_litellm.ps1"
 # task -> ordered (provider, pinned model); first is primary, the rest are failover only
 ROUTES = {
     # shortcut: OpenRouter :free IDs churn (checked 2026-12-01), re-check `GET /api/v1/models` when failover 404s
-    "extract": [("groq", "openai/gpt-oss-120b"), ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free")],
-    "extract_small": [("groq", "openai/gpt-oss-20b"), ("openrouter", "google/gemma-4-26b-a4b-it:free")],
-    "answer": [("groq", "openai/gpt-oss-120b"), ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free")],
+    # wandb is paid: used only when pinned (provider="wandb"), never as unpinned failover
+    "extract": [("groq", "openai/gpt-oss-120b"), ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
+                ("wandb", "openai/gpt-oss-120b")],
+    "extract_small": [("groq", "openai/gpt-oss-20b"), ("openrouter", "google/gemma-4-26b-a4b-it:free"),
+                      ("wandb", "openai/gpt-oss-20b")],
+    "answer": [("groq", "openai/gpt-oss-120b"), ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
+               ("wandb", "openai/gpt-oss-120b")],
     "judge": [("openrouter", "google/gemma-4-31b-it:free")],  # different model family from the extractor
 }
 
@@ -42,8 +47,13 @@ def sha256(text: str) -> str:
 
 def _client(provider: str) -> OpenAI:
     base_url, key_env = PROVIDERS[provider]
+    project = None
+    if provider == "wandb":  # W&B bills and tracks usage per <team>/<project>
+        project = os.environ.get("WANDB_PROJECT")
+        if not project or "/" not in project:
+            raise RuntimeError("Set WANDB_PROJECT=<team>/redstring for provider wandb")
     # SDK retries 429/5xx/connection errors with exponential backoff
-    return OpenAI(base_url=base_url, api_key=os.environ[key_env], max_retries=3)
+    return OpenAI(base_url=base_url, api_key=os.environ[key_env], project=project, max_retries=3)
 
 
 @functools.cache
@@ -73,7 +83,7 @@ def complete(task, messages, prompt_version, chunk_hash=None, evaluation=None, p
 
     Cache key = prompt_version + model + chunk_hash (+ params). Without chunk_hash, the messages are hashed.
     evaluation=True (or REDSTRING_EVAL=1) disables provider failover so results stay on the pinned model.
-    provider="groq"|"openrouter" (or REDSTRING_PROVIDER) pins one provider: no failover, error if its key is missing.
+    provider="groq"|"openrouter"|"wandb" (or REDSTRING_PROVIDER) pins one provider: no failover, error if its key is missing.
     provider="litellm" sends every task to the local proxy alias `model` (default redstring-main), never failing over;
     "model" is then the alias, "backend_model" the deployment model (x-litellm-model-name), "deployment_id" x-litellm-model-id.
     """
@@ -83,7 +93,7 @@ def complete(task, messages, prompt_version, chunk_hash=None, evaluation=None, p
     provider = provider or os.environ.get("REDSTRING_PROVIDER") or None
     if provider == "litellm":
         return _complete_litellm(task, messages, prompt_version, content_hash, model or LITELLM_DEFAULT_ALIAS, params)
-    routes = [r for r in ROUTES[task] if provider in (None, r[0])]
+    routes = [r for r in ROUTES[task] if provider == r[0] or (provider is None and r[0] != "wandb")]
     if not routes:
         raise ValueError(f"Task {task!r} has no route for provider {provider!r}: {ROUTES[task]}")
     routes = [r for r in routes if os.environ.get(PROVIDERS[r[0]][1])]
@@ -97,6 +107,7 @@ def complete(task, messages, prompt_version, chunk_hash=None, evaluation=None, p
         path = CACHE_DIR / f"{key}.json"
         if path.exists():
             return {**json.loads(path.read_text(encoding="utf-8")), "cached": True}
+        start = time.perf_counter()
         try:
             resp = _client(provider).chat.completions.create(
                 model=model, messages=messages, name=task,
@@ -109,6 +120,7 @@ def complete(task, messages, prompt_version, chunk_hash=None, evaluation=None, p
             continue
         out = {"text": resp.choices[0].message.content, "provider": provider, "model": model,
                "backend_model": getattr(resp, "model", None) or model,
+               "latency_ms": round((time.perf_counter() - start) * 1000),  # incl. SDK retries
                "usage": resp.usage.model_dump() if resp.usage else None}
         return _store(path, out)
 

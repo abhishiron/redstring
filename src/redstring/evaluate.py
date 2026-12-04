@@ -2,6 +2,7 @@
 
 python -m redstring.evaluate --provider groq --per-type 10 --samples 5   # smoke
 python -m redstring.evaluate --provider groq --per-type 50               # baseline (--per-type 0 = whole dev set)
+python -m redstring.evaluate --provider wandb --per-type 50              # same on W&B Inference (WANDB_PROJECT set)
 python -m redstring.evaluate --provider litellm --model redstring-main --per-type 1 --types inference_query  # via local proxy
 One run uses one provider and one model, never switching. Every LLM reply is cached, so an interrupted run
 (rate limit, daily cap) resumes where it stopped.
@@ -219,7 +220,7 @@ def print_samples(rows_by_mode: dict[str, list[dict]], n: int):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--provider", default=os.environ.get("REDSTRING_PROVIDER") or "groq", choices=["groq", "openrouter", "litellm"])
+    p.add_argument("--provider", default=os.environ.get("REDSTRING_PROVIDER") or "groq", choices=["groq", "openrouter", "wandb", "litellm"])
     p.add_argument("--model", help=f"LiteLLM model alias (--provider litellm only; default {LITELLM_DEFAULT_ALIAS})")
     p.add_argument("--modes", nargs="+", default=["closed_book", "vector"], choices=["closed_book", "vector"])
     p.add_argument("--per-type", type=int, default=50)
