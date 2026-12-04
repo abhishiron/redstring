@@ -24,14 +24,14 @@ relations:
   released: {subject: [org, person], object: [product], description: "launched or published"}
   located_in: {subject: [org, event, person, place], object: [place], description: "is based in or took place in"}
   reported: {subject: [org, person], object: [event, org, person, product], description: "an outlet or journalist reported on"}
-  stated: {subject: [person, org], object: [person, org, product, event, place], description: "a speaker said something about; p.content = paraphrase"}
+  stated: {subject: [person, org], object: [person, org, product, event, place], description: "a speaker said something about"}
   # added from 10 dev comparison/temporal questions (see docs/phase2_extraction_design.md)
   available_on: {subject: [product], object: [product, org], description: "can be watched, bought or used on"}
   offers: {subject: [org], object: [product, money], description: "offers a deal, bonus or price"}
   paid: {subject: [org, person], object: [org, person], description: "paid"}
   charged_with: {subject: [person, org], object: [event], description: "faces charges (object = the charges)"}
   pleaded: {subject: [person, org], object: [event], description: "entered a plea in; p.plea"}
-  accused_of: {subject: [person, org], object: [person, org], description: "accused of wrongdoing; p.content"}
+  accused_of: {subject: [person, org], object: [person, org], description: "accused of wrongdoing"}
   testified_in: {subject: [person], object: [event], description: "gave testimony in"}
   has_record: {subject: [person, org, product], object: [quantity, money], description: "has a statistic, score or price"}
   competed_against: {subject: [person, org], object: [person, org], description: "played or fought against; p.result"}

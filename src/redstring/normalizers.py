@@ -115,3 +115,15 @@ def normalize_title(text: str) -> str | None:
     Qualifiers (former, interim, acting) are dropped here; extraction records them in claim properties."""
     m = _ROLE_RE.search(re.sub(r"\s+", " ", text.lower()))
     return None if m is None else _ROLE_OF[m[1]]  # longest alias first, so "vice president" beats "president"
+
+
+_OWNER = re.compile(r"^.+?['’]s\s+(?=[A-Z0-9])")  # "Microsoft’s Bing" -> "Bing"
+
+
+def strip_possessive(name: str) -> str:
+    """Entity name without an owner prefix: "Microsoft’s Bing" -> "Bing". A lowercase remainder is a description,
+    not a name, so it is left alone ("U.S. government’s antitrust trial"); a bare trailing possessive is kept
+    ("McDonald's"). Callers keep the original as an alias."""
+    # shortcut: also cuts brand names with an inner possessive ("Moody's Analytics" -> "Analytics"); add an
+    # exception list if such names show up in the claims.
+    return _OWNER.sub("", name.strip())

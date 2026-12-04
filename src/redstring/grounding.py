@@ -85,6 +85,8 @@ def check(claim: Claim, text: str, schema: Schema | None = None) -> str | None:
             return "speaker_not_in_evidence"
         if not _ATTRIBUTION.search(ev.text):
             return "no_attribution_cue"
+        if not str(claim.properties.get("content", "")).strip():
+            return "content_missing"  # "X has spoken out about Y" without what was said is no usable claim
     window = context_window(text, ev.start, ev.end)
     if not _found(claim.subject, window):
         return "subject_not_in_context"

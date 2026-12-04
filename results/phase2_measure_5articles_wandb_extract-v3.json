@@ -1,0 +1,1308 @@
+{
+ "provider": "wandb",
+ "models": {
+  "extract": "openai/gpt-oss-120b"
+ },
+ "prompt_version": "extract-v3",
+ "prompt_tokens": 620,
+ "articles": [
+  {
+   "id": 26,
+   "title": "Why Mozilla is betting on a decentralized social networking future",
+   "source": "TechCrunch",
+   "published": "2023-11-03",
+   "packs": 2
+  },
+  {
+   "id": 159,
+   "title": "Will Smith speaks to crowd about ‘tumultuous’ relationship with Jada Pinkett Smith",
+   "source": "The Independent - Life and Style",
+   "published": "2023-10-19",
+   "packs": 1
+  },
+  {
+   "id": 237,
+   "title": "5 things we learned so far about the Google antitrust case",
+   "source": "TechCrunch",
+   "published": "2023-10-31",
+   "packs": 2
+  },
+  {
+   "id": 259,
+   "title": "College football odds, lines, schedule for Week 6: Texas, Alabama, Notre Dame among favorites in ranked games",
+   "source": "CBSSports.com",
+   "published": "2023-10-01",
+   "packs": 2
+  },
+  {
+   "id": 546,
+   "title": "Manchester United out of Europe after defeat to Bayern Munich",
+   "source": "The Independent - Sports",
+   "published": "2023-12-12",
+   "packs": 1
+  }
+ ],
+ "runs": {
+  "openai/gpt-oss-120b|medium": [
+   {
+    "article": 26,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 2302,
+       "prompt_tokens": 2026,
+       "total_tokens": 4328,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 2091,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 2,
+      "n_kept": 2
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "billionaire Elon Musk",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "acquired",
+      "object": {
+       "name": "Twitter",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {},
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "26",
+       "start": 815,
+       "end": 1088,
+       "sha256": "009751cfe1de2a0671d5ae2ac4d0716933cc2d34477e9149f63aa6b43c0b09b9",
+       "text": "This disconnect between what people want and what today’s networks offer hit an inflection point last year, when billionaire Elon Musk bought Twitter, leading to a surge of interest in alternatives to centralized social networking, including apps like Mastodon and Bluesky."
+      },
+      "confidence": 0.96,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Mozilla Senior Director of Content Carolyn O’Hara",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "works_for",
+      "object": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "role": "Senior Director of Content",
+       "role_canonical": "director"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "26",
+       "start": 1707,
+       "end": 1932,
+       "sha256": "79e9ff4ef51c6ad33e83bc0739b15d3683697ad9750bedd30af6340750d65388",
+       "text": "In an interview with TechCrunch, Mozilla Senior Director of Content Carolyn O’Hara explained why Mozilla has taken an interest in the fediverse and Mastodon, specifically, and how it expects to experiment in the months ahead."
+      },
+      "confidence": 0.95,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "rejected": []
+   },
+   {
+    "article": 26,
+    "pack": 1,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 417,
+       "prompt_tokens": 1803,
+       "total_tokens": 2220,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 354,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 1,
+      "n_kept": 1
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Mozilla",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "invested_in",
+      "object": {
+       "name": "Mammoth",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {},
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "26",
+       "start": 10488,
+       "end": 10593,
+       "sha256": "7ccab0260df72aa9a5551cc88b156ed4692df69733cc3770e818685214c3cd5d",
+       "text": "The company has also financially backed a startup, Mammoth, the makers of a third-party app for Mastodon."
+      },
+      "confidence": 0.95,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "rejected": []
+   },
+   {
+    "article": 159,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 1907,
+       "prompt_tokens": 1941,
+       "total_tokens": 3848,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 1223,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 6,
+      "n_kept": 2
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Will Smith",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Jada Pinkett Smith",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "tumultuous relationship"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "159",
+       "start": 561,
+       "end": 715,
+       "sha256": "0e9a43040845527ba07df54fea157bfe3de365407e7af16a0ce70daba986efbc",
+       "text": "Will Smith has spoken out about his “tumultuous” relationship with his wife, Jada Pinkett Smith, while speaking to a crowd of fans in Baltimore, Maryland."
+      },
+      "confidence": 0.95,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Will Smith",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Jada Pinkett Smith",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "support for his partner and her success"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "159",
+       "start": 3491,
+       "end": 3612,
+       "sha256": "2f53ea768bc13681cd6ee3f8575d1d6de465cc579aaa6c1de2b4e15405bd4a00",
+       "text": "Prior to sharing the video, Smith showed his support for his partner and her success in a statement toThe New York Times."
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "rejected": [
+     {
+      "reason": "no_attribution_cue",
+      "item": {
+       "e": [
+        7
+       ],
+       "s": {
+        "n": "Jada Pinkett Smith",
+        "t": "person",
+        "a": []
+       },
+       "r": "stated",
+       "o": {
+        "n": "Will Smith",
+        "t": "person",
+        "a": []
+       },
+       "status": "asserted",
+       "p": [
+        {
+         "k": "content",
+         "v": "major revelations about their marriage"
+        }
+       ],
+       "k": 0.9
+      }
+     },
+     {
+      "reason": "speaker_not_in_evidence",
+      "item": {
+       "e": [
+        32
+       ],
+       "s": {
+        "n": "The New York Times",
+        "t": "org",
+        "a": []
+       },
+       "r": "reported",
+       "o": {
+        "n": "Will Smith",
+        "t": "person",
+        "a": []
+       },
+       "status": "asserted",
+       "p": [
+        {
+         "k": "content",
+         "v": "his wife’s memoir “kind of woke him up”"
+        }
+       ],
+       "k": 0.9
+      }
+     },
+     {
+      "reason": "object_not_in_context",
+      "item": {
+       "e": [
+        34
+       ],
+       "s": {
+        "n": "Jada Pinkett Smith",
+        "t": "person",
+        "a": []
+       },
+       "r": "stated",
+       "o": {
+        "n": "Will Smith",
+        "t": "person",
+        "a": []
+       },
+       "status": "asserted",
+       "p": [
+        {
+         "k": "content",
+         "v": "living separately"
+        }
+       ],
+       "k": 0.9
+      }
+     },
+     {
+      "reason": "object_not_in_context",
+      "item": {
+       "e": [
+        37
+       ],
+       "s": {
+        "n": "Jada Pinkett Smith",
+        "t": "person",
+        "a": []
+       },
+       "r": "stated",
+       "o": {
+        "n": "Will Smith",
+        "t": "person",
+        "a": []
+       },
+       "status": "asserted",
+       "p": [
+        {
+         "k": "content",
+         "v": "working hard and concentrating on healing their relationship"
+        }
+       ],
+       "k": 0.9
+      }
+     }
+    ]
+   },
+   {
+    "article": 237,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 2798,
+       "prompt_tokens": 1789,
+       "total_tokens": 4587,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 1660,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 10,
+      "n_kept": 7
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Sundar Pichai",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "testified_in",
+      "object": {
+       "name": "U.S. government’s antitrust trial",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {},
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 0,
+       "end": 103,
+       "sha256": "972d086e3ce796e1acd197dc100ae1ea0c440a5f740780e02171fa3fbc78cafc",
+       "text": "Google CEO Sundar Pichai testified Monday in the U.S. government’s antitrust trial against the company."
+      },
+      "confidence": 0.96,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Google",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "partnered_with",
+      "object": {
+       "name": "Apple",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {},
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 104,
+       "end": 244,
+       "sha256": "6e200be07d955a6ec48518e45d199613c08bca3b44c2d2bc3d45fb6af1c783f7",
+       "text": "The executive defended Google’s business tactics, including its deal with Apple and other partners to make Google the default search engine."
+      },
+      "confidence": 0.95,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Google",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "partnered_with",
+      "object": {
+       "name": "Apple",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "since": "2003"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 1752,
+       "end": 1807,
+       "sha256": "b0c7d97e4e2134cc24290eedf18c4b927a35905f8d98d5532d3458d7421a141b",
+       "text": "Google has had its deal with Apple in place since 2003."
+      },
+      "confidence": 0.94,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Satya Nadella",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Bing",
+       "type": "product",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "willing to spend $15 billion per year to get Bing into Apple’s default search",
+       "amount": "$15 billion per year",
+       "amount_value": 15000000000.0,
+       "amount_currency": "USD"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 3059,
+       "end": 3203,
+       "sha256": "ef8af63456bf4d0df8e14fbe199d4b26bd777459d4b0ff47613e33d08213be26",
+       "text": "Microsoft CEO Satya Nadella even said he was willing to spend $15 billion per year to get Bing into Apple’s default search, per The Information."
+      },
+      "confidence": 0.93,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Google",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Chrome",
+       "type": "product",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "agreed not to promote Chrome to Safari users"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 3258,
+       "end": 3368,
+       "sha256": "ab1f6965aee9002e75b57be5eaa22e69bf38092f5de2740e93e08f5ea7eda415",
+       "text": "As part of its search deal with Apple, Google agreed not to promote Chrome to Safari users, reports Bloomberg."
+      },
+      "confidence": 0.92,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Sundar Pichai",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Tim Cook",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "attempted to get Tim Cook to preinstall Google on every iOS device",
+       "date": "2018",
+       "date_iso": "2018"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 3669,
+       "end": 3793,
+       "sha256": "c32190706747ad778bca6bbadb823960123dd3132c4a914f0b63935222df318a",
+       "text": "Pichai admitted to attempting to get Tim Cook to preinstall Google on every iOS device back in 2018, according to The Verge."
+      },
+      "confidence": 0.93,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Sundar Pichai",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "history-off default for chat",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "took action against the history-off default for chat in February to comply with the DOJ’s litigation hold",
+       "date": "February"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 4652,
+       "end": 4797,
+       "sha256": "b422c6fe2ed4bf8bcd36660018ade12efa0bc38e1e3705c67ef19c05ee989efb",
+       "text": "Pichai said that he took action against the history-off default for chat in February to comply with the DOJ’s litigation hold, according to CNBC."
+      },
+      "confidence": 0.92,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "rejected": [
+     {
+      "reason": "object_not_in_context",
+      "item": {
+       "e": [
+        11
+       ],
+       "s": {
+        "n": "Google",
+        "t": "org",
+        "a": []
+       },
+       "r": "paid",
+       "o": {
+        "n": "Apple, Samsung, Mozilla",
+        "t": "org",
+        "a": []
+       },
+       "status": "asserted",
+       "p": [
+        {
+         "k": "amount",
+         "v": "$26.3 billion"
+        },
+        {
+         "k": "date",
+         "v": "2021"
+        }
+       ],
+       "k": 0.94
+      }
+     },
+     {
+      "reason": "property_not_in_evidence:date",
+      "item": {
+       "e": [
+        12
+       ],
+       "s": {
+        "n": "Google",
+        "t": "org",
+        "a": []
+       },
+       "r": "paid",
+       "o": {
+        "n": "Apple",
+        "t": "org",
+        "a": []
+       },
+       "status": "asserted",
+       "p": [
+        {
+         "k": "amount",
+         "v": "$18 billion"
+        },
+        {
+         "k": "date",
+         "v": "2021"
+        }
+       ],
+       "k": 0.95
+      }
+     },
+     {
+      "reason": "subject_not_in_context",
+      "item": {
+       "e": [
+        36
+       ],
+       "s": {
+        "n": "Department of Justice",
+        "t": "org",
+        "a": []
+       },
+       "r": "accused_of",
+       "o": {
+        "n": "Google",
+        "t": "org",
+        "a": []
+       },
+       "status": "asserted",
+       "p": [
+        {
+         "k": "content",
+         "v": "systematically destroying chats"
+        }
+       ],
+       "k": 0.94
+      }
+     }
+    ]
+   },
+   {
+    "article": 237,
+    "pack": 1,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 1552,
+       "prompt_tokens": 1294,
+       "total_tokens": 2846,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 947,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 5,
+      "n_kept": 5
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "David Drummond",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Internet Explorer",
+       "type": "product",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "making Internet Explorer the search default was anticompetitive"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 5230,
+       "end": 5385,
+       "sha256": "3d0e766ef5bf1b43283bda35f36776b39f4e58c0d2934996caacde06f40b8d8c",
+       "text": "Back then, Google’s legal chief David Drummond sent Microsoft an angry letter, saying that making Internet Explorer the search default was anticompetitive."
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Bing",
+       "type": "org",
+       "aliases": [
+        "DuckDuckGo, Brave or Microsoft’s Bing"
+       ],
+       "normalized": null
+      },
+      "relation": "accused_of",
+      "object": {
+       "name": "Google",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "being anticompetitive by making deals with Apple and others"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 5739,
+       "end": 5943,
+       "sha256": "b50ed2b89167a8780ca75f8b5cb77efc6442ef367261aa7a845ff97e64c40804",
+       "text": "These are exactly the arguments that other search engine companies, like DuckDuckGo, Brave or Microsoft’s Bing, make when they accuse Google of being anticompetitive by making deals with Apple and others."
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "The DOJ",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Google",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "has become the monopoly it denounced years ago"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 5944,
+       "end": 6035,
+       "sha256": "2a20513607222acc68e11c2b61b3fa0618e35a7d9eb6795ba6050be709894828",
+       "text": "The DOJ doubled down on this, saying Google has become the monopoly it denounced years ago."
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "The DOJ",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "stated",
+      "object": {
+       "name": "Google",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "content": "gets 16 times more data than Bing does everyday"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 6701,
+       "end": 6778,
+       "sha256": "a1c9b7edc4f760530b0cd302744bb2b8e911c0c24f3274729211b9c5fe0d1bfa",
+       "text": "The DOJ has said that Google gets 16 times more data than Bing does everyday."
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "The FTC",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "sued",
+      "object": {
+       "name": "Amazon",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "date": "September",
+       "content": "using anticompetitive and unfair strategies to illegally maintain its monopoly power"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "237",
+       "start": 6856,
+       "end": 6978,
+       "sha256": "ebe589599ad10e09a1c67eeda757db577feb1684bc7b2bba5e9e457c14d03e9f",
+       "text": "The FTC sued Amazon in September for using anticompetitive and unfair strategies to illegally maintain its monopoly power."
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "rejected": []
+   },
+   {
+    "article": 259,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 1261,
+       "prompt_tokens": 1794,
+       "total_tokens": 3055,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 866,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 4,
+      "n_kept": 4
+     }
+    ],
+    "claims": [
+     {
+      "subject": {
+       "name": "Red River Rivalry game",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "located_in",
+      "object": {
+       "name": "Dallas",
+       "type": "place",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {},
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "259",
+       "start": 215,
+       "end": 386,
+       "sha256": "d496062b8b02eb7f4b426e606c6ee17c97b3d7b81f785cd6183a21ca0bb31943",
+       "text": "Four AP Top 25 matchups are on deck in Week 6, headlined by the annual Red River Rivalry game between No. 3 Texas and No. 12 Oklahoma at the Cotton Bowl Stadium in Dallas."
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Red River Rivalry game",
+       "type": "event",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "located_in",
+      "object": {
+       "name": "Cotton Bowl Stadium",
+       "type": "place",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {},
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "259",
+       "start": 215,
+       "end": 386,
+       "sha256": "d496062b8b02eb7f4b426e606c6ee17c97b3d7b81f785cd6183a21ca0bb31943",
+       "text": "Four AP Top 25 matchups are on deck in Week 6, headlined by the annual Red River Rivalry game between No. 3 Texas and No. 12 Oklahoma at the Cotton Bowl Stadium in Dallas."
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Jeff Brohm",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "works_for",
+      "object": {
+       "name": "Louisville",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "role": "coach",
+       "role_canonical": "head coach"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "259",
+       "start": 879,
+       "end": 1082,
+       "sha256": "3d866b2c10beb98af309f78689ccd61eba68b971603b3cb7e6135b239b1b270a",
+       "text": "The fourth and final AP Top 25 matchup of the day will be contested in ACC territory when No. 25 Louisville, sitting 5-0 in its first season under coach Jeff Brohm, sees No. 10 Notre Dame roll into town."
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "subject": {
+       "name": "Kirby Smart",
+       "type": "person",
+       "aliases": [],
+       "normalized": null
+      },
+      "relation": "works_for",
+      "object": {
+       "name": "Georgia",
+       "type": "org",
+       "aliases": [],
+       "normalized": null
+      },
+      "properties": {
+       "role": "coach",
+       "role_canonical": "head coach"
+      },
+      "status": "asserted",
+      "evidence": {
+       "doc_id": "259",
+       "start": 2592,
+       "end": 2738,
+       "sha256": "cb2312ebfdf59aab5bff0b7d4787aa46fe2be4fc6ffb19605138a722af920ccf",
+       "text": "Georgia is still the heavy favorite for its first ranked matchup of the season, but coach Kirby Smart and company shouldn't sleep on the Wildcats."
+      },
+      "confidence": 0.9,
+      "prompt_version": "extract-v3-ec3ecae1",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "rejected": []
+   },
+   {
+    "article": 259,
+    "pack": 1,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 216,
+       "prompt_tokens": 1169,
+       "total_tokens": 1385,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 208,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 0,
+      "n_kept": 0
+     }
+    ],
+    "claims": [],
+    "rejected": []
+   },
+   {
+    "article": 546,
+    "pack": 0,
+    "failed": false,
+    "calls": [
+     {
+      "task": "extract",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+       "completion_tokens": 1192,
+       "prompt_tokens": 2008,
+       "total_tokens": 3200,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 970,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 64,
+        "image_tokens": null,
+        "text_tokens": null
+       }
+      },
+      "cached": false,
+      "attempt": 1,
+      "json_ok": true,
+      "n_items": 2,
+      "n_kept": 0
+     }
+    ],
+    "claims": [],
+    "rejected": [
+     {
+      "reason": "no_attribution_cue",
+      "item": {
+       "e": [
+        7
+       ],
+       "s": {
+        "n": "Manchester United",
+        "t": "org",
+        "a": []
+       },
+       "r": "stated",
+       "o": {
+        "n": "Champions League",
+        "t": "event",
+        "a": []
+       },
+       "status": "asserted",
+       "p": [
+        {
+         "k": "event",
+         "v": "group stage exit"
+        }
+       ],
+       "k": 0.85
+      }
+     },
+     {
+      "reason": "no_attribution_cue",
+      "item": {
+       "e": [
+        47
+       ],
+       "s": {
+        "n": "Kingsley Coman",
+        "t": "person",
+        "a": []
+       },
+       "r": "stated",
+       "o": {
+        "n": "Manchester United",
+        "t": "org",
+        "a": []
+       },
+       "status": "asserted",
+       "p": [
+        {
+         "k": "event",
+         "v": "knocked out of Europe"
+        }
+       ],
+       "k": 0.8
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "probes": [
+  {
+   "model": "openai/gpt-oss-120b",
+   "calls": [
+    {
+     "t": 1796374381.69,
+     "usage": {
+      "completion_tokens": 24,
+      "prompt_tokens": 2883,
+      "total_tokens": 2907,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 16,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 64,
+       "image_tokens": null,
+       "text_tokens": null
+      }
+     },
+     "latency_ms": 2391,
+     "ratelimit_headers": {},
+     "limit_tokens_per_min": null,
+     "remaining_tokens_per_min": null,
+     "limit_requests_per_day": null,
+     "remaining_requests_per_day": null
+    },
+    {
+     "t": 1796374385.08,
+     "usage": {
+      "completion_tokens": 64,
+      "prompt_tokens": 2883,
+      "total_tokens": 2947,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 61,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 64,
+       "image_tokens": null,
+       "text_tokens": null
+      }
+     },
+     "latency_ms": 1426,
+     "ratelimit_headers": {},
+     "limit_tokens_per_min": null,
+     "remaining_tokens_per_min": null,
+     "limit_requests_per_day": null,
+     "remaining_requests_per_day": null
+    },
+    {
+     "t": 1796374387.51,
+     "usage": {
+      "completion_tokens": 24,
+      "prompt_tokens": 2883,
+      "total_tokens": 2907,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 16,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 64,
+       "image_tokens": null,
+       "text_tokens": null
+      }
+     },
+     "latency_ms": 756,
+     "ratelimit_headers": {},
+     "limit_tokens_per_min": null,
+     "remaining_tokens_per_min": null,
+     "limit_requests_per_day": null,
+     "remaining_requests_per_day": null
+    }
+   ]
+  }
+ ],
+ "stopped_early": {
+  "openai/gpt-oss-120b|medium": false
+ }
+}

@@ -114,7 +114,7 @@ def test_default_is_120b_only(fake, monkeypatch):
     assert [c["task"] for c in calls] == ["extract"] and calls[0]["provider"] == "wandb"
     assert [c.model for c in out["claims"]] == ["openai/gpt-oss-120b"]
     p = calls[0]["params"]
-    assert "response_format" not in p and p["reasoning_effort"] == "low" and p["temperature"] == 0
+    assert "response_format" not in p and p["reasoning_effort"] == "medium" and p["temperature"] == 0
     monkeypatch.setattr(ex, "STRICT_SCHEMA", True)
     replies["extract"] = [reply()]
     ex.extract_pack(CHUNK, TEXTS, META, NEWS)
@@ -146,3 +146,65 @@ def test_redocred_eval_set_is_fixed():
     docs = [{"title": str(i)} for i in range(500)]
     a, b = eval_docs(docs), eval_docs(docs)
     assert a == b and len(a) == 50 and [int(d["title"]) for d in a] == sorted(int(d["title"]) for d in a)
+
+
+# Real sentences from the extract-v2 review (results/phase2_measure_5articles_wandb_extract-v2.json, docs 237, 159, 26)
+REVIEW = {
+    "paid_total": "When Google’s search head Prabhakar Raghavan testified in court on October 28, he revealed that the tech "
+                  "giant had paid $26.3 billion in 2021 to multiple browsers, phones and platforms, from companies including "
+                  "Apple, Samsung and Mozilla, The Verge reports.",
+    "paid_apple": "About $18 billion of that total amount went directly to Apple, according to a New York Times report "
+                  "published earlier this month.",
+    "bing": "These are exactly the arguments that other search engine companies, like DuckDuckGo, Brave or Microsoft’s "
+            "Bing, make when they accuse Google of being anticompetitive by making deals with Apple and others.",
+    "smith": "Will Smith has spoken out about his “tumultuous” relationship with his wife, Jada Pinkett Smith, while "
+             "speaking to a crowd of fans in Baltimore, Maryland.",
+    "feed": "For example, Mozilla is currently experimenting with a Discover feed that aims to surface engaging content.",
+}
+R_TEXT = "\n\n".join(REVIEW.values())
+R_TEXTS = {"r": R_TEXT}
+R_USER, R_SENTS = ex.number_sentences(chunk_text("r", R_TEXT), R_TEXTS, {})
+R_ID = {k: 1 + next(i for i, (_, s, e) in enumerate(R_SENTS) if R_TEXT[s:e] == v) for k, v in REVIEW.items()}
+
+
+def r_build(*items):
+    return ex.build_claims(list(items), R_SENTS, R_TEXTS, {}, NEWS, "openai/gpt-oss-120b")
+
+
+def test_amount_paid_to_several_recipients_is_a_shared_total():
+    paid = [item(e=(R_ID["paid_total"],), s=("Google", "org"), r="paid", o=(o, "org"), p=[("amount", "$26.3 billion")],
+                 st="reported_by_other") for o in ("Apple", "Samsung", "Mozilla")]
+    kept, rejected = r_build(*paid)
+    assert rejected == [] and len(kept) == 3
+    for c in kept:  # the edge stays; no recipient carries the whole $26.3 billion as its own amount
+        assert "amount" not in c.properties and "amount_value" not in c.properties
+        assert c.properties["amount_total"] == "$26.3 billion" and c.properties["amount_scope"] == "shared"
+    alone, _ = r_build(paid[0])  # one claim from the list sentence is still a share of a total
+    assert alone[0].properties["amount_scope"] == "shared"
+    own, _ = r_build(item(e=(R_ID["paid_apple"],), s=("Google", "org"), r="paid", o=("Apple", "org"),
+                          p=[("amount", "$18 billion")], st="reported_by_other"))
+    assert own[0].properties["amount"] == "$18 billion"  # one named recipient: the amount is its own
+
+
+def test_possessive_owner_is_stripped_from_entity_names():
+    kept, rejected = r_build(item(e=(R_ID["bing"],), s=("Microsoft’s Bing", "org"), r="accused_of", o=("Google", "org"),
+                                  p=[("content", "anticompetitive deals with Apple")]))
+    assert rejected == [] and kept[0].subject.name == "Bing" and "Microsoft’s Bing" in kept[0].subject.aliases
+    from redstring.normalizers import strip_possessive
+    assert strip_possessive("McDonald's") == "McDonald's" and strip_possessive("U.S. government’s antitrust trial") \
+        == "U.S. government’s antitrust trial"
+
+
+def test_stated_needs_content():
+    smith = dict(e=(R_ID["smith"],), s=("Will Smith", "person"), r="stated", o=("Jada Pinkett Smith", "person"))
+    kept, rejected = r_build(item(**smith), item(**smith, p=[("content", "their relationship is tumultuous")]))
+    assert [r["reason"] for r in rejected] == ["content_missing"] and len(kept) == 1
+
+
+def test_status_words_stay_out_of_relation():
+    assert "never a status word" in ex.system_prompt(NEWS)
+    _, rejected = r_build(item(e=(R_ID["feed"],), s=("Mozilla", "org"), r="testing", o=("Discover feed", "product")))
+    assert rejected[0]["reason"] == "unknown_relation:testing"  # still caught in code if the model slips
+    kept, _ = r_build(item(e=(R_ID["feed"],), s=("Mozilla", "org"), r="released", o=("Discover feed", "product"),
+                           st="testing"))
+    assert kept[0].status == "testing" and not kept[0].is_edge

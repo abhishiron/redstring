@@ -56,7 +56,7 @@ def test_entity_in_adjacent_sentence_is_enough_but_two_away_is_not():
 
 @pytest.mark.parametrize("claim, reason", [
     (mk("Satya Nadella called the approval a big win for Microsoft.", s=("Satya Nadella", "person"), o=("Microsoft", "org"),
-        rel="stated"), None),  # speaker named + attribution cue in the evidence sentence
+        rel="stated", properties={"content": "x"}), None),  # speaker named + attribution cue in the evidence sentence
     (mk("The deal was worth $68.7 billion.", s=("Satya Nadella", "person"), o=("Microsoft", "org"), rel="stated"),
      "speaker_not_in_evidence"),  # speaker only in a neighbouring sentence
     (mk("Mizzou looks to improve on an impressive start.", s=("Mizzou", "org"), o=("Mizzou", "org"), rel="stated"),
@@ -64,7 +64,7 @@ def test_entity_in_adjacent_sentence_is_enough_but_two_away_is_not():
     (mk("Mizzou looks to improve on an impressive start.", s=("Mizzou", "org"), o=("Satya Nadella", "person"),
         rel="stated"), "no_attribution_cue"),  # writer's voice, not Mizzou's claim
     (mk("Later, Nadella said Activision would stay independent.", s=("Satya Nadella", "person"),
-        o=("Activision", "org"), rel="stated"), None),  # a person may be named by surname only
+        o=("Activision", "org"), rel="stated", properties={"content": "x"}), None),  # a person may be named by surname only
     (mk("Later, Nadella said Activision would stay independent.", s=("Satya Nadella", "person"),
         o=("independent", "org"), rel="stated"), "entity_not_named:object"),
 ])
@@ -83,7 +83,7 @@ def test_objects_must_be_entities_not_clauses():
 def test_person_found_by_first_name_case_sensitively():
     def said(text):
         return Claim(subject=Entity(name="Will Smith", type="person"), relation="stated",
-                     object=Entity(name="Jada", type="person"), evidence=evidence_at("d", text, 0, len(text)),
+                     object=Entity(name="Jada", type="person"), properties={"content": "resilient"}, evidence=evidence_at("d", text, 0, len(text)),
                      confidence=0.9, prompt_version="v", model="m")
     ok, bad = "Will said Jada was resilient.", "They will say Jada was resilient."
     assert partition([said(ok)], {"d": ok}, NEWS)[0]

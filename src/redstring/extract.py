@@ -5,6 +5,7 @@ relation and entity-type enums come from the schema config. gpt-oss-120b only by
 import json
 import logging
 import re
+from collections import Counter
 
 from pydantic import ValidationError
 
@@ -12,17 +13,18 @@ from redstring.chunking import n_tokens
 from redstring.claims import STATUSES, Claim, Entity
 from redstring.grounding import check, evidence_at, sentence_spans
 from redstring.llm import complete, sha256
-from redstring.normalizers import normalize_date, normalize_money, normalize_title
+from redstring.normalizers import normalize_date, normalize_money, normalize_title, strip_possessive
 from redstring.schema import Schema
 
 log = logging.getLogger(__name__)
-PROMPT_VERSION = "extract-v2"
+PROMPT_VERSION = "extract-v3"
 SMALL, LARGE = "extract_small", "extract"  # llm.ROUTES tasks: gpt-oss-20b, gpt-oss-120b
 ROUTE_SMALL = False  # off: 20b-first routing passed too many wrong claims in the 5-article run (2026-12-04)
 # Groq stops at 2,048 completion tokens when no limit is sent (seen 2026-12-04: 20b at default effort used all 2,048
 # on reasoning and returned no text). 6,000 keeps prompt + output under Groq's 8K tokens-per-minute cap.
 MAX_COMPLETION = 6000
-PARAMS = {"temperature": 0, "reasoning_effort": "low", "max_completion_tokens": MAX_COMPLETION}
+# medium: at low effort 120b returned 1.8 claims per article vs 5.2 at the provider default (5 articles, 2026-12-04)
+PARAMS = {"temperature": 0, "reasoning_effort": "medium", "max_completion_tokens": MAX_COMPLETION}
 # Strict json_schema (enums from the schema) is off: on W&B, gpt-oss-120b under it loops on whitespace to the token
 # cap (2 of 2 packs, 2026-12-04; json_object mode is rejected outright). The same enums are enforced in code instead
 # (schema.check, Claim.status, PROP_KEYS), and every violation is logged as a rejection.
@@ -50,7 +52,9 @@ def system_prompt(schema: Schema, domain: str = "news articles") -> str:
         "status (default asserted): planned = will/plans to; in_talks = negotiating; testing = "
         "experimenting/beta; denied = said not to be so; reported_by_other = sentence credits another "
         "outlet (per X, according to Y).\n"
-        "stated/reported only if the sentence names the speaker or outlet; the writer's own view is not a claim.\n"
+        "r: only a relation below, never a status word.\n"
+        "stated/reported need the speaker or outlet named in the sentence and p.content; the writer's view is no "
+        "claim.\n"
         + ("" if typed else f"Types: {' '.join(schema.entity_types)}\n") +  # typed: the signatures carry them
         f"Relations{' (subject>object)' if typed else ''}:\n{rels}")
 
@@ -103,13 +107,15 @@ def parse_reply(text: str | None) -> list | None:
 
 
 def _entity(raw: dict, published: str | None) -> Entity:
-    name, etype = raw["n"].strip(), raw["t"]
+    written, etype = raw["n"].strip(), raw["t"]
+    name = strip_possessive(written)  # "Microsoft’s Bing" -> "Bing"; the written form stays an alias
+    aliases = [a for a in raw.get("a") or () if a.strip()] + ([written] if name != written else [])
     norm = None
     if etype == "date":
         norm = normalize_date(name, published)
     elif etype == "money" and (m := normalize_money(name)):
         norm = f"{m[0]:.2f} {m[1]}"
-    return Entity(name=name, type=etype, aliases=tuple(a for a in raw.get("a") or () if a.strip()), normalized=norm)
+    return Entity(name=name, type=etype, aliases=tuple(aliases), normalized=norm)
 
 
 def _properties(pairs: list, published: str | None) -> dict:
@@ -135,6 +141,36 @@ def _evidence_span(ids, sents: list[tuple]) -> tuple[str, int, int] | str:
     return sents[lo - 1][0], sents[lo - 1][1], sents[hi - 1][2]
 
 
+_SHARED_CUE = re.compile(r"\b(?:multiple|several|various|including|among|such as|combined|in total|total)\b", re.I)
+
+
+def _in_list(name: str, text: str) -> bool:
+    """Name is one item of a list in the text: "Apple, Samsung and Mozilla"."""
+    n = re.escape(name)
+    return bool(re.search(rf"(?:,\s*|\b(?:and|or)\s+){n}(?!\w)|(?<!\w){n}\s*,\s*(?:and\s+|or\s+)?[A-Z]", text))
+
+
+def mark_shared_amounts(claims: list[Claim]) -> list[Claim]:
+    """An amount paid to several recipients at once is a total, not each one's share: "Google paid $26.3 billion
+    ... to companies including Apple, Samsung and Mozilla". Such claims keep the edge, but the amount moves to
+    amount_total (amount_scope "shared") so no recipient's edge carries the whole sum. Shared when the same subject,
+    relation, evidence and amount repeat with different objects, or the object sits in a list next to a cue word."""
+    key = lambda c: (c.subject.name, c.relation, c.evidence.doc_id, c.evidence.start, c.properties.get("amount"))  # noqa: E731
+    repeats = Counter(key(c) for c in claims if c.properties.get("amount"))
+    out = []
+    for c in claims:
+        p = c.properties
+        if p.get("amount") and not re.search(r"\beach\b", c.evidence.text) and (
+                repeats[key(c)] > 1 or (_SHARED_CUE.search(c.evidence.text) and _in_list(c.object.name, c.evidence.text))):
+            shared = {k: v for k, v in p.items() if not k.startswith("amount")}
+            shared |= {"amount_total": p["amount"], "amount_scope": "shared"}
+            if "amount_value" in p:
+                shared |= {"amount_total_value": p["amount_value"], "amount_currency": p["amount_currency"]}
+            c = c.model_copy(update={"properties": shared})
+        out.append(c)
+    return out
+
+
 def build_claims(items: list, sents: list[tuple], texts: dict[str, str], meta: dict[str, dict], schema: Schema,
                  model: str, prompt_version: str = PROMPT_VERSION) -> tuple[list[Claim], list[dict]]:
     """Reply items -> claims with code-built evidence, plus every rejection with its reason (also logged)."""
@@ -158,6 +194,7 @@ def build_claims(items: list, sents: list[tuple], texts: dict[str, str], meta: d
             rejected.append({"reason": reason, "item": it})
         else:
             kept.append(claim)
+    kept = mark_shared_amounts(kept)
     for r in rejected:
         log.info("rejected %s: %s", r["reason"], json.dumps(r["item"], ensure_ascii=False)[:200])
     return kept, rejected

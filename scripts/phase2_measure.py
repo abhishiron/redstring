@@ -1,7 +1,7 @@
 """Phase 2 5-article measurement: extraction tokens per article, claims per article, every rejection with its reason,
 and caching/rate-limit probes. 120b only by default; --route-small runs 20b first.
 Writes results/phase2_measure_5articles_<provider>_<prompt version>.json.
-Run: python scripts/phase2_measure.py --provider wandb [--efforts low default] [--route-small]   (provider key set)"""
+Run: python scripts/phase2_measure.py --provider wandb [--efforts low medium high default] [--route-small]   (provider key set)"""
 import argparse
 import json
 import random
@@ -16,7 +16,7 @@ from redstring.extract import LARGE, MAX_COMPLETION, PROMPT_VERSION, SMALL, extr
 from redstring.llm import ROUTES, _client
 from redstring.schema import load_schema
 
-EFFORTS = ["low", "default"]  # default = provider default effort (no reasoning_effort sent)
+EFFORTS = ["low", "medium", "high", "default"]  # default = provider default effort (no reasoning_effort sent)
 
 
 def pick_articles(n=5, seed=0) -> list[int]:
@@ -64,7 +64,7 @@ def probe(provider: str, model: str, system: str, filler: str) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--provider", default="groq", choices=["groq", "wandb"])
-    ap.add_argument("--efforts", nargs="+", default=["low"], choices=EFFORTS)
+    ap.add_argument("--efforts", nargs="+", default=["medium"], choices=EFFORTS)
     ap.add_argument("--route-small", action="store_true", help="20b first, 120b on failure (off by default)")
     args = ap.parse_args()
     out_path = Path(f"results/phase2_measure_5articles_{args.provider}_{PROMPT_VERSION}.json")

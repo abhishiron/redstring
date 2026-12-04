@@ -44,25 +44,27 @@ def _prf(tp: int, n_pred: int, n_gold: int) -> dict:
             "f1": 2 * p * r / (p + r) if p + r else 0.0}
 
 
-def score(docs: list[dict], preds: list[dict]) -> dict:
-    """preds: {'title', 'h': [names], 'r': P-id, 't': [names]}. Relation scores overall (micro), macro over gold
-    relations, per relation; entity scores from the names used in predictions."""
+def gold_set(docs: list[dict]) -> set[tuple]:
+    return {(d["title"], lab["r"], lab["h"], lab["t"]) for d in docs for lab in d["labels"]}
+
+
+def resolve(docs: list[dict], preds: list[dict]) -> list[tuple | None]:
+    """Each prediction as (title, P-id, h, t): h/t are gold entity indices when the names match one (preferring a
+    pair that makes the triple correct), else the normalised names. None for documents outside the scored set."""
     by_title = {d["title"]: d for d in docs}
     lookup = {t: [{norm_name(m["name"]) for m in v} for v in d["vertexSet"]] for t, d in by_title.items()}
-    gold = {(d["title"], lab["r"], lab["h"], lab["t"]) for d in docs for lab in d["labels"]}
+    gold = gold_set(docs)
 
     def candidates(title: str, names: list[str]) -> list[int]:
         keys = {norm_name(n) for n in names}
         return [i for i, ms in enumerate(lookup.get(title, [])) if ms & keys]
 
-    resolved, ent_pred, ent_hit = set(), set(), set()
+    out = []
     for p in preds:
         if p["title"] not in by_title:
-            continue  # only documents in the scored set count
+            out.append(None)  # only documents in the scored set count
+            continue
         hc, tc = candidates(p["title"], p["h"]), candidates(p["title"], p["t"])
-        for names, cands in ((p["h"], hc), (p["t"], tc)):
-            ent_pred.add((p["title"], norm_name(names[0])))
-            ent_hit.update((p["title"], i) for i in cands)
         pairs = [(h, t) for h in hc for t in tc if (p["title"], p["r"], h, t) in gold]
         if pairs:
             h, t = pairs[0]
@@ -70,7 +72,25 @@ def score(docs: list[dict], preds: list[dict]) -> dict:
             h, t = hc[0], tc[0]
         else:  # an entity matches no gold entity: a wrong triple, kept distinct by its names
             h, t = norm_name(p["h"][0]), norm_name(p["t"][0])
-        resolved.add((p["title"], p["r"], h, t))
+        out.append((p["title"], p["r"], h, t))
+    return out
+
+
+def score(docs: list[dict], preds: list[dict]) -> dict:
+    """preds: {'title', 'h': [names], 'r': P-id, 't': [names]}. Relation scores overall (micro), macro over gold
+    relations, per relation; entity scores from the names used in predictions."""
+    by_title = {d["title"]: d for d in docs}
+    lookup = {t: [{norm_name(m["name"]) for m in v} for v in d["vertexSet"]] for t, d in by_title.items()}
+    gold = gold_set(docs)
+    resolved = {k for k in resolve(docs, preds) if k is not None}
+    ent_pred, ent_hit = set(), set()
+    for p in preds:
+        if p["title"] not in by_title:
+            continue
+        for names in (p["h"], p["t"]):
+            keys = {norm_name(n) for n in names}
+            ent_pred.add((p["title"], norm_name(names[0])))
+            ent_hit.update((p["title"], i) for i, ms in enumerate(lookup[p["title"]]) if ms & keys)
 
     tp = resolved & gold
     rels = sorted({g[1] for g in gold} | {r[1] for r in resolved}, key=lambda r: int(r[1:]) if r[1:].isdigit() else 0)
