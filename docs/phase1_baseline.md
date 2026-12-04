@@ -13,6 +13,8 @@ common gold label. McNemar tests are exact two-sided (binomial on discordant pai
 |---|---|
 | closed-book | `results/dev_groq_closed_book_t0_n200.json` |
 | vector-2000 | `results/dev_groq_vector-2000_t0_n200.json` |
+| closed-book, W&B | `results/dev_wandb_closed_book_t0_n200.json` |
+| vector-2000, W&B | `results/dev_wandb_vector-2000_t0_n200.json` |
 
 Notes on the reruns:
 
@@ -26,15 +28,19 @@ Notes on the reruns:
 
 ## 1. Results
 
-| type | n | majority | closed-book | vector-2000 |
-|---|---|---|---|---|
-| comparison | 50 | 74% | 26% (14–38) | 52% (38–66) |
-| inference | 50 | 42% | 82% (70–92) | 96% (90–100) |
-| temporal | 50 | 60% | 32% (20–44) | 44% (30–58) |
-| null | 50 | 100% | 52% (38–64) | 82% (70–92) |
-| all | 200 | — | 48.0% (41.5–55.0) | 68.5% (62.0–75.0) |
-| false refusals (answerable) | 150 | — | 42.7% | 27.3% |
-| prompt tokens / question | | — | 226 | 2,131 |
+Groq columns are the headline baseline. The W&B columns are the same model, prompt, settings and questions on
+W&B Inference (2026-12-04), as a provider check (section 3).
+
+| type | n | majority | closed-book | vector-2000 | closed-book, W&B | vector-2000, W&B |
+|---|---|---|---|---|---|---|
+| comparison | 50 | 74% | 26% (14–38) | 52% (38–66) | 22% (12–34) | 48% (34–62) |
+| inference | 50 | 42% | 82% (70–92) | 96% (90–100) | 90% (82–98) | 96% (90–100) |
+| temporal | 50 | 60% | 32% (20–44) | 44% (30–58) | 30% (18–42) | 40% (26–54) |
+| null | 50 | 100% | 52% (38–64) | 82% (70–92) | 60% (46–72) | 90% (82–98) |
+| all | 200 | — | 48.0% (41.5–55.0) | 68.5% (62.0–75.0) | 50.5% (43.5–57.5) | 68.5% (62.0–75.0) |
+| false refusals (answerable) | 150 | — | 42.7% | 27.3% | 46.7% | 30.0% |
+| prompt tokens / question | | — | 226 | 2,131 | 227 | 2,132 |
+| McNemar vs Groq (only Groq right / only W&B right) | | | | | 11 / 16, p = 0.44 | 6 / 6, p = 1.0 |
 
 ## 2. Findings
 
@@ -63,10 +69,19 @@ Notes on the reruns:
 | closed-book: direct Groq temp 1.0 vs temp 0 | 53.0% vs 48.0% | 20 vs 10 | 0.099 | 44 |
 | closed-book: LiteLLM temp 1.0 vs direct Groq temp 0 | 53.0% vs 48.0% | 23 vs 13 | 0.13 | 48 |
 | vector-2000: LiteLLM temp 1.0 vs direct Groq temp 0 | 67.5% vs 68.5% | 4 vs 6 | 0.75 | 13 |
+| closed-book: direct Groq vs W&B Inference, both temp 0 | 48.0% vs 50.5% | 11 vs 16 | 0.44 | 39 |
+| vector-2000: direct Groq vs W&B Inference, both temp 0 | 68.5% vs 68.5% | 6 vs 6 | 1.0 | 15 |
 
 - The clean provider check is the first row: same temperature, closed-book, no difference.
 - With the direct-Groq vector run, vector mode is now covered too. That comparison mixes provider and
   temperature, so it cannot separate them, but neither shows a significant difference (p = 0.75).
+- **W&B Inference matches Groq** at temperature 0 (rows 5–6): no significant difference in either mode, identical
+  overall vector-2000 accuracy. Yet 39 closed-book and 15 vector-2000 labels differ, so temperature 0 is not
+  deterministic across providers; compare providers only with paired tests, never answer by answer.
+- **W&B cost**: both runs together $0.083 at list prices ($0.15 / $0.60 per 1M input / output tokens for
+  gpt-oss-120b): closed-book 45,379 + 11,566 tokens = $0.014, vector-2000 426,325 + 9,470 = $0.070.
+  Median latency 1.25 s (closed-book) and 1.08 s (vector-2000) per question, one request at a time; no 429s.
+  W&B returns no rate-limit headers; its only documented limit is concurrent requests per project.
 - Closed-book changes more between temperatures (44–48 labels) than vector-2000 between runs (13 labels):
   without context the model is less certain, so sampling moves more answers.
 
