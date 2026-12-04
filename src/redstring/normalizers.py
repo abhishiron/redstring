@@ -1,0 +1,114 @@
+"""Property normalisers: dates to ISO 8601 (relative dates resolved against a reference date), money to amount +
+ISO 4217 currency, job titles to canonical roles. Each returns None when it cannot normalise; the raw text is kept."""
+import re
+from datetime import date, datetime, timedelta
+
+_MONTHS = {m: i + 1 for i, m in enumerate(
+    ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november",
+     "december"])}
+_MONTHS |= {m[:3]: i for m, i in list(_MONTHS.items())} | {"sept": 9}
+_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+_MON = r"(?P<mon>" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")\.?"
+
+
+def _ref(ref) -> date | None:
+    if ref is None or isinstance(ref, date) and not isinstance(ref, datetime):
+        return ref
+    if isinstance(ref, datetime):
+        return ref.date()
+    return datetime.fromisoformat(str(ref)).date()
+
+
+def normalize_date(text: str, ref: date | datetime | str | None = None) -> str | None:
+    """'2023-10-02', 'Oct. 2, 2023', '2 October 2023' -> '2023-10-02'; 'October 2023' -> '2023-10'; '2021' -> '2021'.
+    Relative forms need ref (the article's publish date): today, yesterday, tomorrow, '(on) Tuesday' (most recent
+    Tuesday on or before ref), 'last Tuesday' (strictly before), 'next Tuesday' (strictly after), 'last/this/next
+    month|year'. Ambiguous numeric dates (10/02/2023) and vague spans ('last week', 'recently') return None."""
+    t = re.sub(r"\s+", " ", text.strip().lower()).rstrip(".")
+    t = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", t)
+    r = _ref(ref)
+    if m := re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})(?:[t ].*)?", t):
+        return date(int(m[1]), int(m[2]), int(m[3])).isoformat()
+    if m := re.fullmatch(rf"(?:\w+day,? )?{_MON} (?P<d>\d{{1,2}}),? (?P<y>\d{{4}})", t) or \
+            re.fullmatch(rf"(?:\w+day,? )?(?P<d>\d{{1,2}}) {_MON},? (?P<y>\d{{4}})", t):
+        return date(int(m["y"]), _MONTHS[m["mon"]], int(m["d"])).isoformat()
+    if m := re.fullmatch(rf"{_MON},? (?P<y>\d{{4}})", t):
+        return f"{m['y']}-{_MONTHS[m['mon']]:02d}"
+    if re.fullmatch(r"(19|20)\d{2}", t):
+        return t
+    if r is None:
+        return None
+    if m := re.fullmatch(rf"(?:on )?{_MON} (?P<d>\d{{1,2}})", t) or re.fullmatch(rf"(?:on )?(?P<d>\d{{1,2}}) {_MON}", t):
+        d = date(r.year, _MONTHS[m["mon"]], int(m["d"]))
+        if d - r > timedelta(days=183):  # 'December 30' in an early-January article is last year
+            d = d.replace(year=r.year - 1)
+        return d.isoformat()
+    rel = {"today": 0, "yesterday": -1, "tomorrow": 1}
+    if t in rel:
+        return (r + timedelta(days=rel[t])).isoformat()
+    if m := re.fullmatch(r"(?:(on|last|this|next) )?(" + "|".join(_DAYS) + ")", t):
+        delta = (_DAYS.index(m[2]) - r.weekday()) % 7  # days ahead to the next such weekday (0 = today)
+        if m[1] == "next":
+            return (r + timedelta(days=delta or 7)).isoformat()
+        if m[1] == "this":
+            return (r + timedelta(days=_DAYS.index(m[2]) - r.weekday())).isoformat()  # same Mon-Sun week
+        back = (7 - delta) % 7  # days back to the most recent such weekday (0 = today)
+        if m[1] == "last" and back == 0:
+            back = 7
+        return (r - timedelta(days=back)).isoformat()
+    if m := re.fullmatch(r"(last|this|next) (month|year)", t):
+        step = {"last": -1, "this": 0, "next": 1}[m[1]]
+        if m[2] == "year":
+            return str(r.year + step)
+        y, mo = divmod(r.year * 12 + r.month - 1 + step, 12)
+        return f"{y}-{mo + 1:02d}"
+    return None
+
+
+_CUR_SYMBOL = {"us$": "USD", "c$": "CAD", "a$": "AUD", "hk$": "HKD", "$": "USD", "€": "EUR", "£": "GBP", "¥": "JPY",
+               "₹": "INR", "rs.": "INR", "rs": "INR"}
+_CUR_WORD = {"dollars": "USD", "dollar": "USD", "euros": "EUR", "euro": "EUR", "pounds": "GBP", "pound": "GBP",
+             "yen": "JPY", "rupees": "INR", "rupee": "INR", "yuan": "CNY"}
+_CODES = {"usd", "eur", "gbp", "jpy", "inr", "cny", "cad", "aud", "hkd", "chf"}
+_MULT = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "mm": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9,
+         "billion": 1e9, "t": 1e12, "tn": 1e12, "trillion": 1e12, "lakh": 1e5, "crore": 1e7}
+_SYM = "|".join(re.escape(s) for s in sorted(_CUR_SYMBOL, key=len, reverse=True))
+_MONEY = re.compile(
+    rf"(?:(?<!\w)(?P<pre>{_SYM}|{'|'.join(_CODES)})\s*)?(?P<num>\d[\d,]*(?:\.\d+)?)\s*"
+    rf"(?P<mult>{'|'.join(sorted(_MULT, key=len, reverse=True))})?\b\s*"
+    rf"(?P<post>{'|'.join(_CODES)}|{'|'.join(_CUR_WORD)})?\b", re.I)
+
+
+def normalize_money(text: str) -> tuple[float, str] | None:
+    """'$26.3 billion' -> (26300000000.0, 'USD'); '€5m', 'GBP 1,200', '500 crore rupees'. None without a currency."""
+    for m in _MONEY.finditer(text.strip()):
+        pre, post = (m["pre"] or "").lower(), (m["post"] or "").lower()
+        cur = _CUR_SYMBOL.get(pre) or (pre.upper() if pre in _CODES else None) or \
+            _CUR_WORD.get(post) or (post.upper() if post in _CODES else None)
+        if cur:
+            amount = float(m["num"].replace(",", "")) * _MULT.get((m["mult"] or "").lower(), 1)
+            return round(amount, 2), cur
+    return None
+
+
+_ROLES = {
+    "CEO": ["ceo", "chief executive", "chief executive officer", "chief exec"],
+    "CFO": ["cfo", "chief financial officer", "finance chief", "finance director"],
+    "COO": ["coo", "chief operating officer"],
+    "CTO": ["cto", "chief technology officer", "chief technical officer"],
+    "CPO": ["cpo", "chief product officer"],
+    "president": ["president"],
+    "vice president": ["vice president", "vp", "svp", "evp", "senior vice president", "executive vice president"],
+    "chair": ["chair", "chairman", "chairwoman", "chairperson", "executive chairman", "board chair"],
+    "founder": ["founder", "co-founder", "cofounder", "co founder"],
+    "head coach": ["head coach", "coach"],
+}
+_ROLE_OF = {alias: role for role, aliases in _ROLES.items() for alias in aliases}
+_ROLE_RE = re.compile(r"(?<!\w)(" + "|".join(re.escape(a) for a in sorted(_ROLE_OF, key=len, reverse=True)) + r")(?!\w)")
+
+
+def normalize_title(text: str) -> str | None:
+    """Canonical role in a title phrase: 'OpenAI chief executive' -> 'CEO', 'former co-founder' -> 'founder'.
+    Qualifiers (former, interim, acting) are dropped here; extraction records them in claim properties."""
+    m = _ROLE_RE.search(re.sub(r"\s+", " ", text.lower()))
+    return None if m is None else _ROLE_OF[m[1]]  # longest alias first, so "vice president" beats "president"

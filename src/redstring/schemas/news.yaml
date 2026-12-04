@@ -1,0 +1,36 @@
+# News extraction schema (MultiHop-RAG). Relation keys are what the model returns; subject/object list allowed types.
+name: news
+description: Facts from late-2023 news articles (technology, business, sports, entertainment, science).
+entity_types:
+  person: a named human
+  organisation: a company, team, agency, court, government body, publication or other named group
+  product: a named product, service, model, app, platform, film, show, game or deal
+  event: a named or clearly bounded happening (trial, lawsuit, match, launch, sale, conference, election)
+  place: a country, city, region, venue or address
+  date: a calendar date, month, year or relative date ("last Tuesday"); normalised to ISO 8601
+  money: an amount of money; normalised to amount + ISO 4217 currency
+  quantity: a count, percentage, score, record or other number that is not money ("8-4", "94%", "four losses")
+relations:
+  # requested core set
+  acquired: {subject: [organisation, person], object: [organisation, product], description: "subject bought or took over object"}
+  invested_in: {subject: [organisation, person], object: [organisation, product], description: "subject put money into object"}
+  sued: {subject: [organisation, person], object: [organisation, person], description: "subject filed a lawsuit or legal complaint against object"}
+  partnered_with: {subject: [organisation, person], object: [organisation, person], description: "subject entered a partnership or deal with object"}
+  ceo_of: {subject: [person], object: [organisation], description: "subject is or was chief executive of object"}
+  works_for: {subject: [person], object: [organisation], description: "subject is employed by or holds a role at object (role goes in properties.role)"}
+  announced: {subject: [organisation, person], object: [product, event, money, quantity], description: "subject publicly announced object"}
+  released: {subject: [organisation, person], object: [product], description: "subject launched or published object"}
+  located_in: {subject: [organisation, event, place, person], object: [place], description: "subject is based in or took place in object"}
+  reported: {subject: [organisation, person], object: [event, organisation, person, product], description: "a publication or journalist reported on object"}
+  stated: {subject: [person, organisation], object: [person, organisation, product, event, place, money, quantity], description: "subject said, claimed, argued or believes something about object (the quote is the evidence; a short paraphrase goes in properties.content)"}
+  # added from 10 dev comparison/temporal questions (see docs/phase2_extraction_design.md)
+  available_on: {subject: [product], object: [product, organisation], description: "subject can be watched, streamed, bought or used on object (properties.condition e.g. 'with a subscription', 'free with ads')"}
+  offers: {subject: [organisation], object: [product, money], description: "subject offers a deal, promotion, bonus or price to customers (properties.amount, properties.condition)"}
+  paid: {subject: [organisation, person], object: [organisation, person], description: "subject paid object (properties.amount, properties.date, properties.purpose)"}
+  charged_with: {subject: [person, organisation], object: [event], description: "subject faces criminal or regulatory charges (the charges are the object event)"}
+  pleaded: {subject: [person, organisation], object: [event], description: "subject entered a plea in object (properties.plea guilty/not guilty)"}
+  accused_of: {subject: [person, organisation], object: [person, organisation], description: "subject accused object of wrongdoing (properties.content)"}
+  testified_in: {subject: [person], object: [event], description: "subject gave testimony in object"}
+  has_record: {subject: [person, organisation, product], object: [quantity, money], description: "subject has a statistic, record, score, price or other measured value"}
+  competed_against: {subject: [person, organisation], object: [person, organisation], description: "subject played or fought against object (properties.event, properties.result)"}
+  plans: {subject: [organisation, person], object: [product, event], description: "subject plans or does not plan object (properties.negated true for 'no plans')"}
