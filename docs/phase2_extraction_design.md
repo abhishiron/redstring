@@ -226,7 +226,9 @@ From reply to claims:
    leading "The" is dropped ("The DOJ" -> "DOJ"). The written form is always kept as an alias. Dates use the article's publish date; normalised values go in `Entity.normalized` and properties
    (`date_iso`, `amount_value`, `amount_currency`, `role_canonical`).
 5. **Status.** Every claim has one: asserted | planned | in_talks | testing | denied | reported_by_other. Only
-   asserted claims become graph edges by default (`Claim.is_edge`); the rest stay as claims.
+   asserted claims become graph edges by default (`Claim.is_edge`); the rest stay as claims. After extraction,
+   `mark_reported` turns asserted into reported_by_other when the evidence credits a source other than the
+   subject ("per X", "according to X", "reported by X", "X reports").
 6. **Cache.** Every response is cached by chunk hashes + prompt version (with a hash of the prompt text) + model
    + params, so an unchanged pack is never re-extracted. Any prompt change re-extracts everything.
 

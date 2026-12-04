@@ -185,6 +185,40 @@ def mark_shared_amounts(claims: list[Claim]) -> list[Claim]:
     return out
 
 
+_NAME = r"((?:[Tt]he\s+)?[A-Z][\w&.'’-]*(?:\s+[A-Z][\w&.'’-]*)*)"
+_SOURCE_CUES = [re.compile(rf"\bper\s+{_NAME}"), re.compile(rf"\b[Aa]ccording to\s+{_NAME}"),
+                re.compile(rf"\breported by\s+{_NAME}"), re.compile(rf"{_NAME}\s+(?:reports|reported)\b")]
+# sentence starters a capital-letter match can pick up ("First reported by ...", "As reported by ...")
+_NOT_SOURCES = {"he", "she", "they", "it", "we", "i", "you", "first", "also", "as", "but", "and", "this", "that",
+                "earlier", "later", "previously", "initially", "originally", "widely", "was", "were", "is", "had"}
+
+
+def credited_sources(text: str) -> list[str]:
+    """Outlets or people the sentence credits: "per The Information", "according to the Baltimore Banner",
+    "Reuters reported" -> ["Information", "Baltimore Banner", "Reuters"] (leading "the" dropped)."""
+    out = []
+    for cue in _SOURCE_CUES:
+        for m in cue.finditer(text):
+            name = re.sub(r"^[Tt]he\s+", "", m[1]).strip(" .")
+            if name and name.casefold() not in _NOT_SOURCES:
+                out.append(name)
+    return out
+
+
+def mark_reported(claims: list[Claim]) -> list[Claim]:
+    """A claim whose evidence credits a source ("per X", "according to X", "X reports") is X's report, not the
+    writer's: status asserted -> reported_by_other, unless X is the claim's subject (The Information reported ...).
+    Other statuses (planned, denied...) are left alone: they say more about the claim than who reported it."""
+    out = []
+    for c in claims:
+        subj = {re.sub(r"^the ", "", n.casefold()) for n in c.subject.names()}
+        sources = [s.casefold() for s in credited_sources(c.evidence.text)]
+        if c.status == "asserted" and any(not any(s in n or n in s for n in subj) for s in sources):
+            c = c.model_copy(update={"status": "reported_by_other"})
+        out.append(c)
+    return out
+
+
 def build_claims(items: list, sents: list[tuple], texts: dict[str, str], meta: dict[str, dict], schema: Schema,
                  model: str, prompt_version: str = PROMPT_VERSION) -> tuple[list[Claim], list[dict]]:
     """Reply items -> claims with code-built evidence, plus every rejection with its reason (also logged)."""
@@ -212,7 +246,7 @@ def build_claims(items: list, sents: list[tuple], texts: dict[str, str], meta: d
             rejected.append({"reason": reason, "item": it})
         else:
             kept.append(claim)
-    kept = mark_shared_amounts(kept)
+    kept = mark_reported(mark_shared_amounts(kept))
     for r in rejected:
         log.info("rejected %s: %s", r["reason"], json.dumps(r["item"], ensure_ascii=False)[:200])
     return kept, rejected

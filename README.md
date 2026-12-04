@@ -4,8 +4,16 @@
 
 Turns a folder of documents into a knowledge graph of facts, each with its exact source text and a confidence score.
 
-**Status: Phase 1 gate passed.** Baseline to beat: vector-2000 at temperature 0, 68.5% (95% CI 62.0–75.0) on MultiHop-RAG dev,
-below the majority baseline on comparison, temporal and null. Details: [docs/phase1_baseline.md](docs/phase1_baseline.md).
+**Status: Phase 2 done.** Claim extraction with gpt-oss-120b on W&B Inference:
+- Re-DocRED (50 test documents, end to end, no gold entities): micro F1 0.238 (range 0.236–0.242 over 3 runs),
+  evidence-backed F1 0.283.
+- All 609 MultiHop-RAG articles: 4,081 claims (6.7 per article) for $1.92; precision 72.5% correct (95% CI
+  57–84%) and 97.5% correct or borderline on 40 graded claims.
+- Coverage: the claims cover only 14.5% of the gold evidence facts of the Phase 1 dev questions, so retrieval
+  cannot rely on claims alone.
+
+Details: [docs/phase2_results.md](docs/phase2_results.md). Phase 1 baseline to beat: vector-2000 at temperature 0,
+68.5% (95% CI 62.0–75.0) on MultiHop-RAG dev ([docs/phase1_baseline.md](docs/phase1_baseline.md)).
 
 ## Layout
 

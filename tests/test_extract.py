@@ -248,3 +248,35 @@ def test_title_in_name_becomes_the_role():
     (c,), _ = ex.build_claims([it], sents, {"d": text}, {}, NEWS, "m")
     assert c.subject.name == "Carolyn O’Hara"
     assert c.properties["role"] == "Mozilla Senior Director of Content" and c.properties["role_canonical"] == "director"
+
+
+NADELLA = ("Microsoft CEO Satya Nadella even said he was willing to spend $15 billion per year to get Bing into "
+           "Apple’s default search, per The Information.")
+BANNER = ("At another point during the event, Will referred to his union with Jada as a “sloppy public experiment in "
+          "unconditional love,” according to the Baltimore Banner.")
+
+
+def said(text, subject, obj, rel="stated", status="asserted"):
+    sents = [("d", 0, len(text))]
+    it = {"e": [1], "s": {"n": subject, "t": "org" if rel == "reported" else "person", "a": []}, "r": rel,
+          "o": {"n": obj, "t": "person" if rel == "reported" else "product", "a": []}, "status": status,
+          "p": [{"k": "content", "v": "x"}], "k": 0.9}
+    kept, rejected = ex.build_claims([it], sents, {"d": text}, {}, NEWS, "m")
+    assert kept, rejected
+    return kept[0].status
+
+
+def test_credited_source_makes_a_claim_reported_by_other():
+    assert ex.credited_sources(NADELLA) == ["Information"]
+    assert ex.credited_sources(BANNER) == ["Baltimore Banner"]
+    assert ex.credited_sources("Reuters reported the deal. He reported late.") == ["Reuters"]
+    assert ex.credited_sources("First reported by The Wall Street Journal.") == ["Wall Street Journal"]
+    wsj = "First reported by The Wall Street Journal: SoFi will cut jobs."
+    assert said(wsj, "The Wall Street Journal", "SoFi", rel="reported") == "asserted"
+    assert said(NADELLA, "Satya Nadella", "Bing") == "reported_by_other"  # Nadella's words, as The Information has them
+    assert said(BANNER, "Will Smith", "Jada") == "reported_by_other"
+    assert said(BANNER, "Baltimore Banner", "Will Smith", rel="reported") == "asserted"  # the source is the subject
+    assert said(NADELLA, "The Information", "Satya Nadella", rel="reported") == "asserted"
+    assert said(NADELLA, "Satya Nadella", "Bing", status="planned") == "planned"  # more specific status kept
+    no_cue = "Microsoft CEO Satya Nadella said he would spend $15 billion per year on Bing."
+    assert said(no_cue, "Satya Nadella", "Bing") == "asserted"

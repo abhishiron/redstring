@@ -1,0 +1,520 @@
+{
+ "sample": "40 kept claims, proportional allocation by relation (largest remainder), random.Random(0) per relation",
+ "file": "results/phase2_claims_all_wandb_extract-v4.json",
+ "counts": {
+  "correct": 29,
+  "borderline": 10,
+  "wrong": 1
+ },
+ "precision_strict": 0.725,
+ "ci95_strict": [
+  0.572,
+  0.839
+ ],
+ "precision_lenient": 0.975,
+ "ci95_lenient": [
+  0.871,
+  0.996
+ ],
+ "wrong_rate": 0.025,
+ "ci95_wrong": [
+  0.004,
+  0.129
+ ],
+ "per_relation": {
+  "acquired": {
+   "correct": 1
+  },
+  "announced": {
+   "borderline": 2,
+   "correct": 1
+  },
+  "available_on": {
+   "borderline": 3,
+   "correct": 2
+  },
+  "ceo_of": {
+   "correct": 1
+  },
+  "competed_against": {
+   "borderline": 1,
+   "correct": 1
+  },
+  "has_record": {
+   "correct": 3,
+   "borderline": 1
+  },
+  "invested_in": {
+   "correct": 1
+  },
+  "located_in": {
+   "borderline": 1,
+   "correct": 2
+  },
+  "offers": {
+   "borderline": 1,
+   "correct": 3
+  },
+  "partnered_with": {
+   "correct": 1,
+   "wrong": 1
+  },
+  "plans": {
+   "borderline": 1
+  },
+  "released": {
+   "correct": 2
+  },
+  "reported": {
+   "correct": 1
+  },
+  "stated": {
+   "correct": 6
+  },
+  "works_for": {
+   "correct": 4
+  }
+ },
+ "claims": [
+  {
+   "n": 1,
+   "relation": "acquired",
+   "article": 301,
+   "subject": "Snowflake",
+   "object": "Neeva",
+   "status": "asserted",
+   "evidence": "However, earlier this year, the startup shut down its consumer efforts and eventually got acquired by Snowflake.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 2,
+   "relation": "announced",
+   "article": 392,
+   "subject": "Netflix",
+   "object": "Go Dog Go: Season 4 (Netflix Family)",
+   "status": "asserted",
+   "evidence": "Go Dog Go: Season 4 (Netflix Family)\n\nFrom Netflix: Tag and her best friend Scooch love lending a paw to their friends around Pawston, whether it’s delivering cookie boxes or hosting the Dogcathalon!",
+   "grade": "borderline",
+   "note": "listing synopsis as content; 'announced' is a stretch for a catalogue entry"
+  },
+  {
+   "n": 3,
+   "relation": "announced",
+   "article": 48,
+   "subject": "OpenAI",
+   "object": "GPT-4 with vision",
+   "status": "asserted",
+   "evidence": "OpenAI announced that GPT-4 with vision will become available alongside the upcoming launch of GPT-4 Turbo API.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 4,
+   "relation": "announced",
+   "article": 191,
+   "subject": "Ansys",
+   "object": "partnership",
+   "status": "asserted",
+   "evidence": "Example: In 2023, Ansys and Microsoft announced a partnership to help customers envision digital twins on a large scale.",
+   "grade": "borderline",
+   "note": "object is a generic noun ('partnership'); should be partnered_with Microsoft"
+  },
+  {
+   "n": 5,
+   "relation": "available_on",
+   "article": 327,
+   "subject": "Bad Times at the El Royale (2018)",
+   "object": "YouTube",
+   "status": "asserted",
+   "evidence": "Rentable on Amazon, Vudu, YouTube",
+   "grade": "borderline",
+   "note": "evidence line names the services, not the film; correct only by list layout"
+  },
+  {
+   "n": 6,
+   "relation": "available_on",
+   "article": 327,
+   "subject": "Last Seduction",
+   "object": "Apple",
+   "status": "asserted",
+   "evidence": "Rentable at Amazon, Vudu, Apple",
+   "grade": "borderline",
+   "note": "same: evidence line lacks the film title"
+  },
+  {
+   "n": 7,
+   "relation": "available_on",
+   "article": 327,
+   "subject": "Sunset Boulevard",
+   "object": "Vudu",
+   "status": "asserted",
+   "evidence": "Rentable on Amazon, Vudu, YouTube",
+   "grade": "borderline",
+   "note": "same: evidence line lacks the film title"
+  },
+  {
+   "n": 8,
+   "relation": "available_on",
+   "article": 597,
+   "subject": "Wheels on Meals",
+   "object": "FreeVee",
+   "status": "asserted",
+   "evidence": "Wheels on Meals is available to stream for free with ads on Plex and FreeVee, or for digital rental or purchase on Amazon.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 9,
+   "relation": "available_on",
+   "article": 597,
+   "subject": "Gold Rush",
+   "object": "Criterion Channel",
+   "status": "asserted",
+   "evidence": "The Gold Rush is available to stream on Max and Criterion Channel or for free with ads on Freevee, Tubi, and Plex.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 10,
+   "relation": "ceo_of",
+   "article": 511,
+   "subject": "Rob Playter",
+   "object": "Boston Dynamics",
+   "status": "asserted",
+   "evidence": "Raibert continued as Boston Dynamics’ CEO until 2019, handing the reins over to longtime employee Rob Playter, who managed the company’s shift to more commercial pursuits.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 11,
+   "relation": "competed_against",
+   "article": 200,
+   "subject": "Chiefs",
+   "object": "Jets",
+   "status": "asserted",
+   "evidence": "Just when you thought the Chiefs were going to march into MetLife Stadium and cruise to a victory, the Jets threw a vicious counterpunch to make for an interesting \"Sunday Night Football\" game.",
+   "grade": "borderline",
+   "note": "result 23-20 not in the evidence sentence"
+  },
+  {
+   "n": 12,
+   "relation": "competed_against",
+   "article": 352,
+   "subject": "Real Madrid",
+   "object": "Girona",
+   "status": "asserted",
+   "evidence": "In Spain Real Madrid outclassed Girona 3-0 to return to the top of LaLiga, thanks to goals from Joselu, Aurélien Tchouaméni and Jude Bellingham.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 13,
+   "relation": "has_record",
+   "article": 244,
+   "subject": "Kynan Brown",
+   "object": "22.8 disposals",
+   "status": "asserted",
+   "evidence": "Had a remarkably consistent year which included starring for Victoria Metro in the National Championships averaging 22.8 disposals at 80 percent efficiency as well as 4.5 clearances and 4.8 tackles to win their best and fairest award.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 14,
+   "relation": "has_record",
+   "article": 404,
+   "subject": "Jabra Elite 3",
+   "object": "$40",
+   "status": "asserted",
+   "evidence": "Another pick from our budget wireless earbuds guide, the Jabra Elite 3, is down to $40 at Best Buy.",
+   "grade": "borderline",
+   "note": "a sale price as has_record; should be Best Buy offers"
+  },
+  {
+   "n": 15,
+   "relation": "has_record",
+   "article": 149,
+   "subject": "Tony Pollard",
+   "object": "8-29-0 rushing stat line",
+   "status": "asserted",
+   "evidence": "Tony Pollard had an 8-29-0 rushing stat line against them last week.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 16,
+   "relation": "has_record",
+   "article": 331,
+   "subject": "DJ Moore",
+   "object": "210 yards",
+   "status": "asserted",
+   "evidence": "The connection continues to shine with each passing week, totaling 210 yards over the past two games in addition to scoring a TD.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 17,
+   "relation": "invested_in",
+   "article": 38,
+   "subject": "Index Ventures",
+   "object": "Adaptive",
+   "status": "asserted",
+   "evidence": "A source confirmed that Index Ventures is leading the Adaptive round, with Iconiq and Motier Ventures participating.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 18,
+   "relation": "located_in",
+   "article": 376,
+   "subject": "Los Angeles Chargers",
+   "object": "SoFi Stadium",
+   "status": "asserted",
+   "evidence": "The Buffalo Bills (8-6) will be the first foes Los Angeles Chargers (5-9) interim head coach Giff Smith will face when the teams meet at SoFi Stadium in this Week 16 Saturday matchup.",
+   "grade": "borderline",
+   "note": "game venue as the team's location"
+  },
+  {
+   "n": 19,
+   "relation": "located_in",
+   "article": 196,
+   "subject": "Amo",
+   "object": "Paris",
+   "status": "asserted",
+   "evidence": "Amo, a small team based in Paris, has been working for the better part of 2023 on a brand new social app called ID.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 20,
+   "relation": "located_in",
+   "article": 133,
+   "subject": "first semi-final",
+   "object": "Eden Gardens",
+   "status": "asserted",
+   "evidence": "Playing in the first semi-final at the Eden Gardens in Kolkata on March 13, India were favourites again, and they raised their hopes when they managed to restrict Sri Lanka to 251 for 8 in 50 overs despite Man-of-the-Match Aravinda de Silva's 66 and Roshan Mahanama's 58.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 21,
+   "relation": "offers",
+   "article": 521,
+   "subject": "Amazon",
+   "object": "Kindle Scribe Essentials Bundle",
+   "status": "asserted",
+   "evidence": "$310 at Amazon",
+   "grade": "borderline",
+   "note": "evidence line '$310 at Amazon' lacks the product; correct by layout"
+  },
+  {
+   "n": 22,
+   "relation": "offers",
+   "article": 222,
+   "subject": "Amazon",
+   "object": "Echo Dot with Clock",
+   "status": "asserted",
+   "evidence": "The offers include the Echo Dot back at an all-time low of $23, the Echo Dot with Clock for $35 (a $25 discount), the standard Echo within $5 of its all-time low at $55, the larger Echo Studio for $155 and the entry-level Echo Pop back at its Prime Day price of $18.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 23,
+   "relation": "offers",
+   "article": 404,
+   "subject": "Wellbots",
+   "object": "Google Pixel Buds Pro",
+   "status": "asserted",
+   "evidence": "The Google Pixel Buds Pro are available for a new low of $115 at Wellbots, which is about $50 off their average street price.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 24,
+   "relation": "offers",
+   "article": 584,
+   "subject": "Amazon",
+   "object": "Roku Streambar",
+   "status": "asserted",
+   "evidence": "Roku Streambar $ 100 $ 130 23 % off $ 100 $ 100 $ 130 23 % off The Roku Streambar is a 14-inch soundbar that has a 4K / HDR streaming device inside of it, so you don’t need to purchase a separate set-top box. This provides audio as well as the content that you might want to watch via HDMI to your TV. $100 at Amazon$100 at Best Buy$100 at Target",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 25,
+   "relation": "partnered_with",
+   "article": 486,
+   "subject": "NBCTF",
+   "object": "AMAN",
+   "status": "asserted",
+   "evidence": "Another example is the 23 tons of chocolate bars that were seized in August 2021 in a joint operation by the NBCTF, AMAN, and the Tax Authority at the Nitzana Border Crossing between Israel and Egypt.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 26,
+   "relation": "partnered_with",
+   "article": 143,
+   "subject": "Tua Tagovailoa",
+   "object": "Jalen Hurts",
+   "status": "asserted",
+   "evidence": "— As many have pointed out, Tua Tagovailoa and Jalen Hurts were once teammates and competitors at Alabama.",
+   "grade": "wrong",
+   "note": "former teammates are not partners (partnered_with is a business relation)"
+  },
+  {
+   "n": 27,
+   "relation": "plans",
+   "article": 176,
+   "subject": "Sam Whitelock",
+   "object": "head overseas",
+   "status": "asserted",
+   "evidence": "2015 World Cup winner Dane Coles will call time on his career, while his tight-five teammates Brodie Retallick and Sam Whitelock, who is bidding to become the first player to win the Webb Ellis Cup for a third time, will head overseas.",
+   "grade": "borderline",
+   "note": "object is a clause ('head overseas'); status should be planned"
+  },
+  {
+   "n": 28,
+   "relation": "released",
+   "article": 99,
+   "subject": "OpenAI",
+   "object": "Enterprise version",
+   "status": "asserted",
+   "evidence": "At the same time, OpenAI was rolling out another batch of new features and updates for ChatGPT including an Enterprise version that could be fine-tuned to a company’s specific needs and trained on the firm’s internal data, allowing the chatbot to provide more accurate responses.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 29,
+   "relation": "released",
+   "article": 68,
+   "subject": "White Company",
+   "object": "Christmas collection",
+   "status": "asserted",
+   "evidence": "Their Christmas collection, available now, is full of festive products that not only make great presents, but can also help place your home at the centre of the celebrations.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 30,
+   "relation": "reported",
+   "article": 340,
+   "subject": "Michael Russo",
+   "object": "John Hynes",
+   "status": "reported_by_other",
+   "evidence": "The Athletic’s Michael Russo reports the Wild will be naming former Devils and Predators bench boss John Hynes as Evason’s successor.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 31,
+   "relation": "stated",
+   "article": 405,
+   "subject": "Bob",
+   "object": "incident",
+   "status": "asserted",
+   "evidence": "Bob, a creator known as BobDuckNWeave, described the incident as “just sickening” and criticized the platform’s “non-response.”\n\n“I understand consent was in fact given by the woman on stream, but the premise alone was bad enough for a site seemingly focused on gaming/creative content,” he said over DM.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 32,
+   "relation": "stated",
+   "article": 517,
+   "subject": "Douglass",
+   "object": "Shelesh",
+   "status": "asserted",
+   "evidence": "The two have been feuding online over the past year, but it came to a head this weekend, as Douglass said that Shelesh showed up to his home and filmed the outside of his residence on Saturday.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 33,
+   "relation": "stated",
+   "article": 86,
+   "subject": "Securities and Exchange Commission",
+   "object": "FTX",
+   "status": "asserted",
+   "evidence": "FTX was a fraud “from the start,” the Securities and Exchange Commission alleges — with a “multi-billion-dollar deficiency caused by his own misappropriation of customer funds.”",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 34,
+   "relation": "stated",
+   "article": 286,
+   "subject": "Hongjin Fan",
+   "object": "ZIB",
+   "status": "asserted",
+   "evidence": "“We have to note that in terms of mass or volume energy density, so far, the ZIB is still far from the commercial lithium-ion batteries,” Fan conceded.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 35,
+   "relation": "stated",
+   "article": 355,
+   "subject": "Google",
+   "object": "Motorola",
+   "status": "asserted",
+   "evidence": "Google also tells us representatives from Apple, Netflix, Motorola, and AT&T should testify as well.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 36,
+   "relation": "stated",
+   "article": 247,
+   "subject": "Mihri Ozkan",
+   "object": "MXenes",
+   "status": "asserted",
+   "evidence": "In a statement, lead author Mihri Ozkan noted, “Their unique properties make them excellent candidates for capturing CO 2 .”",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 37,
+   "relation": "works_for",
+   "article": 421,
+   "subject": "Geordie Rose",
+   "object": "Sanctuary AI",
+   "status": "asserted",
+   "evidence": "Walking is “not the hardest problem to solve in humanoid robotics,” said Geordie Rose, co-founder and CEO of British Columbia, Canada-based startup Sanctuary AI.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 38,
+   "relation": "works_for",
+   "article": 441,
+   "subject": "Kevin Durant",
+   "object": "Phoenix Suns",
+   "status": "asserted",
+   "evidence": "May 1, 2023; Denver, Colorado, USA; Phoenix Suns forward Kevin Durant (35) reacts in the second half against the Denver Nuggets during game two of the 2023 NBA playoffs at Ball Arena.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 39,
+   "relation": "works_for",
+   "article": 139,
+   "subject": "Timothy Andrews",
+   "object": "Met Office Hadley Centre",
+   "status": "asserted",
+   "evidence": "Maria Rugenstein (maria.rugenstein@colostate.edu), Colorado State University, Fort Collins; Mark Zelinka, Lawrence Livermore National Laboratory, Livermore, Calif.; Kristopher B. Karnauskas, University of Colorado Boulder; Paulo Ceppi, Imperial College London, London; and Timothy Andrews, Met Office Hadley Centre, Exeter, U.K.",
+   "grade": "correct",
+   "note": ""
+  },
+  {
+   "n": 40,
+   "relation": "works_for",
+   "article": 406,
+   "subject": "Shea Ili",
+   "object": "Melbourne United",
+   "status": "asserted",
+   "evidence": "Shea Ili (16 points, four assists) was important for Melbourne and Luke Travers finished with 16 points, including 15 in the first half.",
+   "grade": "correct",
+   "note": ""
+  }
+ ]
+}
