@@ -32,3 +32,16 @@ def test_link_entities():
     assert {g["entity"] for g in got} == {"sam bankman fried", "ftx", "google"}  # lowercase 'apple' is not a name
     assert link_entities("Did eBay fees rise?", names, set(names))[0]["entity"] == "ebay"
     assert link_entities("Was Sam Bankman Fryed charged?", names, set(names))[0]["entity"] == "sam bankman fried"
+
+
+def test_publish_dates_only():
+    q = "Did the TechCrunch report published on October 7, 2023 say the drug was approved as of July 2023?"
+    assert parse_dates(q, publish_only=True) == [(date(2023, 10, 6), date(2023, 10, 8))]
+    assert len(parse_dates(q)) == 2
+    assert parse_dates("hardware available starting November 16th", publish_only=True) == []
+
+
+def test_config_label():
+    from redstring.entity_retrieval import Config
+    assert Config().label() == "hybrid"
+    assert Config(cap=2, dates="boost", date_boost=1, idf=1).label() == "hybrid[cap=2,boost=1,idf=1]"

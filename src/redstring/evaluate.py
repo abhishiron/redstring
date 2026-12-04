@@ -4,6 +4,7 @@ python -m redstring.evaluate --provider groq --per-type 10 --samples 5   # smoke
 python -m redstring.evaluate --provider groq --per-type 50               # baseline (--per-type 0 = whole dev set)
 python -m redstring.evaluate --provider wandb --per-type 50              # same on W&B Inference (WANDB_PROJECT set)
 python -m redstring.evaluate --provider litellm --model redstring-main --per-type 1 --types inference_query  # via local proxy
+python -m redstring.evaluate --provider wandb --modes vector hybrid   # Phase 3: entity-index hybrid vs vector-2000
 One run uses one provider and one model, never switching. Every LLM reply is cached, so an interrupted run
 (rate limit, daily cap) resumes where it stopped.
 """
@@ -13,8 +14,10 @@ import json
 import os
 import random
 import re
+import subprocess
 import time
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 import openai
@@ -22,14 +25,16 @@ import tiktoken
 
 from redstring import vector
 from redstring.data import load_multihop_corpus, load_multihop_questions, load_split
-from redstring.llm import LITELLM_DEFAULT_ALIAS, complete, litellm_backend
+from redstring.llm import LITELLM_DEFAULT_ALIAS, complete, litellm_backend, sha256
 
 PROMPT_VERSION = "baseline-v2"
 TEMPERATURE = 0  # greedy decoding: reruns and provider comparisons see the same answers; part of the cache key via params
 CONTEXT_TOKENS = 2000  # retrieved-context budget per prompt
 RETRIEVE_K = 12  # from results/retrieval_recall.json: smallest k where doc recall stops improving, within 2,000 tokens
+HYBRID_K = 60  # hybrid ranks every chunk; 60 is far more than fit in 2,000 tokens, so the budget decides
 _O200K = tiktoken.get_encoding("o200k_base")  # gpt-oss tokenizer
-TOKENIZERS = {"o200k_base": lambda s: len(_O200K.encode(s)),
+PRICE = {"openai/gpt-oss-120b": (0.15, 0.60), "openai/gpt-oss-20b": (0.05, 0.20)}  # W&B USD / 1M tokens, 2026-12-04
+TOKENIZERS = {"o200k_base": lru_cache(maxsize=500_000)(lambda s: len(_O200K.encode(s))),  # chunk parts repeat a lot
               "chars/4": lambda s: len(s) // 4 + 1}  # chars/4 only to reproduce the vector-800 run, which used it
 MAX_ANSWER_WORDS = 8
 REFUSAL = "Insufficient information."
@@ -46,6 +51,7 @@ SYSTEM = (
 )
 SOURCE = {"closed_book": "Answer the question from your own knowledge.",
           "vector": "Answer the question using only the context provided."}
+PROMPT = {"closed_book": "closed_book", "vector": "vector", "hybrid": "vector"}  # hybrid uses the vector answer prompt
 
 # Canonical labels. Comparison/temporal gold mixes Yes/no with the option word of an "A or B" question
 # (Agree, Align, Similar, Consistent... = the affirmative option; Different aspects = the negative one).
@@ -103,8 +109,9 @@ def sample_dev(questions: list[dict], per_type: int, seed: int = 0) -> list[int]
     return out
 
 
-def build_context(chunks: list[dict], budget: int | None = CONTEXT_TOKENS, tokenizer: str = "o200k_base") -> str:
-    """Best-ranked whole chunks, in rank order, until the next one would exceed the token budget (None = no budget)."""
+def pack(chunks: list[dict], budget: int | None = CONTEXT_TOKENS, tokenizer: str = "o200k_base") -> list[str]:
+    """Context parts of the best-ranked whole chunks, in rank order, until the next one would exceed the token
+    budget (None = no budget)."""
     count = TOKENIZERS[tokenizer]
     parts, used = [], 0
     for c in chunks:
@@ -113,20 +120,35 @@ def build_context(chunks: list[dict], budget: int | None = CONTEXT_TOKENS, token
             break
         parts.append(part)
         used += count(part)
-    return "\n\n".join(parts)
+    return parts
+
+
+def build_context(chunks: list[dict], budget: int | None = CONTEXT_TOKENS, tokenizer: str = "o200k_base") -> str:
+    return "\n\n".join(pack(chunks, budget, tokenizer))
+
+
+def system_prompt(mode: str) -> str:
+    return SYSTEM.format(source=SOURCE[PROMPT[mode]])
 
 
 def answer(mode: str, query: str, provider: str, index=None, k: int = RETRIEVE_K, budget: int = CONTEXT_TOKENS,
            tokenizer: str = "o200k_base", model: str | None = None) -> dict:
-    user = query if mode == "closed_book" else \
-        f"Context:\n{build_context(index.search(query, k), budget, tokenizer)}\n\nQuestion: {query}"
-    msgs = [{"role": "system", "content": SYSTEM.format(source=SOURCE[mode])}, {"role": "user", "content": user}]
+    ctx_docs, ctx_tokens = None, 0
+    if mode == "closed_book":
+        user = query
+    else:
+        chunks = index.search(query, k)
+        parts = pack(chunks, budget, tokenizer)
+        ctx_docs = [c["doc_id"] for c in chunks[:len(parts)]]
+        ctx_tokens = TOKENIZERS[tokenizer]("\n\n".join(parts))
+        user = "Context:\n" + "\n\n".join(parts) + f"\n\nQuestion: {query}"
+    msgs = [{"role": "system", "content": system_prompt(mode)}, {"role": "user", "content": user}]
     waits = []  # rate-limit errors waited out for this question, kept in the row
     for attempt in range(20):
         try:
-            r = complete("answer", msgs, prompt_version=f"{PROMPT_VERSION}-{mode}", evaluation=True,
+            r = complete("answer", msgs, prompt_version=f"{PROMPT_VERSION}-{PROMPT[mode]}", evaluation=True,
                          provider=provider, model=model, reasoning_effort="low", temperature=TEMPERATURE)
-            return {**r, "rate_limit_waits": waits}
+            return {**r, "rate_limit_waits": waits, "context_docs": ctx_docs, "context_tokens": ctx_tokens}
         except openai.RateLimitError as e:  # per-minute limit: wait. per-day limit: stop; rerun later resumes from cache
             waits.append(str(e)[:300])
             print(f"  rate limited ({len(waits)}): {str(e)[:160]}", flush=True)
@@ -169,7 +191,8 @@ def run(mode: str, provider: str, ids: list[int], questions: list[dict], index=N
                      "deployment_id": r.get("deployment_id"), "attempted_fallbacks": r.get("attempted_fallbacks"),
                      "attempted_retries": r.get("attempted_retries"), "client_retries": r.get("client_retries"),
                      "latency_ms": r.get("latency_ms"),
-                     "cached": r.get("cached"), "rate_limit_waits": r.get("rate_limit_waits", [])})
+                     "cached": r.get("cached"), "rate_limit_waits": r.get("rate_limit_waits", []),
+                     "context_docs": r.get("context_docs"), "context_tokens": r.get("context_tokens")})
         if rows[-1]["backend_model"] != rows[0]["backend_model"]:
             raise RuntimeError(f"Backend model changed mid-run: row {i} got {rows[-1]['backend_model']!r}, "
                                f"first row got {rows[0]['backend_model']!r}. Aborting; results not written.")
@@ -218,11 +241,28 @@ def print_samples(rows_by_mode: dict[str, list[dict]], n: int):
                       f" | {'OK' if p == normalize(r['gold']) else 'X'}")
 
 
+def code_commit() -> str:
+    """HEAD, with '+dirty' when tracked source files differ from it (results then are not reproducible from HEAD)."""
+    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "src", "scripts"],
+                           capture_output=True, text=True).stdout.strip()
+    return head + ("+dirty" if dirty else "")
+
+
+def usage(rows: list[dict]) -> dict:
+    """Token totals (cached answers report the usage of their original call) and USD cost at W&B list prices."""
+    p, c = sum(r["prompt_tokens"] for r in rows), sum(r["completion_tokens"] for r in rows)
+    pin, pout = PRICE.get(rows[0]["model"], (0.0, 0.0))
+    return {"prompt_tokens": p, "completion_tokens": c, "total_tokens": p + c,
+            "context_tokens": sum(r.get("context_tokens") or 0 for r in rows),
+            "cost_usd": round((p * pin + c * pout) / 1e6, 4), "uncached_calls": sum(not r["cached"] for r in rows)}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--provider", default=os.environ.get("REDSTRING_PROVIDER") or "groq", choices=["groq", "openrouter", "wandb", "litellm"])
     p.add_argument("--model", help=f"LiteLLM model alias (--provider litellm only; default {LITELLM_DEFAULT_ALIAS})")
-    p.add_argument("--modes", nargs="+", default=["closed_book", "vector"], choices=["closed_book", "vector"])
+    p.add_argument("--modes", nargs="+", default=["closed_book", "vector"], choices=["closed_book", "vector", "hybrid"])
     p.add_argument("--per-type", type=int, default=50)
     p.add_argument("--types", nargs="+", default=TYPES, choices=TYPES, help="run only these question types")
     p.add_argument("--context-tokens", type=int, default=CONTEXT_TOKENS)
@@ -241,20 +281,36 @@ def main():
 
     questions = load_multihop_questions()
     ids = [i for i in sample_dev(questions, args.per_type) if questions[i]["question_type"] in args.types]
-    index = vector.VectorIndex(load_multihop_corpus()) if "vector" in args.modes else None
+    corpus = load_multihop_corpus()
+    index = vector.VectorIndex(corpus) if {"vector", "hybrid"} & set(args.modes) else None
+    retriever = None
+    if "hybrid" in args.modes:
+        from redstring.entity_retrieval import Config, Retriever  # imports evaluate: load lazily
+        retriever = Retriever(corpus, index, Config())
     settings = {"k": args.k, "budget": args.context_tokens, "tokenizer": args.tokenizer, "model": args.model}
+    commit = code_commit()
     scores, all_rows = {}, {}
     RESULTS_DIR.mkdir(exist_ok=True)
     for mode in args.modes:
-        label = mode if mode == "closed_book" else f"vector-{args.context_tokens}"
-        rows = all_rows[label] = run(mode, args.provider, ids, questions, index, **settings)
+        label = mode if mode == "closed_book" else f"{mode}-{args.context_tokens}"
+        mode_settings = {**settings, "k": HYBRID_K if mode == "hybrid" else args.k}
+        rows = all_rows[label] = run(mode, args.provider, ids, questions, retriever if mode == "hybrid" else index,
+                                     **mode_settings)
         scores[label] = score(rows)
-        meta = {"phase": 1, "split": "dev", "mode": mode, "label": label, "provider": rows[0]["provider"],
-                "model": rows[0]["model"], "backend_model": rows[0]["backend_model"], "prompt_version": PROMPT_VERSION, "temperature": TEMPERATURE, "per_type": args.per_type,
-                "types": args.types, "n": len(ids), "date": datetime.date.today().isoformat(), "scores": scores[label],
-                **({"context_token_budget": args.context_tokens, "retrieve_k": args.k, "tokenizer": args.tokenizer,
-                    "chunk_words": vector.CHUNK_WORDS, "chunk_overlap": vector.OVERLAP,
-                    "embedding_model": vector.MODEL} if mode == "vector" else {})}
+        retrieval = {} if mode == "closed_book" else {
+            "context_token_budget": args.context_tokens, "retrieve_k": mode_settings["k"], "tokenizer": args.tokenizer,
+            "chunk_words": vector.CHUNK_WORDS, "chunk_overlap": vector.OVERLAP, "embedding_model": vector.MODEL}
+        if mode == "hybrid":
+            from dataclasses import asdict
+            from redstring.entity_retrieval import CLAIMS_FILE
+            retrieval |= {"strategy": "hybrid (entity-linked, source/date filtered, vector fill)",
+                          "config": asdict(retriever.config), "claims_file": str(CLAIMS_FILE)}
+        meta = {"phase": 1 if mode != "hybrid" else 3, "split": "dev", "mode": mode, "label": label,
+                "provider": rows[0]["provider"], "model": rows[0]["model"], "backend_model": rows[0]["backend_model"],
+                "prompt_version": PROMPT_VERSION, "prompt_sha256": sha256(system_prompt(mode)),
+                "temperature": TEMPERATURE, "reasoning_effort": "low", "code_commit": commit,
+                "per_type": args.per_type, "types": args.types, "n": len(ids), "date": datetime.date.today().isoformat(),
+                "scores": scores[label], "usage": usage(rows), "retrieval": retrieval, **retrieval}
         tag = meta["provider"] if args.provider != "litellm" else f"litellm-{args.model}"
         out = RESULTS_DIR / f"dev_{tag}_{label}_t{TEMPERATURE}_n{len(ids)}.json"
         out.write_text(json.dumps({"meta": meta, "rows": rows}, indent=1), encoding="utf-8")

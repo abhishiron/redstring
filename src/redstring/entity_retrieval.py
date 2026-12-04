@@ -1,6 +1,8 @@
-"""Phase 3 step 1: does the claim graph work as an index to the right text? No LLM calls.
+"""Phase 3 retrieval: the claim graph as an index to the right text. No LLM calls.
 
-python -m redstring.entity_retrieval   -> prints tables, writes results/phase3_retrieval_feasibility.json
+python -m redstring.entity_retrieval            step 1 feasibility on the 150 -> results/phase3_retrieval_feasibility.json
+python -m redstring.entity_retrieval --tune     ranking fixes tuned on the tuning set -> results/phase3_tuning.json
+python -m redstring.entity_retrieval --final    best tuned config once on the 150 -> results/phase3_retrieval_final.json
 
 Entities come from the Phase 2 claims (names + aliases, simple normalisation, no resolution). Each entity is
 indexed to every vector chunk (100 words, 20 overlap) whose text names it, not only to the chunks that produced
@@ -12,19 +14,28 @@ dates. Four strategies fill the same 2,000-token context as vector-2000 (evaluat
   hybrid    filtered first, then vector results up to the budget
   meta      diagnostic, no entities: vector results that pass the source/date filter first, then the rest
 Candidates are ranked by how many distinct question entities they name, then by cosine similarity.
+Ranking fixes (step 3, each behind its own Config field, defaults = the step 1 hybrid):
+  cap     at most `cap` chunks per article in the entity part; the rest can still come back through the vector fill
+  dates   "boost": parsed publish dates raise a chunk's rank (+date_boost) instead of filtering; only dates next to
+          a publication cue ("published on", "reported on", "article from") count, so "as of July 2023" is ignored
+  idf     provisional: each question entity weighs log(articles / articles naming it) ** idf instead of 1
 """
+import argparse
+import itertools
 import json
+import math
 import re
-from math import comb
-from collections import Counter, defaultdict
+from collections import defaultdict
+from dataclasses import asdict, dataclass
 from datetime import date, timedelta
+from math import comb
 
 import numpy as np
 from rapidfuzz import fuzz, process
 
 from redstring import vector
 from redstring.data import load_multihop_corpus, load_multihop_questions
-from redstring.evaluate import CONTEXT_TOKENS, RESULTS_DIR, RETRIEVE_K, TOKENIZERS, build_context, sample_dev
+from redstring.evaluate import CONTEXT_TOKENS, RESULTS_DIR, RETRIEVE_K, TOKENIZERS, pack, sample_dev
 from redstring.recall import _squash
 
 CLAIMS_FILE = RESULTS_DIR / "phase2_claims_all_wandb_extract-v4.json"
@@ -45,6 +56,10 @@ _MON = "|".join(sorted(_MONTHS, key=len, reverse=True))
 _DAY_DATE = re.compile(rf"\b({_MON})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?\b", re.I)
 _MONTH_DATE = re.compile(rf"\b({_MON})\.?,?\s+(\d{{4}})\b", re.I)
 _BETWEEN = re.compile(r"\bbetween\b(.{0,120}?)\band\b(.{0,60})", re.I)
+_PUBLISH_CUE = re.compile(r"\b(?:published|reported|report|reports|article|articles|story|posted|wrote|piece|coverage)\b",
+                          re.I)
+_CONTENT_CUE = re.compile(r"\b(?:as of|during|starting|since|until|by|before|in)\s*$", re.I)
+CUE_CHARS = 80  # how far before a date a publication cue may be
 
 
 def norm(s: str) -> str:
@@ -140,23 +155,35 @@ def parse_sources(query: str, aliases: dict[str, set[str]]) -> tuple[set[str], s
     return found, q
 
 
-def parse_dates(query: str, default_year: int = 2023) -> list[tuple[date, date]]:
+def _is_publish(query: str, pos: int) -> bool:
+    """A date names a publication when a cue word precedes it closely and it is not 'as of / during / since X'."""
+    before = query[max(0, pos - CUE_CHARS):pos]
+    return bool(_PUBLISH_CUE.search(before)) and not _CONTENT_CUE.search(before)
+
+
+def parse_dates(query: str, default_year: int = 2023, publish_only: bool = False) -> list[tuple[date, date]]:
     """Inclusive date windows: a day ±1 (publish times are UTC), a month whole, 'between X and Y' as one range.
-    Year-less dates take default_year (the corpus is Sept-Dec 2023)."""
-    def days(text):
+    Year-less dates take default_year (the corpus is Sept-Dec 2023). publish_only keeps only dates that follow a
+    publication cue (_is_publish); content dates such as 'as of July 2023' are then dropped."""
+    def ok(pos):
+        return not publish_only or _is_publish(query, pos)
+
+    def days(text, off=0):
         out = []
         for m in _DAY_DATE.finditer(text):
+            if not ok(off + m.start()):
+                continue
             try:
                 out.append(date(int(m[3] or default_year), _MONTHS[m[1].lower().rstrip(".")], int(m[2])))
             except ValueError:
                 pass
         return out
 
-    def months(text):
+    def months(text, off=0):
         spans = [m.span() for m in _DAY_DATE.finditer(text)]
         out = []
         for m in _MONTH_DATE.finditer(text):
-            if any(s <= m.start() < e for s, e in spans):
+            if any(s <= m.start() < e for s, e in spans) or not ok(off + m.start()):
                 continue
             y, mo = int(m[2]), _MONTHS[m[1].lower().rstrip(".")]
             out.append((date(y, mo, 1), date(y + mo // 12, mo % 12 + 1, 1) - timedelta(days=1)))
@@ -164,7 +191,7 @@ def parse_dates(query: str, default_year: int = 2023) -> list[tuple[date, date]]
 
     windows = []
     b = _BETWEEN.search(query)
-    if b:
+    if b and ok(b.start()):
         lo = days(b[1]) or [w[0] for w in months(b[1])]
         hi = days(b[2]) or [w[1] for w in months(b[2])]
         if lo and hi and lo[-1] <= hi[0]:
@@ -176,38 +203,105 @@ def parse_dates(query: str, default_year: int = 2023) -> list[tuple[date, date]]
 
 # ---- retrieval ----------------------------------------------------------------------------------------------
 
-def rank(cands: set[int], qents: list[str], ment: dict[str, set[int]], sims: np.ndarray) -> list[int]:
-    count = Counter(ci for e in qents for ci in ment.get(e, ()) if ci in cands)
-    return sorted(cands, key=lambda ci: (-count[ci], -sims[ci]))
+@dataclass(frozen=True)
+class Config:
+    cap: int | None = None  # max chunks per article in the entity part (None = no cap)
+    dates: str = "filter"  # "filter" (step 1) or "boost"
+    date_boost: float = 1.0  # rank bonus for a chunk inside a parsed publish-date window (dates="boost")
+    idf: float = 0.0  # 0 = each question entity counts 1; a > 0: log(N / df) ** a (provisional)
+
+    def label(self) -> str:
+        parts = [f"cap={self.cap}"] if self.cap else []
+        parts += [f"boost={self.date_boost:g}"] if self.dates == "boost" else []
+        parts += [f"idf={self.idf:g}"] if self.idf else []
+        return "hybrid" + ("[" + ",".join(parts) + "]" if parts else "")
 
 
-def retrieve(parsed: dict, chunks: list[dict], ment: dict[str, set[int]], sims: np.ndarray) -> dict[str, list[int]]:
-    """Ranked chunk ids per strategy (the context builder cuts them to the budget)."""
-    qents = sorted({e["entity"] for e in parsed["entities"]})
-    by_vec = [int(i) for i in np.argsort(-sims)]
-    linked = set().union(*(ment.get(e, set()) for e in qents)) if qents else set()
+class Retriever:
+    """Entity-mention index over the vector chunks plus question parsing; `search` gives the hybrid ranking."""
 
-    def keep(ci):
-        c = chunks[ci]
-        if parsed["sources"] and c["source"] not in parsed["sources"]:
-            return False
-        d = date.fromisoformat(c["published_at"][:10])
-        return not parsed["dates"] or any(lo <= d <= hi for lo, hi in parsed["dates"])
+    def __init__(self, corpus: list[dict], index: vector.VectorIndex, config: Config = Config()):
+        self.index, self.chunks, self.config = index, index.chunks, config
+        sources = {d["source"] for d in corpus}
+        self.entities = load_entities(sources)
+        self.names, self.name_set = sorted(self.entities), set(self.entities)
+        self.ment = mention_index(self.chunks, self.name_set)
+        self.src_alias = source_aliases(sources)
+        self.pub = [date.fromisoformat(c["published_at"][:10]) for c in self.chunks]
+        df = {e: len({self.chunks[ci]["doc_id"] for ci in cis}) for e, cis in self.ment.items()}
+        self.idf = {e: math.log(len(corpus) / n) for e, n in df.items()}
 
-    entity = rank(linked, qents, ment, sims)
-    filtered = [ci for ci in entity if keep(ci)]
-    seen = set(filtered)
-    meta = [ci for ci in by_vec if keep(ci)] if parsed["sources"] or parsed["dates"] else []
-    return {"vector": by_vec[:RETRIEVE_K], "entity": entity, "filtered": filtered,
-            "hybrid": filtered + [ci for ci in by_vec if ci not in seen],
-            "meta": meta + [ci for ci in by_vec if not meta or not keep(ci)]}
+    def parse(self, query: str) -> dict:
+        srcs, masked = parse_sources(query, self.src_alias)
+        return {"entities": link_entities(masked, self.names, self.name_set), "sources": srcs,
+                "dates": parse_dates(query), "publish_dates": parse_dates(query, publish_only=True)}
+
+    def sims(self, query: str) -> np.ndarray:
+        qv = next(iter(self.index.model.query_embed(query)))
+        return self.index.vecs @ (qv / np.linalg.norm(qv))
+
+    def ranked(self, parsed: dict, sims: np.ndarray, by_vec: list[int] | None = None,
+               config: Config | None = None) -> dict[str, list[int]]:
+        """Ranked chunk ids per strategy (the context builder cuts them to the budget); 'hybrid' follows config."""
+        cfg = config or self.config
+        by_vec = by_vec if by_vec is not None else [int(i) for i in np.argsort(-sims)]
+        qents = sorted({e["entity"] for e in parsed["entities"]})
+        linked = set().union(*(self.ment.get(e, set()) for e in qents)) if qents else set()
+
+        def in_source(ci):
+            return not parsed["sources"] or self.chunks[ci]["source"] in parsed["sources"]
+
+        def in_dates(ci, windows):
+            return any(lo <= self.pub[ci] <= hi for lo, hi in windows)
+
+        def keep(ci):
+            return in_source(ci) and (not parsed["dates"] or in_dates(ci, parsed["dates"]))
+
+        def order(cands, weight, bonus=lambda ci: 0.0):
+            score = defaultdict(float)
+            for e in qents:
+                for ci in self.ment.get(e, ()):
+                    if ci in cands:
+                        score[ci] += weight(e)
+            return sorted(cands, key=lambda ci: (-(score[ci] + bonus(ci)), -sims[ci]))
+
+        entity = order(linked, lambda e: 1.0)
+        filtered = [ci for ci in entity if keep(ci)]
+        meta = [ci for ci in by_vec if keep(ci)] if parsed["sources"] or parsed["dates"] else []
+        out = {"vector": by_vec[:RETRIEVE_K], "entity": entity, "filtered": filtered,
+               "meta": meta + [ci for ci in by_vec if not meta or not keep(ci)]}
+
+        weight = (lambda e: self.idf.get(e, 0.0) ** cfg.idf) if cfg.idf else (lambda e: 1.0)
+        if cfg.dates == "boost":
+            win = parsed["publish_dates"]
+            head = order({ci for ci in linked if in_source(ci)}, weight,
+                         lambda ci: cfg.date_boost if win and in_dates(ci, win) else 0.0)
+        else:
+            head = filtered if not cfg.idf else order({ci for ci in linked if keep(ci)}, weight)
+        if cfg.cap:
+            per_doc = defaultdict(int)
+            capped = []
+            for ci in head:
+                d = self.chunks[ci]["doc_id"]
+                if per_doc[d] < cfg.cap:
+                    per_doc[d] += 1
+                    capped.append(ci)
+            head = capped
+        seen = set(head)
+        out["hybrid"] = head + [ci for ci in by_vec if ci not in seen]
+        return out
+
+    def search(self, query: str, k: int) -> list[dict]:
+        """Hybrid ranking as chunk dicts (VectorIndex.search interface, used by evaluate.answer)."""
+        sims = self.sims(query)
+        return [{**self.chunks[ci], "score": float(sims[ci])}
+                for ci in self.ranked(self.parse(query), sims)["hybrid"][:k]]
 
 
 def packed(ranked: list[int], chunks: list[dict], count) -> tuple[list[int], int]:
-    """Chunk ids that fit the budget (same rule as build_context) and the context tokens they take."""
-    ctx = build_context([chunks[ci] for ci in ranked[:60]], CONTEXT_TOKENS)  # 60 chunks >> any 2,000-token context
-    n = ctx.count("\n\n[") + 1 if ctx else 0
-    return ranked[:n], count(ctx) if ctx else 0
+    """Chunk ids that fit the budget (evaluate.pack, the build_context rule) and the context tokens they take."""
+    parts = pack([chunks[ci] for ci in ranked[:60]], CONTEXT_TOKENS)  # 60 chunks >> any 2,000-token context
+    return ranked[:len(parts)], count("\n\n".join(parts)) if parts else 0
 
 
 def score(q: dict, ids: list[int], chunks: list[dict], url_to_doc: dict[str, int]) -> dict:
@@ -232,85 +326,182 @@ def date_check(q: dict, windows) -> str:
     return "all" if inside == len(ds) else "some" if inside else "no_gold"
 
 
-def main():
-    questions, corpus = load_multihop_questions(), load_multihop_corpus()
-    url_to_doc = {d["url"]: i for i, d in enumerate(corpus)}
-    sources = {d["source"] for d in corpus}
-    index = vector.VectorIndex(corpus)
-    chunks, count = index.chunks, TOKENIZERS["o200k_base"]
-    entities = load_entities(sources)
-    names, name_set = sorted(entities), set(entities)
-    ment = mention_index(chunks, name_set)
-    src_alias = source_aliases(sources)
-    ids = [i for i in sample_dev(questions, 50) if questions[i]["question_type"] != "null_query"]
+def comparison_ids(questions: list[dict]) -> list[int]:
+    """The frozen comparison set's answerable questions: the 150 of the 200 Phase 1 questions."""
+    return [i for i in sample_dev(questions, 50) if questions[i]["question_type"] != "null_query"]
 
+
+def tuning_ids(questions: list[dict]) -> list[int]:
+    """Every other answerable dev question, in sample_dev's seed-0 order; never overlaps the 200."""
+    frozen = set(sample_dev(questions, 50))
+    return [i for i in sample_dev(questions, 0) if i not in frozen and questions[i]["question_type"] != "null_query"]
+
+
+def evaluate_rows(ids, questions, retr: Retriever, url_to_doc, configs: dict[str, Config] | None = None,
+                  base: bool = True) -> list[dict]:
+    """Per-question parse and retrieval scores; base = the step 1 strategies, configs = extra hybrid variants."""
+    chunks, count = retr.chunks, TOKENIZERS["o200k_base"]
     rows = []
     for i in ids:
         q = questions[i]
-        srcs, masked = parse_sources(q["query"], src_alias)
-        parsed = {"entities": link_entities(masked, names, name_set), "sources": srcs, "dates": parse_dates(q["query"])}
-        qv = next(iter(index.model.query_embed(q["query"])))
-        sims = index.vecs @ (qv / np.linalg.norm(qv))
-        ranked = retrieve(parsed, chunks, ment, sims)
+        parsed = retr.parse(q["query"])
+        sims = retr.sims(q["query"])
+        by_vec = [int(x) for x in np.argsort(-sims)]
+        ranked = retr.ranked(parsed, sims, by_vec) if base else {}
+        ranked = {s: ranked[s] for s in STRATEGIES if s in ranked}
+        for label, cfg in (configs or {}).items():
+            ranked[label] = retr.ranked(parsed, sims, by_vec, cfg)["hybrid"]
         gold_src = {e["source"] for e in q["evidence_list"]}
         row = {"id": i, "type": q["question_type"], "query": q["query"],
                "entities": parsed["entities"], "sources": sorted(parsed["sources"]),
                "dates": [[str(a), str(b)] for a, b in parsed["dates"]],
+               "publish_dates": [[str(a), str(b)] for a, b in parsed["publish_dates"]],
                "no_entities": not parsed["entities"], "no_source": not parsed["sources"],
                "source_missed": not gold_src <= parsed["sources"],
                "source_unnamed": any(s not in parsed["sources"] and s.lower() not in q["query"].lower() for s in gold_src),
-               "date": date_check(q, parsed["dates"]),
+               "date": date_check(q, parsed["dates"]), "publish_date": date_check(q, parsed["publish_dates"]),
                "gold": sorted({(e["source"], e["published_at"][:10], url_to_doc[e["url"]]) for e in q["evidence_list"]}),
                "strategies": {}}
-        for s in STRATEGIES:
-            ctx_ids, tok = packed(ranked[s], chunks, count)
+        for s, r in ranked.items():
+            ctx_ids, tok = packed(r, chunks, count)
             row["strategies"][s] = {**score(q, ctx_ids, chunks, url_to_doc), "tokens": tok, "n_chunks": len(ctx_ids),
-                                    "candidates": len(ranked[s]), "docs": sorted({chunks[ci]["doc_id"] for ci in ctx_ids}),
-                                    **{f"hits@{k}": hits_at(q, ranked[s], chunks, k) for k in HITS_KS}}
+                                    "candidates": len(r), "docs": sorted({chunks[ci]["doc_id"] for ci in ctx_ids}),
+                                    **{f"hits@{k}": hits_at(q, r, chunks, k) for k in HITS_KS}}
         rows.append(row)
+    return rows
 
-    def summary(rs):
-        out = {"n": len(rs), "no_entities": _mean(r["no_entities"] for r in rs),
-               "no_source": _mean(r["no_source"] for r in rs), "source_missed": _mean(r["source_missed"] for r in rs),
-               "source_parse_fail": _mean(r["source_missed"] and not r["source_unnamed"] for r in rs),
-               **{f"date_{v}": _mean(r["date"] == v for r in rs) for v in ("none", "all", "some", "no_gold")}}
-        for s in STRATEGIES:
-            out[s] = {m: _mean(r["strategies"][s][m] for r in rs)
-                      for m in ("doc_recall", "all_docs", "hit", *(f"hits@{k}" for k in HITS_KS), "tokens", "n_chunks")}
-        return out
 
+METRICS = ("doc_recall", "all_docs", "hit", *(f"hits@{k}" for k in HITS_KS), "tokens", "n_chunks")
+
+
+def summary(rs: list[dict]) -> dict:
+    out = {"n": len(rs), "no_entities": _mean(r["no_entities"] for r in rs),
+           "no_source": _mean(r["no_source"] for r in rs), "source_missed": _mean(r["source_missed"] for r in rs),
+           "source_parse_fail": _mean(r["source_missed"] and not r["source_unnamed"] for r in rs),
+           **{f"date_{v}": _mean(r["date"] == v for r in rs) for v in ("none", "all", "some", "no_gold")},
+           **{f"publish_date_{v}": _mean(r["publish_date"] == v for r in rs) for v in ("none", "all", "some", "no_gold")}}
+    for s in rs[0]["strategies"]:
+        out[s] = {m: _mean(r["strategies"][s][m] for r in rs) for m in METRICS}
+    return out
+
+
+def by_type(rows: list[dict]) -> dict:
+    return {t: summary([r for r in rows if r["type"] == t]) for t in sorted({r["type"] for r in rows})} | {"all": summary(rows)}
+
+
+def paired(rows: list[dict], a: str, b: str, m: str) -> dict:
+    """Questions where only a / only b has metric m, exact McNemar p."""
+    x = sum(r["strategies"][a][m] and not r["strategies"][b][m] for r in rows)
+    y = sum(r["strategies"][b][m] and not r["strategies"][a][m] for r in rows)
+    return {"only_" + a: x, "only_" + b: y, "p": round(mcnemar_p(x, y), 4)}
+
+
+def print_table(bt: dict, strategies: list[str]):
+    print(f"{'type':<18}{'strategy':<34}{'docRec':>8}{'allDocs':>8}{'Hits@ctx':>9}{'Hits@4':>8}{'Hits@10':>8}{'tokens':>8}")
+    for t, m in bt.items():
+        for s in strategies:
+            x = m[s]
+            print(f"{t:<18}{s:<34}{x['doc_recall']:>8.1%}{x['all_docs']:>8.1%}{x['hit']:>9.1%}{x['hits@4']:>8.1%}"
+                  f"{x['hits@10']:>8.1%}{x['tokens']:>8.0f}")
+
+
+def setup():
+    questions, corpus = load_multihop_questions(), load_multihop_corpus()
+    url_to_doc = {d["url"]: i for i, d in enumerate(corpus)}
+    return questions, url_to_doc, Retriever(corpus, vector.VectorIndex(corpus))
+
+
+def feasibility():
+    questions, url_to_doc, retr = setup()
+    rows = evaluate_rows(comparison_ids(questions), questions, retr, url_to_doc)
+    bt = by_type(rows)
     types = sorted({r["type"] for r in rows})
-    by_type = {t: summary([r for r in rows if r["type"] == t]) for t in types} | {"all": summary(rows)}
     hv = [r["strategies"]["hybrid"]["doc_recall"] - r["strategies"]["vector"]["doc_recall"] for r in rows]
-
-    def paired(a, b, m, rs=rows):  # questions where only a / only b has metric m, exact McNemar p
-        x = sum(r["strategies"][a][m] and not r["strategies"][b][m] for r in rs)
-        y = sum(r["strategies"][b][m] and not r["strategies"][a][m] for r in rs)
-        return {"only_" + a: x, "only_" + b: y, "p": round(mcnemar_p(x, y), 4)}
-
-    tests = {f"{a}_vs_vector": {t: {m: paired(a, "vector", m, [r for r in rows if t == "all" or r["type"] == t])
+    tests = {f"{a}_vs_vector": {t: {m: paired([r for r in rows if t == "all" or r["type"] == t], a, "vector", m)
                                     for m in ("all_docs", "hit")} for t in [*types, "all"]}
              for a in ("hybrid", "meta")}
-    tests["hybrid_vs_meta"] = {"all": {m: paired("hybrid", "meta", m) for m in ("all_docs", "hit")}}
+    tests["hybrid_vs_meta"] = {"all": {m: paired(rows, "hybrid", "meta", m) for m in ("all_docs", "hit")}}
     out = {"split": "dev", "questions": "Phase 1 sample (sample_dev per_type=50, seed 0), null questions left out",
            "n": len(rows), "llm_calls": 0, "context_token_budget": CONTEXT_TOKENS, "vector_k": RETRIEVE_K,
-           "chunks": len(chunks), "entities": len(entities), "entities_with_mentions": len(ment),
+           "chunks": len(retr.chunks), "entities": len(retr.entities), "entities_with_mentions": len(retr.ment),
            "claims_file": str(CLAIMS_FILE), "fuzzy_min": FUZZY_MIN,
            "hybrid_vs_vector_doc_recall": {"better": sum(d > 0 for d in hv), "worse": sum(d < 0 for d in hv),
                                             "same": sum(d == 0 for d in hv)},
-           "paired_tests": tests, "by_type": by_type, "rows": rows}
+           "paired_tests": tests, "by_type": bt, "rows": rows}
     (RESULTS_DIR / "phase3_retrieval_feasibility.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
-
-    print(f"{len(entities)} entity names, {len(ment)} found in {len(chunks)} chunks; {len(rows)} questions")
-    print(f"{'type':<18}{'strategy':<10}{'docRec':>8}{'allDocs':>8}{'Hits@ctx':>9}{'Hits@4':>8}{'Hits@10':>8}{'tokens':>8}")
-    for t, m in by_type.items():
-        for s in STRATEGIES:
-            x = m[s]
-            print(f"{t:<18}{s:<10}{x['doc_recall']:>8.1%}{x['all_docs']:>8.1%}{x['hit']:>9.1%}{x['hits@4']:>8.1%}"
-                  f"{x['hits@10']:>8.1%}{x['tokens']:>8.0f}")
-        print(f"{'':<18}no entities {m['no_entities']:.1%}, no source {m['no_source']:.1%}, gold source missed "
+    print(f"{len(retr.entities)} entity names, {len(retr.ment)} found in {len(retr.chunks)} chunks; {len(rows)} questions")
+    print_table(bt, STRATEGIES)
+    for t, m in bt.items():
+        print(f"{t:<18}no entities {m['no_entities']:.1%}, no source {m['no_source']:.1%}, gold source missed "
               f"{m['source_missed']:.1%}, no date {m['date_none']:.1%}, date misses all gold {m['date_no_gold']:.1%}")
     print("hybrid vs vector doc recall per question:", out["hybrid_vs_vector_doc_recall"])
+    print(json.dumps(tests, indent=1))
+
+
+# Grids (step 3). Selection on the tuning set: all-docs rate, then doc recall, then Hits@ctx.
+CAPS = [1, 2, 3, 4, 6]
+DATE_BOOSTS = [0.5, 1, 2, 4]
+IDF_POWERS = [0.5, 1, 2]
+
+
+def _key(m: dict) -> tuple:
+    return (round(m["all_docs"], 6), round(m["doc_recall"], 6), round(m["hit"], 6))
+
+
+def tune():
+    questions, url_to_doc, retr = setup()
+    ids = tuning_ids(questions)
+    grid = {"as_built": Config()}
+    grid |= {f"cap{c}": Config(cap=c) for c in CAPS}
+    grid |= {f"boost{b:g}": Config(dates="boost", date_boost=b) for b in DATE_BOOSTS}
+    grid |= {f"cap{c}_boost{b:g}": Config(cap=c, dates="boost", date_boost=b) for c, b in itertools.product(CAPS, DATE_BOOSTS)}
+    grid |= {f"idf{a:g}": Config(idf=a) for a in IDF_POWERS}
+    grid |= {f"cap{c}_boost{b:g}_idf{a:g}": Config(cap=c, dates="boost", date_boost=b, idf=a)
+             for c, b, a in itertools.product(CAPS, DATE_BOOSTS, IDF_POWERS)}
+    rows = evaluate_rows(ids, questions, retr, url_to_doc, grid)
+    allm = summary(rows)
+    by = by_type(rows)
+
+    def best(prefix_filter):
+        names = [n for n in grid if prefix_filter(n)]
+        return max(names, key=lambda n: _key(allm[n]))
+
+    picks = {"cap": best(lambda n: n.startswith("cap") and "_" not in n),
+             "boost": best(lambda n: n.startswith("boost")),
+             "cap+boost": best(lambda n: n.startswith("cap") and n.count("_") == 1),
+             "idf": best(lambda n: n.startswith("idf")),
+             "cap+boost+idf": best(lambda n: n.count("_") == 2)}
+    overall = max(["as_built", *picks.values()], key=lambda n: _key(allm[n]))
+    out = {"split": "dev", "set": "tuning: answerable dev questions not in the 200 (sample_dev seed-0 order)",
+           "n": len(rows), "ids": ids, "llm_calls": 0, "selection": "all_docs, then doc_recall, then Hits@ctx",
+           "configs": {n: asdict(c) for n, c in grid.items()}, "picks": picks, "best": overall,
+           "best_config": asdict(grid[overall]), "provisional": "idf is retuned after entity resolution",
+           "by_type": {t: {k: v for k, v in m.items()} for t, m in by.items()},
+           "parse_rates": {k: v for k, v in allm.items() if not isinstance(v, dict)}}
+    (RESULTS_DIR / "phase3_tuning.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+    print(f"tuning set n={len(rows)} ({', '.join(f'{t} {m['n']}' for t, m in by.items() if t != 'all')})")
+    print_table({"all": allm}, ["vector", "meta", "as_built", *sorted(set(picks.values()), key=list(grid).index)])
+    for g, names in [("cap", [f"cap{c}" for c in CAPS]), ("boost", [f"boost{b:g}" for b in DATE_BOOSTS]),
+                     ("idf", [f"idf{a:g}" for a in IDF_POWERS])]:
+        print(g, {n: f"{allm[n]['all_docs']:.3f}/{allm[n]['doc_recall']:.3f}" for n in names})
+    print("picks", picks, "best", overall)
+
+
+def final():
+    tuned = json.loads((RESULTS_DIR / "phase3_tuning.json").read_text(encoding="utf-8"))
+    cfg = Config(**tuned["best_config"])
+    questions, url_to_doc, retr = setup()
+    rows = evaluate_rows(comparison_ids(questions), questions, retr, url_to_doc, {"best": cfg})
+    bt = by_type(rows)
+    types = sorted({r["type"] for r in rows})
+    tests = {f"best_vs_{b}": {t: {m: paired([r for r in rows if t == "all" or r["type"] == t], "best", b, m)
+                                  for m in ("all_docs", "hit")} for t in [*types, "all"]} for b in ("vector", "hybrid")}
+    out = {"split": "dev", "questions": "the 150 answerable comparison questions", "n": len(rows), "llm_calls": 0,
+           "best": tuned["best"], "best_config": asdict(cfg), "label": cfg.label(),
+           "provisional": bool(cfg.idf), "paired_tests": tests, "by_type": bt, "rows": rows}
+    (RESULTS_DIR / "phase3_retrieval_final.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+    print(f"best on tuning: {tuned['best']} = {cfg.label()}")
+    print_table(bt, [*STRATEGIES, "best"])
     print(json.dumps(tests, indent=1))
 
 
@@ -326,4 +517,8 @@ def _mean(xs) -> float:
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tune", action="store_true")
+    ap.add_argument("--final", action="store_true")
+    a = ap.parse_args()
+    tune() if a.tune else final() if a.final else feasibility()
