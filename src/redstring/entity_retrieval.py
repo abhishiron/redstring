@@ -213,7 +213,7 @@ class Config:
     date_boost: float = 1.0  # rank bonus for a chunk inside a parsed publish-date window (dates="boost")
     idf: float = 0.0  # 0 = each question entity counts 1; a > 0: log(N / df) ** a (provisional)
     mode: str = "hybrid"  # hybrid | meta (vector + source/date filter only) | twostage (step 5)
-    articles: int = 4  # twostage: candidate articles kept in stage 1
+    articles: int = 4  # twostage: candidate articles kept in stage 1 (0 = every candidate article)
     per_article: int = 3  # twostage: chunks per article, the most question-similar ones
 
     def label(self) -> str:
@@ -322,7 +322,7 @@ class Retriever:
             bonus = cfg.date_boost if win and in_dates(self.doc_chunks[d][0], win) else 0.0
             return sum(weight(e) for e in ents_in[d]) + bonus
 
-        docs = sorted(ents_in, key=lambda d: (-art_score(d), -best[d]))[:cfg.articles]
+        docs = sorted(ents_in, key=lambda d: (-art_score(d), -best[d]))[:cfg.articles or None]  # 0 = all
         head = [ci for d in docs for ci in sorted(self.doc_chunks[d], key=lambda ci: -sims[ci])[:cfg.per_article]]
         head.sort(key=lambda ci: -sims[ci])
         seen = set(head)
@@ -604,9 +604,70 @@ def _mean(xs) -> float:
     return sum(xs) / len(xs) if xs else 0.0
 
 
+# Step 5 grid: two-stage retrieval (candidate articles, then their most question-similar chunks).
+TWOSTAGE_ARTICLES = [2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 0]  # 10+ added: the grid peaked at its edge twice; 0 = all
+TWOSTAGE_PER_ARTICLE = [1, 2, 3, 4, 6, 8]
+
+
+def tune_grid(grid: dict[str, Config], out_path, rows_fn=None, note: str = "") -> dict:
+    """Score every config on the tuning set (answerable dev questions outside the 200), pick by fact recall then
+    all-docs then Hits@ctx, write out_path. rows_fn(ids, questions, retr, url_to_doc, grid) may replace
+    evaluate_rows (decomposition)."""
+    questions, url_to_doc, retr = setup()
+    ids = tuning_ids(questions)
+    rows = (rows_fn or evaluate_rows)(ids, questions, retr, url_to_doc, grid)
+    by = by_type(rows)
+    best = max(grid, key=lambda n: _key(by["all"][n]))
+    out = {"split": "dev", "set": "tuning: answerable dev questions not in the 200 (sample_dev seed-0 order)",
+           "n": len(rows), "ids": ids, "llm_calls": 0, "code_commit": code_commit(), "retrieval": RETRIEVAL,
+           "selection": "fact_recall, then all_docs, then Hits@ctx", "note": note,
+           "configs": {n: asdict(c) for n, c in grid.items()}, "best": best, "best_config": asdict(grid[best]),
+           "by_type": by, "rows": rows}
+    out_path.write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+    shown = [s for s in ("vector", "meta", "hybrid") if s in by["all"]] + sorted(grid, key=lambda n: -by["all"][n]["fact_recall"])[:6]
+    print(f"tuning set n={len(rows)}; best {best} = {grid[best].label()}")
+    print_table({"all": by["all"]}, list(dict.fromkeys(shown)))
+    return out
+
+
+def final_check(cfgs: dict[str, Config], out_path, rows_fn=None, extra: dict | None = None) -> dict:
+    """Run tuned configs once on the 150; same table as step 1 plus paired tests vs vector and hybrid."""
+    questions, url_to_doc, retr = setup()
+    rows = (rows_fn or evaluate_rows)(comparison_ids(questions), questions, retr, url_to_doc, cfgs)
+    bt = by_type(rows)
+    types = sorted({r["type"] for r in rows})
+    tests = {}
+    for a in cfgs:
+        for b in ("vector", "hybrid"):
+            t = {ty: {m: paired([r for r in rows if ty == "all" or r["type"] == ty], a, b, m) for m in ("all_docs", "hit")}
+                 for ty in [*types, "all"]}
+            d = [r["strategies"][a]["fact_recall"] - r["strategies"][b]["fact_recall"] for r in rows]
+            t["all"]["fact_recall_higher_lower"] = [sum(x > 0 for x in d), sum(x < 0 for x in d)]
+            tests[f"{a}_vs_{b}"] = t
+    out = {"split": "dev", "questions": "the 150 answerable comparison questions", "n": len(rows), "llm_calls": 0,
+           "code_commit": code_commit(), "retrieval": RETRIEVAL, "configs": {n: asdict(c) for n, c in cfgs.items()},
+           **(extra or {}), "paired_tests": tests, "by_type": bt, "rows": rows}
+    out_path.write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+    print_table(bt, [*STRATEGIES, *cfgs])
+    print(json.dumps({k: v["all"] for k, v in tests.items()}, indent=1))
+    return out
+
+
+def tune_twostage():
+    grid = {f"twostage_a{a}_c{c}": Config(mode="twostage", articles=a, per_article=c)
+            for a, c in itertools.product(TWOSTAGE_ARTICLES, TWOSTAGE_PER_ARTICLE)}
+    tune_grid(grid, TWOSTAGE_FILE)
+
+
+def final_twostage():
+    cfg = tuned_config(TWOSTAGE_FILE)
+    final_check({"twostage": cfg}, RESULTS_DIR / "phase3_twostage_final.json", extra={"label": cfg.label()})
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tune", action="store_true")
-    ap.add_argument("--final", action="store_true")
+    for flag in ("--tune", "--final", "--tune-twostage", "--final-twostage"):
+        ap.add_argument(flag, action="store_true")
     a = ap.parse_args()
-    tune() if a.tune else final() if a.final else feasibility()
+    (tune if a.tune else final if a.final else tune_twostage if a.tune_twostage
+     else final_twostage if a.final_twostage else feasibility)()

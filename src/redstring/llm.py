@@ -31,6 +31,7 @@ ROUTES = {
     "answer": [("groq", "openai/gpt-oss-120b"), ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
                ("wandb", "openai/gpt-oss-120b")],
     "judge": [("openrouter", "google/gemma-4-31b-it:free")],  # different model family from the extractor
+    "decompose": [("groq", "openai/gpt-oss-120b"), ("wandb", "openai/gpt-oss-120b")],  # Phase 3 question decomposition
 }
 
 CACHE_DIR = Path(os.environ.get("REDSTRING_CACHE", ".redstring/cache"))

@@ -45,3 +45,13 @@ def test_config_label():
     from redstring.entity_retrieval import Config
     assert Config().label() == "hybrid"
     assert Config(cap=2, dates="boost", date_boost=1, idf=1).label() == "hybrid[cap=2,boost=1,idf=1]"
+
+
+def test_decompose_windows():
+    from redstring.decompose import _windows
+    w, bad = _windows([{"value": "2023-10-07", "kind": "publish"}, {"value": "2023-07", "kind": "content"},
+                       {"value": "2023-11", "kind": "publish"}, {"value": "2023-11-09..2023-12-21", "kind": "publish"},
+                       {"value": "soon", "kind": "publish"}])
+    assert w == [(date(2023, 10, 6), date(2023, 10, 8)), (date(2023, 11, 1), date(2023, 11, 30)),
+                 (date(2023, 11, 8), date(2023, 12, 22))]
+    assert bad == ["soon"]
