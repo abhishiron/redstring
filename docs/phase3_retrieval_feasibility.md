@@ -1,4 +1,25 @@
-# Phase 3 step 1: retrieval feasibility (MultiHop-RAG dev, no LLM calls)
+# Phase 3 retrieval: feasibility, answer accuracy and ranking fixes (MultiHop-RAG dev)
+
+Sections 1–5: step 1, retrieval feasibility (no LLM calls). Section 6: step 2, answer accuracy of the hybrid.
+Sections 7–8: step 3, ranking fixes tuned on other dev questions and checked once on the comparison set.
+Section 9: reading of steps 2–3.
+
+## Evaluation protocol (fixed from step 2 on)
+
+- **Frozen comparison set:** the 200 Phase 1 dev questions (`sample_dev(questions, 50)`, seed 0). Checked from the
+  data: 200 distinct ids, 50 per type, **150 answerable and 50 null** (every null gold answer is "Insufficient
+  information." and has no evidence).
+- Retrieval metrics on the 150 answerable questions. Answer accuracy on all 200, and on the answerable 150 and the
+  null 50 separately.
+- **Tuning set:** every other answerable dev question, in `sample_dev(questions, 0)` order (seed 0): 527 questions
+  (207 comparison, 195 inference, 125 temporal; `entity_retrieval.tuning_ids`). Nothing is tuned on the 200.
+- Every answer results file records model, provider, temperature, prompt hash (`prompt_sha256` of the system
+  prompt), code commit (`+dirty` if `src/` or `scripts/` differ from it), retrieval config and token usage with
+  cost (`meta.usage`).
+
+---
+
+# Step 1: retrieval feasibility (no LLM calls)
 
 Question: used as an index from question entities to text, does the Phase 2 graph retrieve better evidence than
 plain vector search at the same 2,000-token budget? Run: `python -m redstring.entity_retrieval`
@@ -164,9 +185,204 @@ Patterns:
 6. **Main fixes the losses point to**, in order of size: cap chunks per article (or per entity) so hub entities
    cannot fill the budget; down-weight entities by how many articles mention them (IDF); treat a parsed date as
    a ranking boost rather than a hard filter, since 38% of temporal questions have an undated or misdated gold
-   article and content dates ("as of July 2023") are mistaken for publish dates. Entity resolution (aliases such as SBF) matters less here: of 31 questions with no linked entity,
-   most are inference questions that name no entity at all.
+   article and content dates ("as of July 2023") are mistaken for publish dates. Entity resolution (aliases such
+   as SBF) matters less here: of 31 questions with no linked entity, most are inference questions that name no
+   entity at all. (Step 3, sections 7–8, tests the first three: none raises the share of gold evidence in context.)
 
 Caveats: 150 questions, one seed; entity names come from claims that cover 14.5% of gold facts, but the
-mention index searches all chunks, so linking quality depends on the name list, not on claim coverage. No
-answer accuracy was measured; this is retrieval only.
+mention index searches all chunks, so linking quality depends on the name list, not on claim coverage. Answer
+accuracy follows in section 6.
+
+---
+
+# Step 2: answer accuracy with the step 1 hybrid
+
+`python -m redstring.evaluate --provider wandb --modes vector hybrid` (code commit `f3f9507`), then
+`python scripts/phase3_answers.py`. W&B Inference, `openai/gpt-oss-120b`, temperature 0, `reasoning_effort=low`,
+prompt `baseline-v2` with the vector system prompt (`prompt_sha256` 8da2b962…, identical in both files), 2,000-token
+context budget. Hybrid = strategy (d) exactly as in step 1 (ranked list cut at 60 chunks, then packed to the
+budget; a check confirmed the same context articles as step 1 for all 150). Files:
+`results/dev_wandb_vector-2000_t0_n200.json` (rewritten with the new metadata: all 200 answers came from the
+cache and are identical to the Phase 1 file), `results/dev_wandb_hybrid-2000_t0_n200.json`,
+`results/phase3_answers_hybrid_vs_vector.json`.
+
+## 6. Results
+
+| subset | n | vector-2000 | hybrid-2000 | right only vector / only hybrid | McNemar p | same context articles |
+|---|---|---|---|---|---|---|
+| comparison | 50 | 48.0% (34–62) | 48.0% (34–62) | 9 / 9 | 1.0 | 7 |
+| inference | 50 | 96.0% (90–100) | 96.0% (90–100) | 1 / 1 | 1.0 | 17 |
+| temporal | 50 | 40.0% (26–54) | **58.0% (44–72)** | 4 / 13 | **0.049** | 3 |
+| null | 50 | 90.0% (80–98) | 88.0% (78–96) | 2 / 1 | 1.0 | 12 |
+| **answerable** | 150 | 61.3% (53–69) | **67.3% (59–75)** | 14 / 23 | 0.19 | 27 |
+| **all** | 200 | 68.5% (62–75) | **72.5% (66–79)** | 16 / 24 | 0.27 | 39 |
+
+95% bootstrap CIs in brackets. "Same context articles": the two contexts hold the same articles in the same order
+(38 of these had byte-identical prompts, so the hybrid answer came from the vector run's cache by construction).
+
+| | vector-2000 | hybrid-2000 |
+|---|---|---|
+| false refusals (answerable 150) | 30.0% | **18.0%** |
+| null accuracy (50) | 90.0% | 88.0% |
+| majority baseline: comparison / temporal / null | 74% / 60% / 100% | same |
+| prompt + completion tokens (200 questions) | 426,325 + 9,470 | 432,715 + 9,836 |
+| context tokens / question | 1,899 | 1,931 |
+| cost at W&B list prices ($0.15 / $0.60 per 1M) | $0.070 | $0.071 ($0.058 actually spent: 162 new calls, 38 from cache) |
+| median latency, new calls | (cached) | 1.06 s |
+
+**Four groups of the 150 answerable questions** (by which system had every gold article in its context):
+
+| group | n | vector accuracy | hybrid accuracy |
+|---|---|---|---|
+| A: both have all gold articles | 38 | 76.3% (29/38) | 76.3% (29/38) |
+| B: only hybrid has them | 26 | 15.4% (4/26) | **73.1% (19/26)** |
+| C: only vector has them | 9 | **100.0% (9/9)** | 44.4% (4/9) |
+| D: neither | 77 | 64.9% (50/77) | 63.6% (49/77) |
+
+This is association, not causation: which questions retrieve well is not randomised, and B and C differ in more
+than the context. Still, in both discordant groups the system that had all gold articles answered far better
+(B: +58 points for hybrid; C: +56 points for vector), and where the two agree on coverage (A, D) accuracy is
+equal. Of the hybrid's 23 gains, 15 are in group B (6 in D, 2 in A); of its 14 losses, 5 are in C (7 in D, 2 in A).
+
+---
+
+# Step 3: ranking fixes (no LLM calls)
+
+`python -m redstring.entity_retrieval --tune` → `results/phase3_tuning.json` (all 93 configs, per type);
+`--final` → `results/phase3_retrieval_final.json` (both, and the step 1 file, regenerated at code commit `30a7ae5`
+with unchanged step 1 numbers). Each change is a field of `entity_retrieval.Config`; the
+defaults are the step 1 hybrid.
+
+- **cap** (step 3A): at most `cap` chunks per article in the entity-ranked part; chunks over the cap can still
+  return through the vector fill. Grid 1, 2, 3, 4, 6.
+- **dates = boost** (step 3A): no date filter; a chunk whose article was published inside a parsed date window
+  gets `date_boost` added to its entity score. Only dates after a publication cue count ("published", "reported",
+  "report", "article", "story"… within 80 characters, and not right after "as of", "during", "starting", "since",
+  "until", "by", "before", "in"), so "as of July 2023" or "starting November 16th" no longer act as publish dates.
+  Grid 0.5, 1, 2, 4.
+- **idf** (step 3B, **provisional**: retuned after entity resolution): each question entity weighs
+  log(609 / articles naming it) ^ a instead of 1. Grid a = 0.5, 1, 2.
+- Combinations: every cap × boost (20) and cap × boost × idf (60).
+- New metric, **fact recall**: share of a question's gold evidence facts (spaces removed) lying inside one context
+  chunk. Hits@ctx is "at least one fact"; fact recall counts all of them.
+
+**Selection rule.** First pass: all-docs, then doc recall, then Hits@ctx. It picked cap = 1, which raised all-docs
+by 18 points while lowering fact recall and Hits@ctx (one chunk from each of many articles, chosen by entity count,
+is often not the chunk with the gold sentence). Before looking at the 150, the primary rule was changed to **fact
+recall, then all-docs, then Hits@ctx**, because the answer needs the gold sentences, not only their articles. The
+all-docs pick is kept as a declared alternative and was checked on the 150 alongside.
+
+## 7. Tuning set (527 questions)
+
+All questions:
+
+| config | doc recall | all docs | fact recall | Hits@ctx | Hits@4 | Hits@10 | tokens |
+|---|---|---|---|---|---|---|---|
+| vector | 65.6% | 34.0% | 34.1% | 67.0% | 45.7% | 64.5% | 1,899 |
+| meta (vector + source/date filter) | 69.1% | 38.9% | **38.1%** | 72.1% | 50.1% | 69.4% | 1,928 |
+| **hybrid as built** | 70.6% | 42.1% | 37.5% | **72.5%** | 49.0% | 69.4% | 1,929 |
+| cap 1 | 81.3% | 59.8% | 33.3% | 65.5% | 45.5% | 61.9% | 1,927 |
+| cap 2 | 77.7% | 53.1% | 35.9% | 69.1% | 49.3% | 66.0% | 1,930 |
+| cap 3 | 74.7% | 48.6% | 36.6% | 70.8% | 48.6% | 68.3% | 1,930 |
+| cap 4 | 74.1% | 47.8% | 37.1% | 71.2% | 49.0% | 68.5% | 1,931 |
+| cap 6 (best cap by fact recall) | 72.9% | 45.7% | 37.4% | 71.7% | 49.0% | 69.1% | 1,928 |
+| boost 0.5 | 70.9% | 42.7% | 36.4% | 71.0% | 48.0% | 68.1% | 1,931 |
+| boost 1 (best boost by all docs) | 71.0% | 42.9% | 36.6% | 71.2% | 48.6% | 68.3% | 1,931 |
+| boost 2 (best boost by fact recall) | 70.8% | 42.5% | 36.9% | 71.5% | 48.6% | 68.7% | 1,930 |
+| boost 4 | 70.6% | 42.1% | 36.9% | 71.5% | 48.6% | 68.7% | 1,930 |
+| cap 6 + boost 1 (best cap+boost by fact recall) | 72.8% | 45.4% | 36.9% | 71.0% | 48.6% | 68.1% | 1,930 |
+| cap 1 + boost 1 (best cap+boost by all docs) | 81.8% | 60.7% | 32.1% | 62.4% | 44.2% | 59.4% | 1,928 |
+| idf 0.5 (provisional) | 68.3% | 38.7% | 36.4% | 72.3% | 48.6% | 68.7% | 1,930 |
+| idf 1 (provisional) | 68.5% | 38.7% | 36.3% | 72.1% | 48.6% | 68.5% | 1,929 |
+| idf 2 (provisional) | 68.0% | 37.8% | 36.1% | 72.1% | 49.0% | 68.9% | 1,929 |
+| cap 6 + boost 2 + idf 0.5 (provisional) | 71.1% | 42.9% | 36.2% | 70.8% | 48.0% | 67.4% | 1,929 |
+| cap 1 + boost 4 + idf 1 (provisional) | 81.1% | 59.0% | 31.7% | 62.2% | 44.2% | 59.0% | 1,929 |
+
+By type (doc recall / all docs / fact recall / Hits@ctx):
+
+| config | comparison (207) | inference (195) | temporal (125) |
+|---|---|---|---|
+| vector | 71.3 / 45.9 / 42.3 / 70.5 | 57.7 / 19.5 / 23.8 / 64.6 | 68.7 / 36.8 / 36.4 / 64.8 |
+| meta | 74.0 / 50.7 / 46.9 / 76.8 | 60.2 / 22.6 / 25.7 / 66.7 | 75.1 / 44.8 / 42.9 / 72.8 |
+| hybrid as built | 77.2 / 57.0 / 45.2 / 74.4 | 57.0 / 16.4 / 25.6 / 68.2 | 81.1 / 57.6 / 43.6 / 76.0 |
+| cap 1 | 90.3 / 80.7 / 40.1 / 66.2 | 66.6 / 28.7 / 22.1 / 60.0 | 89.5 / 73.6 / 39.6 / 72.8 |
+| cap 6 | 79.6 / 60.9 / 44.8 / 73.4 | 57.1 / 16.4 / 25.8 / 68.2 | 86.4 / 66.4 / 43.2 / 74.4 |
+| boost 1 | 77.2 / 57.0 / 45.4 / 74.4 | 57.0 / 16.4 / 25.4 / 68.2 | 82.5 / 60.8 / 39.3 / 70.4 |
+| boost 2 | 77.2 / 57.0 / 45.4 / 74.4 | 57.0 / 16.4 / 25.4 / 68.2 | 81.6 / 59.2 / 40.7 / 72.0 |
+| cap 1 + boost 1 | 90.3 / 80.7 / 40.3 / 66.2 | 66.6 / 28.7 / 22.1 / 60.0 | 91.2 / 77.6 / 34.3 / 60.0 |
+| idf 1 (provisional) | 74.3 / 50.7 / 42.1 / 73.9 | 55.3 / 15.9 / 25.3 / 67.2 | 79.5 / 54.4 / 43.9 / 76.8 |
+
+**Picks.** By fact recall: cap → 6, boost → 2, cap + boost → cap 6 + boost 1, idf → 0.5, all three → cap 6 +
+boost 2 + idf 0.5; **overall best: hybrid as built** (no change beats it). By all-docs: cap 1, boost 1, cap 1 +
+boost 1 (overall), idf 1, cap 1 + boost 4 + idf 1.
+
+What each change does:
+- **cap** trades evidence for coverage. Every cap raises doc recall and all-docs (cap 1: +18 points) and lowers
+  fact recall and Hits@ctx; the tighter the cap, the larger both effects. Cap 6 is a near no-op (−0.1 fact recall).
+- **dates as boost** changes only temporal questions (others almost never name a date). There it raises all-docs
+  (+3 points at boost 1) but lowers fact recall (43.6% → 39.3%): without the filter, entity chunks from other
+  dates compete for the budget. The publication-cue parser removes every content-date miss (dates covering no
+  gold article: 0.9% → 0.2% of tuning questions, 2.0% → 0% of the 150) but also drops some real publish dates:
+  temporal tuning questions with a parsed date fall from 73.6% to 65.6%.
+- **idf** lowers all-docs (42.1% → 38.7%) and fact recall slightly; it helps only temporal fact recall (+0.3).
+  Down-weighting hub entities (Google) lets weakly linked chunks of rare names rank first. Provisional: with
+  entity resolution the name list, and so the document frequencies, will change.
+
+## 8. Final check on the 150 (run once)
+
+Same table as step 1, plus fact recall. "best" is the primary pick (= hybrid as built); "alt" is the all-docs pick
+(cap 1 + boost 1). Both were fixed on the tuning set before this run.
+
+| type | strategy | doc recall | all docs | fact recall | Hits@ctx | Hits@4 | Hits@10 | context tokens |
+|---|---|---|---|---|---|---|---|---|
+| comparison (50) | vector | 65.7% | 36.0% | 42.3% | 72.0% | 52.0% | 68.0% | 1,908 |
+| | hybrid = best | 76.0% | 54.0% | 42.0% | 72.0% | 58.0% | 66.0% | 1,926 |
+| | meta | 67.3% | 40.0% | 46.0% | 74.0% | 58.0% | 68.0% | 1,934 |
+| | alt (cap 1 + boost 1) | 85.7% | 72.0% | 42.0% | 64.0% | 46.0% | 60.0% | 1,934 |
+| inference (50) | vector | 57.5% | 20.0% | 24.0% | 64.0% | 50.0% | 62.0% | 1,879 |
+| | hybrid = best | 56.7% | 18.0% | 25.8% | 64.0% | 44.0% | 58.0% | 1,940 |
+| | meta | 59.7% | 20.0% | 27.3% | 72.0% | 52.0% | 68.0% | 1,931 |
+| | alt (cap 1 + boost 1) | 66.7% | 30.0% | 22.0% | 62.0% | 36.0% | 60.0% | 1,919 |
+| temporal (50) | vector | 68.0% | 38.0% | 42.7% | 70.0% | 40.0% | 68.0% | 1,899 |
+| | hybrid = best | 80.3% | 56.0% | 48.7% | 86.0% | 54.0% | 76.0% | 1,934 |
+| | meta | 74.3% | 44.0% | 45.0% | 76.0% | 44.0% | 74.0% | 1,919 |
+| | alt (cap 1 + boost 1) | 94.0% | 84.0% | 34.7% | 58.0% | 50.0% | 52.0% | 1,925 |
+| **all (150)** | vector | 63.7% | 31.3% | 36.3% | 68.7% | 47.3% | 66.0% | 1,895 |
+| | **hybrid = best** | 71.0% | 42.7% | 38.8% | 74.0% | 52.0% | 66.7% | 1,933 |
+| | meta | 67.1% | 34.7% | 39.4% | 74.0% | 51.3% | 70.0% | 1,928 |
+| | alt (cap 1 + boost 1) | 82.1% | 62.0% | 32.9% | 61.3% | 44.0% | 57.3% | 1,926 |
+
+Paired (exact McNemar; fact recall: questions higher / lower):
+
+| comparison | all docs | Hits@ctx | fact recall higher / lower |
+|---|---|---|---|
+| best vs vector | 26 / 9, p = 0.006 | 17 / 9, p = 0.17 | 24 / 14 |
+| alt vs vector | 48 / 2, p < 0.001 | 8 / 19, p = 0.052 | 14 / 25 |
+| alt vs hybrid | 29 / 0, p < 0.001 | 8 / 27, **p = 0.002** | 14 / 35 |
+
+The 150 reproduce the tuning result: cap 1 + boost 1 puts every gold article in context for 62% of questions
+(temporal 84%) but loses the gold sentence on 27 questions where the hybrid had it, gaining it on 8.
+
+## 9. Reading (steps 2–3)
+
+1. **The hybrid improves answers where it improves retrieval.** Temporal accuracy rises from 40% to 58%
+   (13 vs 4, p = 0.049) and is now just under the 60% majority baseline; false refusals fall from 30% to 18%.
+   Overall +4 points (72.5% vs 68.5%) and answerable +6 points are not significant at n = 200 / 150. Comparison
+   stays at 48% (9 vs 9), still well below its 74% majority baseline: the hybrid finds more of the comparison
+   articles (all docs 36% → 54%) but not more of their gold sentences (fact recall 42.3% → 42.0%).
+2. **The four groups agree with the retrieval story but do not prove it.** In both discordant groups, the system
+   with every gold article in context is the one that answers (73% vs 15%, 100% vs 44%).
+3. **None of the three ranking fixes improves evidence retrieval.** Each trades gold sentences for more gold
+   articles, or (idf) loses both. The selected configuration stays the step 1 hybrid. The real loss in step 1 —
+   hub entities filling the budget from one article — is better addressed by choosing *which* chunk of an article
+   enters the context (by vector similarity to the question, not by entity count) than by how many: cap 1 shows
+   that more articles alone hurt. That is a ranking change, not built here.
+4. **Fact recall is the better tuning target than all-docs** for this budget: all-docs can be pushed to 62% while
+   the evidence in context falls. Step 2's group analysis used all-docs because that is what Phase 1 measured;
+   later steps should tune on fact recall and confirm with answers.
+5. **The metadata filter alone (meta) has the highest fact recall** on both sets (38.1% tuning, 39.4% on the 150)
+   and the best Hits@10, but a lower all-docs than the hybrid. An answer run of meta would show whether the
+   entity index adds anything over source/date filtering at the answer level; not run here.
+
+Caveats: one seed, temperature-0 answers are not bit-for-bit reproducible across runs (Phase 1 section 3), the
+group analysis is observational, and the IDF results are provisional until entity resolution.
