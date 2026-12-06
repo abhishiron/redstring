@@ -8,6 +8,21 @@ Date: 2026-12-06. Outcome: **v0.1 stays the default.** The v0.2 fixes ship as th
   question. They were written before Phase 5 and kept sealed while v0.2 was built. The set was unsealed only after
   v0.2 was frozen (tag `v0.2-candidate`, commit `8f305cc`). Its folder was then checked against
   `round3_sealed.sha256.txt` (design section 9). That hash file is kept with the sealed set, outside this repository.
+  The SHA-256 hashes it records are:
+
+  | File | SHA-256 | Recorded |
+  |------|---------|----------|
+  | `round3_questions.md` | `15DF4CC8674AD22F5AB7B0AF6D312A49FC098CC33D8612AABAE4819E2ECA9AFE` | 6 Dec 2026, before any Phase 5 fix; re-verified before the runs |
+  | `questions.json` | `D4DF986375E8C482F860DA993F2B1480D6044575A80E88713319BFA0DDEFF36C` | 6 Dec 2026 |
+  | `expected.json` | `EB1943401D98A06191E6C8794DF40394ED880041A27A5A547566F150ED975F21` | 6 Dec 2026 |
+
+  `questions.json` and `expected.json` split `round3_questions.md` into the two JSON files that
+  `research.grading package` reads. The hash file notes that corrections to the expected answers for R3-02 and R3-11
+  were applied in `expected.json` only, so `round3_questions.md` still holds the original wording for those two.
+  The R3-11 correction was made before any Round 3 run, and it only removed an invalid reason for the caveat: the
+  "baseline measurement was incomplete" line in `06_mar_pilot_update.md` refers to coordination time, not status
+  updates. The original and corrected expected answers both say the 71% and 74% figures are not directly comparable.
+  v0.2's "directly comparable" claim is therefore wrong under either version.
 - **Same corpus, same model, both versions.** Both runs use the 26-document Northstar corpus (sha256
   `de81982c…10eff9f`, 53 chunks) and the same index. Model: W&B `openai/gpt-oss-120b` at temperature 0. Both runs
   were made from commit `8f305cc`: `results/northstar/r3_v0.1.json` (`--profile v0.1`) and
