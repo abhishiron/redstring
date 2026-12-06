@@ -137,10 +137,33 @@ benchmark, one model, English news; the free-form answer style has no accuracy n
 - The claim graph (`extract`) is not used by `ask` in v0.1.
 - A different PyPI project is named `redstring`; installing both in one environment would clash on the import name.
 
-### The v0.2 answer profile (in development, opt-in)
+### The v0.2 answer profile (opt-in)
 
 `redstring ask "..." --profile v0.2` turns on the Phase 5 answer fixes ([docs/phase5_design.md](docs/phase5_design.md));
-`--set KEY=VALUE` overrides one setting. v0.1 stays the default until the held-out Round 3 test decides. Its limits:
+`--set KEY=VALUE` overrides one setting. v0.1 stays the default.
+
+**Held-out result (Round 3, 15 sealed questions, graded blind; [docs/phase5_round3_results.md](docs/phase5_round3_results.md)).**
+
+| | v0.1 | v0.2 |
+|-|------|------|
+| mean score (0–10) | 8.27 | 8.53 |
+| pass (score ≥ 8) | 12/15 | 13/15 |
+| preferred | 5 | 5 (5 ties) |
+
+v0.2 did not meet the pre-set rule for becoming the default:
+- It was not preferred on more questions.
+- On one question it scored 5 points lower: it called two figures from different periods "directly comparable".
+
+What v0.2 does improve:
+- Every answer sentence is cited (v0.1 left 7 of 38 uncited on Round 3).
+- It says "not recorded" for an event dated after the newest document.
+- It puts more of the needed facts in context (+4.9 points fact recall on MultiHop-RAG tuning questions).
+
+On 15 questions, overall answer quality cannot be told apart. Neither version should be trusted on whether
+something has or has not happened since the last document. Both said the pilot "never" used real data when the
+documents stop in March.
+
+Its limits:
 
 - **The citation check reads words, not meaning.** It compares a sentence's numbers, dates, quoted phrases and
   names with the passages it cites. It cannot judge a paraphrase, and on news text most of the sentences it flags

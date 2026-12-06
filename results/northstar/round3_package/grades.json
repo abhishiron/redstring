@@ -1,0 +1,257 @@
+[
+ {
+  "pair": 1,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "X",
+  "note": "Both give unapproved draft spike as latest; X clearer attribution, Y cites Nov agenda but thinner; neither mentions Priya's CSV-first recommendation."
+ },
+ {
+  "pair": 2,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "preference": "tie",
+  "note": "Both list Noah and Aisha with correct duties from the directory."
+ },
+ {
+  "pair": 3,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "X",
+  "note": "Both correct; X names D-014 and maps sources; neither notes label rename vs unchanged value."
+ },
+ {
+  "pair": 4,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "preference": "tie",
+  "note": "Same correct document and reason; neither mentions chosen idempotency-key approach."
+ },
+ {
+  "pair": 5,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 3,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "X",
+  "note": "Both 22/4 and 3 fewer; Y adds unsupported 'typically about 25'; neither gives 12% or 10-80 range."
+ },
+ {
+  "pair": 6,
+  "X": {
+   "factual": 4,
+   "evidence": 2,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 2,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "X",
+  "note": "Both say test tenants only; X cites Nov status (July cite weak), Y says 'currently' from Sep/Oct only."
+ },
+ {
+  "pair": 7,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "preference": "tie",
+  "note": "Both fully correct; X citations more granular."
+ },
+ {
+  "pair": 8,
+  "X": {
+   "factual": 4,
+   "evidence": 2,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "Same correct arithmetic and caveat; X adds irrelevant Oct retro cite; neither notes label shipped 12 Nov."
+ },
+ {
+  "pair": 9,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "preference": "tie",
+  "note": "Both state rule and new-interval-on-reopen; both add minor 'previous interval closed' gloss."
+ },
+ {
+  "pair": 10,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 2,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "X",
+  "note": "Both 19 May to 24 Jun = 36 days, Harborline only; Y's day-count sentence is uncited (X's cites [4][6]); neither notes D-021 approved only the test."
+ },
+ {
+  "pair": 11,
+  "X": {
+   "factual": 3,
+   "evidence": 2,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "X misattributes 'no decisions' to the planning draft; Y gives last default 60 s; neither covers Omar/Maya disagreement."
+ },
+ {
+  "pair": 12,
+  "X": {
+   "factual": 2,
+   "evidence": 1,
+   "completeness": 1,
+   "calibration": 0
+  },
+  "Y": {
+   "factual": 3,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "X wrongly calls 71% vs 74% directly comparable; Y right caveat, rounds 63.6% to 'about 63%'."
+ },
+ {
+  "pair": 13,
+  "X": {
+   "factual": 3,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "Both name Maya and Harborline; Y backs no-approval with SMS disabled in production, X cites only the brief."
+ },
+ {
+  "pair": 14,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 2,
+   "evidence": 2,
+   "completeness": 0,
+   "calibration": 0
+  },
+  "preference": "X",
+  "note": "X reaches Oct release scope (no ship date); Y stops at June (fail) and calls D-022 a controlled test."
+ },
+ {
+  "pair": 15,
+  "X": {
+   "factual": 2,
+   "evidence": 2,
+   "completeness": 1,
+   "calibration": 0
+  },
+  "Y": {
+   "factual": 2,
+   "evidence": 2,
+   "completeness": 1,
+   "calibration": 0
+  },
+  "preference": "tie",
+  "note": "Both assert definitively that no real data was used (fail); corpus does not establish it."
+ }
+]
