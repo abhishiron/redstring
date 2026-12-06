@@ -8,7 +8,7 @@ import pytest
 
 from redstring import llm, vector
 from redstring.api import Redstring
-from redstring.ask import cited_numbers
+from redstring.ask import cited_numbers, normalize_citations
 
 KEY = "sk-LEAKCHECK-ask-91c2"
 DECOMP = {"sub_queries": [
@@ -114,8 +114,10 @@ def test_unparseable_decomposition_falls_back_to_vector_search(tmp_path, fakes):
     assert "Source:  | Published:  | Title: n" in fakes[-1]["messages"][1]["content"]
 
 
-def test_cited_numbers():
+def test_cited_numbers_and_gpt_oss_markers():
     assert cited_numbers("a [2] b [1][3] c [1, 4] d [x] [5;6]") == [2, 1, 3, 4, 5, 6]
+    assert cited_numbers("x【2】 y【1†L64-L70】【7†lines 3‑4】") == [2, 1, 7]
+    assert normalize_citations("x【2】 y【1†L64-L70】 z [3]") == "x[2] y[1] z [3]"
 
 
 def test_no_key_in_store_or_cache_after_index_and_ask(tmp_path, fakes):

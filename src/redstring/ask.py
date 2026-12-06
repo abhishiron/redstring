@@ -24,7 +24,8 @@ ANSWER_SYSTEM = """Answer the question using only the numbered context passages.
 - After each statement, cite the passages that support it by number in square brackets, e.g. [2] or [1][3]. Cite only numbers that appear in the context.
 - Use no outside knowledge. If the passages do not contain the answer, say "The documents do not answer this." and then, briefly, what related information they do contain, with citations.
 - If passages disagree, say so and cite each side."""
-_CITE = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
+# [2], [1, 3], and gpt-oss's own 【2】 / 【1†L64-L70】 markers (it uses them despite the prompt)
+_CITE = re.compile(r"[\[【](\d+(?:\s*[,;]\s*\d+)*)(?:†[^\]】]*)?[\]】]")
 STYLES = ("answer", "label")
 
 
@@ -84,8 +85,13 @@ def _label_view(c: dict) -> dict:
     return {"source": c["source"] or "", "published_at": c["date"] or "", "title": c["title"] or "", "text": c["text"]}
 
 
+def normalize_citations(text: str) -> str:
+    """Every citation marker as [n] / [n, m]: 【2】 -> [2], 【1†L64-L70】 -> [1]."""
+    return _CITE.sub(lambda m: f"[{m.group(1)}]", text or "")
+
+
 def cited_numbers(text: str) -> list[int]:
-    """Citation numbers in order of first appearance: [2], [1][3], [1, 3]."""
+    """Citation numbers in order of first appearance: [2], [1][3], [1, 3], 【2】, 【1†L3-L5】."""
     out = []
     for m in _CITE.finditer(text or ""):
         for n in re.split(r"\s*[,;]\s*", m.group(1)):
@@ -161,6 +167,8 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
                  evaluation=True, provider=provider, model=model, cache_dir=cache_dir,
                  reasoning_effort="low", temperature=TEMPERATURE)
     text = (r["text"] or "").strip()
+    if style == "answer":
+        text = normalize_citations(text)
     if style == "label":
         numbers, invalid = list(range(1, len(used) + 1)), []
     else:

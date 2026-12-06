@@ -5,3 +5,4 @@ __pycache__/
 .redstring/
 data/raw/
 .litellm-venv/
+data/multihop_md/

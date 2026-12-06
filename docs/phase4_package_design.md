@@ -1,6 +1,6 @@
 # Phase 4 design: Redstring v0.1 as an installable package
 
-Status: **approved 2026-12-06** with the decisions in section 11; being built in the order of section 10. Rules carried over: W&B Inference
+Status: **approved 2026-12-06** with the decisions in section 12; being built in the order of section 10. Rules carried over: W&B Inference
 `openai/gpt-oss-120b`, temperature 0, everything cached, for any evaluation; the test split is never touched.
 
 Goal: `pip install redstring-kg`, point it at a folder of your own `.md` / `.txt` files, ask questions, get answers
@@ -80,6 +80,11 @@ beyond numpy and fastembed's ONNX runtime.
 Practical v0.1 limit: **~200,000 chunks** (≈ 16 M words, a few thousand books or tens of thousands of notes). Beyond
 that the load time and RAM grow linearly and a real ANN index is needed (v0.2 question). Embedding speed on CPU, not
 search, is the first wall: indexing 100k chunks is minutes, not seconds; `index` shows a progress line.
+
+**Measured** (MultiHop-RAG, 609 articles, 13,441 chunks, this laptop's CPU, `results/phase4_repro.json`): index
+1,177 s (≈ 11 chunks/s, while another evaluation job shared the CPU), SQLite file 54 MB of which 21 MB vectors,
+brute-force search 6.3 ms per query. At that embedding rate 100k chunks take about 2.5 hours on a laptop CPU, so
+embedding speed, not search, is the practical limit; the README says so.
 
 ## 3. Metadata on users' files
 
@@ -279,7 +284,58 @@ Name check (2026-12-06): `redstring-kg` is free on PyPI and TestPyPI. A differen
 PyPI; it would clash with our import name `redstring` only if both were installed in one environment (noted in the
 README limits).
 
-## 11. Decisions (2026-12-06)
+## 11. Results (step 5)
+
+**Reproduction: passed** (`python -m research.phase4_repro`, `results/phase4_repro.json`). The 609 articles were
+exported as markdown with front matter and indexed through `Redstring`; the frozen 200 dev questions were asked with
+`rs.ask(q, style="label", provider="wandb", decompose_prompt="v2")` in cache-only mode, no API key set:
+
+| check | result |
+|---|---|
+| chunks | 13,441, every chunk text equal to Phases 1–3 |
+| embeddings vs the Phase 3 index | max abs difference 0.0 |
+| decomposition + answer calls served from the Phase 3 cache | 200 / 200 questions (0 misses) |
+| context articles equal to `results/dev_wandb_decomp2-2000_t0_n200.json` | 200 / 200 |
+| labels equal | 200 / 200 |
+| accuracy | **168 / 200 = 84.0%** |
+
+Metadata: 2 of 609 titles differ from the corpus by a trailing no-break space, which the package strips (documents
+111 and 202). Neither is in any of the 200 contexts and the embeddings are unaffected; the strip is kept because it
+is right for users' files.
+
+**`decompose-docs-v1` vs `decompose-v2`, 527 tuning questions** (`python -m research.phase4_tuning --decomp`,
+`results/phase4_decomp_docs_v1.json`; meta base, 2,000 tokens, retrieval only):
+
+| prompt | fact recall | doc recall | all gold docs | Hits@ctx | parse failures |
+|---|---|---|---|---|---|
+| v2 | 50.1% | 80.5% | 56.7% | 81.4% | 0 |
+| docs-v1 | 50.1% | 80.9% | 59.2% | 83.1% | 0 |
+
+Paired difference in fact recall (docs-v1 − v2): +0.06 points, 95% paired-bootstrap CI −1.28 to +1.41 (higher on 46
+questions, lower on 42). Lower bound above −3 points: **passed**, no tuning needed. By type, fact recall docs-v1 /
+v2: comparison 63.2 / 64.3, inference 33.6 / 33.2, temporal 54.3 / 52.9. Cost: 1,054 decomposition calls, $0.24.
+Caveat: on this corpus docs-v1 lists all 49 outlet names, which v2 never had; a folder with more than 50 sources gets
+no list.
+
+**Free-form answers (`answer-cited-v1`), 527 tuning questions** (`python -m research.phase4_tuning --answers`,
+`results/phase4_answer_citations.json`; through `Redstring.ask`, decompose-docs-v1, W&B gpt-oss-120b, temperature 0).
+No accuracy number (decision 3), only citation checks:
+
+| | all | comparison | inference | temporal |
+|---|---|---|---|---|
+| answers with ≥ 1 valid citation | 98.7% | 99.5% | 98.0% | 98.4% |
+| cited chunks include a gold evidence document | 95.5% | 98.6% | 90.8% | 97.6% |
+
+Invalid-citation rate (numbers not in the context / all citation numbers): 0.0%. Cited chunks
+cover every gold document in 44.8% of answers; 3.64 citations per answer;
+11.2% of answers say the documents do not answer the question (all 527 are answerable, so these
+are retrieval or reading misses). Cost $0.24 (527 answer calls; decompositions reused from the docs-v1 check).
+
+The first count was 49.7% with a valid citation: gpt-oss writes its own markers (`【2】`, `【1†L64-L70】`) in about
+half the answers despite the prompt's `[2]`. The parser now accepts both and rewrites them to `[n]` in the answer
+text; the numbers above were recomputed from the cached replies (no new calls).
+
+## 12. Decisions (2026-12-06)
 
 1. **Store location:** inside the folder, `<folder>/.redstring/`, with `.redstring/.gitignore` = `*`; `--db` kept;
    README warns about cloud-synced folders.
