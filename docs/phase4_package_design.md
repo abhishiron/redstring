@@ -247,6 +247,26 @@ by id instead of passing; fix = pin the fastembed version used for the Phase 3 r
    fixture folder (fastembed model cached in Actions); `ask` stays out of CI (needs a key).
 4. **Real PyPI only after your OK.**
 
+**TestPyPI install test (2026-12-06).** 0.1.0 uploaded to TestPyPI; its files are byte-identical to the local build
+of commit `97c1f41` (wheel sha256 `11623ffe…950d`, sdist `c201536b…c32e`). Installed with
+`pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ redstring-kg==0.1.0` into a
+new venv and run from an empty folder (Windows 11, Python 3.13):
+
+| check | result |
+|---|---|
+| package loads from the venv; `research` and `langfuse` not installed | yes |
+| `redstring --help`, `--version` | 0.1.0 |
+| `redstring index` on a copy of `examples/notes` | 4 documents, 4 chunks; title 4/4, source 2/4, date 3/4 (front matter, heading, sidecar, file name) |
+| `redstring ask` with metadata (W&B gpt-oss-120b) | right answer, cites `meetings/vendor-call.md:6-15` and `2024-04-02 budget review.md:1-6` |
+| `redstring index` + `ask` on a folder with one `.txt` and no metadata | source 0/1, date 0/1, title from the file name; right answer, cites `notes.txt:1-1` |
+| API key in any file under either `.redstring/` | none |
+
+`redstring-kg` on real PyPI: `https://pypi.org/pypi/redstring-kg/json` returns 404 (name free, checked 2026-12-06).
+
+Changed after the TestPyPI upload, before PyPI: the LICENSE copyright holder (now Abhishek Kumar) and a test that
+the displayed answer text shows `[n]`, not gpt-oss's `【n】` (the code already did this). The PyPI 0.1.0 files are
+therefore rebuilt from the tagged commit `v0.1.0` and differ from the TestPyPI 0.1.0 files in the LICENSE text only.
+
 README quickstart (replaces the current top section; research notes move below):
 
 ```bash

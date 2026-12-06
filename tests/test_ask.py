@@ -141,3 +141,20 @@ def test_cli_ask_prints_answer_and_sources(tmp_path, fakes, capsys, monkeypatch)
     out = capsys.readouterr()
     assert "It is renewed [1]." in out.out and "[1] memo.md:1-2  Memo" in out.out
     assert "Using wandb (openai/gpt-oss-120b)" in out.err and KEY not in out.out + out.err
+
+
+def test_displayed_answer_text_uses_bracket_markers(tmp_path, fakes, capsys, monkeypatch):
+    """gpt-oss writes 【n】 / 【n†Lx-Ly】; the Answer text and the CLI output show [n]."""
+    from redstring import cli
+    (tmp_path / "memo.md").write_text("# Memo\nWe renew the contract.\nIt runs two years.", encoding="utf-8")
+    rs = Redstring(tmp_path)
+    rs.index()
+    fakes.reply_answer = "It is renewed【1】 for two years【1†L2-L3】."
+    a = rs.ask("Is the contract renewed?")
+    assert a.text == "It is renewed[1] for two years[1]." and [c.n for c in a.citations] == [1]
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["ask", "Is the contract renewed?"]) == 0
+    out = capsys.readouterr().out
+    assert "It is renewed[1] for two years[1]." in out and "【" not in out
+    assert cli.main(["ask", "Is the contract renewed?", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["text"] == "It is renewed[1] for two years[1]."
