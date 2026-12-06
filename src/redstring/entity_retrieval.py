@@ -359,6 +359,12 @@ def make_retriever(mode: str, corpus: list[dict], index: vector.VectorIndex, pro
     if mode == "decomp":
         from redstring.decompose import DecompRetriever
         return DecompRetriever(Retriever(corpus, index, tuned_config(DECOMP_FILE)), provider)
+    if mode == "decomp2":  # v2 decomposition prompt (no guessed answers), same tuned base retriever
+        from redstring.decompose import DecompRetriever
+        return DecompRetriever(Retriever(corpus, index, tuned_config(DECOMP_FILE)), provider, "v2")
+    if mode == "decomp2_hybrid":  # ablation: v2 decomposition with the hybrid base
+        from redstring.decompose import DecompRetriever
+        return DecompRetriever(Retriever(corpus, index, Config()), provider, "v2")
     raise ValueError(mode)
 
 

@@ -51,7 +51,7 @@ SYSTEM = (
 )
 SOURCE = {"closed_book": "Answer the question from your own knowledge.",
           "vector": "Answer the question using only the context provided."}
-RETRIEVER_MODES = ("hybrid", "meta", "twostage", "decomp")  # Phase 3 retrievers (entity_retrieval.make_retriever)
+RETRIEVER_MODES = ("hybrid", "meta", "twostage", "decomp", "decomp2", "decomp2_hybrid")  # Phase 3 retrievers (entity_retrieval.make_retriever)
 PROMPT = {"closed_book": "closed_book", "vector": "vector"} | {m: "vector" for m in RETRIEVER_MODES}  # same answer prompt
 
 # Canonical labels. Comparison/temporal gold mixes Yes/no with the option word of an "A or B" question

@@ -55,3 +55,11 @@ def test_decompose_windows():
     assert w == [(date(2023, 10, 6), date(2023, 10, 8)), (date(2023, 11, 1), date(2023, 11, 30)),
                  (date(2023, 11, 8), date(2023, 12, 22))]
     assert bad == ["soon"]
+
+
+def test_leaked_entities():
+    from redstring.decompose import leaked_entities
+    q = "Did The Verge's report on Sam Bankman-Fried say the company that sued Epic lost?"
+    sub = {"entities": ["Sam Bankman-Fried", "the Verge", "Epic", "Apple", "company"]}
+    assert leaked_entities(sub, q) == ["Apple"]
+    assert leaked_entities({"entities": ["Bank"]}, q) == ["Bank"]  # whole words only
