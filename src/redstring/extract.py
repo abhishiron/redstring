@@ -252,11 +252,12 @@ def build_claims(items: list, sents: list[tuple], texts: dict[str, str], meta: d
     return kept, rejected
 
 
-def _call(task, system, user, pack_key, prompt_version, params, attempt=1, provider="groq"):
+def _call(task, system, user, pack_key, prompt_version, params, attempt=1, provider="groq", model=None, cache_dir=None):
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     if attempt > 1:
         msgs.append({"role": "user", "content": "Return only valid JSON in the format above."})
-    return complete(task, msgs, prompt_version, chunk_hash=f"{pack_key}:{attempt}", provider=provider, **params)
+    return complete(task, msgs, prompt_version, chunk_hash=f"{pack_key}:{attempt}", provider=provider, model=model,
+                    cache_dir=cache_dir, **params)
 
 
 def entity_prompt(schema: Schema, domain: str = "news articles") -> str:
@@ -290,11 +291,13 @@ def list_entities(user: str, schema: Schema, domain: str, pack_key: str, params:
 
 def extract_pack(pack: list[dict], texts: dict[str, str], meta: dict[str, dict], schema: Schema,
                  tasks: tuple[str, ...] | None = None, params: dict | None = None,
-                 domain: str = "news articles", provider: str = "groq", two_pass: bool = False) -> dict:
+                 domain: str = "news articles", provider: str = "groq", two_pass: bool = False,
+                 model: str | None = None, cache_dir=None) -> dict:
     """Run the pack through `tasks` in order (default: 120b only, or 20b then 120b when ROUTE_SMALL), stopping at the
     first model whose reply is valid JSON with at least half of its claims kept. The last model gets one JSON retry;
     if it still fails the pack is rejected. two_pass: pass 1 lists the entities (entity_prompt), pass 2 extracts
     every relation between them with the exhaustive instruction.
+    model / cache_dir: one explicit model for every task (the package's provider choice), and where replies are cached.
     Returns {"claims", "rejected", "calls": [{task, model, usage, cached, json_ok, n_items, n_kept}], "failed"}."""
     tasks = tasks or ((SMALL, LARGE) if ROUTE_SMALL else (LARGE,))
     params = {**({"response_format": response_format(schema)} if STRICT_SCHEMA else {}),
@@ -311,7 +314,7 @@ def extract_pack(pack: list[dict], texts: dict[str, str], meta: dict[str, dict],
     for i, task in enumerate(tasks):
         last = i == len(tasks) - 1
         for attempt in (1, 2) if last else (1,):
-            r = _call(task, system, user, pack_key, pv, params, attempt, provider)
+            r = _call(task, system, user, pack_key, pv, params, attempt, provider, model, cache_dir)
             items = parse_reply(r["text"])
             call = {"task": task, "model": r["backend_model"], "usage": r["usage"], "cached": r["cached"],
                     "attempt": attempt, "json_ok": items is not None, "n_items": len(items or []), "n_kept": 0}

@@ -95,6 +95,25 @@ class Store:
             "SELECT c.ord, c.line_start, c.line_end, c.char_start, c.char_end, c.text FROM chunks c"
             " JOIN documents d ON d.id = c.doc_id WHERE d.path = ? ORDER BY c.ord", (path,))]
 
+    # claims ---------------------------------------------------------------------------------------------------
+    def entities(self, top: int | None = None) -> list[dict]:
+        """Entities by number of claims they take part in."""
+        return [dict(r) for r in self.db.execute(
+            "SELECT e.name, e.type, COUNT(*) AS claims FROM entities e JOIN claims c"
+            " ON c.subject_id = e.id OR c.object_id = e.id GROUP BY e.id ORDER BY claims DESC, e.name LIMIT ?",
+            (top or -1,))]
+
+    def claims(self, path: str | None = None) -> list[dict]:
+        sql = ("SELECT d.path, s.name AS subject, c.relation, o.name AS object, c.object_text, c.status,"
+               " c.properties, c.evidence, c.evidence_start, c.evidence_end, c.grounding_distance FROM claims c"
+               " JOIN documents d ON d.id = c.doc_id LEFT JOIN entities s ON s.id = c.subject_id"
+               " LEFT JOIN entities o ON o.id = c.object_id")
+        args = ()
+        if path:
+            sql, args = sql + " WHERE d.path = ?", (path,)
+        return [dict(r) | {"properties": json.loads(r["properties"] or "{}")}
+                for r in self.db.execute(sql + " ORDER BY d.path, c.evidence_start", args)]
+
     # search index ---------------------------------------------------------------------------------------------
     def index(self) -> tuple[list[dict], np.ndarray]:
         """All chunks (document path order, then chunk order) with their metadata, and the (n, DIM) vectors."""
@@ -125,5 +144,6 @@ class Store:
                 "chunks": one("SELECT COUNT(*) FROM chunks"), "words": sum(d["n_words"] or 0 for d in docs),
                 "metadata": coverage, "date_range": [dates[0], dates[-1]] if dates else None,
                 "sources": dict(sorted(sources.items(), key=lambda kv: -kv[1])),
-                "entities": one("SELECT COUNT(*) FROM entities"), "claims": one("SELECT COUNT(*) FROM claims"),
+                "entities": one("SELECT COUNT(*) FROM entities WHERE id IN (SELECT subject_id FROM claims"
+                                " UNION SELECT object_id FROM claims)"), "claims": one("SELECT COUNT(*) FROM claims"),
                 "extracted_documents": one("SELECT COUNT(*) FROM documents WHERE extracted_at IS NOT NULL")}

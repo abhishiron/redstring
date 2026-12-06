@@ -6,7 +6,7 @@ from pathlib import Path
 
 import openai
 
-from redstring import __version__, llm
+from redstring import __version__, extract_folder, llm
 from redstring.api import Redstring
 
 
@@ -53,6 +53,39 @@ def cmd_ask(a) -> int:
     return 0
 
 
+def cmd_extract(a) -> int:
+    rs = Redstring(db=a.db) if a.db else Redstring()
+    provider, model = llm.resolve(a.provider, a.model)
+    est = rs.extract(estimate_only=True, schema=a.schema, provider=provider, model=model)
+    for path, why in est.skipped:
+        print(f"  skipped {path}: {why}", file=sys.stderr)
+    if not est.packs:
+        print("Nothing to extract: every indexed document is already extracted.")
+        return 0
+    cost = f"about ${est.cost_usd:.2f}" if est.cost_usd is not None else "cost unknown for this model"
+    print(f"Claim extraction with {provider} ({model}), schema {a.schema}:\n"
+          f"  {est.documents:,} documents, {est.packs:,} calls, {est.prompt_tokens:,} prompt tokens, "
+          f"~{est.completion_tokens:,} completion tokens (estimated): {cost}\n  ({extract_folder.PHASE2_REFERENCE})")
+    if a.estimate:
+        return 0
+    if not a.yes:
+        if not sys.stdin.isatty():
+            print("Not a terminal: rerun with --yes to proceed.", file=sys.stderr)
+            return 1
+        if input("Proceed? [y/N] ").strip().lower() not in ("y", "yes"):
+            print("Cancelled.")
+            return 0
+    r = rs.extract(schema=a.schema, provider=provider, model=model, workers=a.workers,
+                   progress=lambda d, n: print(f"\r  {d:,}/{n:,} calls", end="" if d < n else "\n", file=sys.stderr,
+                                               flush=True))
+    cost = f", ${r.cost_usd:.4f}" if r.cost_usd is not None else ""
+    print(f"{r.claims:,} claims kept, {r.rejected:,} rejected, {r.failed_packs} failed calls; "
+          f"{r.prompt_tokens:,} + {r.completion_tokens:,} new tokens{cost}")
+    if r.failed_packs:
+        print("Documents with a failed call stay pending: rerun redstring extract (finished calls are cached).")
+    return 0
+
+
 def cmd_inspect(a) -> int:
     rs = Redstring(db=a.db) if a.db else Redstring()
     if a.what == "stats":
@@ -80,6 +113,26 @@ def cmd_inspect(a) -> int:
             return 0
         for d in docs:
             print(f"{d['path']}  [{d['chunks']} chunks]  title={d['title']!r} source={d['source']!r} date={d['date']!r}")
+    elif a.what == "entities":
+        es = rs.entities(a.top)
+        if a.json:
+            print(json.dumps(es, indent=1))
+            return 0
+        for e in es:
+            print(f"{e['claims']:>5}  {e['name']} ({e['type']})")
+        if not es:
+            print("No entities yet: run redstring extract (optional, costs tokens).")
+    elif a.what == "claims":
+        cs = rs.claims(a.file.replace("\\", "/") if a.file else None)
+        if a.json:
+            print(json.dumps(cs, indent=1))
+            return 0
+        for c in cs:
+            status = "" if c["status"] == "asserted" else f" [{c['status']}]"
+            print(f"{c['path']}  {c['subject']} --{c['relation']}--> {c['object_text'] or c['object']}{status}"
+                  f"\n    \"{c['evidence'][:160]}\"")
+        if not cs:
+            print("No claims yet: run redstring extract (optional, costs tokens).")
     elif a.what == "chunks":
         if not a.file:
             print("usage: redstring inspect chunks <file>", file=sys.stderr)
@@ -122,9 +175,20 @@ def main(argv=None) -> int:
     s.add_argument("--db", help=db_help)
     s.set_defaults(fn=cmd_ask)
 
+    s = sub.add_parser("extract", help="optional claim extraction (costs tokens; shows an estimate first)")
+    s.add_argument("--estimate", action="store_true", help="print the estimate only")
+    s.add_argument("--yes", action="store_true", help="proceed without asking")
+    s.add_argument("--schema", default="news", help="news (default) or a path to a schema YAML")
+    s.add_argument("--provider", choices=["wandb", "groq", "openrouter", "custom"])
+    s.add_argument("--model")
+    s.add_argument("--workers", type=int, default=4, help="parallel calls (default 4)")
+    s.add_argument("--db", help=db_help)
+    s.set_defaults(fn=cmd_extract)
+
     s = sub.add_parser("inspect", help="documents, chunks and stats of the index")
-    s.add_argument("what", nargs="?", default="stats", choices=["stats", "docs", "chunks"])
-    s.add_argument("file", nargs="?", help="for `inspect chunks`: path relative to the indexed folder")
+    s.add_argument("what", nargs="?", default="stats", choices=["stats", "docs", "chunks", "entities", "claims"])
+    s.add_argument("file", nargs="?", help="for `inspect chunks` / `inspect claims`: path relative to the indexed folder")
+    s.add_argument("--top", type=int, default=50, help="for `inspect entities`: how many")
     s.add_argument("--db", help=db_help)
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_inspect)

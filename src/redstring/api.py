@@ -125,6 +125,22 @@ class Redstring:
         return ask(self.searcher(), question, provider, model, style=style, budget=budget,
                    decompose_prompt=decompose_prompt, cache_dir=self.cache_dir)
 
+    def extract(self, estimate_only: bool = False, schema: str = "news", provider: str | None = None,
+                model: str | None = None, workers: int = 4, progress=None):
+        """Optional claim extraction (costs tokens). estimate_only=True returns an Estimate and calls nothing; the
+        API does not ask for confirmation (the CLI does). Returns an ExtractReport."""
+        from redstring import extract_folder
+        provider, model = llm.resolve(provider or self.provider, model or self.model)
+        if estimate_only:
+            return extract_folder.estimate(self.store(), self.folder, model, schema)
+        return extract_folder.run(self.store(), self.folder, provider, model, schema, workers, self.cache_dir, progress)
+
+    def entities(self, top: int | None = None) -> list[dict]:
+        return self.store().entities(top)
+
+    def claims(self, path: str | None = None) -> list[dict]:
+        return self.store().claims(path)
+
     def stats(self) -> dict:
         s = self.store().stats()
         s["cache_replies"] = len(list(self.cache_dir.glob("*.json"))) if self.cache_dir.is_dir() else 0
