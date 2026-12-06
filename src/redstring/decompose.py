@@ -25,16 +25,48 @@ SYSTEM_V2 = SYSTEM_V1.replace(
 PROMPTS = {"v1": ("decompose-v1", SYSTEM_V1), "v2": ("decompose-v2", SYSTEM_V2)}
 
 
-def decompose(query: str, provider: str = "wandb", prompt: str = "v1") -> dict:
-    """{"subs": list | None (None = unparseable reply), "usage", "cached", "text"}."""
-    version, system = PROMPTS[prompt]
+MAX_LISTED_SOURCES = 50
+
+
+def docs_system(sources: list[str], date_range: tuple[str, str] | None) -> str:
+    """decompose-docs-v1: decompose-v2 for any folder of documents. Its own source names (up to 50) and date range
+    replace the news outlets and 'September to December 2023'; without dates the date-range sentence is left out."""
+    known = sorted(sources)[:MAX_LISTED_SOURCES] if len(sources) <= MAX_LISTED_SOURCES else []
+    span = (f"The documents are dated {date_range[0]} to {date_range[1]}; a date without a year is in "
+            f"{date_range[1][:4]}.") if date_range else ""
+    out = SYSTEM_V2
+    for a, b in [
+        ("a corpus of news articles", "a collection of documents"),
+        ("one for each article or claim the question needs to look up. A question about one article gets one sub-query.",
+         "one for each document or claim the question needs to look up. A question about one document gets one sub-query."),
+        ("Not the news outlets.", "Not the sources."),
+        ('the news outlets named for that part, written as in the question (e.g. "TechCrunch", "The Verge").',
+         "the document sources named for that part, written as in the question"
+         + (" (known sources: " + ", ".join(f'"{x}"' for x in known) + ")." if known else ".")),
+        (" The articles were published September to December 2023; a date without a year is in 2023.",
+         f" {span}" if span else ""),
+        ('kind "publish": when that article or report was published or reported.',
+         'kind "publish": when that document was written, published or reported.'),
+        ("Use only words, names, outlets and dates", "Use only words, names, sources and dates"),
+    ]:
+        assert a in out, a  # SYSTEM_V2 is frozen; this fails loudly if it ever changes
+        out = out.replace(a, b)
+    return out
+
+
+def decompose(query: str, provider: str = "wandb", prompt: str = "v1", model: str | None = None,
+              system: str | None = None, cache_dir=None) -> dict:
+    """{"subs": list | None (None = unparseable reply), "usage", "cached", "text"}. `system` overrides the prompt
+    text (decompose-docs-v1 is built per corpus); its version is then f"decompose-{prompt}"."""
+    version, system = (PROMPTS[prompt] if system is None else (f"decompose-{prompt}", system))
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": query}]
-    r = complete("decompose", msgs, prompt_version=version, evaluation=True, provider=provider,
-                 reasoning_effort="low", temperature=0)
+    r = complete("decompose", msgs, prompt_version=version, evaluation=True, provider=provider, model=model,
+                 cache_dir=cache_dir, reasoning_effort="low", temperature=0)
     subs = parse_reply(r["text"], "sub_queries")
     if subs is not None:
         subs = [s for s in subs if isinstance(s, dict) and str(s.get("query", "")).strip()][:3] or None
-    return {"subs": subs, "usage": r["usage"], "cached": r["cached"], "text": r["text"], "model": r["model"]}
+    return {"subs": subs, "usage": r["usage"], "cached": r["cached"], "text": r["text"], "model": r["model"],
+            "provider": r["provider"], "prompt_version": version}
 
 
 def leaked_entities(sub: dict, question: str) -> list[str]:

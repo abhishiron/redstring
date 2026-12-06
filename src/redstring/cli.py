@@ -4,7 +4,9 @@ import json
 import sys
 from pathlib import Path
 
-from redstring import __version__
+import openai
+
+from redstring import __version__, llm
 from redstring.api import Redstring
 
 
@@ -22,6 +24,32 @@ def cmd_index(a) -> int:
         print(f"  warning {w}", file=sys.stderr)
     print(f"{len(r.added)} added, {len(r.updated)} updated, {len(r.removed)} removed, {r.unchanged} unchanged, "
           f"{len(r.skipped)} skipped; {r.chunks:,} chunks in the index")
+    return 0
+
+
+def cmd_ask(a) -> int:
+    rs = Redstring(db=a.db) if a.db else Redstring()
+    provider, model = llm.resolve(a.provider, a.model)
+    print(f"Using {provider} ({model})", file=sys.stderr)
+    ans = rs.ask(a.question, style=a.style, provider=provider, model=model, budget=a.budget)
+    if a.json:
+        print(json.dumps(ans.to_dict(), indent=1))
+        return 0
+    if a.show_context:
+        print("Context sent:\n" + "\n\n".join(ans.context) + "\n" + "-" * 40)
+    if ans.sub_queries and a.verbose:
+        for s in ans.sub_queries:
+            print(f"  sub-query: {s.get('query')!r} sources={s.get('sources')} dates={s.get('dates')}", file=sys.stderr)
+    print(ans.text)
+    if ans.citations:
+        print("\nSources:" if ans.style == "answer" else "\nContext:")
+        for c in ans.citations:
+            meta = " | ".join(x for x in (c.title, c.source, (c.date or "")[:10]) if x)
+            print(f"[{c.n}] {c.path}:{c.line_start}-{c.line_end}" + (f"  {meta}" if meta else ""))
+    if ans.invalid_citations:
+        print(f"(the answer cites {ans.invalid_citations}, which are not in the context)")
+    cost = f", ${ans.cost_usd:.4f}" if ans.cost_usd is not None else ""
+    print(f"({ans.provider} {ans.model}, {'cached' if ans.cached else '2 calls'}{cost})", file=sys.stderr)
     return 0
 
 
@@ -80,6 +108,20 @@ def main(argv=None) -> int:
     s.add_argument("--quiet", action="store_true")
     s.set_defaults(fn=cmd_index)
 
+    s = sub.add_parser("ask", help="ask a question; answer with citations (2 LLM calls, cached)")
+    s.add_argument("question")
+    s.add_argument("--style", choices=["answer", "label"], default="answer",
+                   help="answer: prose with citations; label: short benchmark answer")
+    s.add_argument("--provider", choices=["wandb", "groq", "openrouter", "custom"],
+                   help="default: REDSTRING_PROVIDER, else the first of W&B, Groq, OpenRouter whose key is set")
+    s.add_argument("--model", help="default: REDSTRING_MODEL, else openai/gpt-oss-120b")
+    s.add_argument("--budget", type=int, default=2000, help="context tokens (default 2000)")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--show-context", action="store_true", help="print the passages sent to the model")
+    s.add_argument("-v", "--verbose", action="store_true", help="print the sub-queries")
+    s.add_argument("--db", help=db_help)
+    s.set_defaults(fn=cmd_ask)
+
     s = sub.add_parser("inspect", help="documents, chunks and stats of the index")
     s.add_argument("what", nargs="?", default="stats", choices=["stats", "docs", "chunks"])
     s.add_argument("file", nargs="?", help="for `inspect chunks`: path relative to the indexed folder")
@@ -92,6 +134,9 @@ def main(argv=None) -> int:
         return a.fn(a)
     except (FileNotFoundError, NotADirectoryError, ValueError, RuntimeError) as e:
         print(f"error: {e}", file=sys.stderr)
+        return 1
+    except openai.OpenAIError as e:  # message and status only; keys are never part of it
+        print(f"error from the LLM provider: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
 
 

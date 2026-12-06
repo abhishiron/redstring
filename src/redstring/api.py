@@ -3,7 +3,9 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from redstring import vector
+from redstring import llm, vector
+from redstring.answer import CONTEXT_TOKENS
+from redstring.ask import Answer, Searcher, ask
 from redstring.ingest import load_sidecar, read_document, rel_path, scan
 from redstring.store import Store
 
@@ -37,7 +39,11 @@ def find_db(start: Path | None = None) -> Path:
 class Redstring:
     """A folder of .md / .txt files and its index at <folder>/.redstring/redstring.db (or `db`)."""
 
-    def __init__(self, folder: str | Path | None = None, db: str | Path | None = None):
+    def __init__(self, folder: str | Path | None = None, db: str | Path | None = None, provider: str | None = None,
+                 model: str | None = None):
+        """provider: wandb | groq | openrouter | custom (default: REDSTRING_PROVIDER, else the first preset whose
+        key is set). Keys are read from the environment only."""
+        self.provider, self.model = provider, model
         if folder is None and db is None:
             db = find_db()
         self.db_path = Path(db) if db else Path(folder) / STORE_DIR / DB_NAME
@@ -45,6 +51,7 @@ class Redstring:
             self.db_path.parent.parent if self.db_path.parent.name == STORE_DIR else Path.cwd())
         self.cache_dir = Path(os.environ.get("REDSTRING_CACHE") or self.db_path.parent / "cache")
         self._store: Store | None = None
+        self._searcher: Searcher | None = None
 
     def store(self, create: bool = False) -> Store:
         if self._store is None:
@@ -100,8 +107,23 @@ class Redstring:
                 batch = []
                 if progress:
                     progress(done, total)
+        self._searcher = None
         report.chunks = store.stats()["chunks"]
         return report
+
+    def searcher(self) -> Searcher:
+        if self._searcher is None:
+            self._searcher = Searcher(*self.store().index())
+        return self._searcher
+
+    def ask(self, question: str, style: str = "answer", provider: str | None = None, model: str | None = None,
+            budget: int = CONTEXT_TOKENS, decompose_prompt: str = "docs-v1") -> Answer:
+        """Two LLM calls (decomposition, answer), both cached. style "answer": prose with [n] citations;
+        "label": the short-label benchmark mode (Yes / No / a name / Insufficient information.).
+        decompose_prompt "v2" is the frozen benchmark prompt (news outlets, 2023), for reproduction only."""
+        provider, model = llm.resolve(provider or self.provider, model or self.model)
+        return ask(self.searcher(), question, provider, model, style=style, budget=budget,
+                   decompose_prompt=decompose_prompt, cache_dir=self.cache_dir)
 
     def stats(self) -> dict:
         s = self.store().stats()
