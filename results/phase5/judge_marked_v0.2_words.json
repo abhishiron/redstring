@@ -1,0 +1,544 @@
+[
+ {
+  "id": 2536,
+  "sentence": "The Sporting News article does rank Tyreek Hill as the top wide receiver for Week 14, but the cited Guardian piece does not focus on his performance in a specific game, and the other Sporting News article does not question his ability to stay under 1,000 receiving yards—it only raises doubt about reaching 2,000 yards given the Dolphins’ remaining pass‑defense opponents. [9][5][6] [unsupported]",
+  "cited": [
+   9,
+   5,
+   6
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 318,
+  "sentence": "Both sources note diversity trends: the Eos researchers document a long‑standing income and race disparity across many U.S. cities, while the Music Business Worldwide interview outlines the wide geographic and demographic diversity of AfroFuture’s attendees. [1][3][6] [unsupported]",
+  "cited": [
+   1,
+   3,
+   6
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1184,
+  "sentence": "In contrast, the CBSSports.com article reports that Chris Olave, despite practicing fully, is still uncertain to play because he must clear concussion protocol[6]. [unsupported]",
+  "cited": [
+   6
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1454,
+  "sentence": "[unsupported] The Age piece focuses on Google’s technical superiority and market dominance, not on profit maximization [4].",
+  "cited": [
+   4
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 2231,
+  "sentence": "The Verge article does discuss Google’s dominance and includes Eddy Cue’s comment that there was no valid alternative search engine[1]. [unsupported]",
+  "cited": [
+   1
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1612,
+  "sentence": "[unsupported] The Sporting News article does confirm Manchester United’s elimination from European competition after the 1‑0 loss to Bayern Munich [8][9].",
+  "cited": [
+   8,
+   9
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 964,
+  "sentence": "[unsupported] The Sporting News article on Inter Miami also indicates that Messi had recently returned from injury and was set to play part of the game, coming off the bench for a brief spell[2][3].",
+  "cited": [
+   2,
+   3
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1219,
+  "sentence": "[unsupported] In contrast, The Independent pieces focus on Kelce’s openness about his feelings and his effort to stay private, emphasizing admiration and personal reflection rather than confirming a romantic relationship[8][10].",
+  "cited": [
+   8,
+   10
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1722,
+  "sentence": "The Roar article notes that Graham Arnold chose to remain with the Australian national team even though he was linked to European club jobs[4][5]. [unsupported]",
+  "cited": [
+   4,
+   5
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 2358,
+  "sentence": "[unsupported] In contrast, the Iot Business News article suggests that digital solutions, including digital twins, are already recognized as crucial for addressing sustainability challenges [6].",
+  "cited": [
+   6
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 156,
+  "sentence": "The Yardbarker article does discuss the Baltimore Ravens defense’s ranking, noting it allows the fewest points per game and the second‑fewest total yards in the season[9]. [unsupported]",
+  "cited": [
+   9
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1083,
+  "sentence": "The TechCrunch article notes that Changpeng Zhao’s comments were a factor that contributed to FTX’s collapse [8]. [unsupported]",
+  "cited": [
+   8
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1769,
+  "sentence": "[unsupported] The TechCrunch articles describe antitrust scrutiny of Google’s deals, a lawsuit by news publishers over its AI‑driven search, and publishers’ concerns about traffic loss, all of which indicate that Google’s practices are being contested or challenged by competitors and publishers [4][7][8][9].",
+  "cited": [
+   4,
+   7,
+   8,
+   9
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 401,
+  "sentence": "The Independent article portrays Dubai as a year‑round destination with seasonal activities, suggesting exploration opportunities throughout the year, while the TechCrunch piece confines Archer Aviation’s expansion to the United Arab Emirates. [5][2] [unsupported]",
+  "cited": [
+   5,
+   2
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1071,
+  "sentence": "The newspaper’s article that the Federal Reserve’s reaction to U.S. economic data heavily influences global markets aligns with its other claim that the Fed bases its interest‑rate decisions on that same economic data[8][7]. [unsupported]",
+  "cited": [
+   8,
+   7
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1525,
+  "sentence": "[unsupported] And The Roar confirms that Manchester City are currently leading the Premier League table with 28 points [5][3].",
+  "cited": [
+   5,
+   3
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1949,
+  "sentence": "[unsupported] In contrast, the CNBC article discusses SBF’s intentions about FTX’s governance, specifically his stance on not having investors as directors while planning to create a board of experts [9].",
+  "cited": [
+   9
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 2184,
+  "sentence": "The Guardian articles focus on football and club management without mentioning “efficiency of the press,” “closing of the angles,” or “command of space” as collective performance metrics, while the Polygon pieces describe various game challenges that involve teamwork but do not directly compare or relate to those football concepts. [1][4][5][7][10][12] [unsupported]",
+  "cited": [
+   1,
+   4,
+   5,
+   7,
+   10,
+   12
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 19,
+  "sentence": "[unsupported] This contrasts with the Polygon article, which describes Tubi’s movies as available for free without a subscription[8].",
+  "cited": [
+   8
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1221,
+  "sentence": "They provide information about Spider‑Man’s association with Thanksgiving and the Independent’s description of Thanksgiving as a time for gratitude and togetherness, but none of the passages mention Easter or suggest that Spider‑Man embodies the spirit of Easter. [6][7] [unsupported]",
+  "cited": [
+   6,
+   7
+  ],
+  "label": "unsupported"
+ },
+ {
+  "id": 932,
+  "sentence": "[unsupported] The documents do not provide an answer to the question. [4]",
+  "cited": [
+   4
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1783,
+  "sentence": "They contain a Sporting News article about Jayden Fielding that reports a missed field goal, but there is no Sporting News article about Alejandro Mata in the provided passages, so a comparison of their field‑goal outcomes cannot be made.[8] [unsupported]",
+  "cited": [
+   8
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1857,
+  "sentence": "The Polygon article on *Spider‑Man: Across the Spider‑Verse* describes a multiverse filled with many Spider‑themed characters, and the Polygon review of *Spider‑Man 2* (the game) likewise notes that it features multiple Spider‑Men and intertwines their separate stories[8][3][4]. [unsupported]",
+  "cited": [
+   8,
+   3,
+   4
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1277,
+  "sentence": "[unsupported] In contrast, The Verge article credits the storytelling depth of “Castlevania: Nocturne” to the series’ use of the game’s own lore and thematic exploration [1][2][3].",
+  "cited": [
+   1,
+   2,
+   3
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 2340,
+  "sentence": "[unsupported] In contrast, the CBSSports.com article frames the obstacle as the sheer yardage Hill must produce, stating he must average about 153 yards per game over his last three contests to reach 2,000 yards [9]. [unsupported]",
+  "cited": [
+   9
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 148,
+  "sentence": "The Sydney Morning Herald does report Paul Tudor Jones’s prediction that the United States will enter a recession early next year, but it does not suggest that the US economy is accelerating past an optimal level to prevent a recession; instead it discusses hopes that the economy is slowing appropriately to avoid a recession[3][9]. [unsupported]",
+  "cited": [
+   3,
+   9
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1417,
+  "sentence": "The individual is Sam Bankman‑Fried, the founder of FTX, who is accused of directing the misuse of billions of dollars of customer funds and committing fraud, as reported by both The Verge and TechCrunch[1][9]. [unsupported]",
+  "cited": [
+   1,
+   9
+  ],
+  "label": "unsupported"
+ },
+ {
+  "id": 1962,
+  "sentence": "[unsupported] Federal Reserve, which has raised its main interest rate to a level not seen since 2001, bases its future rate decisions on economic data, and is fighting inflation that followed a period of booming home prices [1][2][9].",
+  "cited": [
+   1,
+   2,
+   9
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 1653,
+  "sentence": "The individual is Sam Bankman‑Fried, whose legal and financial actions—including using a colleague as a front to access Alameda Research’s customer funds and deciding to allocate $1 billion of FTX customer money to a Binance buyout—are being examined by the jury [3][12]. [unsupported]",
+  "cited": [
+   3,
+   12
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 1383,
+  "sentence": "They identify Sam Bankman‑Fried as the individual whose trial on seven fraud and conspiracy counts is covered by both Fortune and TechCrunch, and they note the prosecution’s claim that he stole billions for wealth, power, and influence, but they contain no information about him using FTX customer funds to buy out Binance. [1][2][7] [unsupported]",
+  "cited": [
+   1,
+   2,
+   7
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 2116,
+  "sentence": "The company is Alameda Research, which was reported by TechCrunch and The Verge as holding $5.82 billion in “unlocked FTT” and “FTT collateral,” had a negative balance that exceeded its related company’s revenue by $50 million, assumed losses to improve that company’s financial picture, and operated as a customer, payment processor, and market maker within the legal framework [1][5][6][4][2]. [unsupported]",
+  "cited": [
+   1,
+   5,
+   6,
+   4,
+   2
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 1888,
+  "sentence": "They describe Alameda’s negative balance exceeding FTX’s revenue and a proposed alert system to avoid Alameda’s liquidation, but they contain no information about a claim that the company acted legally with a customer, payment processor, and market maker, nor do they reference Fortune coverage. [5][7] [unsupported]",
+  "cited": [
+   5,
+   7
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 103,
+  "sentence": "Investors are pinning their hopes on the Federal Reserve, whose interest‑rate decisions are seen as capable of shaping global financial markets, while the Australian market also watches the Reserve Bank of Australia for a pause in rate hikes. [5][7] [unsupported]",
+  "cited": [
+   5,
+   7
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1666,
+  "sentence": "The individual is Caroline Ellison, the former CEO of Alameda Research who admitted to misappropriating customer funds in a conversation with Changpeng Zhao, was criticized for prioritizing appearances while at Alameda, and was accused by Mark Cohen of failing to shield her hedge fund from volatile crypto markets[2][8][7]. [unsupported]",
+  "cited": [
+   2,
+   8,
+   7
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 2199,
+  "sentence": "The TechCrunch passages identify Sam Bankman‑Fried as the individual facing a criminal trial and accused of fraud for personal gain [1][2][5][7], but none of the provided excerpts contain any reference to a Fortune allegation about building his exchange’s success on falsehoods or persuading a former Jane Street colleague to join his ventures. [unsupported]",
+  "cited": [
+   1,
+   2,
+   5,
+   7
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 2439,
+  "sentence": "The individual is Sam Bankman‑Fried, who was once compared to Warren Buffett and described as the richest person under 30, was reported by TechCrunch as planning to use his wealth to save humanity from extinction, and is now alleged by prosecutors of committing fraud to acquire wealth, power, and influence[3][7][9]. [unsupported]",
+  "cited": [
+   3,
+   7,
+   9
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 332,
+  "sentence": "They identify Sam Bankman‑Fried as the under‑30 individual described as the richest in the world and note accusations that he stole customer funds and used a colleague as a front, but none of the passages mention him informing Paradigm about forming an expert board for a company without investor directors[2][3]. [unsupported]",
+  "cited": [
+   2,
+   3
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 668,
+  "sentence": "The passages mention OpenAI’s leadership changes and safety measures, Apple’s new M3 iMac and MacBook Pro hardware, and a lawsuit accusing Google of anticompetitive practices that hurt news publishers, but none of them compare another company’s AI performance to OpenAI, note that company showcasing new hardware at an annual event, and also allege that same company is harming news publishers’ bottom lines. [4][8][10] [unsupported]",
+  "cited": [
+   4,
+   8,
+   10
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 78,
+  "sentence": "The individual is Sam Bankman‑Fried, the founder of FTX, whose alleged fraud—including the misuse of customer funds and misleading traders about withdrawal limits—has been reported by sources such as Fortune, The Verge, and TechCrunch as driven by a desire for wealth, power, and influence[1][6][9][10]. [unsupported]",
+  "cited": [
+   1,
+   6,
+   9,
+   10
+  ],
+  "label": "unsupported"
+ },
+ {
+  "id": 1271,
+  "sentence": "The company is Meta, which has been scrutinized by European Union regulators for its livestreaming policies during the Israel‑Hamas war and is also being criticized for alleged GDPR non‑compliance, possible COPPA violations, and bias against Palestinian voices. [7] [unsupported]",
+  "cited": [
+   7
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 738,
+  "sentence": "The individual is Sam Bankman‑Fried. [3][4] [unsupported]",
+  "cited": [
+   3,
+   4
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 2359,
+  "sentence": "Sam Altman, who has been hailed as a Silicon Valley prodigy, was unexpectedly ousted from his CEO position at OpenAI and is now planning to launch a new venture [7][8]. [unsupported]",
+  "cited": [
+   7,
+   8
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 2334,
+  "sentence": "The player is Tyreek Hill, who scored two touchdowns in a game for the Miami Dolphins and has amassed a large total of receiving yards this season, though his pursuit of 2,000-plus yards may be challenged by the strong pass defenses of his upcoming opponents[2][5]. [unsupported]",
+  "cited": [
+   2,
+   5
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1709,
+  "sentence": "The company is Valve, which focuses its store exclusively on games, has made roughly 300 updates to the Steam Deck hardware since launch, and announced that its new Steam Deck OLED would be available for order on November 16 at 1 PM ET. [10][3][6] [unsupported]",
+  "cited": [
+   10,
+   3,
+   6
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 2336,
+  "sentence": "[unsupported] The cited passages only discuss the lawsuit and the impact of Google’s AI on publishers. [5][6]",
+  "cited": [
+   5,
+   6
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 672,
+  "sentence": "The Fortune passages discuss Donald Trump, not the individual described, while the CNBC passages identify Sam Bankman‑Fried as facing legal scrutiny for alleged fraud involving customer funds and presenting conflicting accounts to a jury; no TechCrunch passage in the set mentions this person. [6][7] [unsupported]",
+  "cited": [
+   6,
+   7
+  ],
+  "label": "unsupported"
+ },
+ {
+  "id": 2150,
+  "sentence": "Sam Bankman‑Fried is the individual described by both Fortune and TechCrunch as having built the success of a crypto exchange on lies, allegedly using a colleague as a front for improper financial access, claiming to use his wealth to “save humanity,” and being accused by prosecutors of committing fraud for personal gain[8][3]. [unsupported]",
+  "cited": [
+   8,
+   3
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 1856,
+  "sentence": "The organization is OpenAI, which was founded in late 2015 and is planning to launch GPT‑4 with vision together with the GPT‑4 Turbo API. [5][1] [unsupported]",
+  "cited": [
+   5,
+   1
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 1016,
+  "sentence": "Sporting News reports that sportsbooks—specifically major operators such as DraftKings, FanDuel, and BetMGM—modify their point‑spread, moneyline, and NBA Rookie of the Year betting lines in response to news, betting patterns, liability concerns, injuries, roster moves, and other events[7][8][10][11][1]. [unsupported]",
+  "cited": [
+   7,
+   8,
+   10,
+   11,
+   1
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 2281,
+  "sentence": "[unsupported] Dillon use the same live, play‑by‑play, enthusiastic commentary format typical of Sporting News’ Sunday Night Football coverage[3][7].",
+  "cited": [
+   3,
+   7
+  ],
+  "label": "unsupported"
+ },
+ {
+  "id": 184,
+  "sentence": "The available passages only contain Verge coverage of SBF’s testimony and behavior. [6][7][4][5] [unsupported]",
+  "cited": [
+   6,
+   7,
+   4,
+   5
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 555,
+  "sentence": "The earlier Sporting News report (Dec 5) described Hill as a heavy favorite and on track for 2,000‑plus yards, whereas the later CBSSports.com report (Dec 19) indicated he now faces a steep requirement—nearly 153 yards per game over the last three games—making the milestone considerably less certain. [5][8] [unsupported]",
+  "cited": [
+   5,
+   8
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 2534,
+  "sentence": "[unsupported] The TechCrunch allegations article says he knowingly committed fraud, and the Verge article links him to a conspiracy and suggests he was aware of a fake balance sheet, which is consistent rather than contradictory regarding his awareness of financial issues [7][8].",
+  "cited": [
+   7,
+   8
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 2398,
+  "sentence": "The Independent – Travel’s coverage remained consistent; both the October 13 article on Zermatt and Vail and the October 25 article on Tremblon present multiple ski resorts with comparable detail on accommodations, pricing, and travel logistics [1][2][3][5][6][7]. [unsupported]",
+  "cited": [
+   1,
+   2,
+   3,
+   5,
+   6,
+   7
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 2232,
+  "sentence": "The October 2 article framed SBF’s actions around a political offer—using his wealth to try to influence the 2024 election—while the October 7 article portrayed him primarily as a fraudster who knowingly committed crimes to amass wealth, shifting the focus from political intentions to criminal wrongdoing[5][8]. [unsupported]",
+  "cited": [
+   5,
+   8
+  ],
+  "label": "partial"
+ },
+ {
+  "id": 673,
+  "sentence": "[unsupported] The Age’s SNL mention came later[8]. [unsupported]",
+  "cited": [
+   8
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 1776,
+  "sentence": "The emphasis did not change; both the October 28 article and the December 5 article highlight faith‑based personal practices—whether “second‑thought” positive thinking or regular prayer—as central to maintaining a positive outlook[1][2][5][6]. [unsupported]",
+  "cited": [
+   1,
+   2,
+   5,
+   6
+  ],
+  "label": "supported"
+ },
+ {
+  "id": 2278,
+  "sentence": "[unsupported] They do note that Synapse’s layoff was about 40% [8].",
+  "cited": [
+   8
+  ],
+  "label": "supported"
+ }
+]

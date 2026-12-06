@@ -293,3 +293,29 @@ Cost: Rounds 1–2 runs ≈ $0.02 per profile (26 questions × 2 calls); the ent
 4. **Grader for Rounds 1–2 and Round 3:** Claude Code with blind A/B pairs, disclosed (proposed for 1–2); you or
    someone independent for Round 3.
 5. **β = 0.05** for the recency boost, fixed without tuning (proposed), or tuned on MultiHop tuning questions only.
+
+## 12. Approved decisions and what changed while building (2026-12-06)
+
+Approved: v0.1 stays the default until Round 3 decides; unsupported sentences are marked `[unsupported]`, never
+dropped, shown in the CLI with a count line, counted in `--json` (`unsupported_count`); the LLM check is opt-in
+(`--verify`), its cost printed separately; recency β = 0.05; Rounds 1–2 graded blind as A/B pairs by Claude Code
+(regression only); Round 3 graded by a fresh session from a randomised, unlabelled package; local commits only.
+
+Deviations from sections 2–8, as built:
+
+- **Settings.** `--set KEY=VALUE` overrides any profile setting (no per-fix flags). Profile keys:
+  `decompose_prompt, recency_boost, context_order, answer_prompt, evidence_first, temporal_note, verify_citations`.
+  The LLM check is the `verify_llm` argument / `--verify`, not a value of `verify_citations`.
+- **Recency trigger.** Not a keyword list: the `decompose-docs-v2` prompt returns `"latest": true` when the question
+  asks for the latest / current / most recent state, and only then is the boost applied. The boost is added to the
+  cosine of sub-query and chunk, over each sub-query's top 60 (`SUB_K`), source/date-filtered chunks kept first.
+- **Temporal note.** The question's dates come from the decomposition (`sub_dates`): ISO values, `YYYY-MM`, ranges,
+  else the date text ("December 2", "2 Dec") with the corpus's latest year when no year is named. The note always
+  states the passages' date span and the collection's latest date, and adds the "later than every passage" line
+  only when a question date is later. The general rule "evidence dated before an event cannot establish its
+  outcome" is in `answer-cited-v2` independently of the note.
+- **Evidence-first.** Prompt suffix `+ef2`: the first version (`+ef`) let the model cite only in the evidence list and
+  write an uncited answer; `ef2` tells it the reader sees only the answer and must get the citations there.
+- **Chunker headings.** The section heading goes into the embedded text only, not into the passage text shown to
+  the model (the passage text stays the exact body slice, plus a repeated table header where rows are cut from it).
+- **Not built:** the README-present-and-ignored variant corpus (`.redstringignore` is unit-tested instead).
