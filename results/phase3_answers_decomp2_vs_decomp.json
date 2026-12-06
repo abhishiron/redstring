@@ -1,0 +1,302 @@
+{
+ "split": "dev",
+ "n": 200,
+ "llm_calls": 0,
+ "files": {
+  "decomp": "results\\dev_wandb_decomp-2000_t0_n200.json",
+  "decomp2": "results\\dev_wandb_decomp2-2000_t0_n200.json"
+ },
+ "metas": {
+  "decomp": {
+   "provider": "wandb",
+   "model": "openai/gpt-oss-120b",
+   "temperature": 0,
+   "prompt_sha256": "8da2b962437598a529ca5d9de01619c5a8e090cd202f07729f6266031988ab50",
+   "code_commit": "3061a2977aef80578a953651b95a1c6126101168",
+   "retrieval": {
+    "context_token_budget": 2000,
+    "retrieve_k": 60,
+    "tokenizer": "o200k_base",
+    "chunk_words": 100,
+    "chunk_overlap": 20,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "strategy": "decomp + meta",
+    "config": {
+     "cap": null,
+     "dates": "filter",
+     "date_boost": 1.0,
+     "idf": 0.0,
+     "mode": "meta",
+     "articles": 4,
+     "per_article": 3
+    },
+    "decompose_prompt_version": "decompose-v1",
+    "decompose_prompt_sha256": "0186b0f7a22e152d927513f47f80f1ff112ba3e9ed5fcdca20df9c9ed4af3293",
+    "decompose_model": "openai/gpt-oss-120b",
+    "budget_split": "even across sub-queries, vector fill"
+   },
+   "usage": {
+    "prompt_tokens": 431789,
+    "completion_tokens": 10531,
+    "total_tokens": 442320,
+    "context_tokens": 385260,
+    "cost_usd": 0.0711,
+    "uncached_calls": 200,
+    "retrieval_prompt_tokens": 83179,
+    "retrieval_completion_tokens": 46281,
+    "retrieval_cost_usd": 0.0402,
+    "total_cost_usd": 0.1113
+   }
+  },
+  "decomp2": {
+   "provider": "wandb",
+   "model": "openai/gpt-oss-120b",
+   "temperature": 0,
+   "prompt_sha256": "8da2b962437598a529ca5d9de01619c5a8e090cd202f07729f6266031988ab50",
+   "code_commit": "270bf008d0a06f3ac5f925772ebe566e2894d321",
+   "retrieval": {
+    "context_token_budget": 2000,
+    "retrieve_k": 60,
+    "tokenizer": "o200k_base",
+    "chunk_words": 100,
+    "chunk_overlap": 20,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "strategy": "decomp + meta",
+    "config": {
+     "cap": null,
+     "dates": "filter",
+     "date_boost": 1.0,
+     "idf": 0.0,
+     "mode": "meta",
+     "articles": 4,
+     "per_article": 3
+    },
+    "decompose_prompt_version": "decompose-v2",
+    "decompose_prompt_sha256": "84d6a2b0c5cabe9d5529b60b0ac9041aeb806ace0e704963d3c8e10d1e4e1772",
+    "decompose_model": "openai/gpt-oss-120b",
+    "budget_split": "even across sub-queries, vector fill"
+   },
+   "usage": {
+    "prompt_tokens": 431627,
+    "completion_tokens": 10497,
+    "total_tokens": 442124,
+    "context_tokens": 385093,
+    "cost_usd": 0.071,
+    "uncached_calls": 176,
+    "retrieval_prompt_tokens": 95979,
+    "retrieval_completion_tokens": 45274,
+    "retrieval_cost_usd": 0.0416,
+    "total_cost_usd": 0.1126
+   }
+  }
+ },
+ "accuracy": {
+  "comparison_query": {
+   "n": 50,
+   "decomp": {
+    "acc": 0.8,
+    "ci": [
+     0.68,
+     0.9
+    ]
+   },
+   "decomp2": {
+    "acc": 0.74,
+    "ci": [
+     0.62,
+     0.86
+    ]
+   },
+   "mcnemar": {
+    "only_decomp": 4,
+    "only_decomp2": 1,
+    "p": 0.375
+   },
+   "same_context": 20
+  },
+  "inference_query": {
+   "n": 50,
+   "decomp": {
+    "acc": 0.94,
+    "ci": [
+     0.86,
+     1.0
+    ]
+   },
+   "decomp2": {
+    "acc": 0.96,
+    "ci": [
+     0.9,
+     1.0
+    ]
+   },
+   "mcnemar": {
+    "only_decomp": 0,
+    "only_decomp2": 1,
+    "p": 1.0
+   },
+   "same_context": 2
+  },
+  "temporal_query": {
+   "n": 50,
+   "decomp": {
+    "acc": 0.82,
+    "ci": [
+     0.7,
+     0.92
+    ]
+   },
+   "decomp2": {
+    "acc": 0.74,
+    "ci": [
+     0.62,
+     0.86
+    ]
+   },
+   "mcnemar": {
+    "only_decomp": 5,
+    "only_decomp2": 1,
+    "p": 0.2188
+   },
+   "same_context": 22
+  },
+  "null_query": {
+   "n": 50,
+   "decomp": {
+    "acc": 0.9,
+    "ci": [
+     0.8,
+     0.98
+    ]
+   },
+   "decomp2": {
+    "acc": 0.92,
+    "ci": [
+     0.84,
+     0.98
+    ]
+   },
+   "mcnemar": {
+    "only_decomp": 1,
+    "only_decomp2": 2,
+    "p": 1.0
+   },
+   "same_context": 5
+  },
+  "answerable": {
+   "n": 150,
+   "decomp": {
+    "acc": 0.8533333333333334,
+    "ci": [
+     0.7933333333333333,
+     0.9066666666666666
+    ]
+   },
+   "decomp2": {
+    "acc": 0.8133333333333334,
+    "ci": [
+     0.7466666666666667,
+     0.8733333333333333
+    ]
+   },
+   "mcnemar": {
+    "only_decomp": 9,
+    "only_decomp2": 3,
+    "p": 0.146
+   },
+   "same_context": 44
+  },
+  "all": {
+   "n": 200,
+   "decomp": {
+    "acc": 0.865,
+    "ci": [
+     0.815,
+     0.91
+    ]
+   },
+   "decomp2": {
+    "acc": 0.84,
+    "ci": [
+     0.785,
+     0.89
+    ]
+   },
+   "mcnemar": {
+    "only_decomp": 10,
+    "only_decomp2": 5,
+    "p": 0.3018
+   },
+   "same_context": 49
+  }
+ },
+ "false_refusal_rate": {
+  "decomp": 0.02,
+  "decomp2": 0.06
+ },
+ "usage": {
+  "decomp": {
+   "prompt_tokens": 431789,
+   "completion_tokens": 10531,
+   "total_tokens": 442320,
+   "context_tokens": 385260,
+   "cost_usd": 0.0711,
+   "uncached_calls": 200,
+   "retrieval_prompt_tokens": 83179,
+   "retrieval_completion_tokens": 46281,
+   "retrieval_cost_usd": 0.0402,
+   "total_cost_usd": 0.1113
+  },
+  "decomp2": {
+   "prompt_tokens": 431627,
+   "completion_tokens": 10497,
+   "total_tokens": 442124,
+   "context_tokens": 385093,
+   "cost_usd": 0.071,
+   "uncached_calls": 176,
+   "retrieval_prompt_tokens": 95979,
+   "retrieval_completion_tokens": 45274,
+   "retrieval_cost_usd": 0.0416,
+   "total_cost_usd": 0.1126
+  }
+ },
+ "four_groups": {
+  "A both": {
+   "n": 78,
+   "decomp": 0.8461538461538461,
+   "decomp2": 0.782051282051282,
+   "right": {
+    "decomp": 66,
+    "decomp2": 61
+   }
+  },
+  "B only decomp2": {
+   "n": 4,
+   "decomp": 1.0,
+   "decomp2": 1.0,
+   "right": {
+    "decomp": 4,
+    "decomp2": 4
+   }
+  },
+  "C only decomp": {
+   "n": 3,
+   "decomp": 1.0,
+   "decomp2": 0.6666666666666666,
+   "right": {
+    "decomp": 3,
+    "decomp2": 2
+   }
+  },
+  "D neither": {
+   "n": 65,
+   "decomp": 0.8461538461538461,
+   "decomp2": 0.8461538461538461,
+   "right": {
+    "decomp": 55,
+    "decomp2": 55
+   }
+  }
+ },
+ "four_groups_note": "association, not causation: which questions retrieve well is not randomised"
+}

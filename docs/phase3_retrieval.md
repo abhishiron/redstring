@@ -4,12 +4,14 @@ Sections 1–5: step 1, retrieval feasibility (no LLM calls). Section 6: step 2,
 Sections 7–8: step 3, ranking fixes tuned on other dev questions and checked once on the comparison set.
 Section 9: reading of steps 2–3. Section 10: step 4, answers with source/date filtering only (meta).
 Section 11: step 5, two-stage chunk selection. Section 12: step 6, LLM question decomposition.
-Section 13: where Phase 3 retrieval stands.
+Section 13: where retrieval stood after step 6. Sections 14–15: closing Phase 3 (decomposer leakage fix, ablation
+with the hybrid base). **Section 16: selected system. Section 17: what the graph did and didn't add.**
 
-**Summary.** Best system so far: **LLM question decomposition + per-sub-query vector search filtered by the
-parsed source and publish date** (no entity index). On the frozen 200: **86.5%** (82–91) vs 68.5% for vector-2000
-and 72.5% for the step 1 hybrid (32 vs 4 discordant, p < 0.001); comparison 80% and temporal 82%, both now above
-their majority baselines (74%, 60%); false refusals 2%. One extra call per question, $0.0002.
+**Summary.** Selected system: **LLM question decomposition (prompt v2, no guessed answers) + per-sub-query vector
+search filtered by the parsed source and publish date** (meta base; no entity index). On the frozen 200:
+**84.0%** (78–89) vs 68.5% for vector-2000 (37 vs 6 discordant, p < 0.001) and 72.5% for the step 1 hybrid (27 vs 4,
+p < 0.001); comparison 74%, temporal 74%; false refusals 6%. One extra call per question, $0.0002. The claim-graph
+entity index adds no answer value on MultiHop-RAG (section 17).
 
 ## Evaluation protocol (fixed from step 2 on)
 
@@ -622,3 +624,158 @@ a shift towards the majority label.
    currently adds nothing at the answer level; an answer run of decomp + hybrid (better all-docs) would show
    whether entities help *under* decomposition; the comparison questions' remaining errors (10 of 50) are the
    place to look for what the graph could still add.
+
+---
+
+# Closing Phase 3
+
+## 14. Decomposer leakage: prompt v2 and an entity check
+
+The v1 decomposer wrote its own guess of the answer into sub-queries (section 12.1). Two changes (code commit
+`270bf00`):
+
+- **Prompt `decompose-v2`** (`decompose.SYSTEM_V2`): v1 plus "Use only words, names, outlets and dates that appear
+  in the question. Never add a name, an answer or a fact that is not in the question, even if you think you know
+  it. Where the question describes someone or something without naming it, keep the description and do not name
+  it." Entities must be "copied exactly as written" in the question. v1 is kept (and cached) for reproducibility.
+- **Check** `decompose.leaked_entities`: flags any sub-query entity whose normalised words do not appear, as whole
+  words, in the normalised question. Recorded per row in the retrieval results; `python -m redstring.decompose
+  --leaks` counts it for both prompts on the frozen 200 (`results/phase3_decomp_leaks.json`).
+
+Flagged sub-queries on the frozen 200 (all 4 types):
+
+| prompt | sub-queries | flagged sub-queries | flagged entities | questions flagged | by type (comp / inf / temp / null) | parse failures |
+|---|---|---|---|---|---|---|
+| v1 | 376 | **37** | 42 | 25 | 0 / 20 / 2 / 3 | 0 |
+| v2 | 378 | **1** | 1 | 1 | 0 / 0 / 0 / 1 | 0 |
+
+What v1's flags were: 23 questions with a guessed answer (20 inference: "Sam Bankman-Fried" ×9, "Google" ×6,
+"Apple" ×2, "Taylor Swift", "OpenAI", "Meta"; 3 null: "Mark Zuckerberg", "Dunkin'", iPhone 14 model names) and 2
+temporal misspellings of names in the question ("Sam Bankin-Fried", "Travis Kelke"). v2's single flag is also a
+misspelling ("Michelle Gess" for "Michelle Gass"), not a guess. So 40% of v1's inference questions carried a guessed
+answer into retrieval; v2 carries none.
+
+Retrieval once on the 150 (`python -m redstring.decompose --final --prompt v2`, `results/phase3_decomp_v2_final.json`):
+
+| prompt | doc recall | all docs | fact recall | Hits@ctx | Hits@4 | Hits@10 | tokens |
+|---|---|---|---|---|---|---|---|
+| v1 | 78.8% | 54.0% | 49.8% | 80.7% | 53.3% | 76.7% | 1,928 |
+| v2 | 80.3% | 54.7% | 49.8% | 82.0% | 51.3% | 76.7% | 1,931 |
+
+By type v2 vs v1: comparison fact recall 61.7% vs 63.0%, inference 35.7% vs 34.5% (Hits@ctx 82% vs 74%), temporal
+52.0% vs 52.0%. v2 vs hybrid, paired: all docs 29 / 11 (p = 0.006), fact recall higher 55 / lower 19.
+
+Answers on the 200 (`--modes decomp2`, file `results/dev_wandb_decomp2-2000_t0_n200.json`,
+`results/phase3_answers_decomp2_vs_decomp.json`):
+
+| subset | n | decomp v1 | **decomp v2** | only v1 / only v2 | p |
+|---|---|---|---|---|---|
+| comparison | 50 | 80.0% (68–90) | 74.0% (62–86) | 4 / 1 | 0.38 |
+| inference | 50 | 94.0% (86–100) | 96.0% (90–100) | 0 / 1 | 1.0 |
+| temporal | 50 | 82.0% (70–92) | 74.0% (62–86) | 5 / 1 | 0.22 |
+| null | 50 | 90.0% (80–98) | 92.0% (84–98) | 1 / 2 | 1.0 |
+| answerable | 150 | 85.3% (79–91) | 81.3% (75–87) | 9 / 3 | 0.15 |
+| all | 200 | 86.5% (82–91) | 84.0% (78–89) | 10 / 5 | 0.30 |
+
+False refusals: v1 2.0%, v2 6.0%. Decomposition cost on the 200: v2 95,979 + 45,274 tokens, $0.042.
+
+**Reading.** The leak did not buy v1 any accuracy: on the 25 questions v1 flagged, v1 answered 22 right and v2 23.
+The −2.5 points overall is not significant (10 vs 5) and sits on comparison and temporal, where v1 had no guesses;
+there the prompt change only rewords sub-queries (the context articles are the same on 20 of 50 comparison and 22
+of 50 temporal questions). This is prompt sensitivity of a single temperature-0 run, and the ±4-point spread is the
+honest uncertainty of these numbers. v2 is the version kept: it is the one whose retrieval uses only the question.
+
+## 15. Ablation: decomposition + hybrid base
+
+Reported only; the selection (meta base, chosen on the tuning set in 12.2) does not change. Same v2 decomposition,
+hybrid base per sub-query (`--modes decomp2_hybrid`, `results/dev_wandb_decomp2_hybrid-2000_t0_n200.json`).
+
+| subset | n | vector-2000 | hybrid-2000 | decomp v2 + meta | decomp v2 + hybrid | + hybrid vs vector (only vector / only it), p | + hybrid vs hybrid (only hybrid / only it), p | + hybrid vs + meta (only meta / only hybrid), p |
+|---|---|---|---|---|---|---|---|---|
+| comparison | 50 | 48.0% | 48.0% | 74.0% (62–86) | 68.0% (56–82) | 2 / 12, 0.013 | 3 / 13, 0.021 | 4 / 1, 0.38 |
+| inference | 50 | 96.0% | 96.0% | 96.0% (90–100) | 96.0% (90–100) | 2 / 2, 1.0 | 1 / 1, 1.0 | 0 / 0, 1.0 |
+| temporal | 50 | 40.0% | 58.0% | 74.0% (62–86) | 70.0% (58–82) | 2 / 17, < 0.001 | 2 / 8, 0.11 | 4 / 2, 0.69 |
+| null | 50 | 90.0% | 88.0% | 92.0% (84–98) | 88.0% (78–96) | 2 / 1, 1.0 | 1 / 1, 1.0 | 2 / 0, 0.5 |
+| answerable | 150 | 61.3% | 67.3% | 81.3% (75–87) | 78.0% (71–85) | 6 / 31, < 0.001 | 6 / 22, 0.004 | 8 / 3, 0.23 |
+| all | 200 | 68.5% | 72.5% | **84.0% (78–89)** | 80.5% (75–86) | 8 / 32, < 0.001 | 7 / 23, 0.005 | 10 / 3, 0.09 |
+
+False refusals: + meta 6.0%, + hybrid 6.7%. Same context articles on 76 of 200 questions.
+
+Four groups, + meta vs + hybrid (every gold article in context; association only):
+
+| group | n | decomp v2 + meta | decomp v2 + hybrid |
+|---|---|---|---|
+| A: both | 79 | 79.7% (63/79) | 77.2% (61/79) |
+| B: only + hybrid | 5 | 80.0% (4/5) | 60.0% (3/5) |
+| C: only + meta | 3 | 66.7% (2/3) | 66.7% (2/3) |
+| D: neither | 63 | 84.1% (53/63) | 81.0% (51/63) |
+
+**Reading.** Putting the entity index back under decomposition does not help: 3.5 points lower (10 vs 3 discordant,
+p = 0.09), lower on comparison, temporal and null, equal on inference. Once the question is decomposed the two
+bases bring every gold article for almost the same questions (A + C vs A + B: 82 vs 84). A likely reason, not
+tested separately: the hybrid's entity-first ordering spends each sub-query's budget on chunks less similar to it
+(meta had the higher fact recall on the tuning set, 50.0% vs 47.1%).
+
+## 16. Selected system
+
+**Decomposition (prompt `decompose-v2`) + meta base**, `python -m redstring.evaluate --provider wandb --modes
+decomp2`:
+
+1. One call per question (W&B `openai/gpt-oss-120b`, temperature 0, reasoning low, JSON, cached) returns 1–3
+   sub-queries, each with entities, outlets and publish/content dates taken only from the question.
+2. Each sub-query gets 2,000 / n tokens: vector search over chunks, with chunks from the sub-query's outlets and
+   publish-date windows ranked first (no entities used). Leftover budget: vector search on the whole question.
+3. Same answer prompt and settings as vector-2000.
+
+**Why this one.** Decomposition was the only change that moved answer accuracy by more than noise (sections 12–14).
+Among bases under decomposition, meta had the best fact recall on the 527 tuning questions (50.0% vs 49.3%
+two-stage, 47.1% hybrid; 12.2); the choice was made there, before any answer run, and the hybrid ablation on the
+200 (section 15) agrees with it. Prompt v2 over v1: the same base and budget, but retrieval uses only the
+question (section 14). Caveat: the base was chosen with v1 decompositions; v2 was not re-tuned.
+
+**Final numbers** (frozen 200, single temperature-0 run, code commit `270bf00`):
+
+| subset | n | vector-2000 | hybrid-2000 | **selected** | selected vs vector (only vector / only selected), p | selected vs hybrid, p |
+|---|---|---|---|---|---|---|
+| comparison | 50 | 48.0% (34–62) | 48.0% (34–62) | **74.0% (62–86)** | 2 / 15, 0.002 | 3 / 16, 0.004 |
+| inference | 50 | 96.0% (90–100) | 96.0% (90–100) | 96.0% (90–100) | 2 / 2, 1.0 | 1 / 1, 1.0 |
+| temporal | 50 | 40.0% (26–54) | 58.0% (44–72) | **74.0% (62–86)** | 1 / 18, < 0.001 | 0 / 8, 0.008 |
+| null | 50 | 90.0% (80–98) | 88.0% (78–96) | 92.0% (84–98) | 1 / 2, 1.0 | 0 / 2, 0.5 |
+| answerable | 150 | 61.3% (53–69) | 67.3% (59–75) | **81.3% (75–87)** | 5 / 35, 1.4 × 10⁻⁶ | 4 / 25, 1 × 10⁻⁴ |
+| all | 200 | 68.5% (62–75) | 72.5% (66–79) | **84.0% (78–89)** | 6 / 37, 1.6 × 10⁻⁶ | 4 / 27, 3.4 × 10⁻⁵ |
+
+Retrieval on the 150: doc recall 80.3%, all gold articles 54.7%, fact recall 49.8%, Hits@ctx 82.0% (vector 63.7 /
+31.3 / 36.3 / 68.7). False refusals 6.0% (vector 30.0%, hybrid 18.0%). Cost for the 200: answers $0.071 +
+decomposition $0.042 = $0.113, i.e. $0.0002 per question added (+59%). Comparison is at its majority baseline
+(74%) and temporal above its own (60%). The v1 run (86.5%, section 12.4) is within noise of this and is superseded
+because its retrieval used guessed answers.
+
+## 17. What the graph did and didn't add
+
+**The claim-graph entity index adds no answer value on MultiHop-RAG.** Every comparison on the frozen 200 says so:
+
+- Without decomposition: hybrid (entities + source/date) 72.5% vs meta (source/date only) 73.5%, 16 vs 18
+  discordant, p = 0.86 (section 10).
+- With decomposition: + hybrid 80.5% vs + meta 84.0%, 3 vs 10, p = 0.09 (section 15).
+- Better chunk choice inside entity-linked articles (two-stage) gained on the tuning set and lost on the 150
+  (section 11). Ranking fixes on the entity index (cap, date boost, IDF) did not beat the plain hybrid (section 8).
+
+What it did add: at the retrieval level the hybrid puts every gold article in context more often than vector
+(42.7% vs 31.3%, p = 0.006), and under decomposition it has the best all-docs on the tuning set (61.5%). That
+coverage did not turn into answers, because the extra articles came with fewer of the gold evidence sentences
+(fact recall).
+
+**Why.** MultiHop-RAG's "multi-hop" is **multi-article, not relation chains**. A comparison or temporal question
+names its articles directly, by outlet, publish date and topic ("Did the TechCrunch report on October 7 ... and
+The Verge report ..."); an inference question describes one person or company across several reports. None needs
+to follow an edge A → B → C from one fact to the next, which is what a graph of claims is for. What the questions
+need is (1) one search per named article, (2) that article's outlet and date as a filter, (3) a fair share of the
+context budget for each. Decomposition plus metadata does all three; entity links only re-find articles that
+outlet + date + topic similarity already find, and the claims cover only 14.5% of the gold evidence facts
+(Phase 2), so most of the time they cannot find the fact itself. The 23 v1 decompositions that named the
+answer (section 14) show the other half: on inference questions the entity that would matter is the answer,
+which a question-side entity lookup cannot know.
+
+So on this benchmark the graph's value is not shown, and Phase 3 does not claim any. Testing whether it helps
+needs questions that chain relations across documents (e.g. "the CEO of the company that acquired X"), not
+MultiHop-RAG. Test split untouched throughout Phase 3.

@@ -1,0 +1,299 @@
+{
+ "split": "dev",
+ "n": 200,
+ "llm_calls": 0,
+ "files": {
+  "meta": "results\\dev_wandb_meta-2000_t0_n200.json",
+  "decomp2": "results\\dev_wandb_decomp2-2000_t0_n200.json"
+ },
+ "metas": {
+  "meta": {
+   "provider": "wandb",
+   "model": "openai/gpt-oss-120b",
+   "temperature": 0,
+   "prompt_sha256": "8da2b962437598a529ca5d9de01619c5a8e090cd202f07729f6266031988ab50",
+   "code_commit": "360a535e8606e9064d3715fc76aa534d4ac22281",
+   "retrieval": {
+    "context_token_budget": 2000,
+    "retrieve_k": 60,
+    "tokenizer": "o200k_base",
+    "chunk_words": 100,
+    "chunk_overlap": 20,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "strategy": "meta",
+    "config": {
+     "cap": null,
+     "dates": "filter",
+     "date_boost": 1.0,
+     "idf": 0.0,
+     "mode": "meta",
+     "articles": 4,
+     "per_article": 3
+    },
+    "claims_file": "results\\phase2_claims_all_wandb_extract-v4.json"
+   },
+   "usage": {
+    "prompt_tokens": 431849,
+    "completion_tokens": 9850,
+    "total_tokens": 441699,
+    "context_tokens": 385309,
+    "cost_usd": 0.0707,
+    "uncached_calls": 96,
+    "retrieval_prompt_tokens": 0,
+    "retrieval_completion_tokens": 0,
+    "retrieval_cost_usd": 0.0,
+    "total_cost_usd": 0.0707
+   }
+  },
+  "decomp2": {
+   "provider": "wandb",
+   "model": "openai/gpt-oss-120b",
+   "temperature": 0,
+   "prompt_sha256": "8da2b962437598a529ca5d9de01619c5a8e090cd202f07729f6266031988ab50",
+   "code_commit": "270bf008d0a06f3ac5f925772ebe566e2894d321",
+   "retrieval": {
+    "context_token_budget": 2000,
+    "retrieve_k": 60,
+    "tokenizer": "o200k_base",
+    "chunk_words": 100,
+    "chunk_overlap": 20,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "strategy": "decomp + meta",
+    "config": {
+     "cap": null,
+     "dates": "filter",
+     "date_boost": 1.0,
+     "idf": 0.0,
+     "mode": "meta",
+     "articles": 4,
+     "per_article": 3
+    },
+    "decompose_prompt_version": "decompose-v2",
+    "decompose_prompt_sha256": "84d6a2b0c5cabe9d5529b60b0ac9041aeb806ace0e704963d3c8e10d1e4e1772",
+    "decompose_model": "openai/gpt-oss-120b",
+    "budget_split": "even across sub-queries, vector fill"
+   },
+   "usage": {
+    "prompt_tokens": 431627,
+    "completion_tokens": 10497,
+    "total_tokens": 442124,
+    "context_tokens": 385093,
+    "cost_usd": 0.071,
+    "uncached_calls": 176,
+    "retrieval_prompt_tokens": 95979,
+    "retrieval_completion_tokens": 45274,
+    "retrieval_cost_usd": 0.0416,
+    "total_cost_usd": 0.1126
+   }
+  }
+ },
+ "accuracy": {
+  "comparison_query": {
+   "n": 50,
+   "meta": {
+    "acc": 0.54,
+    "ci": [
+     0.4,
+     0.68
+    ]
+   },
+   "decomp2": {
+    "acc": 0.74,
+    "ci": [
+     0.62,
+     0.86
+    ]
+   },
+   "mcnemar": {
+    "only_meta": 2,
+    "only_decomp2": 12,
+    "p": 0.0129
+   },
+   "same_context": 0
+  },
+  "inference_query": {
+   "n": 50,
+   "meta": {
+    "acc": 0.92,
+    "ci": [
+     0.84,
+     0.98
+    ]
+   },
+   "decomp2": {
+    "acc": 0.96,
+    "ci": [
+     0.9,
+     1.0
+    ]
+   },
+   "mcnemar": {
+    "only_meta": 1,
+    "only_decomp2": 3,
+    "p": 0.625
+   },
+   "same_context": 1
+  },
+  "temporal_query": {
+   "n": 50,
+   "meta": {
+    "acc": 0.6,
+    "ci": [
+     0.46,
+     0.74
+    ]
+   },
+   "decomp2": {
+    "acc": 0.74,
+    "ci": [
+     0.62,
+     0.86
+    ]
+   },
+   "mcnemar": {
+    "only_meta": 2,
+    "only_decomp2": 9,
+    "p": 0.0654
+   },
+   "same_context": 0
+  },
+  "null_query": {
+   "n": 50,
+   "meta": {
+    "acc": 0.88,
+    "ci": [
+     0.78,
+     0.96
+    ]
+   },
+   "decomp2": {
+    "acc": 0.92,
+    "ci": [
+     0.84,
+     0.98
+    ]
+   },
+   "mcnemar": {
+    "only_meta": 1,
+    "only_decomp2": 3,
+    "p": 0.625
+   },
+   "same_context": 0
+  },
+  "answerable": {
+   "n": 150,
+   "meta": {
+    "acc": 0.6866666666666666,
+    "ci": [
+     0.6066666666666667,
+     0.76
+    ]
+   },
+   "decomp2": {
+    "acc": 0.8133333333333334,
+    "ci": [
+     0.7466666666666667,
+     0.8733333333333333
+    ]
+   },
+   "mcnemar": {
+    "only_meta": 5,
+    "only_decomp2": 24,
+    "p": 0.0005
+   },
+   "same_context": 1
+  },
+  "all": {
+   "n": 200,
+   "meta": {
+    "acc": 0.735,
+    "ci": [
+     0.675,
+     0.795
+    ]
+   },
+   "decomp2": {
+    "acc": 0.84,
+    "ci": [
+     0.785,
+     0.89
+    ]
+   },
+   "mcnemar": {
+    "only_meta": 6,
+    "only_decomp2": 27,
+    "p": 0.0003
+   },
+   "same_context": 1
+  }
+ },
+ "false_refusal_rate": {
+  "meta": 0.22666666666666666,
+  "decomp2": 0.06
+ },
+ "usage": {
+  "meta": {
+   "prompt_tokens": 431849,
+   "completion_tokens": 9850,
+   "total_tokens": 441699,
+   "context_tokens": 385309,
+   "cost_usd": 0.0707,
+   "uncached_calls": 96,
+   "retrieval_prompt_tokens": 0,
+   "retrieval_completion_tokens": 0,
+   "retrieval_cost_usd": 0.0,
+   "total_cost_usd": 0.0707
+  },
+  "decomp2": {
+   "prompt_tokens": 431627,
+   "completion_tokens": 10497,
+   "total_tokens": 442124,
+   "context_tokens": 385093,
+   "cost_usd": 0.071,
+   "uncached_calls": 176,
+   "retrieval_prompt_tokens": 95979,
+   "retrieval_completion_tokens": 45274,
+   "retrieval_cost_usd": 0.0416,
+   "total_cost_usd": 0.1126
+  }
+ },
+ "four_groups": {
+  "A both": {
+   "n": 47,
+   "meta": 0.7872340425531915,
+   "decomp2": 0.851063829787234,
+   "right": {
+    "meta": 37,
+    "decomp2": 40
+   }
+  },
+  "B only decomp2": {
+   "n": 35,
+   "meta": 0.4,
+   "decomp2": 0.7142857142857143,
+   "right": {
+    "meta": 14,
+    "decomp2": 25
+   }
+  },
+  "C only meta": {
+   "n": 5,
+   "meta": 1.0,
+   "decomp2": 0.8,
+   "right": {
+    "meta": 5,
+    "decomp2": 4
+   }
+  },
+  "D neither": {
+   "n": 63,
+   "meta": 0.746031746031746,
+   "decomp2": 0.8412698412698413,
+   "right": {
+    "meta": 47,
+    "decomp2": 53
+   }
+  }
+ },
+ "four_groups_note": "association, not causation: which questions retrieve well is not randomised"
+}

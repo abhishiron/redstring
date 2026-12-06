@@ -1,0 +1,288 @@
+{
+ "split": "dev",
+ "n": 200,
+ "llm_calls": 0,
+ "files": {
+  "hybrid": "results\\dev_wandb_hybrid-2000_t0_n200.json",
+  "decomp2_hybrid": "results\\dev_wandb_decomp2_hybrid-2000_t0_n200.json"
+ },
+ "metas": {
+  "hybrid": {
+   "provider": "wandb",
+   "model": "openai/gpt-oss-120b",
+   "temperature": 0,
+   "prompt_sha256": "8da2b962437598a529ca5d9de01619c5a8e090cd202f07729f6266031988ab50",
+   "code_commit": "f3f95075053a047c54d09091c72a2cfcf20d8be6",
+   "retrieval": {
+    "context_token_budget": 2000,
+    "retrieve_k": 60,
+    "tokenizer": "o200k_base",
+    "chunk_words": 100,
+    "chunk_overlap": 20,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "strategy": "hybrid (entity-linked, source/date filtered, vector fill)",
+    "config": {
+     "cap": null,
+     "dates": "filter",
+     "date_boost": 1.0,
+     "idf": 0.0
+    },
+    "claims_file": "results\\phase2_claims_all_wandb_extract-v4.json"
+   },
+   "usage": {
+    "prompt_tokens": 432715,
+    "completion_tokens": 9836,
+    "total_tokens": 442551,
+    "context_tokens": 386178,
+    "cost_usd": 0.0708,
+    "uncached_calls": 162
+   }
+  },
+  "decomp2_hybrid": {
+   "provider": "wandb",
+   "model": "openai/gpt-oss-120b",
+   "temperature": 0,
+   "prompt_sha256": "8da2b962437598a529ca5d9de01619c5a8e090cd202f07729f6266031988ab50",
+   "code_commit": "270bf008d0a06f3ac5f925772ebe566e2894d321",
+   "retrieval": {
+    "context_token_budget": 2000,
+    "retrieve_k": 60,
+    "tokenizer": "o200k_base",
+    "chunk_words": 100,
+    "chunk_overlap": 20,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "strategy": "decomp + hybrid",
+    "config": {
+     "cap": null,
+     "dates": "filter",
+     "date_boost": 1.0,
+     "idf": 0.0,
+     "mode": "hybrid",
+     "articles": 4,
+     "per_article": 3
+    },
+    "decompose_prompt_version": "decompose-v2",
+    "decompose_prompt_sha256": "84d6a2b0c5cabe9d5529b60b0ac9041aeb806ace0e704963d3c8e10d1e4e1772",
+    "decompose_model": "openai/gpt-oss-120b",
+    "budget_split": "even across sub-queries, vector fill"
+   },
+   "usage": {
+    "prompt_tokens": 431697,
+    "completion_tokens": 10825,
+    "total_tokens": 442522,
+    "context_tokens": 385163,
+    "cost_usd": 0.0712,
+    "uncached_calls": 133,
+    "retrieval_prompt_tokens": 95979,
+    "retrieval_completion_tokens": 45274,
+    "retrieval_cost_usd": 0.0416,
+    "total_cost_usd": 0.1128
+   }
+  }
+ },
+ "accuracy": {
+  "comparison_query": {
+   "n": 50,
+   "hybrid": {
+    "acc": 0.48,
+    "ci": [
+     0.34,
+     0.62
+    ]
+   },
+   "decomp2_hybrid": {
+    "acc": 0.68,
+    "ci": [
+     0.56,
+     0.82
+    ]
+   },
+   "mcnemar": {
+    "only_hybrid": 3,
+    "only_decomp2_hybrid": 13,
+    "p": 0.0213
+   },
+   "same_context": 0
+  },
+  "inference_query": {
+   "n": 50,
+   "hybrid": {
+    "acc": 0.96,
+    "ci": [
+     0.9,
+     1.0
+    ]
+   },
+   "decomp2_hybrid": {
+    "acc": 0.96,
+    "ci": [
+     0.9,
+     1.0
+    ]
+   },
+   "mcnemar": {
+    "only_hybrid": 1,
+    "only_decomp2_hybrid": 1,
+    "p": 1.0
+   },
+   "same_context": 0
+  },
+  "temporal_query": {
+   "n": 50,
+   "hybrid": {
+    "acc": 0.58,
+    "ci": [
+     0.44,
+     0.72
+    ]
+   },
+   "decomp2_hybrid": {
+    "acc": 0.7,
+    "ci": [
+     0.58,
+     0.82
+    ]
+   },
+   "mcnemar": {
+    "only_hybrid": 2,
+    "only_decomp2_hybrid": 8,
+    "p": 0.1094
+   },
+   "same_context": 0
+  },
+  "null_query": {
+   "n": 50,
+   "hybrid": {
+    "acc": 0.88,
+    "ci": [
+     0.78,
+     0.96
+    ]
+   },
+   "decomp2_hybrid": {
+    "acc": 0.88,
+    "ci": [
+     0.78,
+     0.96
+    ]
+   },
+   "mcnemar": {
+    "only_hybrid": 1,
+    "only_decomp2_hybrid": 1,
+    "p": 1.0
+   },
+   "same_context": 0
+  },
+  "answerable": {
+   "n": 150,
+   "hybrid": {
+    "acc": 0.6733333333333333,
+    "ci": [
+     0.5933333333333334,
+     0.7466666666666667
+    ]
+   },
+   "decomp2_hybrid": {
+    "acc": 0.78,
+    "ci": [
+     0.7066666666666667,
+     0.8466666666666667
+    ]
+   },
+   "mcnemar": {
+    "only_hybrid": 6,
+    "only_decomp2_hybrid": 22,
+    "p": 0.0037
+   },
+   "same_context": 0
+  },
+  "all": {
+   "n": 200,
+   "hybrid": {
+    "acc": 0.725,
+    "ci": [
+     0.66,
+     0.79
+    ]
+   },
+   "decomp2_hybrid": {
+    "acc": 0.805,
+    "ci": [
+     0.75,
+     0.86
+    ]
+   },
+   "mcnemar": {
+    "only_hybrid": 7,
+    "only_decomp2_hybrid": 23,
+    "p": 0.0052
+   },
+   "same_context": 0
+  }
+ },
+ "false_refusal_rate": {
+  "hybrid": 0.18,
+  "decomp2_hybrid": 0.06666666666666667
+ },
+ "usage": {
+  "hybrid": {
+   "prompt_tokens": 432715,
+   "completion_tokens": 9836,
+   "total_tokens": 442551,
+   "context_tokens": 386178,
+   "cost_usd": 0.0708,
+   "uncached_calls": 162
+  },
+  "decomp2_hybrid": {
+   "prompt_tokens": 431697,
+   "completion_tokens": 10825,
+   "total_tokens": 442522,
+   "context_tokens": 385163,
+   "cost_usd": 0.0712,
+   "uncached_calls": 133,
+   "retrieval_prompt_tokens": 95979,
+   "retrieval_completion_tokens": 45274,
+   "retrieval_cost_usd": 0.0416,
+   "total_cost_usd": 0.1128
+  }
+ },
+ "four_groups": {
+  "A both": {
+   "n": 54,
+   "hybrid": 0.7222222222222222,
+   "decomp2_hybrid": 0.7777777777777778,
+   "right": {
+    "hybrid": 39,
+    "decomp2_hybrid": 42
+   }
+  },
+  "B only decomp2_hybrid": {
+   "n": 30,
+   "hybrid": 0.3333333333333333,
+   "decomp2_hybrid": 0.7333333333333333,
+   "right": {
+    "hybrid": 10,
+    "decomp2_hybrid": 22
+   }
+  },
+  "C only hybrid": {
+   "n": 10,
+   "hybrid": 0.9,
+   "decomp2_hybrid": 0.8,
+   "right": {
+    "hybrid": 9,
+    "decomp2_hybrid": 8
+   }
+  },
+  "D neither": {
+   "n": 56,
+   "hybrid": 0.7678571428571429,
+   "decomp2_hybrid": 0.8035714285714286,
+   "right": {
+    "hybrid": 43,
+    "decomp2_hybrid": 45
+   }
+  }
+ },
+ "four_groups_note": "association, not causation: which questions retrieve well is not randomised"
+}
