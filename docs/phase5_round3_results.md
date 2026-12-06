@@ -33,7 +33,9 @@ Date: 2026-12-06. Outcome: **v0.1 stays the default.** The v0.2 fixes ship as th
   folder.
 - **Fresh grader.** A new Claude Code session that had not seen the build work graded the pairs. It used the Round 2
   rubric: factual 0–4, evidence 0–3, completeness 0–2, calibration 0–1 (score 0–10, pass ≥ 8), plus a preference
-  per pair. Its grades were saved to `grades.json` before the key was opened. The unblinded result is in
+  per pair. Its grades were saved to `grades.json` before the key was opened. The grading session was opened fresh
+  after v0.2 was built and had no part in building it. The same session continued afterwards to unblind the grades
+  and write up these results. The unblinded result is in
   `results/northstar/round3_package/unblinded.json`.
 - **Pre-set rule** (design section 13, written before Round 3 ran). v0.2 becomes the default only if all three of
   these hold:
