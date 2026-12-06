@@ -40,6 +40,10 @@ ANSWER_SYSTEM_V2 = """Answer the question using only the numbered context passag
 - Numbers: a change between two percentages is in percentage points; give the relative change separately and label it as relative. Give an absolute change only when the passages give both values; otherwise say it cannot be computed and why. Show the values you computed from."""
 EVIDENCE_FIRST = """
 - Reply in two parts. First a line "Evidence:" followed by one line per passage that bears on the question: its number, its date, and what it says that matters here, including any status word (requested, proposed, approved, ...). Then a line "Answer:" followed by the answer, written only from those evidence lines. The reader sees only the answer, not the evidence lines, so cite every answer sentence again with its passage numbers in square brackets, e.g. [2], also when the answer is that the documents do not establish something."""
+CITE_REMINDER = ("Your answer has no citations. Rewrite it so that it cites, by number in square brackets (e.g. [2]), "
+                 "the passages it relies on, including when the answer is that the documents do not establish "
+                 "something. Keep the same format.")
+GUARD_VERSION = "+guard1"
 ANSWER_PROMPTS = {"v1": ("answer-cited-v1", ANSWER_SYSTEM), "v2": ("answer-cited-v2.1", ANSWER_SYSTEM_V2)}
 _ANSWER_LINE = re.compile(r"^\s*(?:#+\s*)?(?:\*\*)?Answer(?:\*\*)?\s*:?\s*(?:\*\*)?\s*(.*)$", re.I | re.M)
 # [2], [1, 3], and gpt-oss's own 【2】 / 【1†L64-L70】 markers (it uses them despite the prompt)
@@ -79,7 +83,9 @@ class Answer:
     settings: dict = field(default_factory=dict)
     evidence: str | None = None  # evidence_first: the passage list the model wrote before its answer
     verification: dict | None = None  # verify_citations / llm verify: re-cited and [unsupported] sentences
-    unsupported_count: int = 0  # sentences marked [unsupported]
+    unsupported_count: int = 0  # sentences the citation check could not support or repair
+    uncited: bool = False  # cite_guard: still no valid citation after the one re-ask
+    guard: dict | None = None  # cite_guard: {"fired": bool, "cited_after": bool} when it fired
     latency_ms: dict = field(default_factory=dict)  # per LLM call (as first measured, also when cached) + local
 
     def to_dict(self) -> dict:
@@ -177,6 +183,10 @@ def cited_numbers(text: str) -> list[int]:
             if int(n) not in out:
                 out.append(int(n))
     return out
+
+
+def _valid_cites(text: str, n_passages: int) -> list[int]:
+    return [n for n in cited_numbers(text) if 1 <= n <= n_passages]
 
 
 def split_evidence(text: str) -> tuple[str | None, str]:
@@ -328,13 +338,30 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
     llm_wall += time.perf_counter() - t1
     llm_wall += 0 if d["cached"] else (d.get("latency_ms") or 0) / 1000  # decomposition ran inside retrieve
     text = (r["text"] or "").strip()
-    evidence, verification, unsupported = None, None, 0
+    evidence, verification, unsupported, guard, uncited = None, None, 0, None, False
     usages = {"decompose": d["usage"], "answer": r["usage"]}
     latency = {"decompose": d.get("latency_ms"), "answer": r.get("latency_ms")}
     if style == "answer":
         text = normalize_citations(text)
         if s["evidence_first"]:
             evidence, text = split_evidence(text)
+        if s["cite_guard"] and not _valid_cites(text, len(passages)):  # one re-ask with a reminder
+            g_msgs = msgs + [{"role": "assistant", "content": r["text"] or ""},
+                             {"role": "user", "content": CITE_REMINDER}]
+            t3 = time.perf_counter()
+            g = complete("answer", g_msgs, prompt_version=version + GUARD_VERSION, evaluation=True,
+                         provider=provider, model=model, cache_dir=cache_dir, reasoning_effort="low",
+                         temperature=TEMPERATURE)
+            llm_wall += time.perf_counter() - t3
+            usages["guard"], latency["guard"] = g["usage"], g.get("latency_ms")
+            g_text = normalize_citations((g["text"] or "").strip())
+            g_evidence = None
+            if s["evidence_first"]:
+                g_evidence, g_text = split_evidence(g_text)
+            if g_text:
+                text, evidence = g_text, g_evidence or evidence
+            guard = {"fired": True, "cited_after": bool(_valid_cites(text, len(passages))), "cached": g["cached"]}
+            uncited = not guard["cited_after"]
         if s["verify_citations"]:
             text, verification = verify.apply(text, parts, searcher.names(), mark=s["mark_unsupported"])
         if verify_llm:
@@ -356,10 +383,11 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
                           c["source"], c["date"], c["text"]) for n in numbers for c in [passages[n - 1]]]
     latency["local"] = round((time.perf_counter() - t0 - llm_wall) * 1000)  # retrieval, packing, verification
     latency["total_wall"] = round((time.perf_counter() - t0) * 1000)
-    cached = bool(d["cached"] and r["cached"] and (not verify_llm or (verification or {}).get("llm", {}).get("cached", True)))
+    cached = bool(d["cached"] and r["cached"] and (guard or {}).get("cached", True) and (not verify_llm or (verification or {}).get("llm", {}).get("cached", True)))
     return Answer(question=question, text=text, style=style, citations=citations, invalid_citations=invalid,
                   sub_queries=d["subs"], context=parts, provider=r["provider"], model=r["model"], usage=usages,
                   cost_usd=cost(list(usages.values()), model), cached=cached, profile=profile,
                   settings={**s, "recency_applied": r0["recency_applied"], "latest_flag": bool(d.get("latest")),
                             "temporal_note_text": note, "verify_llm": verify_llm},
-                  evidence=evidence, verification=verification, unsupported_count=unsupported, latency_ms=latency)
+                  evidence=evidence, verification=verification, unsupported_count=unsupported, latency_ms=latency,
+                  uncited=uncited, guard=guard)

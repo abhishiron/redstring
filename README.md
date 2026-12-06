@@ -150,8 +150,9 @@ benchmark, one model, English news; the free-form answer style has no accuracy n
   (`--set mark_unsupported=true` marks them).
 - `--verify` adds one LLM call (same model) for the sentences the word check cannot judge; it costs about 20% more
   per question and is a check by the same model, not an independent one.
-- **Some answers still come without citations** (2 of 26 on the regression set), mostly "the documents do not
-  establish this" answers, despite a prompt rule against it.
+- **Answers without citations.** The model sometimes answers with no citation at all, mostly "the documents do not
+  establish this" answers. v0.2 then asks once more with a reminder (one extra call, only for those answers); if the
+  answer is still uncited it is returned as is, with `uncited: true` in `--json`.
 - The date note relies on the dates the decomposition finds in the question; a date it misses gets no note. A
   question about an event after the newest document should be answered "not recorded", but this is a prompt rule,
   not a guarantee.

@@ -1,0 +1,360 @@
+{
+ "grading": "NON-BLIND; v0.2g = v0.2c with the citation guard (only Q2, Q12 changed); v0.1 scores are the earlier blind ones",
+ "mean": {
+  "v0.1": 8.75,
+  "v0.2g": 9.15
+ },
+ "pass>=8": {
+  "v0.1": 22,
+  "v0.2g": 25
+ },
+ "higher_score": {
+  "v0.1": 7,
+  "v0.2g": 8,
+  "tie": 11
+ },
+ "drops_ge_1": [
+  13
+ ],
+ "drops_ge_3": [],
+ "rows": [
+  {
+   "id": 1,
+   "v0.1_wandb": 9.0,
+   "v0.2_wandb(blind)": 9.5,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "misses Jan, Apr, 2 Dec",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 2,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb(blind)": 8.5,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "guard re-ask: cites Nov update and draft",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 3,
+   "v0.1_wandb": 7.5,
+   "v0.2_wandb(blind)": 8.0,
+   "grades": {
+    "factual": 3.5,
+    "evidence": 2.5,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "'no comparison group' attributed to Aug doc",
+   "v0.2g_wandb": 8.5
+  },
+  {
+   "id": 4,
+   "v0.1_wandb": 8.5,
+   "v0.2_wandb(blind)": 9.5,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 5,
+   "v0.1_wandb": 9,
+   "v0.2_wandb(blind)": 9,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9
+  },
+  {
+   "id": 6,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb(blind)": 9,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 7,
+   "v0.1_wandb": 2,
+   "v0.2_wandb(blind)": 6,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1,
+    "calibration": 1
+   },
+   "note": "outcome not recorded; cited",
+   "v0.2g_wandb": 9
+  },
+  {
+   "id": 8,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb(blind)": 9,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9
+  },
+  {
+   "id": 9,
+   "v0.1_wandb": 6.0,
+   "v0.2_wandb(blind)": 8.5,
+   "grades": {
+    "factual": 4,
+    "evidence": 2,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "citations lumped",
+   "v0.2g_wandb": 8.5
+  },
+  {
+   "id": 10,
+   "v0.1_wandb": 9,
+   "v0.2_wandb(blind)": 10,
+   "grades": {
+    "factual": 3,
+    "evidence": 3,
+    "completeness": 2,
+    "calibration": 1
+   },
+   "note": "denominator 'including cancelled test records' (wrong: excluding)",
+   "v0.2g_wandb": 9
+  },
+  {
+   "id": 11,
+   "v0.1_wandb": 9,
+   "v0.2_wandb(blind)": 6,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 12,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb(blind)": 6,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1,
+    "calibration": 1
+   },
+   "note": "guard re-ask: cited; misses 2 Dec proposal",
+   "v0.2g_wandb": 9
+  },
+  {
+   "id": 13,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb(blind)": 7.5,
+   "grades": {
+    "factual": 4,
+    "evidence": 2,
+    "completeness": 1,
+    "calibration": 0.5
+   },
+   "note": "lumped, no requirements",
+   "v0.2g_wandb": 7.5
+  },
+  {
+   "id": 14,
+   "v0.1_wandb": 9,
+   "v0.2_wandb(blind)": 7,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1,
+    "calibration": 1
+   },
+   "note": "no trap; misses May/Oct",
+   "v0.2g_wandb": 9
+  },
+  {
+   "id": 15,
+   "v0.1_wandb": 9,
+   "v0.2_wandb(blind)": 9,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 16,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb(blind)": 9.0,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 17,
+   "v0.1_wandb": 8.5,
+   "v0.2_wandb(blind)": 8.5,
+   "grades": {
+    "factual": 3.5,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 0.5
+   },
+   "note": "no missing-baseline flag",
+   "v0.2g_wandb": 8.5
+  },
+  {
+   "id": 18,
+   "v0.1_wandb": 9.0,
+   "v0.2_wandb(blind)": 8.0,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 0.5
+   },
+   "note": "one caveat only",
+   "v0.2g_wandb": 9.0
+  },
+  {
+   "id": 19,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb(blind)": 9.5,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 20,
+   "v0.1_wandb": 10,
+   "v0.2_wandb(blind)": 10,
+   "grades": {
+    "factual": 4,
+    "evidence": 2.5,
+    "completeness": 2,
+    "calibration": 1
+   },
+   "note": "gates line uncited",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 21,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb(blind)": 9.0,
+   "grades": {
+    "factual": 4,
+    "evidence": 2.5,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "misses 2 Dec spike",
+   "v0.2g_wandb": 9.0
+  },
+  {
+   "id": 22,
+   "v0.1_wandb": 10,
+   "v0.2_wandb(blind)": 9.5,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 23,
+   "v0.1_wandb": 7.5,
+   "v0.2_wandb(blind)": 7.5,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 2,
+    "calibration": 1
+   },
+   "note": "Priya acceptance for RouteBoard, none for Atlas",
+   "v0.2g_wandb": 10
+  },
+  {
+   "id": 24,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb(blind)": 9.5,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1.5,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 25,
+   "v0.1_wandb": 10,
+   "v0.2_wandb(blind)": 10,
+   "grades": {
+    "factual": 4,
+    "evidence": 2.5,
+    "completeness": 2,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9.5
+  },
+  {
+   "id": 26,
+   "v0.1_wandb": 9,
+   "v0.2_wandb(blind)": 9,
+   "grades": {
+    "factual": 4,
+    "evidence": 3,
+    "completeness": 1,
+    "calibration": 1
+   },
+   "note": "",
+   "v0.2g_wandb": 9
+  }
+ ]
+}

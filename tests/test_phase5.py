@@ -229,3 +229,41 @@ def test_cli_set_and_profile(calls, tmp_path, monkeypatch, capsys):  # noqa: F81
     assert code == 0 and out["profile"] == "v0.2" and out["settings"]["evidence_first"] is False
     assert cli.main(["ask", "Polling?", "--set", "nope=1"]) != 0
     assert cli.main(["ask", "Polling?", "--set", "noequals"]) != 0
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_cite_guard_reasks_once(calls, tmp_path, monkeypatch, fixed):  # noqa: F811
+    """v0.2: an answer with no valid citation is re-asked once with a reminder; still uncited -> uncited=True.
+    v0.1 and label mode never re-ask."""
+    from types import SimpleNamespace
+    sent = []
+
+    def client(provider):
+        def create(model, messages, **kw):
+            sent.append(messages)
+            if messages[0]["content"].startswith("You turn a question"):
+                text = json.dumps({"latest": False, "sub_queries": [{"query": "polling", "entities": [],
+                                                                     "sources": [], "dates": []}]})
+            elif messages[-1]["content"] == ask_mod.CITE_REMINDER:
+                text = "Evidence:\n[1] x\nAnswer:\nPolling is 60 seconds" + (" [1]." if fixed else ".")
+            else:
+                text = "Evidence:\n[1] x\nAnswer:\nPolling is 60 seconds."
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=text))],
+                                   usage=SimpleNamespace(model_dump=lambda: {"prompt_tokens": 1, "completion_tokens": 1}),
+                                   model=model)
+        return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+
+    monkeypatch.setattr(llm, "_client", client)
+    rs = Redstring(tmp_path)
+    rs.index()
+    a = rs.ask("What is the polling interval?", profile="v0.2")
+    reminders = [m for m in sent if m[-1]["content"] == ask_mod.CITE_REMINDER]
+    assert len(reminders) == 1 and reminders[0][-2]["role"] == "assistant"
+    assert a.guard["fired"] and a.guard["cited_after"] is fixed and a.uncited is (not fixed)
+    assert "guard" in a.usage and a.to_dict()["uncited"] is (not fixed)
+    assert ("[1]" in a.text) is fixed
+    sent.clear()
+    b = rs.ask("What is the polling interval?", profile="v0.1")
+    c = rs.ask("What is the polling interval?", profile="v0.2", style="label")
+    assert not [m for m in sent if m[-1]["content"] == ask_mod.CITE_REMINDER]
+    assert b.guard is None and c.guard is None and not b.uncited and not c.uncited

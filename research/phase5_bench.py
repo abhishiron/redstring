@@ -172,7 +172,8 @@ def cmd_answers(profile: str, chunker: str, overrides: dict, name: str):
                      "check_after": after, "marked": a.unsupported_count,
                      "recited": len((a.verification or {}).get("recited", [])), "usage": a.usage,
                      "latency_ms": a.latency_ms, "cost_usd": a.cost_usd, "cached": a.cached,
-                     "latest_flag": a.settings["latest_flag"], "recency_applied": a.settings["recency_applied"]})
+                     "latest_flag": a.settings["latest_flag"], "recency_applied": a.settings["recency_applied"],
+                     "guard": a.guard, "uncited": a.uncited})
     n = len(rows)
 
     def tot(key, k):
@@ -191,6 +192,9 @@ def cmd_answers(profile: str, chunker: str, overrides: dict, name: str):
            "answers_with_mark": sum(r["marked"] > 0 for r in rows),
            "latest_flag": sum(r["latest_flag"] for r in rows), "recency_applied": sum(bool(r["recency_applied"]) for r in rows),
            "new_answers": sum(not r["cached"] for r in rows),
+           "guard_fired": sum(bool(r["guard"]) for r in rows),
+           "guard_fixed": sum(bool(r["guard"] and r["guard"]["cited_after"]) for r in rows),
+           "uncited": sum(r["uncited"] for r in rows),
            "cost_usd_per_question": round(sum(r["cost_usd"] or 0 for r in rows) / n, 6),
            "rows": rows}
     _save(f"answers_{name}", out)

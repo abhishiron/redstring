@@ -12,6 +12,7 @@ PROFILES = {
         "verify_citations": False,       # local check of each cited sentence: re-cite when a passage has its numbers,
                                          # dates and quotes; the rest reported in --json
         "mark_unsupported": False,       # also append [unsupported] to those sentences in the shown answer
+        "cite_guard": False,             # an answer with no valid citation is re-asked once with a reminder
     },
     "v0.2": {
         "decompose_prompt": "docs-v2",
@@ -22,6 +23,7 @@ PROFILES = {
         "temporal_note": True,
         "verify_citations": True,
         "mark_unsupported": False,
+        "cite_guard": True,
     },
 }
 DEFAULT = "v0.1"

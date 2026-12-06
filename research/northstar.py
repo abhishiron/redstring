@@ -95,7 +95,8 @@ def run(name: str, provider: str, ids: list[int] | None, profile: str = "v0.1", 
                      "provider": a.provider, "model": a.model, "usage": a.usage, "cost_usd": a.cost_usd,
                      "cached": a.cached, "profile": a.profile, "settings": a.settings, "evidence": a.evidence,
                      "unsupported_count": a.unsupported_count, "verification": a.verification,
-                     "latency_ms": a.latency_ms, "checks": run_checks(q, a.text)})
+                     "latency_ms": a.latency_ms, "checks": run_checks(q, a.text),
+                     "guard": a.guard, "uncited": a.uncited})
         print(f"{q['id']:>2} {rows[-1]['gold_in_context']:<4} cc={cc['counts']} ${a.cost_usd} "
               f"{'cached' if a.cached else 'new'}", flush=True)
     stats = rs.stats()

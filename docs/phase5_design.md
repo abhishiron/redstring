@@ -333,7 +333,9 @@ One fix round after the first Rounds 1–2 results (general rules only, nothing 
 **Frozen v0.2** (tag `v0.2-candidate`): chunker `words-v1` (sentences-v2 an option); `decompose_prompt=docs-v2`;
 `recency_boost=0.05` (latest questions only); `context_order=by_document`; `answer_prompt=v2`
 (`answer-cited-v2.1`); `evidence_first=True` (`+ef3`); `temporal_note=True`; `verify_citations=True`;
-`mark_unsupported=False`; `--verify` opt-in.
+`mark_unsupported=False`; `cite_guard=True` (added after the fix round: a free-form answer with no valid citation
+is re-asked once with a short reminder, prompt suffix `+guard1`; still uncited -> `uncited: true` in `--json`;
+label mode never re-asks); `--verify` opt-in.
 
 **Round 3 decision rule.** Both systems answer every Round 3 question (W&B gpt-oss-120b, temperature 0, same index);
 a fresh session grades randomised, unlabelled pairs with the rubric and the sealed expected answers. v0.2 becomes
