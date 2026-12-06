@@ -1,0 +1,115 @@
+"""Public Python API: Redstring(folder).index() / .ask() / .extract() / .stats(). The CLI is a thin layer over this."""
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from redstring import vector
+from redstring.ingest import load_sidecar, read_document, rel_path, scan
+from redstring.store import Store
+
+STORE_DIR = ".redstring"
+DB_NAME = "redstring.db"
+EMBED_BATCH = 2048  # chunks embedded and written per transaction
+
+
+@dataclass
+class IndexReport:
+    added: list[str] = field(default_factory=list)
+    updated: list[str] = field(default_factory=list)
+    removed: list[str] = field(default_factory=list)
+    unchanged: int = 0
+    skipped: list[tuple[str, str]] = field(default_factory=list)  # (path, reason)
+    warnings: list[str] = field(default_factory=list)
+    chunks: int = 0  # in the store after indexing
+
+
+def find_db(start: Path | None = None) -> Path:
+    """REDSTRING_DB, else the nearest .redstring/redstring.db in the current directory or a parent."""
+    if os.environ.get("REDSTRING_DB"):
+        return Path(os.environ["REDSTRING_DB"])
+    here = (start or Path.cwd()).resolve()
+    for d in (here, *here.parents):
+        if (d / STORE_DIR / DB_NAME).exists():
+            return d / STORE_DIR / DB_NAME
+    raise FileNotFoundError("No Redstring index here or in a parent folder. Run: redstring index <folder>")
+
+
+class Redstring:
+    """A folder of .md / .txt files and its index at <folder>/.redstring/redstring.db (or `db`)."""
+
+    def __init__(self, folder: str | Path | None = None, db: str | Path | None = None):
+        if folder is None and db is None:
+            db = find_db()
+        self.db_path = Path(db) if db else Path(folder) / STORE_DIR / DB_NAME
+        self.folder = Path(folder) if folder is not None else (
+            self.db_path.parent.parent if self.db_path.parent.name == STORE_DIR else Path.cwd())
+        self.cache_dir = Path(os.environ.get("REDSTRING_CACHE") or self.db_path.parent / "cache")
+        self._store: Store | None = None
+
+    def store(self, create: bool = False) -> Store:
+        if self._store is None:
+            self._store = Store(self.db_path, create=create)
+        return self._store
+
+    def close(self):
+        if self._store:
+            self._store.close()
+            self._store = None
+
+    def index(self, progress=None) -> IndexReport:
+        """Add new and changed files, drop deleted ones. Embeds locally; no API calls.
+        progress(done_chunks, total_chunks) is called after each written batch."""
+        if not self.folder.is_dir():
+            raise NotADirectoryError(self.folder)
+        store = self.store(create=True)
+        if self.db_path.parent.name == STORE_DIR:  # never write a catch-all .gitignore into a folder the user chose
+            gi = self.db_path.parent / ".gitignore"
+            if not gi.exists():
+                gi.write_text("*\n", encoding="utf-8")
+        report, old, seen, todo = IndexReport(), store.fingerprints(), set(), []
+        sidecar = load_sidecar(self.folder)
+        for f in scan(self.folder):
+            path = rel_path(f, self.folder)
+            try:
+                doc = read_document(f, self.folder, sidecar)
+            except UnicodeDecodeError:
+                report.skipped.append((path, "not UTF-8"))
+                continue
+            seen.add(path)
+            report.warnings += [f"{path}: {w}" for w in doc["warnings"]]
+            if old.get(path) == doc["sha256"]:
+                report.unchanged += 1
+                continue
+            (report.updated if path in old else report.added).append(path)
+            todo.append(doc)
+        report.removed = sorted(set(old) - seen)
+        store.delete_documents(report.removed)
+        store.commit()
+        total, done, batch = sum(len(d["chunks"]) for d in todo), 0, []
+        for i, doc in enumerate(todo):
+            batch.append(doc)
+            if sum(len(d["chunks"]) for d in batch) >= EMBED_BATCH or i == len(todo) - 1:
+                texts = [vector.embed_text({**c, "source": d["source"], "title": d["title"]})
+                         for d in batch for c in d["chunks"]]
+                vecs, pos = vector.embed_passages(texts), 0
+                for d in batch:
+                    store.put_document(d, vecs[pos:pos + len(d["chunks"])])
+                    pos += len(d["chunks"])
+                store.commit()
+                done += len(texts)
+                batch = []
+                if progress:
+                    progress(done, total)
+        report.chunks = store.stats()["chunks"]
+        return report
+
+    def stats(self) -> dict:
+        s = self.store().stats()
+        s["cache_replies"] = len(list(self.cache_dir.glob("*.json"))) if self.cache_dir.is_dir() else 0
+        return s
+
+    def documents(self) -> list[dict]:
+        return self.store().documents()
+
+    def chunks(self, path: str) -> list[dict]:
+        return self.store().chunks(path)

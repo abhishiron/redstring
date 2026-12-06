@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "redstring-kg"
-version = "0.0.1"
+dynamic = ["version"]
 description = "Connect the clues across your documents."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,8 +20,14 @@ dependencies = [
     "httpx",
 ]
 
+[project.scripts]
+redstring = "redstring.cli:main"
+
 [project.optional-dependencies]
 dev = ["pytest>=8", "deptry>=0.20", "rapidfuzz>=3"]  # rapidfuzz: research/ only
+
+[tool.hatch.version]
+path = "src/redstring/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/redstring"]  # the wheel ships only user-facing code; research/ stays unpublished
