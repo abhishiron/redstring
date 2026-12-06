@@ -19,7 +19,18 @@ Date: 2026-12-06. Outcome: **v0.1 stays the default.** The v0.2 fixes ship as th
   `questions.json` and `expected.json` split `round3_questions.md` into the two JSON files that
   `research.grading package` reads. The hash file notes that corrections to the expected answers for R3-02 and R3-11
   were applied in `expected.json` only, so `round3_questions.md` still holds the original wording for those two.
-  The R3-11 correction was made before any Round 3 run, and it only removed an invalid reason for the caveat: the
+  The R3-11 correction was made before any Round 3 run. Timing, all IST on 6 Dec 2026:
+  - `expected.json` was last written at 21:19.
+  - The Round 3 runs started after 21:21. The first attempt failed with `ModuleNotFoundError` before producing any
+    answers. The runs finished by about 21:37.
+  - The run files record only their date (`"date": "2026-12-06"`), not a start time.
+  - The LLM cache (`.redstring/cache`) has no entries written between 21:19 and 21:21. Its 60 new entries are dated
+    21:22–21:25, consistent with 15 questions × 2 calls × 2 profiles, all answered fresh (`cached: false` in both
+    run files).
+  - The 21:53 times on `r3_v0.1.json` and the package files come from the later `git switch main` rewriting the
+    files, not from the runs.
+
+  The correction only removed an invalid reason for the caveat: the
   "baseline measurement was incomplete" line in `06_mar_pilot_update.md` refers to coordination time, not status
   updates. The original and corrected expected answers both say the 71% and 74% figures are not directly comparable.
   v0.2's "directly comparable" claim is therefore wrong under either version.
