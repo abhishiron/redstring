@@ -2,78 +2,185 @@
 
 *Connect the clues across your documents.*
 
-Turns a folder of documents into a knowledge graph of facts, each with its exact source text and a confidence score.
+Point Redstring at a folder of your own `.md` and `.txt` files and ask questions across them. Answers cite the
+exact file and lines they come from. Indexing runs locally and free; answering uses an LLM endpoint you choose, with
+your own API key.
 
-**Status: Phase 3 done**, retrieval, [docs/phase3_retrieval.md](docs/phase3_retrieval.md), all on the frozen 200 Phase 1 dev
-questions (150 answerable, 50 null); tuning only on the other 527 answerable dev questions:
-- **Selected system: LLM question decomposition + source/date-filtered vector search: 84.0%** (95% CI 78–89) vs
-  68.5% vector-2000 (p < 0.001) and 72.5% for the claim-entity hybrid (p < 0.001). Comparison 74% (from 48%),
-  temporal 74% (from 40%), false refusals 6% (from 30%). One extra gpt-oss-120b call, $0.0002 per question.
-- **The claim-graph entity index adds no answer value on MultiHop-RAG**: entities vs source/date only, 72.5% vs
-  73.5% without decomposition and 80.5% vs 84.0% with it. The benchmark's questions span several named articles,
-  they do not chain relations, so outlet + date + one search per article is what they need.
-- Decomposer prompt v2 stops the model writing guessed answers into retrieval (flagged sub-queries 37 → 1 on the
-  200); v1's 86.5% is within noise (p = 0.30) and superseded.
+```bash
+pip install redstring-kg
+export WANDB_API_KEY=... WANDB_PROJECT=<team>/<project>   # or GROQ_API_KEY, OPENROUTER_API_KEY, or any endpoint (below)
+redstring index examples/notes
+cd examples/notes
+redstring ask "What did we decide about the Acme contract, and did Acme owe us anything later?"
+```
 
-**Phase 2 done**, claim extraction with gpt-oss-120b on W&B Inference:
-- Re-DocRED (50 test documents, end to end, no gold entities): micro F1 0.238 (range 0.236–0.242 over 3 runs),
-  evidence-backed F1 0.283.
-- All 609 MultiHop-RAG articles: 4,081 claims (6.7 per article) for $1.92; precision 72.5% correct (95% CI
-  57–84%) and 97.5% correct or borderline on 40 graded claims.
-- Coverage: the claims cover only 14.5% of the gold evidence facts of the Phase 1 dev questions, so retrieval
-  cannot rely on claims alone.
+```
+We agreed to renew the Acme Logistics contract for **two years** at a **5 % discount** off the current rate, rather
+than the three-year renewal Acme originally requested[1]. The renewal was confirmed and signed on March 12[2].
 
-Details: [docs/phase2_results.md](docs/phase2_results.md). Phase 1 baseline to beat: vector-2000 at temperature 0,
-68.5% (95% CI 62.0–75.0) on MultiHop-RAG dev ([docs/phase1_baseline.md](docs/phase1_baseline.md)).
+Later, because Acme delivered three shipments in April that were each more than two days late, the service-credit
+clause was triggered and Acme owed us a **€1,200 service credit** for that month[3].
 
-## Layout
+Sources:
+[1] meetings/vendor-call.md:6-15  Vendor call with Acme Logistics | Meetings | 2024-03-01
+[2] 2024-04-02 budget review.md:1-6  Q2 budget review | 2024-04-02
+[3] ops-log.txt:1-5  Operations log | Ops log | 2024-05-06
+```
+
+(A real run on the example folder in this repository, W&B `openai/gpt-oss-120b`, $0.0004 for the two calls.)
+
+## Commands
+
+| command | what it does | cost |
+|---|---|---|
+| `redstring index <folder>` | reads `.md` / `.markdown` / `.txt` files, chunks them and embeds them locally (fastembed, `BAAI/bge-small-en-v1.5`); re-running only processes new, changed and deleted files | free, no API calls (the embedding model downloads once) |
+| `redstring ask "<question>"` | splits the question into 1–3 searches, finds the passages, answers with `[n]` citations. `--style label` gives a short answer (Yes / No / a name); `--json`, `--show-context`, `-v` | 2 LLM calls, cached |
+| `redstring inspect` | stats; `inspect docs`, `inspect chunks <file>`, `inspect entities`, `inspect claims [<file>]` | free |
+| `redstring extract` | optional: extracts claims (who did what, with the evidence sentence) into the index. Shows a token and cost estimate and asks before spending; `--estimate`, `--yes` | tokens |
+
+Commands other than `index` find the index from the current folder upwards; `--db` points at one explicitly.
+
+## Python
+
+```python
+from redstring import Redstring
+
+rs = Redstring("./my_notes")            # index lives in ./my_notes/.redstring/redstring.db
+rs.index()
+a = rs.ask("What did we decide about the vendor contract?")
+print(a.text)
+for c in a.citations:
+    print(c.n, c.path, c.line_start, c.line_end, c.text[:80])
+rs.ask("Did the March memo approve the budget?", style="label").text   # "Yes"
+rs.extract(estimate_only=True)          # tokens and cost, no calls
+rs.stats(); rs.documents(); rs.chunks("memos/2024-03.md"); rs.claims()
+```
+
+## Dates, sources and titles
+
+Questions like "what did the team wiki say in March?" work better when files carry a **source** and a **date**.
+Each field is taken from the first of:
+
+1. `metadata.jsonl` in the folder root, one line per file:
+   `{"path": "exports/call-17.txt", "title": "Call with Acme", "source": "Sales calls", "date": "2024-03-01"}`
+2. YAML front matter at the top of a file:
+   ```markdown
+   ---
+   title: Vendor call
+   source: Meetings
+   date: 2024-03-01
+   ---
+   ```
+3. A date in the file name (`2024-03-01 notes.md`, `report_20240301.txt`); the title from the first `# Heading`,
+   else the file name.
+
+A file's modification time is **never** used as its date: it changes on copy, sync and checkout. Without metadata
+everything still works; questions just cannot be narrowed by source or date. `redstring inspect` shows how many
+files have each field.
+
+## LLM providers
+
+Any OpenAI-compatible chat endpoint. Keys come from environment variables only: there is no `--api-key` flag, and
+keys are never written to the index, the cache or logs.
+
+| provider | set | default model |
+|---|---|---|
+| W&B Inference | `WANDB_API_KEY`, `WANDB_PROJECT=<team>/<project>` | `openai/gpt-oss-120b` |
+| Groq | `GROQ_API_KEY` | `openai/gpt-oss-120b` |
+| OpenRouter | `OPENROUTER_API_KEY` | `openai/gpt-oss-120b` |
+| any endpoint (vLLM, Ollama, LiteLLM, ...) | `REDSTRING_BASE_URL`, `REDSTRING_MODEL`, `REDSTRING_API_KEY` if it needs one | — |
+
+With several keys set, the first in the table is used; `REDSTRING_PROVIDER` / `--provider` and `REDSTRING_MODEL` /
+`--model` choose. One run uses one provider: Redstring never switches to another provider on errors.
+
+## Privacy
+
+- **What leaves your machine:** for `ask`, the question and the retrieved passages (about 2,000 tokens) go to the
+  provider you chose; for `extract`, the full text of each document. `index` and `inspect` send nothing. The
+  embedding model is downloaded once from Hugging Face.
+- **No telemetry**, no analytics, no update checks.
+- Tracing is off. `pip install "redstring-kg[tracing]"` plus `REDSTRING_TRACING=1` and your `LANGFUSE_*` keys sends
+  traces to your own Langfuse project.
+- Everything Redstring stores is in `<folder>/.redstring/`: the index and a cache of model replies, which contain
+  text from your documents. Deleting that folder removes all of it. It has its own `.gitignore` so it is never
+  committed. **If the folder is synced (Dropbox, OneDrive, iCloud, Google Drive), `.redstring/` is synced too**;
+  use `--db` to keep the index elsewhere if that matters.
+
+## How it works, and how well
+
+1. **Index:** 100-word chunks (20 overlap) with file and line positions, embedded locally, stored in one SQLite file
+   (float32 vectors, brute-force cosine search).
+2. **Decompose:** one LLM call splits the question into 1–3 searches, each with the sources and dates the question
+   names, using only words from the question (no guessed answers).
+3. **Search:** per search, vector ranking with the chunks from matching sources and dates first; the 2,000-token
+   context is shared evenly between the searches.
+4. **Answer:** one LLM call, citing passages by number; citations map back to file and line ranges.
+
+On the MultiHop-RAG benchmark (news questions across several articles; 200 fixed dev questions, `--style label`,
+gpt-oss-120b on W&B, temperature 0) this pipeline answers **84.0%** correctly (95% CI 78–89) vs 68.5% for plain
+vector search, and the same 200 answers are reproduced through the public package
+([docs/phase4_package_design.md](docs/phase4_package_design.md), `results/phase4_repro.json`). Caveats: one
+benchmark, one model, English news; the free-form answer style has no accuracy number yet.
+
+## v0.1 limits
+
+- `.md`, `.markdown` and `.txt` only, UTF-8. **No PDF until v0.2**; no DOCX or HTML.
+- English embedding model.
+- Brute-force search: comfortable up to about 200,000 chunks (≈ 16 million words). Embedding on a CPU is the
+  first limit: about 11 chunks a second on a laptop, so 13,000 chunks (600 news articles) take about 20 minutes;
+  re-indexing only processes changed files.
+- One local user per index; no server, no concurrent writers.
+- Free-form answers are not benchmarked; `--style label` is the benchmarked mode.
+- Date filtering is only as good as the dates you give (section above).
+- The claim graph (`extract`) is not used by `ask` in v0.1.
+- A different PyPI project is named `redstring`; installing both in one environment would clash on the import name.
+
+---
+
+## Research and development
+
+The package grew out of a research project; its phases and results are in `docs/`:
+
+- **Phase 1** baseline: vector search, 68.5% on the 200 MultiHop-RAG dev questions
+  ([docs/phase1_baseline.md](docs/phase1_baseline.md)).
+- **Phase 2** claim extraction with gpt-oss-120b: Re-DocRED micro F1 0.238 end to end; 4,081 claims from 609 news
+  articles for $1.92, 72.5% correct ([docs/phase2_results.md](docs/phase2_results.md)).
+- **Phase 3** retrieval: decomposition + source/date-filtered search, 84.0%; the claim-graph entity index adds no
+  answer value on MultiHop-RAG, whose questions span named articles rather than chains of relations
+  ([docs/phase3_retrieval.md](docs/phase3_retrieval.md)).
+- **Phase 4** this package ([docs/phase4_package_design.md](docs/phase4_package_design.md)).
+
+### Layout
 
 ```
 src/redstring/   the published package (user-facing code only)
-  llm.py         every LLM call: task routing, retry, failover, disk cache, Langfuse tracing
-  retrieval.py   Phase 3 selected retrieval: source/date parsing, meta ranking, budget split per sub-query
-  decompose.py   LLM question decomposition (prompts decompose-v1/v2)
-  answer.py      answer prompts, context packing, short-label parsing
+  api.py, cli.py Redstring class and the redstring command
+  ingest.py      files, metadata, chunks with positions          store.py   the SQLite index
+  ask.py         ask pipeline and citations                      retrieval.py  source/date parsing, ranking
+  decompose.py   question decomposition                          answer.py  answer prompts, context packing
+  llm.py         every LLM call: providers, cache, optional tracing
+  extract.py ... claim extraction (Phase 2); extract_folder.py runs it over an index
 research/        benchmark code, not published; imports the package (python -m research.evaluate ...)
-  data.py        MultiHop-RAG + Re-DocRED loaders (pinned commits), frozen dev/test split
-data/splits/     frozen split — committed, never edited
+data/splits/     frozen dev/test split, committed, never edited
 tests/           pytest, no network
-demo/            (Phase 7) Streamlit app, thin layer over the engine
 ```
 
-## Dev setup
+### Dev setup
 
 ```bash
-pip install -e ".[dev]"
-cp .env.example .env     # add GROQ_API_KEY (+ LANGFUSE_* for tracing), then export it
+pip install -e ".[dev]"   # editable install also puts research/ on the path
+cp .env.example .env      # keys for the research runs; never committed
 pytest -q
-python -m redstring.llm  # Phase 0 gate: one live traced call, then the same call from cache
 ```
 
-Datasets download on first use into `data/raw/` (git-ignored).
+Datasets download on first use into `data/raw/` (git-ignored). MultiHop-RAG questions are split by type, seed 0:
+767 dev / 1,789 test; tuning only on dev, the test split is touched once for final numbers
+(`tests/test_data.py` pins the split file's hash). Research runs pin `--provider` and cache every reply in
+`.redstring/cache`; `REDSTRING_CACHE_ONLY=1` turns a cache miss into an error instead of an API call.
 
-## Split
+### LiteLLM (research runs only)
 
-MultiHop-RAG questions, stratified by type, seed 0: 767 dev / 1,789 test.
-Tune only on dev. Test is touched once, for final numbers. `tests/test_data.py` pins the split file's hash.
-
-## Using LiteLLM locally
-
-Optional local proxy in front of Groq (local development only; `.env` holds the keys and is never committed).
-Needs LiteLLM in its own git-ignored venv (keeps its deps away from Redstring's) and `LITELLM_MASTER_KEY` in `.env`:
-`py -3.13 -m venv .litellm-venv; .litellm-venv\Scripts\python -m pip install "litellm[proxy]==1.112.0"`.
-
-```powershell
-.\scripts\start_litellm.ps1    # loads .env, serves litellm.config.yaml on port 4000
-curl.exe http://localhost:4000/v1/models -H "Authorization: Bearer sk-redstring-local"   # lists redstring-main
-python -m research.evaluate --provider litellm --model redstring-main ...   # or REDSTRING_PROVIDER=litellm
-python -m research.evaluate --provider groq ...         # back to direct Groq
-python -m research.evaluate --provider openrouter ...   # back to OpenRouter
-```
-
-A LiteLLM run never falls back to a direct provider: if the proxy is down, the key is rejected or the alias is
-missing, it stops with `Start LiteLLM: scripts/start_litellm.ps1`. Each result row records the alias, the backend
-model from the response and the LiteLLM deployment id; a run aborts if the backend model changes. LiteLLM answers
-are cached separately from direct-Groq answers.
-
-`redstring-main` has one deployment: `GROQ_API_KEY` (one account; daily limits are waited out, resuming from cache).
+Optional local proxy in front of Groq, in its own git-ignored venv:
+`py -3.13 -m venv .litellm-venv; .litellm-venv\Scripts\python -m pip install "litellm[proxy]==1.112.0"`, then
+`.\scripts\start_litellm.ps1` and `python -m research.evaluate --provider litellm --model redstring-main ...`.
+A LiteLLM run never falls back to a direct provider; its answers are cached separately.

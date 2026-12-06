@@ -9,6 +9,13 @@ description = "Connect the clues across your documents."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["rag", "retrieval", "question answering", "citations", "markdown", "llm"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Text Processing :: Indexing",
+]
 dependencies = [
     "openai>=1.40",
     "fastembed>=0.4",
@@ -24,13 +31,16 @@ redstring = "redstring.cli:main"
 
 [project.optional-dependencies]
 tracing = ["langfuse>=3"]  # Langfuse tracing, off unless REDSTRING_TRACING=1
-dev = ["pytest>=8", "deptry>=0.20", "rapidfuzz>=3"]  # rapidfuzz: research/ only
+dev = ["pytest>=8", "deptry>=0.20", "rapidfuzz>=3", "build", "twine"]  # rapidfuzz: research/ only
 
 [tool.hatch.version]
 path = "src/redstring/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/redstring"]  # the wheel ships only user-facing code; research/ stays unpublished
+
+[tool.hatch.build.targets.sdist]
+include = ["src/redstring", "README.md", "LICENSE", "pyproject.toml"]  # nothing else: no research, results, local config
 
 [tool.hatch.build]
 dev-mode-dirs = ["src", "."]  # editable installs also see research/ (benchmark code that imports the package)

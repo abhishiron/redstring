@@ -11,3 +11,31 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: deptry src
       - run: pytest -q
+
+  wheel:
+    # The published artifact on its own: build, install into a fresh venv (no research/, no dev extras), then index and
+    # inspect the example folder. No API keys: ask and extract stay out of CI.
+    runs-on: ubuntu-latest
+    env:
+      FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.fastembed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: .fastembed
+          key: fastembed-bge-small-en-v1.5
+      - run: pip install build && python -m build
+      - run: python -m venv /tmp/venv && /tmp/venv/bin/pip install dist/*.whl
+      - name: index and inspect the examples with the installed wheel
+        run: |
+          cp -r examples/notes /tmp/notes && cd /tmp
+          /tmp/venv/bin/redstring --version
+          /tmp/venv/bin/redstring index notes | tee index.txt
+          grep -q "4 added" index.txt
+          cd notes && /tmp/venv/bin/redstring inspect | tee inspect.txt
+          grep -q "date       3 of 4" inspect.txt
+          cat .redstring/.gitignore
+          ! /tmp/venv/bin/python -c "import research"

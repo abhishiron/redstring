@@ -1,0 +1,5 @@
+Ops log, spring.
+
+April 15: two Acme shipments arrived three days late. Priya logged both with Acme.
+April 29: a third late Acme shipment this month. Under the March agreement this triggers the service credit.
+May 6: Acme confirmed a service credit of 1,200 EUR for April.

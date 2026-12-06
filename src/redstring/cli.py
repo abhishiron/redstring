@@ -62,7 +62,8 @@ def cmd_extract(a) -> int:
     if not est.packs:
         print("Nothing to extract: every indexed document is already extracted.")
         return 0
-    cost = f"about ${est.cost_usd:.2f}" if est.cost_usd is not None else "cost unknown for this model"
+    cost = ("cost unknown for this model" if est.cost_usd is None
+            else f"about ${est.cost_usd:.2f}" if est.cost_usd >= 0.01 else f"about ${est.cost_usd:.4f}")
     print(f"Claim extraction with {provider} ({model}), schema {a.schema}:\n"
           f"  {est.documents:,} documents, {est.packs:,} calls, {est.prompt_tokens:,} prompt tokens, "
           f"~{est.completion_tokens:,} completion tokens (estimated): {cost}\n  ({extract_folder.PHASE2_REFERENCE})")

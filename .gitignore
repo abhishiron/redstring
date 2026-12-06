@@ -6,3 +6,4 @@ __pycache__/
 data/raw/
 .litellm-venv/
 data/multihop_md/
+dist/
