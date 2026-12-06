@@ -1,0 +1,69 @@
+﻿QUESTION: List the October release gates and identify the accountable owner for reliability/rollback, regression testing, metric validation, UI verification, and product acceptance.
+EXIT CODE: 0
+
+Using groq (openai/gpt-oss-120b)
+Context sent:
+[1] 19_oct_release_checklist.md lines 6-26 | release planning | 2026-10-06 | October release readiness checklist
+# October release readiness Release candidate scope: - RouteBoard Core: dispatcher board, Needs attention workflow, filters, configurable polling. - Signal: internal stale-delivery alert in test tenants only. - Atlas: weekly operational report with explicit data-quality notes. Release gates: - All P0 and P1 defects closed. - Import retry regression test passing. - Status coverage and stale rate independently validated. - Report timezone shown in UI and export. - Customer SMS disabled in production configuration. - Rollback procedure rehearsed. Owners: - Omar: reliability and rollback. - Ravi: regression suite and defect status. - Ben: metric validation. - Aisha: UI verification. -
+
+[2] 19_oct_release_checklist.md lines 22-26 | release planning | 2026-10-06 | October release readiness checklist
+Omar: reliability and rollback. - Ravi: regression suite and defect status. - Ben: metric validation. - Aisha: UI verification. - Priya: acceptance sign-off.
+
+[3] 20_oct_retro.md lines 6-20 | retrospective | 2026-10-30 | October release retrospective
+# October retrospective The release shipped to Harborline on 20 October. What improved: - The idempotency fix prevented duplicate events during two simulated retry scenarios. - The internal stale alert reduced the time dispatchers spent checking the board manually. - The Atlas report made status coverage and stale rate easier to compare week to week. What remains unresolved: - A few drivers submit updates in batches after connectivity returns. - Dispatchers still want CSV export. - Harborline asked again about customer SMS, but consent review is incomplete. Aisha's UI change made the stale indicator more visible. However, Sofia observed that
+
+[4] 18_sep_review.md lines 6-20 | leadership meeting | 2026-09-22 | September roadmap and risk review
+# September review The team agreed that reliability work takes priority over new feature breadth for the next release. Decisions: - Complete Omar's idempotency review before adding another import source. - Keep predictive ETA out of Atlas until status event quality improves. - Signal may proceed with internal stale-delivery alerts using test tenants. - No customer SMS trial until written consent and opt-out handling are approved. - RouteBoard CSV export remains deferred. Risks: 1. Delayed driver connectivity makes event timestamps difficult to interpret. 2. Harborline's dispatch team may over-rely on stale status badges. 3. Atlas reports can be misleading if
+
+[5] 14_jul_roadmap.md lines 6-25 | roadmap meeting | 2026-07-07 | July roadmap review
+# Roadmap review The team reviewed Core, Signal, and Atlas. **RouteBoard Core** - Keep 30-second polling for Harborline. - Keep 60-second polling as the default for new tenants. - Prioritise driver status completion and exception handling. - CSV export remains deferred. **Signal** - Build an internal stale-delivery alert prototype first. - Do not send customer SMS in the first prototype. - Complete consent and cost review before any real SMS trial. **Atlas** - Build a simple weekly operations report using existing RouteBoard events. - Do not build predictive ETA until the event data is sufficiently complete. Maya asked Ben to
+
+[6] 20_oct_retro.md lines 18-22 | retrospective | 2026-10-30 | October release retrospective
+customer SMS, but consent review is incomplete. Aisha's UI change made the stale indicator more visible. However, Sofia observed that some users interpret "stale" as "delivery is late". The team agreed to rename the label to "Update overdue" in the next patch, with tooltip text explaining that it refers to update age, not delivery lateness. The team did not claim that RouteBoard caused the full reduction in coordination time because there was no controlled comparison group.
+
+[7] 21_nov_update.md lines 6-18 | operating update | 2026-11-18 | November operating update
+# November update The "Update overdue" label shipped on 12 November. Support tickets about confusion between stale updates and late deliveries fell from 14 in October to 5 in the first two weeks of November. This is an early signal only; the periods are not equal in length. Current configuration: - Harborline polling: 30 seconds. - New tenant default: 60 seconds. - Stale/update-overdue threshold: 5 minutes. - Customer SMS: disabled in production. - Internal stale alerts: enabled for test tenants, not yet generally available. The next decision meeting is scheduled for 2 December. Proposed agenda: 1. Decide whether to make
+
+[8] 21_nov_update.md lines 15-23 | operating update | 2026-11-18 | November operating update
+not yet generally available. The next decision meeting is scheduled for 2 December. Proposed agenda: 1. Decide whether to make 30-second polling the default. 2. Review CSV export priority. 3. Review consent readiness for a limited customer SMS trial. 4. Decide whether Atlas can begin a predictive ETA discovery spike. No decisions have been made on these agenda items yet.
+
+[9] 04_feb_decisions.md lines 6-21 | decision log | 2026-02-06 | February product decisions
+# Decision log ΓÇö 6 February 2026 ## D-014: Status freshness **Decision:** Poll driver status every 60 seconds for the pilot. A status older than 5 minutes is marked stale. **Reason:** Harborline said a one-minute refresh is sufficient for dispatch decisions; websockets would add operational complexity. **Owner:** Omar. ## D-015: Customer notifications **Decision:** Exclude automated customer notifications from RouteBoard Core MVP. Explore them in the separate Signal workstream. **Owner:** Priya. ## D-016: Pilot data **Decision:** Use a generated dataset for development until Harborline completes its data-sharing review. No real customer names or phone numbers in dev. **Owner:** Ben. A proposal
+
+[10] 08_apr_scope_change.md lines 12-14 | product decision | 2026-04-08 | April scope change
+Core release. Signal remains the owner of notification experiments. The pilot's 60-second polling interval remains unchanged. The stale threshold remains 5 minutes.
+
+[11] 16_aug_data_quality.md lines 6-17 | analytics review | 2026-08-11 | August data quality review
+# Data quality review Ben reviewed six weeks of RouteBoard event data. Findings: - Status coverage improved from the May baseline of 74% to 82% in the latest comparable period. - Stale rate fell from 18% to 12%. - Average coordination time fell from 96 to 83 minutes per comparable shift, but only six August shifts had complete time logs. - 9% of driver status events arrived more than ten minutes after the event timestamp, usually due to delayed connectivity. Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage
+
+[12] 13_jun_test_results.md lines 16-18 | experiment report | 2026-06-24 | 30-second polling test results
+more usage data is collected. Maya approved the recommendation on 24 June. This approval applies to Harborline only. A general default change requires another review.
+
+[13] 15_atlas_spec.md lines 6-19 | technical product spec | 2026-07-16 | Atlas analytics specification
+# Atlas Atlas is an internal reporting workstream. It turns RouteBoard events into weekly operational summaries for dispatch managers. Version 1 includes: - delivery volume by day and route; - status coverage; - stale rate; - number of "Needs attention" flags created and resolved; - median time from flag creation to resolution. Version 1 excludes predictive ETA, driver ranking, and customer satisfaction scoring. Those metrics risk implying precision that the current data cannot support. Ben owns metric definitions and data validation. Noah owns event extraction. Priya owns report requirements. The report should display the date range and timezone used for
+
+[14] 22_people_and_ownership.md lines 16-21 | team directory | 2026-11-20 | Ownership directory
+| Aisha Bello | Dispatcher UI and frontend | Core | | Ben Carter | Metrics, analytics, data validation | Atlas | | Sofia Alvarez | Pilot coordination and support feedback | Customer success | | Ravi Shah | QA, regression tests, release verification | Quality | Ownership can overlap during delivery, but the primary owner listed here is accountable for coordinating the work.
+
+[15] 16_aug_data_quality.md lines 16-19 | analytics review | 2026-08-11 | August data quality review
+Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage and stale rate are more reliable at this stage. Ben recommends labelling delayed-arrival events separately from genuinely old statuses. A late-arriving event should not automatically be interpreted as a driver failing to update.
+(groq openai/gpt-oss-120b, 2 calls, $0.0006)
+----------------------------------------
+- **October release gates**  
+  - All P0 and P1 defects closed.  
+  - ImportΓÇæretry regression test passing.  
+  - Status coverage and stale rate independently validated.  
+  - Report timezone shown in UI and export.  
+  - Customer SMS disabled in production configuration.  
+  - Rollback procedure rehearsed.[1]
+
+- **Accountable owners**  
+  - **Reliability / rollback:** Omar[1][2]  
+  - **Regression testing:** Ravi (regression suite and defect status)[1][2]  
+  - **Metric validation:** Ben[1][2]  
+  - **UI verification:** Aisha[1][2]  
+  - **Product acceptance (signΓÇæoff):** Priya[2]
+
+Sources:
+[1] 19_oct_release_checklist.md:6-26  October release readiness checklist | release planning | 2026-10-06
+[2] 19_oct_release_checklist.md:22-26  October release readiness checklist | release planning | 2026-10-06

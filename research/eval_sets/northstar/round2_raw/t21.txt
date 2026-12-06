@@ -1,0 +1,61 @@
+﻿QUESTION: What was included in Atlas version 1, what was explicitly excluded, and why was predictive ETA held back?
+EXIT CODE: 0
+
+Using groq (openai/gpt-oss-120b)
+Context sent:
+[1] 21_nov_update.md lines 15-23 | operating update | 2026-11-18 | November operating update
+not yet generally available. The next decision meeting is scheduled for 2 December. Proposed agenda: 1. Decide whether to make 30-second polling the default. 2. Review CSV export priority. 3. Review consent readiness for a limited customer SMS trial. 4. Decide whether Atlas can begin a predictive ETA discovery spike. No decisions have been made on these agenda items yet.
+
+[2] 18_sep_review.md lines 6-20 | leadership meeting | 2026-09-22 | September roadmap and risk review
+# September review The team agreed that reliability work takes priority over new feature breadth for the next release. Decisions: - Complete Omar's idempotency review before adding another import source. - Keep predictive ETA out of Atlas until status event quality improves. - Signal may proceed with internal stale-delivery alerts using test tenants. - No customer SMS trial until written consent and opt-out handling are approved. - RouteBoard CSV export remains deferred. Risks: 1. Delayed driver connectivity makes event timestamps difficult to interpret. 2. Harborline's dispatch team may over-rely on stale status badges. 3. Atlas reports can be misleading if
+
+[3] 15_atlas_spec.md lines 6-19 | technical product spec | 2026-07-16 | Atlas analytics specification
+# Atlas Atlas is an internal reporting workstream. It turns RouteBoard events into weekly operational summaries for dispatch managers. Version 1 includes: - delivery volume by day and route; - status coverage; - stale rate; - number of "Needs attention" flags created and resolved; - median time from flag creation to resolution. Version 1 excludes predictive ETA, driver ranking, and customer satisfaction scoring. Those metrics risk implying precision that the current data cannot support. Ben owns metric definitions and data validation. Noah owns event extraction. Priya owns report requirements. The report should display the date range and timezone used for
+
+[4] 14_jul_roadmap.md lines 22-25 | roadmap meeting | 2026-07-07 | July roadmap review
+existing RouteBoard events. - Do not build predictive ETA until the event data is sufficiently complete. Maya asked Ben to report status coverage separately from stale rate in every dashboard review.
+
+[5] 14_jul_roadmap.md lines 6-25 | roadmap meeting | 2026-07-07 | July roadmap review
+# Roadmap review The team reviewed Core, Signal, and Atlas. **RouteBoard Core** - Keep 30-second polling for Harborline. - Keep 60-second polling as the default for new tenants. - Prioritise driver status completion and exception handling. - CSV export remains deferred. **Signal** - Build an internal stale-delivery alert prototype first. - Do not send customer SMS in the first prototype. - Complete consent and cost review before any real SMS trial. **Atlas** - Build a simple weekly operations report using existing RouteBoard events. - Do not build predictive ETA until the event data is sufficiently complete. Maya asked Ben to
+
+[6] 17_sep_incident.md lines 15-22 | incident review | 2026-09-09 | September incident report
+key for each source row. Resolution: - Noah added an idempotency key based on import ID and source row number. - Ravi added a regression test for retrying a partially completed import. - Ben reran the affected Atlas aggregation after the backfill. Follow-up: Omar will review idempotency for all background jobs by 18 September.
+
+[7] 17_sep_incident.md lines 6-18 | incident review | 2026-09-09 | September incident report
+# Incident: duplicate delivery statuses On 8 September, a retry in the background import worker created duplicate status events for 143 deliveries. The dispatcher board showed some deliveries as updated twice, and Atlas temporarily over-counted status changes. Impact: - No customer messages were sent. - The delivery records themselves were not duplicated. - The weekly event count was inaccurate until the backfill completed. Root cause: the import worker retried a batch after a timeout but did not use an idempotency key for each source row. Resolution: - Noah added an idempotency key based on import ID and source row number.
+
+[8] 16_aug_data_quality.md lines 16-19 | analytics review | 2026-08-11 | August data quality review
+Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage and stale rate are more reliable at this stage. Ben recommends labelling delayed-arrival events separately from genuinely old statuses. A late-arriving event should not automatically be interpreted as a driver failing to update.
+
+[9] 20_oct_retro.md lines 6-20 | retrospective | 2026-10-30 | October release retrospective
+# October retrospective The release shipped to Harborline on 20 October. What improved: - The idempotency fix prevented duplicate events during two simulated retry scenarios. - The internal stale alert reduced the time dispatchers spent checking the board manually. - The Atlas report made status coverage and stale rate easier to compare week to week. What remains unresolved: - A few drivers submit updates in batches after connectivity returns. - Dispatchers still want CSV export. - Harborline asked again about customer SMS, but consent review is incomplete. Aisha's UI change made the stale indicator more visible. However, Sofia observed that
+
+[10] 18_sep_review.md lines 18-22 | leadership meeting | 2026-09-22 | September roadmap and risk review
+difficult to interpret. 2. Harborline's dispatch team may over-rely on stale status badges. 3. Atlas reports can be misleading if data-quality caveats are hidden. Maya asked Priya to prepare a release-readiness checklist for October.
+
+[11] 16_aug_data_quality.md lines 6-17 | analytics review | 2026-08-11 | August data quality review
+# Data quality review Ben reviewed six weeks of RouteBoard event data. Findings: - Status coverage improved from the May baseline of 74% to 82% in the latest comparable period. - Stale rate fell from 18% to 12%. - Average coordination time fell from 96 to 83 minutes per comparable shift, but only six August shifts had complete time logs. - 9% of driver status events arrived more than ten minutes after the event timestamp, usually due to delayed connectivity. Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage
+
+[12] 15_atlas_spec.md lines 19-21 | technical product spec | 2026-07-16 | Atlas analytics specification
+validation. Noah owns event extraction. Priya owns report requirements. The report should display the date range and timezone used for aggregation. A flag resolution time is measured from the first transition into "Needs attention" until the transition to "Resolved". Reopening a flag starts a new interval.
+
+[13] 23_december_planning_draft.md lines 6-18 | planning draft, not approved | 2026-11-28 | December planning ΓÇö draft proposals
+# December planning draft This document contains proposals for the 2 December meeting. None of the proposals below are approved decisions. Proposals: - Trial 30-second polling as the default for all new tenants. - Schedule CSV export for the January release. - Run a customer SMS pilot with Harborline if consent is approved. - Begin a predictive ETA discovery spike, not implementation. Priya's recommendation is to approve CSV export before predictive ETA because dispatchers have repeatedly requested exports and the work is comparatively bounded. Omar's recommendation is to keep the 60-second default until at least three additional tenants have been
+
+[14] 24_research_notes.md lines 6-15 | engineering research | 2026-08-29 | Technical research notes ΓÇö event reliability
+# Event reliability research The team compared three approaches to preventing duplicate events: 1. database uniqueness constraint on a stable event key; 2. idempotency key at the job boundary; 3. deduplication during analytics aggregation. The chosen approach for the import worker was an idempotency key at the job boundary, with a database constraint as a secondary safeguard. Analytics-only deduplication was rejected as the sole fix because it hides symptoms rather than preventing duplicate writes. For a source row, the key is derived from the import identifier and row number. If the same job retries, the same key is reused. If
+
+[15] 10_may_metrics.md lines 6-18 | analytics specification | 2026-05-05 | Metrics definitions and May baseline
+# Metrics Ben published the following definitions for the pilot dashboard. **Status coverage:** deliveries with at least one driver-submitted status update divided by all imported deliveries. Excludes cancelled test records. **Stale rate:** deliveries whose latest status is older than five minutes divided by deliveries with at least one status update. This is not the same as status coverage. **Coordination time:** dispatcher-reported minutes spent coordinating delivery exceptions per shift. The measure is self-reported and should be compared only across equivalent shifts. May baseline collected from four dispatchers over ten comparable shifts: - average coordination time: 96 minutes per shift; - status
+(groq openai/gpt-oss-120b, 2 calls, $0.0006)
+----------------------------------------
+AtlasΓÇ»v1 was defined to deliver a weekly operations summary that shows delivery volume by day and route, statusΓÇæcoverage metrics, the staleΓÇærate, the count of ΓÇ£Needs attentionΓÇ¥ flags created and resolved, and the median time from flag creation to resolution[3].  
+
+The specification explicitly left out predictive ETA (as well as driver ranking and customerΓÇæsatisfaction scoring) because those metrics could give a false impression of precision given the current data quality[3].  
+
+Subsequent roadmap and review notes reinforce that predictive ETA was postponed until the underlying RouteBoard event data is ΓÇ£sufficiently completeΓÇ¥ and of reliable quality, noting that the event data quality is still a risk and that building predictive ETA before the data improves could produce misleading reports[4][5].
+
+Sources:
+[3] 15_atlas_spec.md:6-19  Atlas analytics specification | technical product spec | 2026-07-16
+[4] 14_jul_roadmap.md:22-25  July roadmap review | roadmap meeting | 2026-07-07
+[5] 14_jul_roadmap.md:6-25  July roadmap review | roadmap meeting | 2026-07-07

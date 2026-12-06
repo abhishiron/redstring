@@ -1,0 +1,52 @@
+﻿QUESTION: In the Harborline 30-second polling experiment, how did median update delay, API error rate, and infrastructure cost change? Calculate the absolute change in each and say whether the test met its success criterion.
+EXIT CODE: 0
+
+Using groq (openai/gpt-oss-120b)
+Context sent:
+[1] 13_jun_test_results.md lines 6-18 | experiment report | 2026-06-24 | 30-second polling test results
+# Polling experiment The two-week controlled test ran from 8 June through 21 June for Harborline only. Results: - median board update delay fell from 54 seconds to 28 seconds; - API error rate changed from 0.7% to 0.8%; - estimated infrastructure cost increased by 3.5%; - three of four dispatchers preferred the faster update. The test met the predefined success criterion. Omar recommended enabling 30-second polling for Harborline, while keeping 60 seconds as the default for new tenants until more usage data is collected. Maya approved the recommendation on 24 June. This approval applies to Harborline only. A general
+
+[2] 13_jun_test_results.md lines 16-18 | experiment report | 2026-06-24 | 30-second polling test results
+more usage data is collected. Maya approved the recommendation on 24 June. This approval applies to Harborline only. A general default change requires another review.
+
+[3] 14_jul_roadmap.md lines 6-25 | roadmap meeting | 2026-07-07 | July roadmap review
+# Roadmap review The team reviewed Core, Signal, and Atlas. **RouteBoard Core** - Keep 30-second polling for Harborline. - Keep 60-second polling as the default for new tenants. - Prioritise driver status completion and exception handling. - CSV export remains deferred. **Signal** - Build an internal stale-delivery alert prototype first. - Do not send customer SMS in the first prototype. - Complete consent and cost review before any real SMS trial. **Atlas** - Build a simple weekly operations report using existing RouteBoard events. - Do not build predictive ETA until the event data is sufficiently complete. Maya asked Ben to
+
+[4] 12_jun_decisions.md lines 6-20 | decision log | 2026-06-03 | June decision log
+# June decisions ## D-021: Polling interval **Decision:** Change RouteBoard pilot polling from 60 seconds to 30 seconds, behind a configuration flag, for a two-week controlled test at Harborline. **Success criterion:** No material increase in API error rate or hosting cost; dispatchers report improved freshness. **Owner:** Omar. **Important:** This is a controlled test, not a permanent default for every customer. ## D-022: Flag filter **Decision:** Add a filter for "Needs attention" and "Resolved" deliveries to the dispatcher board. **Owner:** Aisha. ## D-023: End-of-day export **Decision:** Defer CSV export until after the pilot. It is lower priority than status reliability. **Owner:**
+
+[5] 06_mar_pilot_update.md lines 13-18 | pilot update | 2026-03-13 | Harborline pilot week two update
+the first day; after Ben corrected the template, it took 4 minutes. - Three dispatchers asked for a way to flag a delivery as "needs a call". Sofia's notes say two users assumed the board refreshed instantly. Priya clarified that the pilot uses 60-second polling. The team should improve the freshness indicator rather than promise real-time updates. No reliable conclusion can yet be drawn about reduced coordination time; baseline measurement was incomplete.
+
+[6] 04_feb_decisions.md lines 18-21 | decision log | 2026-02-06 | February product decisions
+development until Harborline completes its data-sharing review. No real customer names or phone numbers in dev. **Owner:** Ben. A proposal to use a 30-second polling interval was discussed but not approved. Do not treat it as the current setting.
+
+[7] 04_feb_decisions.md lines 6-21 | decision log | 2026-02-06 | February product decisions
+# Decision log ΓÇö 6 February 2026 ## D-014: Status freshness **Decision:** Poll driver status every 60 seconds for the pilot. A status older than 5 minutes is marked stale. **Reason:** Harborline said a one-minute refresh is sufficient for dispatch decisions; websockets would add operational complexity. **Owner:** Omar. ## D-015: Customer notifications **Decision:** Exclude automated customer notifications from RouteBoard Core MVP. Explore them in the separate Signal workstream. **Owner:** Priya. ## D-016: Pilot data **Decision:** Use a generated dataset for development until Harborline completes its data-sharing review. No real customer names or phone numbers in dev. **Owner:** Ben. A proposal
+
+[8] 18_sep_review.md lines 6-20 | leadership meeting | 2026-09-22 | September roadmap and risk review
+# September review The team agreed that reliability work takes priority over new feature breadth for the next release. Decisions: - Complete Omar's idempotency review before adding another import source. - Keep predictive ETA out of Atlas until status event quality improves. - Signal may proceed with internal stale-delivery alerts using test tenants. - No customer SMS trial until written consent and opt-out handling are approved. - RouteBoard CSV export remains deferred. Risks: 1. Delayed driver connectivity makes event timestamps difficult to interpret. 2. Harborline's dispatch team may over-rely on stale status badges. 3. Atlas reports can be misleading if
+
+[9] 08_apr_scope_change.md lines 12-14 | product decision | 2026-04-08 | April scope change
+Core release. Signal remains the owner of notification experiments. The pilot's 60-second polling interval remains unchanged. The stale threshold remains 5 minutes.
+
+[10] 16_aug_data_quality.md lines 6-17 | analytics review | 2026-08-11 | August data quality review
+# Data quality review Ben reviewed six weeks of RouteBoard event data. Findings: - Status coverage improved from the May baseline of 74% to 82% in the latest comparable period. - Stale rate fell from 18% to 12%. - Average coordination time fell from 96 to 83 minutes per comparable shift, but only six August shifts had complete time logs. - 9% of driver status events arrived more than ten minutes after the event timestamp, usually due to delayed connectivity. Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage
+
+[11] 16_aug_data_quality.md lines 16-19 | analytics review | 2026-08-11 | August data quality review
+Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage and stale rate are more reliable at this stage. Ben recommends labelling delayed-arrival events separately from genuinely old statuses. A late-arriving event should not automatically be interpreted as a driver failing to update.
+
+[12] 21_nov_update.md lines 6-18 | operating update | 2026-11-18 | November operating update
+# November update The "Update overdue" label shipped on 12 November. Support tickets about confusion between stale updates and late deliveries fell from 14 in October to 5 in the first two weeks of November. This is an early signal only; the periods are not equal in length. Current configuration: - Harborline polling: 30 seconds. - New tenant default: 60 seconds. - Stale/update-overdue threshold: 5 minutes. - Customer SMS: disabled in production. - Internal stale alerts: enabled for test tenants, not yet generally available. The next decision meeting is scheduled for 2 December. Proposed agenda: 1. Decide whether to make
+
+[13] 20_oct_retro.md lines 6-20 | retrospective | 2026-10-30 | October release retrospective
+# October retrospective The release shipped to Harborline on 20 October. What improved: - The idempotency fix prevented duplicate events during two simulated retry scenarios. - The internal stale alert reduced the time dispatchers spent checking the board manually. - The Atlas report made status coverage and stale rate easier to compare week to week. What remains unresolved: - A few drivers submit updates in batches after connectivity returns. - Dispatchers still want CSV export. - Harborline asked again about customer SMS, but consent review is incomplete. Aisha's UI change made the stale indicator more visible. However, Sofia observed that
+
+[14] 02_jan_kickoff.md lines 6-17 | meeting notes | 2026-01-15 | RouteBoard kickoff meeting
+# Kickoff ΓÇö 15 January 2026 Attendees: Maya, Omar, Priya, Lucas, Noah, Aisha, Ben, Sofia. Priya proposed a six-week MVP with a single shared dispatch board. Omar warned that real-time updates could expand scope. The group agreed to begin with polling every 60 seconds rather than websockets. **Decisions** - Build the dispatcher web board before a native mobile app. - Drivers will use a responsive web page; no app-store release in the MVP. - Use manual CSV import for the first Harborline pilot. - Keep route optimisation out of scope. - Store timestamps in UTC and display local time in
+(groq openai/gpt-oss-120b, 2 calls, $0.0006)
+----------------------------------------
+The experiment showed that the median boardΓÇæupdate delay dropped fromΓÇ»54ΓÇ»seconds toΓÇ»28ΓÇ»seconds (aΓÇ»ΓÇæ26ΓÇæsecond change), the API error rate moved fromΓÇ»0.7ΓÇ»% toΓÇ»0.8ΓÇ»% (aΓÇ»+0.1ΓÇ»% change), and the estimated infrastructure cost rose byΓÇ»3.5ΓÇ»% (aΓÇ»+3.5ΓÇ»% change). The report states that the test met the predefined success criterion[1].
+
+Sources:
+[1] 13_jun_test_results.md:6-18  30-second polling test results | experiment report | 2026-06-24

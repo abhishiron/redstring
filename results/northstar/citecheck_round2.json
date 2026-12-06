@@ -1,0 +1,1664 @@
+{
+ "date": "2026-12-06",
+ "code_commit": "00a07e0ac010e13974cd55eba199a4dea7938c70",
+ "source": "research/eval_sets/northstar/round2_raw (Groq gpt-oss-120b, recorded Round 2 outputs)",
+ "human_label": "citation problem = Round 2 report pattern 1 (Tests 13, 15, 21, 22, also 12)",
+ "agreement": {
+  "unsupported_sentence": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 3,
+   "tn": 10,
+   "accuracy": 0.8,
+   "flagged": [
+    12,
+    13
+   ]
+  },
+  "unsupported_or_weak": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 3,
+   "tn": 10,
+   "accuracy": 0.8,
+   "flagged": [
+    12,
+    13
+   ]
+  },
+  "spearman_unsupported_share_vs_evidence_score": -0.405
+ },
+ "gold_in_context_reproduced": 15,
+ "rows": [
+  {
+   "id": 12,
+   "evidence_score": 2.5,
+   "human_citation_problem": true,
+   "gold_in_context_recorded": "all",
+   "gold_in_context_computed": "all",
+   "counts": {
+    "supported": 1,
+    "unsupported": 1,
+    "unchecked": 0,
+    "uncited": 1
+   },
+   "unsupported_share": 0.5,
+   "any_unsupported": true,
+   "weak_citations": 0,
+   "flagged": [
+    {
+     "sentence": "The available passages consistently note that customer SMS is exploratory, excluded from the RouteBoard Core MVP, and remains disabled in production pending consent and opt‑out approval (e.g., [1][4][6][9][12][13]).",
+     "cited": [
+      1,
+      4,
+      6,
+      9,
+      12,
+      13
+     ],
+     "missing": [
+      "name:mvp"
+     ],
+     "weak": [],
+     "recite": [
+      2,
+      5,
+      8
+     ]
+    }
+   ],
+   "sentences": [
+    {
+     "sentence": "The documents do not state that Harborline ever began receiving automated customer SMS notifications, nor do they describe an initial rollout scope for such messages.",
+     "cited": [
+      1,
+      4,
+      6,
+      9,
+      12,
+      13
+     ],
+     "inherited": true,
+     "items": {
+      "numbers": [],
+      "names": [
+       "harborline",
+       "sms"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "The available passages consistently note that customer SMS is exploratory, excluded from the RouteBoard Core MVP, and remains disabled in production pending consent and opt‑out approval (e.g., [1][4][6][9][12][13]).",
+     "cited": [
+      1,
+      4,
+      6,
+      9,
+      12,
+      13
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "sms",
+       "routeboard",
+       "core",
+       "mvp"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [
+      "name:mvp"
+     ],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "unsupported",
+     "recite": [
+      2,
+      5,
+      8
+     ]
+    },
+    {
+     "sentence": "No passage records a launch date or a defined rollout for automated customer SMS to Harborline.",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "sms",
+       "harborline"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "status": "uncited"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "evidence_score": 1.5,
+   "human_citation_problem": true,
+   "gold_in_context_recorded": "some",
+   "gold_in_context_computed": "some",
+   "counts": {
+    "supported": 2,
+    "unsupported": 1,
+    "unchecked": 1,
+    "uncited": 1
+   },
+   "unsupported_share": 0.3333,
+   "any_unsupported": true,
+   "weak_citations": 2,
+   "flagged": [
+    {
+     "sentence": "* **Internal stale‑delivery alert** – an alert shown only inside RouteBoard to warn dispatchers when a delivery’s status has not been updated for the configured stale‑threshold.",
+     "cited": [
+      2,
+      9
+     ],
+     "missing": [],
+     "weak": [
+      2
+     ],
+     "recite": null
+    },
+    {
+     "sentence": "This external notification is not part of the Core MVP and remains turned off in the production configuration. [2][9]",
+     "cited": [
+      2,
+      9
+     ],
+     "missing": [
+      "name:mvp"
+     ],
+     "weak": [
+      2
+     ],
+     "recite": [
+      6
+     ]
+    }
+   ],
+   "sentences": [
+    {
+     "sentence": "The Signal workstream defines two separate notification types:",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "2"
+      ],
+      "names": [
+       "signal"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "status": "uncited"
+    },
+    {
+     "sentence": "* **Internal stale‑delivery alert** – an alert shown only inside RouteBoard to warn dispatchers when a delivery’s status has not been updated for the configured stale‑threshold.",
+     "cited": [
+      2,
+      9
+     ],
+     "inherited": true,
+     "items": {
+      "numbers": [],
+      "names": [
+       "routeboard"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [
+      2
+     ],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "It is enabled for test‑tenant environments but is not yet generally available. [2][9]",
+     "cited": [
+      2,
+      9
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "unchecked"
+    },
+    {
+     "sentence": "* **Customer‑facing SMS** – a text‑message sent to the customer when a delivery experiences a major delay.",
+     "cited": [
+      2,
+      9
+     ],
+     "inherited": true,
+     "items": {
+      "numbers": [],
+      "names": [
+       "sms"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "This external notification is not part of the Core MVP and remains turned off in the production configuration. [2][9]",
+     "cited": [
+      2,
+      9
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "core",
+       "mvp"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [
+      "name:mvp"
+     ],
+     "derived": [],
+     "weak": [
+      2
+     ],
+     "invalid": [],
+     "status": "unsupported",
+     "recite": [
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "evidence_score": 2,
+   "human_citation_problem": false,
+   "gold_in_context_recorded": "some",
+   "gold_in_context_computed": "some",
+   "counts": {
+    "supported": 4,
+    "unsupported": 0,
+    "unchecked": 0,
+    "uncited": 1
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "RouteBoard already had CSV **import** capability.",
+     "cited": [
+      1,
+      4,
+      8
+     ],
+     "inherited": true,
+     "items": {
+      "numbers": [],
+      "names": [
+       "routeboard",
+       "csv"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "The engineering design notes describe the “first import path” that accepts CSV files with required columns, and the kickoff meeting confirms that a manual CSV import will be used for the first pilot [1][4][8].",
+     "cited": [
+      1,
+      4,
+      8
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "csv"
+      ],
+      "dates": [],
+      "quotes": [
+       "first import path"
+      ]
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "CSV **export** was not yet available and had been deliberately postponed.",
+     "cited": [
+      5,
+      9,
+      11
+     ],
+     "inherited": true,
+     "items": {
+      "numbers": [],
+      "names": [
+       "csv"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "Both the July roadmap and the June decision log state that “CSV export remains deferred” and that the export will be deferred until after the pilot [5][9][11].",
+     "cited": [
+      5,
+      9,
+      11
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "july",
+       "june",
+       "csv"
+      ],
+      "dates": [],
+      "quotes": [
+       "csv export remains deferred"
+      ]
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "No document shows that CSV export was approved for the January release; instead, the plan was to keep export out of scope for the early launch.",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "csv",
+       "january"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "status": "uncited"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "evidence_score": 2.5,
+   "human_citation_problem": true,
+   "gold_in_context_recorded": "all",
+   "gold_in_context_computed": "all",
+   "counts": {
+    "supported": 2,
+    "unsupported": 0,
+    "unchecked": 1,
+    "uncited": 0
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "“Update overdue” is the label shown in the RouteBoard UI when the most recent driver‑submitted status for a delivery is older than the configured freshness threshold.",
+     "cited": [
+      2,
+      1
+     ],
+     "inherited": true,
+     "items": {
+      "numbers": [],
+      "names": [
+       "update",
+       "routeboard",
+       "ui"
+      ],
+      "dates": [],
+      "quotes": [
+       "update overdue"
+      ]
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "It signals that the status information is stale, not that the delivery itself is running late.",
+     "cited": [
+      2,
+      1
+     ],
+     "inherited": true,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "unchecked"
+    },
+    {
+     "sentence": "The label was renamed from “stale” and a tooltip was added to clarify that it refers only to the age of the last update, not to the delivery’s timeliness[2][1].",
+     "cited": [
+      2,
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": [
+       "stale"
+      ]
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "evidence_score": 3,
+   "human_citation_problem": false,
+   "gold_in_context_recorded": "some",
+   "gold_in_context_computed": "some",
+   "counts": {
+    "supported": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "uncited": 0
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "The August data‑quality review noted that 9 percent of driver‑status events were received more than ten minutes after their event timestamp, typically because the driver’s device re‑connected after a period of loss [1].",
+     "cited": [
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "9",
+       "10"
+      ],
+      "names": [
+       "august"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "The report recommends that these late‑arriving events be flagged as “delayed‑arrival” and handled separately from genuinely old (stale) statuses, rather than automatically counting them as driver failures [2].",
+     "cited": [
+      2
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": [
+       "delayed-arrival"
+      ]
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "evidence_score": 3,
+   "human_citation_problem": false,
+   "gold_in_context_recorded": "all",
+   "gold_in_context_computed": "all",
+   "counts": {
+    "supported": 1,
+    "unsupported": 0,
+    "unchecked": 1,
+    "uncited": 0
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "The experiment showed that the median board‑update delay dropped from 54 seconds to 28 seconds (a ‑26‑second change), the API error rate moved from 0.7 % to 0.8 % (a +0.1 % change), and the estimated infrastructure cost rose by 3.5 % (a +3.5 % change).",
+     "cited": [
+      1
+     ],
+     "inherited": true,
+     "items": {
+      "numbers": [
+       "54",
+       "28",
+       "26",
+       "0.7",
+       "0.8",
+       "0.1",
+       "3.5"
+      ],
+      "names": [
+       "api"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [
+      "26",
+      "0.1"
+     ],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "The report states that the test met the predefined success criterion[1].",
+     "cited": [
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "unchecked"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "evidence_score": 3,
+   "human_citation_problem": false,
+   "gold_in_context_recorded": "all",
+   "gold_in_context_computed": "all",
+   "counts": {
+    "supported": 4,
+    "unsupported": 0,
+    "unchecked": 1,
+    "uncited": 0
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "- **Status coverage** rose from 74 % in May to 82 % in August – an increase of **8 percentage points** ( 82 % − 74 % ) and a **≈ 10.8 % relative increase** ( 8 ÷ 74 ≈ 0.108 )[4][1]",
+     "cited": [
+      4,
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "74",
+       "82",
+       "8",
+       "10.8",
+       "0.108"
+      ],
+      "names": [
+       "may",
+       "august"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [
+      "8",
+      "10.8",
+      "0.108"
+     ],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "- **Stale rate** fell from 18 % in May to 12 % in August – a decrease of **6 percentage points** ( 12 % − 18 % ) and a **≈ 33 % relative decrease** ( ‑6 ÷ 18 ≈ ‑0.33 )[4][1]",
+     "cited": [
+      4,
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "18",
+       "12",
+       "6",
+       "33",
+       "0.33"
+      ],
+      "names": [
+       "may",
+       "august"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [
+      "33",
+      "0.33"
+     ],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "- **Coordination time** dropped from 96 minutes per shift in May to 83 minutes in August – a **13‑minute reduction** ( 96 − 83 ) and a **≈ 13.5 % relative reduction** ( ‑13 ÷ 96 ≈ ‑0.135 )[4][1]",
+     "cited": [
+      4,
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "96",
+       "83",
+       "13",
+       "13.5",
+       "0.135"
+      ],
+      "names": [
+       "may",
+       "august"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [
+      "13",
+      "13.5",
+      "0.135"
+     ],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "**Evidence limitations:** the August coordination‑time figure is based on only six shifts with complete time logs, which the review notes is too small to support a strong causal claim; therefore the coordination‑time change should be interpreted cautiously[1][3].",
+     "cited": [
+      1,
+      3
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "6"
+      ],
+      "names": [
+       "august"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "Status‑coverage and stale‑rate figures are considered more reliable at this stage[3].",
+     "cited": [
+      3
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "unchecked"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "evidence_score": 3,
+   "human_citation_problem": false,
+   "gold_in_context_recorded": "all",
+   "gold_in_context_computed": "all",
+   "counts": {
+    "supported": 2,
+    "unsupported": 0,
+    "unchecked": 1,
+    "uncited": 0
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "The “Needs attention” flag can be in three states – **unflagged**, **needs attention**, and **resolved**[1].",
+     "cited": [
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "3"
+      ],
+      "names": [
+       "needs"
+      ],
+      "dates": [],
+      "quotes": [
+       "needs attention"
+      ]
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "When the flag is changed it must record **who made the change and the timestamp** of that change[1].",
+     "cited": [
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "unchecked"
+    },
+    {
+     "sentence": "Later the team approved adding a **dispatcher‑board filter that lets users view deliveries flagged as “Needs attention” or “Resolved”**[4].",
+     "cited": [
+      4
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "needs",
+       "resolved"
+      ],
+      "dates": [],
+      "quotes": [
+       "needs attention",
+       "resolved"
+      ]
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "evidence_score": 3,
+   "human_citation_problem": false,
+   "gold_in_context_recorded": "all",
+   "gold_in_context_computed": "all",
+   "counts": {
+    "supported": 4,
+    "unsupported": 0,
+    "unchecked": 2,
+    "uncited": 7
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "- **October release gates**",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "october"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "status": "uncited"
+    },
+    {
+     "sentence": "- All P0 and P1 defects closed.",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "p0",
+       "p1"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "status": "uncited"
+    },
+    {
+     "sentence": "- Import‑retry regression test passing.",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "status": "uncited"
+    },
+    {
+     "sentence": "- Status coverage and stale rate independently validated.",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "status": "uncited"
+    },
+    {
+     "sentence": "- Report timezone shown in UI and export.",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "ui"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "status": "uncited"
+    },
+    {
+     "sentence": "- Customer SMS disabled in production configuration.",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "sms"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "status": "uncited"
+    },
+    {
+     "sentence": "- Rollback procedure rehearsed.[1]",
+     "cited": [
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "unchecked"
+    },
+    {
+     "sentence": "- **Accountable owners**",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "status": "uncited"
+    },
+    {
+     "sentence": "- **Reliability / rollback:** Omar[1][2]",
+     "cited": [
+      1,
+      2
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "omar"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "- **Regression testing:** Ravi (regression suite and defect status)[1][2]",
+     "cited": [
+      1,
+      2
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "unchecked"
+    },
+    {
+     "sentence": "- **Metric validation:** Ben[1][2]",
+     "cited": [
+      1,
+      2
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "ben"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "- **UI verification:** Aisha[1][2]",
+     "cited": [
+      1,
+      2
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "ui",
+       "aisha"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "- **Product acceptance (sign‑off):** Priya[2]",
+     "cited": [
+      2
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "priya"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "evidence_score": 1.5,
+   "human_citation_problem": true,
+   "gold_in_context_recorded": "all",
+   "gold_in_context_computed": "all",
+   "counts": {
+    "supported": 3,
+    "unsupported": 0,
+    "unchecked": 0,
+    "uncited": 0
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "Atlas v1 was defined to deliver a weekly operations summary that shows delivery volume by day and route, status‑coverage metrics, the stale‑rate, the count of “Needs attention” flags created and resolved, and the median time from flag creation to resolution[3].",
+     "cited": [
+      3
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "atlas",
+       "needs"
+      ],
+      "dates": [],
+      "quotes": [
+       "needs attention"
+      ]
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "The specification explicitly left out predictive ETA (as well as driver ranking and customer‑satisfaction scoring) because those metrics could give a false impression of precision given the current data quality[3].",
+     "cited": [
+      3
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "eta"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "Subsequent roadmap and review notes reinforce that predictive ETA was postponed until the underlying RouteBoard event data is “sufficiently complete” and of reliable quality, noting that the event data quality is still a risk and that building predictive ETA before the data improves could produce misleading reports[4][5].",
+     "cited": [
+      4,
+      5
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "eta",
+       "routeboard"
+      ],
+      "dates": [],
+      "quotes": [
+       "sufficiently complete"
+      ]
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "evidence_score": 2,
+   "human_citation_problem": true,
+   "gold_in_context_recorded": "all",
+   "gold_in_context_computed": "all",
+   "counts": {
+    "supported": 3,
+    "unsupported": 0,
+    "unchecked": 1,
+    "uncited": 0
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "The MVP is built as a **modular monolith** that runs a FastAPI service for the API, PostgreSQL for operational data, Redis for short‑lived caching and job coordination, a React frontend, and a background worker that validates and imports CSV files [2].",
+     "cited": [
+      2
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "mvp",
+       "fastapi",
+       "api",
+       "postgresql",
+       "redis",
+       "react",
+       "csv"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "The team rejected a micro‑service architecture because the development team is small and the added deployment complexity would slow iteration [2].",
+     "cited": [
+      2
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "unchecked"
+    },
+    {
+     "sentence": "For driver‑status updates the pilot uses **polling every 60 seconds** (the default for new tenants) rather than websockets.",
+     "cited": [
+      3,
+      6
+     ],
+     "inherited": true,
+     "items": {
+      "numbers": [
+       "60"
+      ],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "The decision was made because Harborline said a one‑minute refresh is sufficient for dispatch decisions and because websockets would introduce additional operational complexity [3][6].",
+     "cited": [
+      3,
+      6
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "1"
+      ],
+      "names": [
+       "harborline"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "evidence_score": 2.5,
+   "human_citation_problem": false,
+   "gold_in_context_recorded": "some",
+   "gold_in_context_computed": "some",
+   "counts": {
+    "supported": 4,
+    "unsupported": 0,
+    "unchecked": 0,
+    "uncited": 2
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "- Metric definitions are owned by **Ben**[1].",
+     "cited": [
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "ben"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "- Event extraction is owned by **Noah**[1][12].",
+     "cited": [
+      1,
+      12
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "noah"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "- Report requirements are owned by **Priya**[1][12].",
+     "cited": [
+      1,
+      12
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "priya"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "- Pilot feedback is coordinated by **Sofia**[5].",
+     "cited": [
+      5
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "sofia"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "The documents do not specify who owns final product acceptance for Atlas or for the RouteBoard pilot.",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "atlas",
+       "routeboard"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "status": "uncited"
+    },
+    {
+     "sentence": "They identify owners for the individual responsibilities listed above, but no passage mentions a designated “final product acceptance” owner.",
+     "cited": [],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": [
+       "final product acceptance"
+      ]
+     },
+     "status": "uncited"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "evidence_score": 3,
+   "human_citation_problem": false,
+   "gold_in_context_recorded": "all",
+   "gold_in_context_computed": "all",
+   "counts": {
+    "supported": 1,
+    "unsupported": 0,
+    "unchecked": 1,
+    "uncited": 0
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "During the September incident the background import worker’s retry created duplicate **status events** for 143 deliveries, which caused the dispatcher board to show some deliveries as updated twice and temporarily inflated the weekly event count.",
+     "cited": [
+      1,
+      11
+     ],
+     "inherited": true,
+     "items": {
+      "numbers": [
+       "143"
+      ],
+      "names": [
+       "september"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "The **delivery records themselves were not duplicated**, and **no customer messages were sent** as a result [1][11].",
+     "cited": [
+      1,
+      11
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "unchecked"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "evidence_score": 3,
+   "human_citation_problem": false,
+   "gold_in_context_recorded": "some",
+   "gold_in_context_computed": "some",
+   "counts": {
+    "supported": 4,
+    "unsupported": 0,
+    "unchecked": 0,
+    "uncited": 0
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "- Harborline polling interval: 30 seconds[1]",
+     "cited": [
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "30"
+      ],
+      "names": [
+       "harborline"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "- Default polling interval for new tenants: 60 seconds[1]",
+     "cited": [
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "60"
+      ],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "- Stale/update‑overdue threshold: 5 minutes[1]",
+     "cited": [
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "5"
+      ],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    },
+    {
+     "sentence": "- Customer SMS in production: disabled[1]",
+     "cited": [
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [],
+      "names": [
+       "sms"
+      ],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "evidence_score": 3,
+   "human_citation_problem": false,
+   "gold_in_context_recorded": "all",
+   "gold_in_context_computed": "all",
+   "counts": {
+    "supported": 1,
+    "unsupported": 0,
+    "unchecked": 1,
+    "uncited": 0
+   },
+   "unsupported_share": 0.0,
+   "any_unsupported": false,
+   "weak_citations": 0,
+   "flagged": [],
+   "sentences": [
+    {
+     "sentence": "The documents do not answer this.",
+     "cited": [
+      1
+     ],
+     "inherited": true,
+     "items": {
+      "numbers": [],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "unchecked"
+    },
+    {
+     "sentence": "They describe that a backfill corrected duplicate status events for 143 deliveries and that the weekly event count was inaccurate until the backfill completed, but they do not state the exact number of duplicate rows removed or the number of unique customer records affected [1].",
+     "cited": [
+      1
+     ],
+     "inherited": false,
+     "items": {
+      "numbers": [
+       "143"
+      ],
+      "names": [],
+      "dates": [],
+      "quotes": []
+     },
+     "missing": [],
+     "derived": [],
+     "weak": [],
+     "invalid": [],
+     "status": "supported"
+    }
+   ]
+  }
+ ]
+}

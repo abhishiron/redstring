@@ -1,0 +1,59 @@
+﻿QUESTION: Did RouteBoard already support CSV import, CSV export, or both? Trace the documented status of each and explain whether CSV export was approved for the January release.
+EXIT CODE: 0
+
+Using groq (openai/gpt-oss-120b)
+Context sent:
+[1] 05_feb_engineering.md lines 6-19 | engineering design | 2026-02-18 | Engineering architecture note
+# RouteBoard architecture The MVP uses a modular monolith: - FastAPI service for API endpoints; - PostgreSQL for operational data; - Redis for short-lived caching and job coordination; - React frontend; - background worker for CSV validation and imports. The team rejected microservices for the MVP because the team is small and deployment complexity would slow iteration. The delivery record has an internal UUID, customer reference, route ID, driver ID, planned delivery window, latest status, status timestamp, and exception reason. Driver personal phone numbers are not stored in the development environment. The first import path accepts CSV files with required
+
+[2] 01_routeboard_brief.md lines 6-19 | product brief | 2026-01-12 | RouteBoard product brief
+# RouteBoard RouteBoard is designed for regional delivery companies with 10ΓÇô80 drivers. The primary user is a dispatcher who needs to see which deliveries are at risk and take action without calling every driver. The initial product promise is: **reduce time spent coordinating late or uncertain deliveries**. The core workflow: 1. Dispatcher imports or receives the daily delivery list. 2. Deliveries appear on a shared board, grouped by route. 3. Drivers update status from a lightweight mobile web page. 4. Dispatchers see exceptions and can contact the relevant driver. 5. Managers review end-of-day performance. The first release excludes route optimisation,
+
+[3] 25_glossary.md lines 6-14 | product glossary | 2026-11-20 | RouteBoard glossary
+# Glossary - **Status coverage:** share of eligible imported deliveries with at least one driver-submitted status. - **Stale rate / update overdue rate:** share of deliveries with a status update whose latest update is older than the configured threshold. - **Update overdue:** UI label indicating that the latest status update is old; it does not mean the delivery itself is late. - **Needs attention:** dispatcher-controlled flag indicating that a delivery requires follow-up. - **Signal:** separate workstream for notifications and alerts. - **Atlas:** reporting workstream for weekly operational summaries. - **Controlled test:** a limited experiment with a defined population and success
+
+[4] 05_feb_engineering.md lines 17-21 | engineering design | 2026-02-18 | Engineering architecture note
+Driver personal phone numbers are not stored in the development environment. The first import path accepts CSV files with required columns: `customer_reference`, `route_code`, `planned_window_start`, `planned_window_end`, and `driver_code`. Invalid rows are returned in an error report; valid rows can still be imported. Omar owns architecture. Noah owns backend implementation. Aisha owns the dispatcher UI. Ravi owns test strategy.
+
+[5] 14_jul_roadmap.md lines 6-25 | roadmap meeting | 2026-07-07 | July roadmap review
+# Roadmap review The team reviewed Core, Signal, and Atlas. **RouteBoard Core** - Keep 30-second polling for Harborline. - Keep 60-second polling as the default for new tenants. - Prioritise driver status completion and exception handling. - CSV export remains deferred. **Signal** - Build an internal stale-delivery alert prototype first. - Do not send customer SMS in the first prototype. - Complete consent and cost review before any real SMS trial. **Atlas** - Build a simple weekly operations report using existing RouteBoard events. - Do not build predictive ETA until the event data is sufficiently complete. Maya asked Ben to
+
+[6] 16_aug_data_quality.md lines 6-17 | analytics review | 2026-08-11 | August data quality review
+# Data quality review Ben reviewed six weeks of RouteBoard event data. Findings: - Status coverage improved from the May baseline of 74% to 82% in the latest comparable period. - Stale rate fell from 18% to 12%. - Average coordination time fell from 96 to 83 minutes per comparable shift, but only six August shifts had complete time logs. - 9% of driver status events arrived more than ten minutes after the event timestamp, usually due to delayed connectivity. Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage
+
+[7] 23_december_planning_draft.md lines 6-18 | planning draft, not approved | 2026-11-28 | December planning ΓÇö draft proposals
+# December planning draft This document contains proposals for the 2 December meeting. None of the proposals below are approved decisions. Proposals: - Trial 30-second polling as the default for all new tenants. - Schedule CSV export for the January release. - Run a customer SMS pilot with Harborline if consent is approved. - Begin a predictive ETA discovery spike, not implementation. Priya's recommendation is to approve CSV export before predictive ETA because dispatchers have repeatedly requested exports and the work is comparatively bounded. Omar's recommendation is to keep the 60-second default until at least three additional tenants have been
+
+[8] 02_jan_kickoff.md lines 6-17 | meeting notes | 2026-01-15 | RouteBoard kickoff meeting
+# Kickoff ΓÇö 15 January 2026 Attendees: Maya, Omar, Priya, Lucas, Noah, Aisha, Ben, Sofia. Priya proposed a six-week MVP with a single shared dispatch board. Omar warned that real-time updates could expand scope. The group agreed to begin with polling every 60 seconds rather than websockets. **Decisions** - Build the dispatcher web board before a native mobile app. - Drivers will use a responsive web page; no app-store release in the MVP. - Use manual CSV import for the first Harborline pilot. - Keep route optimisation out of scope. - Store timestamps in UTC and display local time in
+
+[9] 12_jun_decisions.md lines 18-22 | decision log | 2026-06-03 | June decision log
+## D-023: End-of-day export **Decision:** Defer CSV export until after the pilot. It is lower priority than status reliability. **Owner:** Priya. The customer SMS launch date remains uncommitted.
+
+[10] 19_oct_release_checklist.md lines 6-26 | release planning | 2026-10-06 | October release readiness checklist
+# October release readiness Release candidate scope: - RouteBoard Core: dispatcher board, Needs attention workflow, filters, configurable polling. - Signal: internal stale-delivery alert in test tenants only. - Atlas: weekly operational report with explicit data-quality notes. Release gates: - All P0 and P1 defects closed. - Import retry regression test passing. - Status coverage and stale rate independently validated. - Report timezone shown in UI and export. - Customer SMS disabled in production configuration. - Rollback procedure rehearsed. Owners: - Omar: reliability and rollback. - Ravi: regression suite and defect status. - Ben: metric validation. - Aisha: UI verification. -
+
+[11] 12_jun_decisions.md lines 6-20 | decision log | 2026-06-03 | June decision log
+# June decisions ## D-021: Polling interval **Decision:** Change RouteBoard pilot polling from 60 seconds to 30 seconds, behind a configuration flag, for a two-week controlled test at Harborline. **Success criterion:** No material increase in API error rate or hosting cost; dispatchers report improved freshness. **Owner:** Omar. **Important:** This is a controlled test, not a permanent default for every customer. ## D-022: Flag filter **Decision:** Add a filter for "Needs attention" and "Resolved" deliveries to the dispatcher board. **Owner:** Aisha. ## D-023: End-of-day export **Decision:** Defer CSV export until after the pilot. It is lower priority than status reliability. **Owner:**
+
+[12] 11_may_customer_feedback.md lines 14-16 | customer meeting notes | 2026-05-19 | Harborline feedback session
+Priya explained that Signal was still exploratory and that there was no committed launch date. A separate request was to export the end-of-day board as CSV. Priya added it to the backlog with low priority.
+
+[13] 15_atlas_spec.md lines 6-19 | technical product spec | 2026-07-16 | Atlas analytics specification
+# Atlas Atlas is an internal reporting workstream. It turns RouteBoard events into weekly operational summaries for dispatch managers. Version 1 includes: - delivery volume by day and route; - status coverage; - stale rate; - number of "Needs attention" flags created and resolved; - median time from flag creation to resolution. Version 1 excludes predictive ETA, driver ranking, and customer satisfaction scoring. Those metrics risk implying precision that the current data cannot support. Ben owns metric definitions and data validation. Noah owns event extraction. Priya owns report requirements. The report should display the date range and timezone used for
+
+[14] 14_jul_roadmap.md lines 22-25 | roadmap meeting | 2026-07-07 | July roadmap review
+existing RouteBoard events. - Do not build predictive ETA until the event data is sufficiently complete. Maya asked Ben to report status coverage separately from stale rate in every dashboard review.
+(groq openai/gpt-oss-120b, 2 calls, $0.0007)
+----------------------------------------
+RouteBoard already had CSV **import** capability. The engineering design notes describe the ΓÇ£first import pathΓÇ¥ that accepts CSV files with required columns, and the kickoff meeting confirms that a manual CSV import will be used for the first pilotΓÇ»[1][4][8].
+
+CSV **export** was not yet available and had been deliberately postponed. Both the July roadmap and the June decision log state that ΓÇ£CSV export remains deferredΓÇ¥ and that the export will be deferred until after the pilotΓÇ»[5][9][11]. No document shows that CSV export was approved for the January release; instead, the plan was to keep export out of scope for the early launch.
+
+Sources:
+[1] 05_feb_engineering.md:6-19  Engineering architecture note | engineering design | 2026-02-18
+[4] 05_feb_engineering.md:17-21  Engineering architecture note | engineering design | 2026-02-18
+[8] 02_jan_kickoff.md:6-17  RouteBoard kickoff meeting | meeting notes | 2026-01-15
+[5] 14_jul_roadmap.md:6-25  July roadmap review | roadmap meeting | 2026-07-07
+[9] 12_jun_decisions.md:18-22  June decision log | decision log | 2026-06-03
+[11] 12_jun_decisions.md:6-20  June decision log | decision log | 2026-06-03

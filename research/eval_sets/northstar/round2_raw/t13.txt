@@ -1,0 +1,57 @@
+﻿QUESTION: What is the difference between the Signal internal stale-delivery alert and customer-facing SMS? Which one had reached test tenants, and which one remained disabled in production?
+EXIT CODE: 0
+
+Using groq (openai/gpt-oss-120b)
+Context sent:
+[1] 09_signal_brief.md lines 6-20 | project brief | 2026-04-14 | Signal workstream brief
+# Signal Signal explores how RouteBoard can notify customers and dispatchers when delivery plans change. The initial concept includes: - dispatcher-configured customer SMS for major delays; - an internal alert when a delivery becomes stale; - message templates with a clear delivery reference; - opt-out handling and delivery audit logs. Signal is exploratory. It is not included in the RouteBoard Core pilot commitment. Priya is product owner. Noah is technical lead. Sofia will validate message wording with Harborline. Before any live SMS test, the team must document consent, opt-out behaviour, estimated per-message cost, and failure handling. A test using fake
+
+[2] 21_nov_update.md lines 6-18 | operating update | 2026-11-18 | November operating update
+# November update The "Update overdue" label shipped on 12 November. Support tickets about confusion between stale updates and late deliveries fell from 14 in October to 5 in the first two weeks of November. This is an early signal only; the periods are not equal in length. Current configuration: - Harborline polling: 30 seconds. - New tenant default: 60 seconds. - Stale/update-overdue threshold: 5 minutes. - Customer SMS: disabled in production. - Internal stale alerts: enabled for test tenants, not yet generally available. The next decision meeting is scheduled for 2 December. Proposed agenda: 1. Decide whether to make
+
+[3] 09_signal_brief.md lines 18-20 | project brief | 2026-04-14 | Signal workstream brief
+live SMS test, the team must document consent, opt-out behaviour, estimated per-message cost, and failure handling. A test using fake phone numbers is permitted. Sending messages to real customers is not permitted without written approval from Maya and Harborline.
+
+[4] 08_apr_scope_change.md lines 12-14 | product decision | 2026-04-08 | April scope change
+Core release. Signal remains the owner of notification experiments. The pilot's 60-second polling interval remains unchanged. The stale threshold remains 5 minutes.
+
+[5] 20_oct_retro.md lines 6-20 | retrospective | 2026-10-30 | October release retrospective
+# October retrospective The release shipped to Harborline on 20 October. What improved: - The idempotency fix prevented duplicate events during two simulated retry scenarios. - The internal stale alert reduced the time dispatchers spent checking the board manually. - The Atlas report made status coverage and stale rate easier to compare week to week. What remains unresolved: - A few drivers submit updates in batches after connectivity returns. - Dispatchers still want CSV export. - Harborline asked again about customer SMS, but consent review is incomplete. Aisha's UI change made the stale indicator more visible. However, Sofia observed that
+
+[6] 04_feb_decisions.md lines 6-21 | decision log | 2026-02-06 | February product decisions
+# Decision log ΓÇö 6 February 2026 ## D-014: Status freshness **Decision:** Poll driver status every 60 seconds for the pilot. A status older than 5 minutes is marked stale. **Reason:** Harborline said a one-minute refresh is sufficient for dispatch decisions; websockets would add operational complexity. **Owner:** Omar. ## D-015: Customer notifications **Decision:** Exclude automated customer notifications from RouteBoard Core MVP. Explore them in the separate Signal workstream. **Owner:** Priya. ## D-016: Pilot data **Decision:** Use a generated dataset for development until Harborline completes its data-sharing review. No real customer names or phone numbers in dev. **Owner:** Ben. A proposal
+
+[7] 20_oct_retro.md lines 18-22 | retrospective | 2026-10-30 | October release retrospective
+customer SMS, but consent review is incomplete. Aisha's UI change made the stale indicator more visible. However, Sofia observed that some users interpret "stale" as "delivery is late". The team agreed to rename the label to "Update overdue" in the next patch, with tooltip text explaining that it refers to update age, not delivery lateness. The team did not claim that RouteBoard caused the full reduction in coordination time because there was no controlled comparison group.
+
+[8] 25_glossary.md lines 6-14 | product glossary | 2026-11-20 | RouteBoard glossary
+# Glossary - **Status coverage:** share of eligible imported deliveries with at least one driver-submitted status. - **Stale rate / update overdue rate:** share of deliveries with a status update whose latest update is older than the configured threshold. - **Update overdue:** UI label indicating that the latest status update is old; it does not mean the delivery itself is late. - **Needs attention:** dispatcher-controlled flag indicating that a delivery requires follow-up. - **Signal:** separate workstream for notifications and alerts. - **Atlas:** reporting workstream for weekly operational summaries. - **Controlled test:** a limited experiment with a defined population and success
+
+[9] 19_oct_release_checklist.md lines 6-26 | release planning | 2026-10-06 | October release readiness checklist
+# October release readiness Release candidate scope: - RouteBoard Core: dispatcher board, Needs attention workflow, filters, configurable polling. - Signal: internal stale-delivery alert in test tenants only. - Atlas: weekly operational report with explicit data-quality notes. Release gates: - All P0 and P1 defects closed. - Import retry regression test passing. - Status coverage and stale rate independently validated. - Report timezone shown in UI and export. - Customer SMS disabled in production configuration. - Rollback procedure rehearsed. Owners: - Omar: reliability and rollback. - Ravi: regression suite and defect status. - Ben: metric validation. - Aisha: UI verification. -
+
+[10] 08_apr_scope_change.md lines 6-14 | product decision | 2026-04-08 | April scope change
+# Scope change ΓÇö 8 April After the retrospective, Priya proposed adding a simple "Needs attention" flag to RouteBoard Core. This was approved for the next pilot build. The flag is dispatcher-controlled and does not automatically contact the driver. It has three states: unflagged, needs attention, and resolved. The flag must record who changed it and when. The team again discussed automated SMS notifications. Maya asked for a cost estimate, but no approval was given to add SMS to the Core release. Signal remains the owner of notification experiments. The pilot's 60-second polling interval remains unchanged. The stale threshold remains
+
+[11] 14_jul_roadmap.md lines 6-25 | roadmap meeting | 2026-07-07 | July roadmap review
+# Roadmap review The team reviewed Core, Signal, and Atlas. **RouteBoard Core** - Keep 30-second polling for Harborline. - Keep 60-second polling as the default for new tenants. - Prioritise driver status completion and exception handling. - CSV export remains deferred. **Signal** - Build an internal stale-delivery alert prototype first. - Do not send customer SMS in the first prototype. - Complete consent and cost review before any real SMS trial. **Atlas** - Build a simple weekly operations report using existing RouteBoard events. - Do not build predictive ETA until the event data is sufficiently complete. Maya asked Ben to
+
+[12] 11_may_customer_feedback.md lines 6-16 | customer meeting notes | 2026-05-19 | Harborline feedback session
+# Harborline feedback ΓÇö 19 May Attendees: Dana Brooks, Sofia, Priya, Aisha. Dana said the "Needs attention" flag is useful during shift handovers. Dispatchers asked for a filter showing only flagged deliveries. Aisha agreed to prototype the filter. Harborline requested a 30-second refresh interval. Omar said the team could test it, but warned that the request was not yet an approved change. No change was made during this meeting. Dana also asked whether customer SMS would be available by June. Priya explained that Signal was still exploratory and that there was no committed launch date. A separate request was to
+
+[13] 10_may_metrics.md lines 6-18 | analytics specification | 2026-05-05 | Metrics definitions and May baseline
+# Metrics Ben published the following definitions for the pilot dashboard. **Status coverage:** deliveries with at least one driver-submitted status update divided by all imported deliveries. Excludes cancelled test records. **Stale rate:** deliveries whose latest status is older than five minutes divided by deliveries with at least one status update. This is not the same as status coverage. **Coordination time:** dispatcher-reported minutes spent coordinating delivery exceptions per shift. The measure is self-reported and should be compared only across equivalent shifts. May baseline collected from four dispatchers over ten comparable shifts: - average coordination time: 96 minutes per shift; - status
+
+[14] 11_may_customer_feedback.md lines 14-16 | customer meeting notes | 2026-05-19 | Harborline feedback session
+Priya explained that Signal was still exploratory and that there was no committed launch date. A separate request was to export the end-of-day board as CSV. Priya added it to the backlog with low priority.
+(groq openai/gpt-oss-120b, 2 calls, $0.0006)
+----------------------------------------
+The Signal workstream defines two separate notification types:
+
+* **Internal staleΓÇædelivery alert** ΓÇô an alert shown only inside RouteBoard to warn dispatchers when a deliveryΓÇÖs status has not been updated for the configured staleΓÇæthreshold. It is enabled for testΓÇætenant environments but is not yet generally available.ΓÇ»[2][9]
+
+* **CustomerΓÇæfacing SMS** ΓÇô a textΓÇæmessage sent to the customer when a delivery experiences a major delay. This external notification is not part of the Core MVP and remains turned off in the production configuration.ΓÇ»[2][9]
+
+Sources:
+[2] 21_nov_update.md:6-18  November operating update | operating update | 2026-11-18
+[9] 19_oct_release_checklist.md:6-26  October release readiness checklist | release planning | 2026-10-06

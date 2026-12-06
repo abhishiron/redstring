@@ -1,0 +1,51 @@
+﻿QUESTION: What did the August review report about driver status events arriving more than ten minutes after the event timestamp? How should these events be treated in analysis?
+EXIT CODE: 0
+
+Using groq (openai/gpt-oss-120b)
+Context sent:
+[1] 16_aug_data_quality.md lines 6-17 | analytics review | 2026-08-11 | August data quality review
+# Data quality review Ben reviewed six weeks of RouteBoard event data. Findings: - Status coverage improved from the May baseline of 74% to 82% in the latest comparable period. - Stale rate fell from 18% to 12%. - Average coordination time fell from 96 to 83 minutes per comparable shift, but only six August shifts had complete time logs. - 9% of driver status events arrived more than ten minutes after the event timestamp, usually due to delayed connectivity. Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage
+
+[2] 16_aug_data_quality.md lines 16-19 | analytics review | 2026-08-11 | August data quality review
+Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage and stale rate are more reliable at this stage. Ben recommends labelling delayed-arrival events separately from genuinely old statuses. A late-arriving event should not automatically be interpreted as a driver failing to update.
+
+[3] 17_sep_incident.md lines 6-18 | incident review | 2026-09-09 | September incident report
+# Incident: duplicate delivery statuses On 8 September, a retry in the background import worker created duplicate status events for 143 deliveries. The dispatcher board showed some deliveries as updated twice, and Atlas temporarily over-counted status changes. Impact: - No customer messages were sent. - The delivery records themselves were not duplicated. - The weekly event count was inaccurate until the backfill completed. Root cause: the import worker retried a batch after a timeout but did not use an idempotency key for each source row. Resolution: - Noah added an idempotency key based on import ID and source row number.
+
+[4] 04_feb_decisions.md lines 6-21 | decision log | 2026-02-06 | February product decisions
+# Decision log ΓÇö 6 February 2026 ## D-014: Status freshness **Decision:** Poll driver status every 60 seconds for the pilot. A status older than 5 minutes is marked stale. **Reason:** Harborline said a one-minute refresh is sufficient for dispatch decisions; websockets would add operational complexity. **Owner:** Omar. ## D-015: Customer notifications **Decision:** Exclude automated customer notifications from RouteBoard Core MVP. Explore them in the separate Signal workstream. **Owner:** Priya. ## D-016: Pilot data **Decision:** Use a generated dataset for development until Harborline completes its data-sharing review. No real customer names or phone numbers in dev. **Owner:** Ben. A proposal
+
+[5] 18_sep_review.md lines 6-20 | leadership meeting | 2026-09-22 | September roadmap and risk review
+# September review The team agreed that reliability work takes priority over new feature breadth for the next release. Decisions: - Complete Omar's idempotency review before adding another import source. - Keep predictive ETA out of Atlas until status event quality improves. - Signal may proceed with internal stale-delivery alerts using test tenants. - No customer SMS trial until written consent and opt-out handling are approved. - RouteBoard CSV export remains deferred. Risks: 1. Delayed driver connectivity makes event timestamps difficult to interpret. 2. Harborline's dispatch team may over-rely on stale status badges. 3. Atlas reports can be misleading if
+
+[6] 20_oct_retro.md lines 6-20 | retrospective | 2026-10-30 | October release retrospective
+# October retrospective The release shipped to Harborline on 20 October. What improved: - The idempotency fix prevented duplicate events during two simulated retry scenarios. - The internal stale alert reduced the time dispatchers spent checking the board manually. - The Atlas report made status coverage and stale rate easier to compare week to week. What remains unresolved: - A few drivers submit updates in batches after connectivity returns. - Dispatchers still want CSV export. - Harborline asked again about customer SMS, but consent review is incomplete. Aisha's UI change made the stale indicator more visible. However, Sofia observed that
+
+[7] 07_mar_retro.md lines 17-26 | retrospective | 2026-03-27 | March pilot retrospective
+sometimes forgot to submit a status after a stop. - "Needs a call" was requested but not implemented. **Actions** - Aisha: make the last-updated timestamp more prominent by 3 April. - Priya: test a one-tap "needs attention" action with dispatchers. - Sofia: collect a complete coordination-time baseline during the next pilot phase. - Ben: separate records with no status update from records with a stale status. The team agreed not to claim a productivity improvement in external material until the baseline and comparison period are valid.
+
+[8] 10_may_metrics.md lines 6-18 | analytics specification | 2026-05-05 | Metrics definitions and May baseline
+# Metrics Ben published the following definitions for the pilot dashboard. **Status coverage:** deliveries with at least one driver-submitted status update divided by all imported deliveries. Excludes cancelled test records. **Stale rate:** deliveries whose latest status is older than five minutes divided by deliveries with at least one status update. This is not the same as status coverage. **Coordination time:** dispatcher-reported minutes spent coordinating delivery exceptions per shift. The measure is self-reported and should be compared only across equivalent shifts. May baseline collected from four dispatchers over ten comparable shifts: - average coordination time: 96 minutes per shift; - status
+
+[9] 17_sep_incident.md lines 15-22 | incident review | 2026-09-09 | September incident report
+key for each source row. Resolution: - Noah added an idempotency key based on import ID and source row number. - Ravi added a regression test for retrying a partially completed import. - Ben reran the affected Atlas aggregation after the backfill. Follow-up: Omar will review idempotency for all background jobs by 18 September.
+
+[10] 07_mar_retro.md lines 6-21 | retrospective | 2026-03-27 | March pilot retrospective
+# Pilot retrospective The first pilot phase showed that visibility is useful, but status completeness is a major limitation. Dispatchers cannot rely on a board if drivers do not update statuses. **What worked** - Shared board reduced the need to ask other dispatchers for the latest spreadsheet. - CSV import became predictable after template validation. - Stale-status badge helped users identify old information. **What did not work** - 60-second polling was mistaken for instant refresh by some users. - Drivers sometimes forgot to submit a status after a stop. - "Needs a call" was requested but not implemented. **Actions** -
+
+[11] 14_jul_roadmap.md lines 6-25 | roadmap meeting | 2026-07-07 | July roadmap review
+# Roadmap review The team reviewed Core, Signal, and Atlas. **RouteBoard Core** - Keep 30-second polling for Harborline. - Keep 60-second polling as the default for new tenants. - Prioritise driver status completion and exception handling. - CSV export remains deferred. **Signal** - Build an internal stale-delivery alert prototype first. - Do not send customer SMS in the first prototype. - Complete consent and cost review before any real SMS trial. **Atlas** - Build a simple weekly operations report using existing RouteBoard events. - Do not build predictive ETA until the event data is sufficiently complete. Maya asked Ben to
+
+[12] 21_nov_update.md lines 6-18 | operating update | 2026-11-18 | November operating update
+# November update The "Update overdue" label shipped on 12 November. Support tickets about confusion between stale updates and late deliveries fell from 14 in October to 5 in the first two weeks of November. This is an early signal only; the periods are not equal in length. Current configuration: - Harborline polling: 30 seconds. - New tenant default: 60 seconds. - Stale/update-overdue threshold: 5 minutes. - Customer SMS: disabled in production. - Internal stale alerts: enabled for test tenants, not yet generally available. The next decision meeting is scheduled for 2 December. Proposed agenda: 1. Decide whether to make
+
+[13] 12_jun_decisions.md lines 6-20 | decision log | 2026-06-03 | June decision log
+# June decisions ## D-021: Polling interval **Decision:** Change RouteBoard pilot polling from 60 seconds to 30 seconds, behind a configuration flag, for a two-week controlled test at Harborline. **Success criterion:** No material increase in API error rate or hosting cost; dispatchers report improved freshness. **Owner:** Omar. **Important:** This is a controlled test, not a permanent default for every customer. ## D-022: Flag filter **Decision:** Add a filter for "Needs attention" and "Resolved" deliveries to the dispatcher board. **Owner:** Aisha. ## D-023: End-of-day export **Decision:** Defer CSV export until after the pilot. It is lower priority than status reliability. **Owner:**
+(groq openai/gpt-oss-120b, 2 calls, $0.0006)
+----------------------------------------
+The August dataΓÇæquality review noted thatΓÇ»9ΓÇ»percent of driverΓÇæstatus events were received more than ten minutes after their event timestamp, typically because the driverΓÇÖs device reΓÇæconnected after a period of lossΓÇ»[1].  
+The report recommends that these lateΓÇæarriving events be flagged as ΓÇ£delayedΓÇæarrivalΓÇ¥ and handled separately from genuinely old (stale) statuses, rather than automatically counting them as driver failuresΓÇ»[2].
+
+Sources:
+[1] 16_aug_data_quality.md:6-17  August data quality review | analytics review | 2026-08-11
+[2] 16_aug_data_quality.md:16-19  August data quality review | analytics review | 2026-08-11

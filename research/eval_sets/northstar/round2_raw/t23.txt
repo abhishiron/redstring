@@ -1,0 +1,59 @@
+﻿QUESTION: Who owns metric definitions, event extraction, report requirements, pilot feedback, and final product acceptance for Atlas and the RouteBoard pilot?
+EXIT CODE: 0
+
+Using groq (openai/gpt-oss-120b)
+Context sent:
+[1] 15_atlas_spec.md lines 6-19 | technical product spec | 2026-07-16 | Atlas analytics specification
+# Atlas Atlas is an internal reporting workstream. It turns RouteBoard events into weekly operational summaries for dispatch managers. Version 1 includes: - delivery volume by day and route; - status coverage; - stale rate; - number of "Needs attention" flags created and resolved; - median time from flag creation to resolution. Version 1 excludes predictive ETA, driver ranking, and customer satisfaction scoring. Those metrics risk implying precision that the current data cannot support. Ben owns metric definitions and data validation. Noah owns event extraction. Priya owns report requirements. The report should display the date range and timezone used for
+
+[2] 14_jul_roadmap.md lines 6-25 | roadmap meeting | 2026-07-07 | July roadmap review
+# Roadmap review The team reviewed Core, Signal, and Atlas. **RouteBoard Core** - Keep 30-second polling for Harborline. - Keep 60-second polling as the default for new tenants. - Prioritise driver status completion and exception handling. - CSV export remains deferred. **Signal** - Build an internal stale-delivery alert prototype first. - Do not send customer SMS in the first prototype. - Complete consent and cost review before any real SMS trial. **Atlas** - Build a simple weekly operations report using existing RouteBoard events. - Do not build predictive ETA until the event data is sufficiently complete. Maya asked Ben to
+
+[3] 18_sep_review.md lines 6-20 | leadership meeting | 2026-09-22 | September roadmap and risk review
+# September review The team agreed that reliability work takes priority over new feature breadth for the next release. Decisions: - Complete Omar's idempotency review before adding another import source. - Keep predictive ETA out of Atlas until status event quality improves. - Signal may proceed with internal stale-delivery alerts using test tenants. - No customer SMS trial until written consent and opt-out handling are approved. - RouteBoard CSV export remains deferred. Risks: 1. Delayed driver connectivity makes event timestamps difficult to interpret. 2. Harborline's dispatch team may over-rely on stale status badges. 3. Atlas reports can be misleading if
+
+[4] 01_routeboard_brief.md lines 16-26 | product brief | 2026-01-12 | RouteBoard product brief
+Dispatchers see exceptions and can contact the relevant driver. 5. Managers review end-of-day performance. The first release excludes route optimisation, payroll, proof-of-delivery image storage, and customer self-service tracking. Those ideas may be revisited after pilot evidence. Initial success measures proposed by Product: - median time to identify a delayed delivery; - percentage of deliveries with a status update; - dispatcher-reported coordination time per shift. The initial target customer is a regional courier with 25 drivers. The first pilot partner is fictional company **Harborline Couriers**, coordinated by operations manager Dana Brooks.
+
+[5] 02_jan_kickoff.md lines 15-24 | meeting notes | 2026-01-15 | RouteBoard kickoff meeting
+first Harborline pilot. - Keep route optimisation out of scope. - Store timestamps in UTC and display local time in the user interface. **Open questions** - Should customer notifications be part of the MVP? - What is the minimum acceptable freshness for driver status? - Can Harborline provide anonymised historical delivery data? Omar owns the technical plan. Priya owns scope and acceptance criteria. Sofia will arrange weekly pilot feedback with Dana.
+
+[6] 00_org_overview.md lines 14-29 | internal handbook | 2026-01-05 | Northstar Studio ΓÇö organisation overview
+interaction design. - Elena Rossi ΓÇö operations lead; owns onboarding, support, and internal processes. Other recurring contributors: - Noah Kim ΓÇö backend engineer, mainly RouteBoard APIs and data model. - Aisha Bello ΓÇö frontend engineer, dashboard and dispatcher experience. - Ben Carter ΓÇö data analyst, instrumentation and reporting. - Sofia Alvarez ΓÇö customer success, pilots and support feedback. - Ravi Shah ΓÇö QA engineer, release verification and regression tests. The company has three active workstreams: 1. RouteBoard Core ΓÇö dispatch workflow and delivery status. 2. Signal ΓÇö customer notifications and exception alerts. 3. Atlas ΓÇö analytics and operational reporting. The
+
+[7] 07_mar_retro.md lines 6-21 | retrospective | 2026-03-27 | March pilot retrospective
+# Pilot retrospective The first pilot phase showed that visibility is useful, but status completeness is a major limitation. Dispatchers cannot rely on a board if drivers do not update statuses. **What worked** - Shared board reduced the need to ask other dispatchers for the latest spreadsheet. - CSV import became predictable after template validation. - Stale-status badge helped users identify old information. **What did not work** - 60-second polling was mistaken for instant refresh by some users. - Drivers sometimes forgot to submit a status after a stop. - "Needs a call" was requested but not implemented. **Actions** -
+
+[8] 10_may_metrics.md lines 6-18 | analytics specification | 2026-05-05 | Metrics definitions and May baseline
+# Metrics Ben published the following definitions for the pilot dashboard. **Status coverage:** deliveries with at least one driver-submitted status update divided by all imported deliveries. Excludes cancelled test records. **Stale rate:** deliveries whose latest status is older than five minutes divided by deliveries with at least one status update. This is not the same as status coverage. **Coordination time:** dispatcher-reported minutes spent coordinating delivery exceptions per shift. The measure is self-reported and should be compared only across equivalent shifts. May baseline collected from four dispatchers over ten comparable shifts: - average coordination time: 96 minutes per shift; - status
+
+[9] 04_feb_decisions.md lines 6-21 | decision log | 2026-02-06 | February product decisions
+# Decision log ΓÇö 6 February 2026 ## D-014: Status freshness **Decision:** Poll driver status every 60 seconds for the pilot. A status older than 5 minutes is marked stale. **Reason:** Harborline said a one-minute refresh is sufficient for dispatch decisions; websockets would add operational complexity. **Owner:** Omar. ## D-015: Customer notifications **Decision:** Exclude automated customer notifications from RouteBoard Core MVP. Explore them in the separate Signal workstream. **Owner:** Priya. ## D-016: Pilot data **Decision:** Use a generated dataset for development until Harborline completes its data-sharing review. No real customer names or phone numbers in dev. **Owner:** Ben. A proposal
+
+[10] 16_aug_data_quality.md lines 6-17 | analytics review | 2026-08-11 | August data quality review
+# Data quality review Ben reviewed six weeks of RouteBoard event data. Findings: - Status coverage improved from the May baseline of 74% to 82% in the latest comparable period. - Stale rate fell from 18% to 12%. - Average coordination time fell from 96 to 83 minutes per comparable shift, but only six August shifts had complete time logs. - 9% of driver status events arrived more than ten minutes after the event timestamp, usually due to delayed connectivity. Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage
+
+[11] 00_org_overview.md lines 25-29 | internal handbook | 2026-01-05 | Northstar Studio ΓÇö organisation overview
+workflow and delivery status. 2. Signal ΓÇö customer notifications and exception alerts. 3. Atlas ΓÇö analytics and operational reporting. The company values evidence-backed decisions. A proposal is not considered approved until a meeting note or decision log says so. Drafts and hypotheses should not be treated as commitments.
+
+[12] 15_atlas_spec.md lines 19-21 | technical product spec | 2026-07-16 | Atlas analytics specification
+validation. Noah owns event extraction. Priya owns report requirements. The report should display the date range and timezone used for aggregation. A flag resolution time is measured from the first transition into "Needs attention" until the transition to "Resolved". Reopening a flag starts a new interval.
+
+[13] 03_jan_research.md lines 12-19 | research synthesis | 2026-01-28 | Dispatcher discovery interviews
+a possible Signal opportunity, not proof that tracking links belong in RouteBoard Core. Research limitations: - Small sample, mostly companies with fewer than 50 drivers. - No night-shift dispatchers were interviewed. - Interviewees described pain points but did not validate willingness to pay. Recommendation: prioritise exception visibility and reliable status updates. Treat customer tracking as a separate hypothesis.
+
+[14] 25_glossary.md lines 13-15 | product glossary | 2026-11-20 | RouteBoard glossary
+- **Atlas:** reporting workstream for weekly operational summaries. - **Controlled test:** a limited experiment with a defined population and success criteria; not automatically a permanent product default. - **Production SMS:** customer-facing text messages sent to real phone numbers. These remain disabled unless written approvals are recorded.
+(groq openai/gpt-oss-120b, 2 calls, $0.0006)
+----------------------------------------
+- Metric definitions are owned by **Ben**[1].  
+- Event extraction is owned by **Noah**[1][12].  
+- Report requirements are owned by **Priya**[1][12].  
+- Pilot feedback is coordinated by **Sofia**[5].  
+
+The documents do not specify who owns final product acceptance for Atlas or for the RouteBoard pilot. They identify owners for the individual responsibilities listed above, but no passage mentions a designated ΓÇ£final product acceptanceΓÇ¥ owner.
+
+Sources:
+[1] 15_atlas_spec.md:6-19  Atlas analytics specification | technical product spec | 2026-07-16
+[12] 15_atlas_spec.md:19-21  Atlas analytics specification | technical product spec | 2026-07-16
+[5] 02_jan_kickoff.md:15-24  RouteBoard kickoff meeting | meeting notes | 2026-01-15

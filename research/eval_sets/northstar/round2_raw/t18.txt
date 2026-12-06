@@ -1,0 +1,61 @@
+﻿QUESTION: From May to August, calculate the percentage-point change and relative percentage change in status coverage and stale rate. Also calculate the minute and relative change in coordination time, while stating the evidence limitations.
+EXIT CODE: 0
+
+Using groq (openai/gpt-oss-120b)
+Context sent:
+[1] 16_aug_data_quality.md lines 6-17 | analytics review | 2026-08-11 | August data quality review
+# Data quality review Ben reviewed six weeks of RouteBoard event data. Findings: - Status coverage improved from the May baseline of 74% to 82% in the latest comparable period. - Stale rate fell from 18% to 12%. - Average coordination time fell from 96 to 83 minutes per comparable shift, but only six August shifts had complete time logs. - 9% of driver status events arrived more than ten minutes after the event timestamp, usually due to delayed connectivity. Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage
+
+[2] 10_may_metrics.md lines 6-18 | analytics specification | 2026-05-05 | Metrics definitions and May baseline
+# Metrics Ben published the following definitions for the pilot dashboard. **Status coverage:** deliveries with at least one driver-submitted status update divided by all imported deliveries. Excludes cancelled test records. **Stale rate:** deliveries whose latest status is older than five minutes divided by deliveries with at least one status update. This is not the same as status coverage. **Coordination time:** dispatcher-reported minutes spent coordinating delivery exceptions per shift. The measure is self-reported and should be compared only across equivalent shifts. May baseline collected from four dispatchers over ten comparable shifts: - average coordination time: 96 minutes per shift; - status
+
+[3] 16_aug_data_quality.md lines 16-19 | analytics review | 2026-08-11 | August data quality review
+Interpretation: The direction is encouraging, but the coordination-time sample is too small to support a strong causal claim. Status coverage and stale rate are more reliable at this stage. Ben recommends labelling delayed-arrival events separately from genuinely old statuses. A late-arriving event should not automatically be interpreted as a driver failing to update.
+
+[4] 10_may_metrics.md lines 16-21 | analytics specification | 2026-05-05 | Metrics definitions and May baseline
+May baseline collected from four dispatchers over ten comparable shifts: - average coordination time: 96 minutes per shift; - status coverage: 74%; - stale rate: 18%. Do not compare the stale rate directly with the percentage of all deliveries lacking a status. They have different denominators.
+
+[5] 25_glossary.md lines 6-14 | product glossary | 2026-11-20 | RouteBoard glossary
+# Glossary - **Status coverage:** share of eligible imported deliveries with at least one driver-submitted status. - **Stale rate / update overdue rate:** share of deliveries with a status update whose latest update is older than the configured threshold. - **Update overdue:** UI label indicating that the latest status update is old; it does not mean the delivery itself is late. - **Needs attention:** dispatcher-controlled flag indicating that a delivery requires follow-up. - **Signal:** separate workstream for notifications and alerts. - **Atlas:** reporting workstream for weekly operational summaries. - **Controlled test:** a limited experiment with a defined population and success
+
+[6] 13_jun_test_results.md lines 6-18 | experiment report | 2026-06-24 | 30-second polling test results
+# Polling experiment The two-week controlled test ran from 8 June through 21 June for Harborline only. Results: - median board update delay fell from 54 seconds to 28 seconds; - API error rate changed from 0.7% to 0.8%; - estimated infrastructure cost increased by 3.5%; - three of four dispatchers preferred the faster update. The test met the predefined success criterion. Omar recommended enabling 30-second polling for Harborline, while keeping 60 seconds as the default for new tenants until more usage data is collected. Maya approved the recommendation on 24 June. This approval applies to Harborline only. A general
+
+[7] 08_apr_scope_change.md lines 12-14 | product decision | 2026-04-08 | April scope change
+Core release. Signal remains the owner of notification experiments. The pilot's 60-second polling interval remains unchanged. The stale threshold remains 5 minutes.
+
+[8] 17_sep_incident.md lines 6-18 | incident review | 2026-09-09 | September incident report
+# Incident: duplicate delivery statuses On 8 September, a retry in the background import worker created duplicate status events for 143 deliveries. The dispatcher board showed some deliveries as updated twice, and Atlas temporarily over-counted status changes. Impact: - No customer messages were sent. - The delivery records themselves were not duplicated. - The weekly event count was inaccurate until the backfill completed. Root cause: the import worker retried a batch after a timeout but did not use an idempotency key for each source row. Resolution: - Noah added an idempotency key based on import ID and source row number.
+
+[9] 20_oct_retro.md lines 6-20 | retrospective | 2026-10-30 | October release retrospective
+# October retrospective The release shipped to Harborline on 20 October. What improved: - The idempotency fix prevented duplicate events during two simulated retry scenarios. - The internal stale alert reduced the time dispatchers spent checking the board manually. - The Atlas report made status coverage and stale rate easier to compare week to week. What remains unresolved: - A few drivers submit updates in batches after connectivity returns. - Dispatchers still want CSV export. - Harborline asked again about customer SMS, but consent review is incomplete. Aisha's UI change made the stale indicator more visible. However, Sofia observed that
+
+[10] 18_sep_review.md lines 6-20 | leadership meeting | 2026-09-22 | September roadmap and risk review
+# September review The team agreed that reliability work takes priority over new feature breadth for the next release. Decisions: - Complete Omar's idempotency review before adding another import source. - Keep predictive ETA out of Atlas until status event quality improves. - Signal may proceed with internal stale-delivery alerts using test tenants. - No customer SMS trial until written consent and opt-out handling are approved. - RouteBoard CSV export remains deferred. Risks: 1. Delayed driver connectivity makes event timestamps difficult to interpret. 2. Harborline's dispatch team may over-rely on stale status badges. 3. Atlas reports can be misleading if
+
+[11] 07_mar_retro.md lines 6-21 | retrospective | 2026-03-27 | March pilot retrospective
+# Pilot retrospective The first pilot phase showed that visibility is useful, but status completeness is a major limitation. Dispatchers cannot rely on a board if drivers do not update statuses. **What worked** - Shared board reduced the need to ask other dispatchers for the latest spreadsheet. - CSV import became predictable after template validation. - Stale-status badge helped users identify old information. **What did not work** - 60-second polling was mistaken for instant refresh by some users. - Drivers sometimes forgot to submit a status after a stop. - "Needs a call" was requested but not implemented. **Actions** -
+
+[12] 15_atlas_spec.md lines 6-19 | technical product spec | 2026-07-16 | Atlas analytics specification
+# Atlas Atlas is an internal reporting workstream. It turns RouteBoard events into weekly operational summaries for dispatch managers. Version 1 includes: - delivery volume by day and route; - status coverage; - stale rate; - number of "Needs attention" flags created and resolved; - median time from flag creation to resolution. Version 1 excludes predictive ETA, driver ranking, and customer satisfaction scoring. Those metrics risk implying precision that the current data cannot support. Ben owns metric definitions and data validation. Noah owns event extraction. Priya owns report requirements. The report should display the date range and timezone used for
+
+[13] 17_sep_incident.md lines 15-22 | incident review | 2026-09-09 | September incident report
+key for each source row. Resolution: - Noah added an idempotency key based on import ID and source row number. - Ravi added a regression test for retrying a partially completed import. - Ben reran the affected Atlas aggregation after the backfill. Follow-up: Omar will review idempotency for all background jobs by 18 September.
+
+[14] 20_oct_retro.md lines 18-22 | retrospective | 2026-10-30 | October release retrospective
+customer SMS, but consent review is incomplete. Aisha's UI change made the stale indicator more visible. However, Sofia observed that some users interpret "stale" as "delivery is late". The team agreed to rename the label to "Update overdue" in the next patch, with tooltip text explaining that it refers to update age, not delivery lateness. The team did not claim that RouteBoard caused the full reduction in coordination time because there was no controlled comparison group.
+
+[15] 14_jul_roadmap.md lines 22-25 | roadmap meeting | 2026-07-07 | July roadmap review
+existing RouteBoard events. - Do not build predictive ETA until the event data is sufficiently complete. Maya asked Ben to report status coverage separately from stale rate in every dashboard review.
+(groq openai/gpt-oss-120b, 2 calls, $0.0008)
+----------------------------------------
+- **Status coverage** rose fromΓÇ»74ΓÇ»% in May toΓÇ»82ΓÇ»% in August ΓÇô an increase of **8 percentage points** (ΓÇ»82ΓÇ»%ΓÇ»ΓêÆΓÇ»74ΓÇ»%ΓÇ») and a **ΓëêΓÇ»10.8ΓÇ»% relative increase** (ΓÇ»8ΓÇ»├╖ΓÇ»74ΓÇ»ΓëêΓÇ»0.108ΓÇ»)[4][1]  
+- **Stale rate** fell fromΓÇ»18ΓÇ»% in May toΓÇ»12ΓÇ»% in August ΓÇô a decrease of **6 percentage points** (ΓÇ»12ΓÇ»%ΓÇ»ΓêÆΓÇ»18ΓÇ»%ΓÇ») and a **ΓëêΓÇ»33ΓÇ»% relative decrease** (ΓÇ»ΓÇæ6ΓÇ»├╖ΓÇ»18ΓÇ»ΓëêΓÇ»ΓÇæ0.33ΓÇ»)[4][1]  
+- **Coordination time** dropped fromΓÇ»96ΓÇ»minutes per shift in May toΓÇ»83ΓÇ»minutes in August ΓÇô a **13ΓÇæminute reduction** (ΓÇ»96ΓÇ»ΓêÆΓÇ»83ΓÇ») and a **ΓëêΓÇ»13.5ΓÇ»% relative reduction** (ΓÇ»ΓÇæ13ΓÇ»├╖ΓÇ»96ΓÇ»ΓëêΓÇ»ΓÇæ0.135ΓÇ»)[4][1]  
+
+**Evidence limitations:** the August coordinationΓÇætime figure is based on only six shifts with complete time logs, which the review notes is too small to support a strong causal claim; therefore the coordinationΓÇætime change should be interpreted cautiously[1][3]. StatusΓÇæcoverage and staleΓÇærate figures are considered more reliable at this stage[3].
+
+Sources:
+[4] 10_may_metrics.md:16-21  Metrics definitions and May baseline | analytics specification | 2026-05-05
+[1] 16_aug_data_quality.md:6-17  August data quality review | analytics review | 2026-08-11
+[3] 16_aug_data_quality.md:16-19  August data quality review | analytics review | 2026-08-11
