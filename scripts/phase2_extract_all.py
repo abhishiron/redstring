@@ -13,7 +13,7 @@ from pathlib import Path
 import openai
 
 from redstring.chunking import chunk_text, pack, skip_reason
-from redstring.data import load_multihop_corpus
+from research.data import load_multihop_corpus
 from redstring.extract import PARAMS, PROMPT_VERSION, extract_pack, prompt_tokens
 from redstring.schema import load_schema
 

@@ -29,8 +29,12 @@ Details: [docs/phase2_results.md](docs/phase2_results.md). Phase 1 baseline to b
 ## Layout
 
 ```
-src/redstring/   engine (all logic lives here)
+src/redstring/   the published package (user-facing code only)
   llm.py         every LLM call: task routing, retry, failover, disk cache, Langfuse tracing
+  retrieval.py   Phase 3 selected retrieval: source/date parsing, meta ranking, budget split per sub-query
+  decompose.py   LLM question decomposition (prompts decompose-v1/v2)
+  answer.py      answer prompts, context packing, short-label parsing
+research/        benchmark code, not published; imports the package (python -m research.evaluate ...)
   data.py        MultiHop-RAG + Re-DocRED loaders (pinned commits), frozen dev/test split
 data/splits/     frozen split — committed, never edited
 tests/           pytest, no network
@@ -62,9 +66,9 @@ Needs LiteLLM in its own git-ignored venv (keeps its deps away from Redstring's)
 ```powershell
 .\scripts\start_litellm.ps1    # loads .env, serves litellm.config.yaml on port 4000
 curl.exe http://localhost:4000/v1/models -H "Authorization: Bearer sk-redstring-local"   # lists redstring-main
-python -m redstring.evaluate --provider litellm --model redstring-main ...   # or REDSTRING_PROVIDER=litellm
-python -m redstring.evaluate --provider groq ...         # back to direct Groq
-python -m redstring.evaluate --provider openrouter ...   # back to OpenRouter
+python -m research.evaluate --provider litellm --model redstring-main ...   # or REDSTRING_PROVIDER=litellm
+python -m research.evaluate --provider groq ...         # back to direct Groq
+python -m research.evaluate --provider openrouter ...   # back to OpenRouter
 ```
 
 A LiteLLM run never falls back to a direct provider: if the proxy is down, the key is rejected or the alias is

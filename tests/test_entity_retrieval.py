@@ -1,6 +1,6 @@
 from datetime import date
 
-from redstring.entity_retrieval import link_entities, norm, parse_dates, parse_sources, source_aliases
+from research.entity_retrieval import link_entities, norm, parse_dates, parse_sources, source_aliases
 
 
 def test_norm():
@@ -42,13 +42,13 @@ def test_publish_dates_only():
 
 
 def test_config_label():
-    from redstring.entity_retrieval import Config
+    from research.entity_retrieval import Config
     assert Config().label() == "hybrid"
     assert Config(cap=2, dates="boost", date_boost=1, idf=1).label() == "hybrid[cap=2,boost=1,idf=1]"
 
 
 def test_decompose_windows():
-    from redstring.decompose import _windows
+    from redstring.retrieval import publish_windows as _windows
     w, bad = _windows([{"value": "2023-10-07", "kind": "publish"}, {"value": "2023-07", "kind": "content"},
                        {"value": "2023-11", "kind": "publish"}, {"value": "2023-11-09..2023-12-21", "kind": "publish"},
                        {"value": "soon", "kind": "publish"}])

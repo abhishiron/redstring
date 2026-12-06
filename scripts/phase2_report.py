@@ -6,9 +6,9 @@ import sys
 from collections import Counter
 
 from redstring.chunking import n_tokens
-from redstring.data import load_multihop_corpus, load_redocred
+from research.data import load_multihop_corpus, load_redocred
 from redstring.extract import system_prompt
-from redstring.redocred import doc_text, eval_docs
+from research.redocred import doc_text, eval_docs
 from redstring.schema import load_schema
 
 TPD = 200_000  # Groq free tier, per model

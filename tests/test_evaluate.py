@@ -1,8 +1,8 @@
 import pytest
 
-from redstring.evaluate import (TOKENIZERS, bootstrap_ci, build_context, is_refusal, normalize, parse_answer,
+from research.evaluate import (TOKENIZERS, bootstrap_ci, build_context, is_refusal, normalize, parse_answer,
                                 score)
-from redstring.recall import choose_k, question_recall
+from research.recall import choose_k, question_recall
 from redstring.vector import CHUNK_WORDS, OVERLAP, chunk
 
 # Every distinct gold answer found on dev for comparison / temporal / null (step 2 listing).
@@ -113,7 +113,7 @@ def test_chunk_covers_every_word_with_overlap():
 
 
 def test_answer_sends_temperature_zero(monkeypatch):
-    import redstring.evaluate as ev
+    import research.evaluate as ev
     seen = {}
     monkeypatch.setattr(ev, "complete", lambda *a, **kw: seen.update(kw) or {"text": "Yes"})
     ev.answer("closed_book", "q?", "groq")

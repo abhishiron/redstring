@@ -10,8 +10,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from redstring.data import load_multihop_corpus, load_multihop_questions, load_split
-from redstring.evaluate import sample_dev
+from research.data import load_multihop_corpus, load_multihop_questions, load_split
+from research.evaluate import sample_dev
 
 
 def locate(fact: str, body: str) -> tuple[int, int] | None:

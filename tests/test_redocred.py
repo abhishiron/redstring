@@ -6,7 +6,7 @@ import pytest
 
 from redstring.claims import Claim, Entity
 from redstring.grounding import evidence_at
-from redstring.redocred import doc_text, norm_name, score, triples_from_claims
+from research.redocred import doc_text, norm_name, score, triples_from_claims
 from redstring.schema import load_schema
 
 DOCS = json.loads((Path(__file__).parent / "fixtures" / "redocred_dev_sample.json").read_text(encoding="utf-8"))

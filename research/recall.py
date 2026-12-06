@@ -1,6 +1,6 @@
 """Retrieval recall of the vector index on MultiHop-RAG dev, no LLM calls.
 
-python -m redstring.recall     -> prints a table, writes results/retrieval_recall.json
+python -m research.recall     -> prints a table, writes results/retrieval_recall.json
 Per question type and k: share of gold evidence documents retrieved, Hits@k (MultiHop-RAG's own definition:
 a query hits if any gold evidence fact, spaces removed, is inside one of the top-k chunks), and the context
 tokens (o200k_base) the k chunks would take. Null questions have no evidence, so they are left out.
@@ -8,8 +8,9 @@ tokens (o200k_base) the k chunks would take. Null questions have no evidence, so
 import json
 
 from redstring import vector
-from redstring.data import load_multihop_corpus, load_multihop_questions, load_split
-from redstring.evaluate import RESULTS_DIR, TOKENIZERS, TYPES, build_context
+from research.vector_index import VectorIndex
+from research.data import load_multihop_corpus, load_multihop_questions, load_split
+from research.evaluate import RESULTS_DIR, TOKENIZERS, TYPES, build_context
 
 KS = [4, 8, 12, 16, 20]
 PAPER_HITS_AT_10 = 0.747  # MultiHop-RAG paper, best retriever (voyage-02 + bge-reranker-large)
@@ -43,7 +44,7 @@ def choose_k(overall: dict[int, dict]) -> tuple[int, str]:
 def main():
     questions, corpus = load_multihop_questions(), load_multihop_corpus()
     url_to_doc = {d["url"]: i for i, d in enumerate(corpus)}
-    index = vector.VectorIndex(corpus)
+    index = VectorIndex(corpus)
     count = TOKENIZERS["o200k_base"]
     acc = {t: {k: [0.0, 0, 0] for k in KS} for t in TYPES if t != "null_query"}  # doc recall sum, hits, tokens sum
     n = {t: 0 for t in acc}

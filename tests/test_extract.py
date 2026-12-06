@@ -5,7 +5,7 @@ import pytest
 
 import redstring.extract as ex
 from redstring.chunking import chunk_text
-from redstring.redocred import eval_docs
+from research.redocred import eval_docs
 from redstring.schema import load_schema
 
 NEWS = load_schema("news")

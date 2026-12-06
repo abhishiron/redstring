@@ -11,7 +11,7 @@ from pathlib import Path
 import openai
 
 from redstring.chunking import chunk_text, pack, skip_reason
-from redstring.data import load_multihop_corpus, load_multihop_questions, load_split
+from research.data import load_multihop_corpus, load_multihop_questions, load_split
 from redstring.extract import LARGE, MAX_COMPLETION, PROMPT_VERSION, SMALL, extract_pack, prompt_tokens, system_prompt
 from redstring.llm import ROUTES, _client
 from redstring.schema import load_schema

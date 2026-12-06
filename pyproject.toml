@@ -17,15 +17,17 @@ dependencies = [
     "tiktoken>=0.7",
     "pydantic>=2",
     "pyyaml>=6",
-    "rapidfuzz>=3",
     "httpx",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "deptry>=0.20"]
+dev = ["pytest>=8", "deptry>=0.20", "rapidfuzz>=3"]  # rapidfuzz: research/ only
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/redstring"]
+packages = ["src/redstring"]  # the wheel ships only user-facing code; research/ stays unpublished
+
+[tool.hatch.build]
+dev-mode-dirs = ["src", "."]  # editable installs also see research/ (benchmark code that imports the package)
 
 [tool.deptry]
 # CI fails if src/ imports a package not declared above (or declares one it never imports).
@@ -33,4 +35,4 @@ optional_dependencies_dev_groups = ["dev"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]

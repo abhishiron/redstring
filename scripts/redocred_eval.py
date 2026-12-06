@@ -14,11 +14,11 @@ from pathlib import Path
 import openai
 
 from redstring.chunking import chunk_text, pack
-from redstring.data import load_redocred
+from research.data import load_redocred
 from redstring.extract import PARAMS, PROMPT_VERSION, extract_pack, prompt_tokens
 from redstring.grounding import sentence_spans
 from redstring.llm import ROUTES
-from redstring.redocred import doc_text, eval_docs, gold_set, resolve, score, triples_from_claims
+from research.redocred import doc_text, eval_docs, gold_set, resolve, score, triples_from_claims
 from redstring.schema import load_schema
 
 PRICE = {"openai/gpt-oss-20b": (0.05, 0.20), "openai/gpt-oss-120b": (0.15, 0.60)}  # W&B USD / 1M tokens, 2026-12-04

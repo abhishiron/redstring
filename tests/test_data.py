@@ -2,7 +2,7 @@ import hashlib
 import json
 from collections import Counter
 
-from redstring.data import SPLIT_PATH, make_split
+from research.data import SPLIT_PATH, make_split
 
 # Pinned: the split is frozen. If this fails, someone edited or regenerated it — revert, never update this hash.
 FROZEN_SPLIT_SHA256 = "f1234cbec9d7d50e109b2955391ec72ff73acb301f203f0c297c4e49d2338d13"

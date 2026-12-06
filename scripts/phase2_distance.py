@@ -7,9 +7,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from redstring.claims import Claim
-from redstring.data import load_multihop_corpus, load_redocred
+from research.data import load_multihop_corpus, load_redocred
 from redstring.grounding import grounding_distance
-from redstring.redocred import doc_text
+from research.redocred import doc_text
 
 NEWS = Path("results/phase2_claims_all_wandb_extract-v4.json")
 KINDS = ("same_sentence", "adjacent", "document")

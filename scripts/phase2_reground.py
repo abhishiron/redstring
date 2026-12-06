@@ -9,7 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 from redstring.claims import Claim
-from redstring.data import load_multihop_corpus
+from research.data import load_multihop_corpus
 from redstring.grounding import check
 from redstring.schema import load_schema
 

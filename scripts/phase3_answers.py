@@ -12,8 +12,8 @@ import sys
 
 from compare_runs import mcnemar_p  # same directory
 
-from redstring.data import load_multihop_corpus, load_multihop_questions
-from redstring.evaluate import RESULTS_DIR, TYPES, bootstrap_ci, is_refusal, normalize
+from research.data import load_multihop_corpus, load_multihop_questions
+from research.evaluate import RESULTS_DIR, TYPES, bootstrap_ci, is_refusal, normalize
 
 
 def result_file(mode: str):

@@ -18,7 +18,7 @@ def is_type_rule(reason: str) -> bool:
 
 def main(path, n_samples=20):
     from redstring.chunking import n_tokens
-    from redstring.data import load_multihop_corpus
+    from research.data import load_multihop_corpus
 
     R = json.load(open(path, encoding="utf-8"))
     docs = load_multihop_corpus()

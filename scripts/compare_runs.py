@@ -5,7 +5,7 @@ import json
 import sys
 from math import comb
 
-from redstring.evaluate import normalize
+from research.evaluate import normalize
 
 PRICE = {"openai/gpt-oss-120b": (0.15, 0.60), "openai/gpt-oss-20b": (0.05, 0.20)}  # W&B USD / 1M tokens, 2026-12-04
 

@@ -9,7 +9,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from redstring import evaluate, llm
+from redstring import llm
+from research import evaluate
 
 MSGS = [{"role": "user", "content": "hi"}]
 KEY = "sk-test"

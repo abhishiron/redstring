@@ -1,8 +1,8 @@
 """Phase 3 retrieval: the claim graph as an index to the right text. No LLM calls.
 
-python -m redstring.entity_retrieval            step 1 feasibility on the 150 -> results/phase3_retrieval_feasibility.json
-python -m redstring.entity_retrieval --tune     ranking fixes tuned on the tuning set -> results/phase3_tuning.json
-python -m redstring.entity_retrieval --final    best tuned config once on the 150 -> results/phase3_retrieval_final.json
+python -m research.entity_retrieval            step 1 feasibility on the 150 -> results/phase3_retrieval_feasibility.json
+python -m research.entity_retrieval --tune     ranking fixes tuned on the tuning set -> results/phase3_tuning.json
+python -m research.entity_retrieval --final    best tuned config once on the 150 -> results/phase3_retrieval_final.json
 
 Entities come from the Phase 2 claims (names + aliases, simple normalisation, no resolution). Each entity is
 indexed to every vector chunk (100 words, 20 overlap) whose text names it, not only to the chunks that produced
@@ -34,9 +34,11 @@ import numpy as np
 from rapidfuzz import fuzz, process
 
 from redstring import vector
-from redstring.data import load_multihop_corpus, load_multihop_questions
-from redstring.evaluate import CONTEXT_TOKENS, RESULTS_DIR, RETRIEVE_K, TOKENIZERS, code_commit, pack, sample_dev
-from redstring.recall import _squash
+from redstring.retrieval import meta_rank, norm, parse_sources, source_aliases  # noqa: F401
+from research.vector_index import VectorIndex
+from research.data import load_multihop_corpus, load_multihop_questions
+from research.evaluate import CONTEXT_TOKENS, RESULTS_DIR, RETRIEVE_K, TOKENIZERS, code_commit, pack, sample_dev
+from research.recall import _squash
 
 CLAIMS_FILE = RESULTS_DIR / "phase2_claims_all_wandb_extract-v4.json"
 NAMED_TYPES = {"person", "org", "product", "event", "place"}  # dates, money, quantities do not identify a topic
@@ -63,12 +65,6 @@ _PUBLISH_CUE = re.compile(r"\b(?:published|reported|report|reports|article|artic
                           re.I)
 _CONTENT_CUE = re.compile(r"\b(?:as of|during|starting|since|until|by|before|in)\s*$", re.I)
 CUE_CHARS = 80  # how far before a date a publication cue may be
-
-
-def norm(s: str) -> str:
-    """Lowercase words; possessive 's and a leading 'the' dropped; punctuation becomes a word break."""
-    words = _WORD.findall(s.lower().replace("’", "'").replace("'s ", " ").removesuffix("'s"))
-    return " ".join(words[1:] if words[:1] == ["the"] and len(words) > 1 else words)
 
 
 def _ngrams(words: list[str]):
@@ -133,29 +129,6 @@ def link_entities(query: str, names: list[str], name_set: set[str]) -> list[dict
                 used[i:i + n] = [True] * n
                 found.append({"span": " ".join(raw[i:i + n]), "entity": hit, "score": round(score, 1)})
     return found
-
-
-def source_aliases(sources: set[str]) -> dict[str, set[str]]:
-    """lowercase phrase -> corpus sources it names: the full name, and its head before ' | ' or ' - '
-    ('The Independent' -> both Independent sections)."""
-    out: dict[str, set[str]] = defaultdict(set)
-    for s in sources:
-        out[s.lower()].add(s)
-        head = re.split(r" \| | - |:", s)[0].strip()
-        if len(head) >= 4:
-            out[head.lower()].add(s)
-    return dict(out)
-
-
-def parse_sources(query: str, aliases: dict[str, set[str]]) -> tuple[set[str], str]:
-    """(sources named, query with their spans blanked so entity linking does not see 'The Independent' again).
-    Longest source phrases first; a shorter phrase inside an already matched one does not count again."""
-    q, found = query, set()
-    for a in sorted(aliases, key=len, reverse=True):
-        for m in re.finditer(rf"(?<![a-z]){re.escape(a)}(?![a-z])", q.lower()):
-            found |= aliases[a]
-            q = q[:m.start()] + " " * len(a) + q[m.end():]
-    return found, q
 
 
 def _is_publish(query: str, pos: int) -> bool:
@@ -227,7 +200,7 @@ class Config:
 class Retriever:
     """Entity-mention index over the vector chunks plus question parsing; `search` gives the hybrid ranking."""
 
-    def __init__(self, corpus: list[dict], index: vector.VectorIndex, config: Config = Config()):
+    def __init__(self, corpus: list[dict], index: VectorIndex, config: Config = Config()):
         self.index, self.chunks, self.config = index, index.chunks, config
         sources = {d["source"] for d in corpus}
         self.entities = load_entities(sources)
@@ -247,8 +220,7 @@ class Retriever:
                 "dates": parse_dates(query), "publish_dates": parse_dates(query, publish_only=True)}
 
     def sims(self, query: str) -> np.ndarray:
-        qv = next(iter(self.index.model.query_embed(query)))
-        return self.index.vecs @ (qv / np.linalg.norm(qv))
+        return self.index.vecs @ vector.embed_query(query)
 
     def ranked(self, parsed: dict, sims: np.ndarray, by_vec: list[int] | None = None,
                config: Config | None = None) -> dict[str, list[int]]:
@@ -277,9 +249,8 @@ class Retriever:
 
         entity = order(linked, lambda e: 1.0)
         filtered = [ci for ci in entity if keep(ci)]
-        meta = [ci for ci in by_vec if keep(ci)] if parsed["sources"] or parsed["dates"] else []
         out = {"vector": by_vec[:RETRIEVE_K], "entity": entity, "filtered": filtered,
-               "meta": meta + [ci for ci in by_vec if not meta or not keep(ci)]}
+               "meta": meta_rank(by_vec, keep, bool(parsed["sources"] or parsed["dates"]))}
 
         weight = (lambda e: self.idf.get(e, 0.0) ** cfg.idf) if cfg.idf else (lambda e: 1.0)
         if cfg.dates == "boost":
@@ -348,7 +319,7 @@ def tuned_config(path) -> Config:
     return Config(**json.loads(path.read_text(encoding="utf-8"))["best_config"])
 
 
-def make_retriever(mode: str, corpus: list[dict], index: vector.VectorIndex, provider: str | None = None):
+def make_retriever(mode: str, corpus: list[dict], index: VectorIndex, provider: str | None = None):
     """Retriever for an evaluate.py mode. twostage and decomp use their tuning-set winners."""
     if mode == "hybrid":
         return Retriever(corpus, index, Config())
@@ -357,13 +328,13 @@ def make_retriever(mode: str, corpus: list[dict], index: vector.VectorIndex, pro
     if mode == "twostage":
         return Retriever(corpus, index, tuned_config(TWOSTAGE_FILE))
     if mode == "decomp":
-        from redstring.decompose import DecompRetriever
+        from research.decompose_bench import DecompRetriever
         return DecompRetriever(Retriever(corpus, index, tuned_config(DECOMP_FILE)), provider)
     if mode == "decomp2":  # v2 decomposition prompt (no guessed answers), same tuned base retriever
-        from redstring.decompose import DecompRetriever
+        from research.decompose_bench import DecompRetriever
         return DecompRetriever(Retriever(corpus, index, tuned_config(DECOMP_FILE)), provider, "v2")
     if mode == "decomp2_hybrid":  # ablation: v2 decomposition with the hybrid base
-        from redstring.decompose import DecompRetriever
+        from research.decompose_bench import DecompRetriever
         return DecompRetriever(Retriever(corpus, index, Config()), provider, "v2")
     raise ValueError(mode)
 
@@ -479,7 +450,7 @@ def print_table(bt: dict, strategies: list[str]):
 def setup():
     questions, corpus = load_multihop_questions(), load_multihop_corpus()
     url_to_doc = {d["url"]: i for i, d in enumerate(corpus)}
-    return questions, url_to_doc, Retriever(corpus, vector.VectorIndex(corpus))
+    return questions, url_to_doc, Retriever(corpus, VectorIndex(corpus))
 
 
 def feasibility():

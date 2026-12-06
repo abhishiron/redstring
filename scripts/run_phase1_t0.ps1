@@ -32,7 +32,7 @@ function Invoke-Mode($mode) {
     for ($try = 1; ; $try++) {
         Write-Log "== $((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')) try ${try}: --modes $mode"
         # cmd /c: native stderr lands in the file as plain text, not PowerShell error records
-        cmd /c "`"$py`" -m redstring.evaluate --provider groq --per-type 50 --modes $mode > `"$out`" 2>&1"
+        cmd /c "`"$py`" -m research.evaluate --provider groq --per-type 50 --modes $mode > `"$out`" 2>&1"
         $code = $LASTEXITCODE
         $text = Get-Content $out -Raw -Encoding utf8
         if ($null -eq $text) { $text = '' }

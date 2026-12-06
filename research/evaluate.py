@@ -1,10 +1,10 @@
 """Phase 1 baseline harness: closed-book and vector-RAG answers on MultiHop-RAG dev, scored per question type.
 
-python -m redstring.evaluate --provider groq --per-type 10 --samples 5   # smoke
-python -m redstring.evaluate --provider groq --per-type 50               # baseline (--per-type 0 = whole dev set)
-python -m redstring.evaluate --provider wandb --per-type 50              # same on W&B Inference (WANDB_PROJECT set)
-python -m redstring.evaluate --provider litellm --model redstring-main --per-type 1 --types inference_query  # via local proxy
-python -m redstring.evaluate --provider wandb --modes vector hybrid   # Phase 3: entity-index hybrid vs vector-2000
+python -m research.evaluate --provider groq --per-type 10 --samples 5   # smoke
+python -m research.evaluate --provider groq --per-type 50               # baseline (--per-type 0 = whole dev set)
+python -m research.evaluate --provider wandb --per-type 50              # same on W&B Inference (WANDB_PROJECT set)
+python -m research.evaluate --provider litellm --model redstring-main --per-type 1 --types inference_query  # via local proxy
+python -m research.evaluate --provider wandb --modes vector hybrid   # Phase 3: entity-index hybrid vs vector-2000
 One run uses one provider and one model, never switching. Every LLM reply is cached, so an interrupted run
 (rate limit, daily cap) resumes where it stopped.
 """
@@ -13,80 +13,27 @@ import datetime
 import json
 import os
 import random
-import re
 import subprocess
 import time
 from collections import Counter
-from functools import lru_cache
 from pathlib import Path
 
 import openai
-import tiktoken
 
 from redstring import vector
-from redstring.data import load_multihop_corpus, load_multihop_questions, load_split
+from research.vector_index import VectorIndex
+from research.data import load_multihop_corpus, load_multihop_questions, load_split
+from redstring.answer import (CONTEXT_TOKENS, MAX_ANSWER_WORDS, PRICE, PROMPT_VERSION, REFUSAL, SOURCE, SYSTEM,  # noqa: F401
+                              TEMPERATURE, TOKENIZERS, build_context, is_refusal, normalize, pack, parse_answer)
 from redstring.llm import LITELLM_DEFAULT_ALIAS, complete, litellm_backend, sha256
 
-PROMPT_VERSION = "baseline-v2"
-TEMPERATURE = 0  # greedy decoding: reruns and provider comparisons see the same answers; part of the cache key via params
-CONTEXT_TOKENS = 2000  # retrieved-context budget per prompt
 RETRIEVE_K = 12  # from results/retrieval_recall.json: smallest k where doc recall stops improving, within 2,000 tokens
 HYBRID_K = 60  # hybrid ranks every chunk; 60 is far more than fit in 2,000 tokens, so the budget decides
-_O200K = tiktoken.get_encoding("o200k_base")  # gpt-oss tokenizer
-PRICE = {"openai/gpt-oss-120b": (0.15, 0.60), "openai/gpt-oss-20b": (0.05, 0.20)}  # W&B USD / 1M tokens, 2026-12-04
-TOKENIZERS = {"o200k_base": lru_cache(maxsize=500_000)(lambda s: len(_O200K.encode(s))),  # chunk parts repeat a lot
-              "chars/4": lambda s: len(s) // 4 + 1}  # chars/4 only to reproduce the vector-800 run, which used it
-MAX_ANSWER_WORDS = 8
-REFUSAL = "Insufficient information."
 TYPES = ["comparison_query", "inference_query", "temporal_query", "null_query"]
 RESULTS_DIR = Path("results")
 
-SYSTEM = (
-    "{source}\n"
-    "Reply with ONLY the final answer, nothing else: no explanation, no full sentence, no markdown.\n"
-    "- Yes/no question: reply exactly `Yes` or `No`.\n"
-    '- Question offering two options ("A or B"): reply with the chosen option only, one or two words.\n'
-    "- Question asking who, which or what: reply with the name only.\n"
-    f"- If the question cannot be answered reliably: reply exactly `{REFUSAL}`"
-)
-SOURCE = {"closed_book": "Answer the question from your own knowledge.",
-          "vector": "Answer the question using only the context provided."}
 RETRIEVER_MODES = ("hybrid", "meta", "twostage", "decomp", "decomp2", "decomp2_hybrid")  # Phase 3 retrievers (entity_retrieval.make_retriever)
 PROMPT = {"closed_book": "closed_book", "vector": "vector"} | {m: "vector" for m in RETRIEVER_MODES}  # same answer prompt
-
-# Canonical labels. Comparison/temporal gold mixes Yes/no with the option word of an "A or B" question
-# (Agree, Align, Similar, Consistent... = the affirmative option; Different aspects = the negative one).
-_YES = {"yes", "true", "agree", "agreement", "align", "aligned", "similar", "consistent", "consistently", "consistency"}
-_NO = {"no", "false", "disagree", "disagreement", "inconsistent", "different", "different aspects"}
-_INSUFFICIENT = {"insufficient", "not enough information", "no information", "cannot be determined",
-                 "unable to determine", "unanswerable", "unknown", "i do not know", "i dont know"}
-
-
-def normalize(text: str) -> str:
-    """Canonical label: yes / no / insufficient, else the lowercased entity string without
-    parentheticals, punctuation and articles ("The European Commission." -> "european commission")."""
-    t = re.sub(r"\([^)]*\)", " ", text.lower()).replace("'", "").replace("’", "")
-    t = " ".join(w for w in re.sub(r"[^\w\s]", " ", t).split() if w not in ("a", "an", "the"))
-    if t in _YES:
-        return "yes"
-    if t in _NO:
-        return "no"
-    if t in _INSUFFICIENT or t.startswith("insufficient"):
-        return "insufficient"
-    return t
-
-
-def is_refusal(text: str) -> bool:
-    return normalize(text) == "insufficient"
-
-
-def parse_answer(text: str | None) -> str | None:
-    """Strict: exactly one non-empty line of at most MAX_ANSWER_WORDS words. Anything else is unparseable (None)."""
-    lines = [ln.strip() for ln in (text or "").strip().splitlines() if ln.strip()]
-    if len(lines) != 1:
-        return None
-    ans = lines[0].strip("*_`\"' ").rstrip(".").strip()
-    return ans if ans and len(ans.split()) <= MAX_ANSWER_WORDS else None
 
 
 def bootstrap_ci(xs: list[float], n: int = 2000, seed: int = 0) -> tuple[float, float]:
@@ -108,24 +55,6 @@ def sample_dev(questions: list[dict], per_type: int, seed: int = 0) -> list[int]
         rng.shuffle(idx)
         out += idx[:per_type] if per_type else idx
     return out
-
-
-def pack(chunks: list[dict], budget: int | None = CONTEXT_TOKENS, tokenizer: str = "o200k_base") -> list[str]:
-    """Context parts of the best-ranked whole chunks, in rank order, until the next one would exceed the token
-    budget (None = no budget)."""
-    count = TOKENIZERS[tokenizer]
-    parts, used = [], 0
-    for c in chunks:
-        part = f"[{len(parts) + 1}] Source: {c['source']} | Published: {c['published_at'][:10]} | Title: {c['title']}\n{c['text']}"
-        if budget is not None and used + count(part) > budget:
-            break
-        parts.append(part)
-        used += count(part)
-    return parts
-
-
-def build_context(chunks: list[dict], budget: int | None = CONTEXT_TOKENS, tokenizer: str = "o200k_base") -> str:
-    return "\n\n".join(pack(chunks, budget, tokenizer))
 
 
 def system_prompt(mode: str) -> str:
@@ -291,10 +220,10 @@ def main():
     questions = load_multihop_questions()
     ids = [i for i in sample_dev(questions, args.per_type) if questions[i]["question_type"] in args.types]
     corpus = load_multihop_corpus()
-    index = vector.VectorIndex(corpus) if set(args.modes) - {"closed_book"} else None
+    index = VectorIndex(corpus) if set(args.modes) - {"closed_book"} else None
     retrievers = {}
     if set(RETRIEVER_MODES) & set(args.modes):
-        from redstring.entity_retrieval import make_retriever  # imports evaluate: load lazily
+        from research.entity_retrieval import make_retriever  # imports evaluate: load lazily
         retrievers = {m: make_retriever(m, corpus, index, args.provider) for m in args.modes if m in RETRIEVER_MODES}
     settings = {"k": args.k, "budget": args.context_tokens, "tokenizer": args.tokenizer, "model": args.model}
     commit = code_commit()
