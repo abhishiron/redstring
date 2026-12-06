@@ -4,6 +4,7 @@ Each metadata field comes from the first of: metadata.jsonl sidecar, YAML front 
 markdown heading (title). File modification time is never used as a date.
 """
 import bisect
+import fnmatch
 import hashlib
 import json
 import os
@@ -13,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-from redstring import vector
+from redstring import segment
 
 EXTS = {".md", ".markdown", ".txt"}
 SIDECAR = "metadata.jsonl"
@@ -24,12 +25,60 @@ _HEADING = re.compile(r"^#[ \t]+(.+?)[ \t#]*$", re.M)
 _NAME_DATE = re.compile(r"(?<!\d)(\d{4})([-_]?)(\d{2})\2(\d{2})(?!\d)")
 
 
-def scan(folder: Path) -> list[Path]:
-    """Indexable files under `folder`, sorted by relative path; hidden files and folders (.redstring, .git) skipped."""
+IGNORE_FILE = ".redstringignore"
+
+
+def load_ignore(folder: Path) -> list[tuple[bool, str, bool]]:
+    """(negated, pattern, folders only) per line of folder/.redstringignore; blank lines and # comments skipped."""
+    path = folder / IGNORE_FILE
+    if not path.exists():
+        return []
     out = []
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        neg = line.startswith("!")
+        line = line[1:] if neg else line
+        out.append((neg, line.strip("/") if "/" in line.rstrip("/") else line.rstrip("/"), line.endswith("/")))
+    return out
+
+
+def is_ignored(rel: str, patterns: list[tuple[bool, str, bool]]) -> bool:
+    """gitignore-style: a pattern with a "/" matches the path from the folder root (or one of its parent folders),
+    one without matches any path component; "dir/" matches folders only; "!" re-includes; the last match wins.
+    shortcut: fnmatch's * also crosses "/" (so "a/*.md" matches a/b/c.md); write exact paths if that matters."""
+    parts = rel.split("/")
+    out = False
+    for neg, pat, dirs_only in patterns:
+        names = parts[:-1] if dirs_only else parts
+        if "/" in pat:
+            prefixes = ["/".join(parts[:i]) for i in range(1, len(parts) + (0 if dirs_only else 1))]
+            hit = any(fnmatch.fnmatchcase(x, pat) for x in prefixes)
+        else:
+            hit = any(fnmatch.fnmatchcase(x, pat) for x in names)
+        if hit:
+            out = not neg
+    return out
+
+
+def scan(folder: Path, ignored: list | None = None) -> list[Path]:
+    """Indexable files under `folder`, sorted by relative path; hidden files and folders (.redstring, .git) skipped,
+    and files matching .redstringignore (their relative paths are appended to `ignored`)."""
+    patterns, out = load_ignore(folder), []
     for root, dirs, files in os.walk(folder):
         dirs[:] = [d for d in dirs if not d.startswith(".")]
-        out += [Path(root) / f for f in files if not f.startswith(".") and Path(f).suffix.lower() in EXTS]
+        for f in files:
+            if f.startswith(".") or Path(f).suffix.lower() not in EXTS:
+                continue
+            p = Path(root) / f
+            if patterns and is_ignored(rel_path(p, folder), patterns):
+                if ignored is not None:
+                    ignored.append(rel_path(p, folder))
+                continue
+            out.append(p)
+    if ignored is not None:
+        ignored.sort()
     return sorted(out, key=lambda p: rel_path(p, folder))
 
 
@@ -110,7 +159,7 @@ def resolve_metadata(path: str, body: str, front: dict, side: dict | None) -> tu
     return got, origin, warnings
 
 
-def read_document(file: Path, folder: Path, sidecar: dict[str, dict]) -> dict:
+def read_document(file: Path, folder: Path, sidecar: dict[str, dict], chunker: str = segment.DEFAULT) -> dict:
     """One file as a document dict with its chunks (text, char and line ranges in the file); no embeddings.
     Raises UnicodeDecodeError for a file that is not UTF-8."""
     raw = file.read_bytes()
@@ -127,11 +176,12 @@ def read_document(file: Path, folder: Path, sidecar: dict[str, dict]) -> dict:
         return bisect.bisect_left(newlines, pos) + 1
 
     chunks = []
-    for ord_, (t, s, e) in enumerate(vector.windows(body)):
+    for ord_, (t, s, e, heading) in enumerate(segment.chunk(body, chunker)):
         if not t:
             continue  # empty body: no chunk
         chunks.append({"ord": ord_, "text": t, "char_start": offset + s, "char_end": offset + e,
-                       "line_start": line(offset + s), "line_end": line(offset + max(e - 1, s))})
+                       "line_start": line(offset + s), "line_end": line(offset + max(e - 1, s)),
+                       **({"heading": heading} if heading else {})})
     return {"path": path, "sha256": fingerprint, "n_chars": len(text), "n_words": len(body.split()), **meta,
             "metadata_from": origin, "body_offset": offset, "body_line": line(offset),
             "warnings": ([warning] if warning else []) + warnings, "chunks": chunks}

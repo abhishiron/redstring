@@ -1,0 +1,46 @@
+"""Named answer settings. "v0.1" is the v0.1.0 behaviour, byte for byte (tests/test_profiles.py), and the default.
+"v0.2" turns on the Phase 5 fixes (docs/phase5_design.md). Each key can be overridden on its own."""
+
+PROFILES = {
+    "v0.1": {
+        "decompose_prompt": "docs-v1",   # docs-v2 adds a "latest" flag for latest/current questions
+        "recency_boost": 0.0,            # added to cosine similarity in the sub-query ranking, latest questions only
+        "context_order": "rank",         # "by_document": merge a document's chunks, documents oldest first
+        "answer_prompt": "v1",           # v2: status, date and number rules
+        "evidence_first": False,         # the model lists the relevant passages, then answers from them
+        "temporal_note": False,          # a computed line stating passage dates vs the question's dates
+        "verify_citations": False,       # local check of each cited sentence: re-cite or mark [unsupported]
+    },
+    "v0.2": {
+        "decompose_prompt": "docs-v2",
+        "recency_boost": 0.05,
+        "context_order": "by_document",
+        "answer_prompt": "v2",
+        "evidence_first": True,
+        "temporal_note": True,
+        "verify_citations": True,
+    },
+}
+DEFAULT = "v0.1"
+# what applies in label (benchmark) mode: retrieval and context layout only; the label prompt is frozen
+LABEL_KEYS = ("decompose_prompt", "recency_boost", "context_order")
+
+
+def settings(profile: str = DEFAULT, **overrides) -> dict:
+    if profile not in PROFILES:
+        raise ValueError(f"profile must be one of {', '.join(PROFILES)}")
+    unknown = set(overrides) - set(PROFILES[profile])
+    if unknown:
+        raise ValueError(f"unknown setting(s) {sorted(unknown)}; known: {sorted(PROFILES[profile])}")
+    return {**PROFILES[profile], **overrides}
+
+
+def parse_value(v: str):
+    """CLI --set values: true/false, numbers, else the string."""
+    low = v.lower()
+    if low in ("true", "false"):
+        return low == "true"
+    try:
+        return float(v) if "." in v else int(v)
+    except ValueError:
+        return v

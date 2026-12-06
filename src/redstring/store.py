@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from redstring import vector
+from redstring import segment, vector
 
 SCHEMA_VERSION = "1"
 SCHEMA = """
@@ -37,7 +37,9 @@ def now() -> str:
 
 
 class Store:
-    def __init__(self, path: Path, create: bool = False):
+    def __init__(self, path: Path, create: bool = False, chunker: str | None = None):
+        """chunker: the one asked for (None = whatever the index has). A new index records it (default words-v1);
+        an index without the key was built before Phase 5 and is words-v1."""
         self.path = Path(path)
         if not create and not self.path.exists():
             raise FileNotFoundError(f"No index at {self.path}. Run: redstring index <folder>")
@@ -49,11 +51,17 @@ class Store:
         self.db.executescript(SCHEMA)
         stored = {r["key"]: r["value"] for r in self.db.execute("SELECT key, value FROM meta")}
         if not stored:
-            self.db.executemany("INSERT INTO meta VALUES (?, ?)", SETTINGS.items())
+            self.db.executemany("INSERT INTO meta VALUES (?, ?)",
+                                [*SETTINGS.items(), ("chunker", chunker or segment.DEFAULT)])
             self.db.commit()
+            stored = {**SETTINGS, "chunker": chunker or segment.DEFAULT}
         elif any(stored.get(k) != v for k, v in SETTINGS.items()):
             diff = {k: (stored.get(k), v) for k, v in SETTINGS.items() if stored.get(k) != v}
             raise RuntimeError(f"{self.path} was built with other settings {diff}; delete it and index again")
+        self.chunker = stored.get("chunker", "words-v1")
+        if chunker and chunker != self.chunker:
+            raise RuntimeError(f"{self.path} was built with chunker {self.chunker}, not {chunker}; delete it and index "
+                               f"again, or use --db for a second index")
         self._index = None
 
     def close(self):

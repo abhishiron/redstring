@@ -6,7 +6,7 @@ from pathlib import Path
 from redstring import llm, vector
 from redstring.answer import CONTEXT_TOKENS
 from redstring.ask import Answer, Searcher, ask
-from redstring.ingest import load_sidecar, read_document, rel_path, scan
+from redstring.ingest import IGNORE_FILE, load_sidecar, read_document, rel_path, scan
 from redstring.store import Store
 
 STORE_DIR = ".redstring"
@@ -23,6 +23,8 @@ class IndexReport:
     skipped: list[tuple[str, str]] = field(default_factory=list)  # (path, reason)
     warnings: list[str] = field(default_factory=list)
     chunks: int = 0  # in the store after indexing
+    ignored: list[str] = field(default_factory=list)  # matched by .redstringignore
+    chunker: str = "words-v1"
 
 
 def find_db(start: Path | None = None) -> Path:
@@ -40,10 +42,11 @@ class Redstring:
     """A folder of .md / .txt files and its index at <folder>/.redstring/redstring.db (or `db`)."""
 
     def __init__(self, folder: str | Path | None = None, db: str | Path | None = None, provider: str | None = None,
-                 model: str | None = None):
+                 model: str | None = None, chunker: str | None = None):
         """provider: wandb | groq | openrouter | custom (default: REDSTRING_PROVIDER, else the first preset whose
-        key is set). Keys are read from the environment only."""
-        self.provider, self.model = provider, model
+        key is set). Keys are read from the environment only. chunker: words-v1 (default for a new index) or
+        sentences-v2; an existing index keeps the chunker it was built with (asking for another one is an error)."""
+        self.provider, self.model, self.chunker = provider, model, chunker
         if folder is None and db is None:
             db = find_db()
         self.db_path = Path(db) if db else Path(folder) / STORE_DIR / DB_NAME
@@ -55,7 +58,7 @@ class Redstring:
 
     def store(self, create: bool = False) -> Store:
         if self._store is None:
-            self._store = Store(self.db_path, create=create)
+            self._store = Store(self.db_path, create=create, chunker=self.chunker)
         return self._store
 
     def close(self):
@@ -75,10 +78,10 @@ class Redstring:
                 gi.write_text("*\n", encoding="utf-8")
         report, old, seen, todo = IndexReport(), store.fingerprints(), set(), []
         sidecar = load_sidecar(self.folder)
-        for f in scan(self.folder):
+        for f in scan(self.folder, report.ignored):
             path = rel_path(f, self.folder)
             try:
-                doc = read_document(f, self.folder, sidecar)
+                doc = read_document(f, self.folder, sidecar, store.chunker)
             except UnicodeDecodeError:
                 report.skipped.append((path, "not UTF-8"))
                 continue
@@ -108,7 +111,7 @@ class Redstring:
                 if progress:
                     progress(done, total)
         self._searcher = None
-        report.chunks = store.stats()["chunks"]
+        report.chunks, report.chunker = store.stats()["chunks"], store.chunker
         return report
 
     def searcher(self) -> Searcher:
@@ -117,13 +120,17 @@ class Redstring:
         return self._searcher
 
     def ask(self, question: str, style: str = "answer", provider: str | None = None, model: str | None = None,
-            budget: int = CONTEXT_TOKENS, decompose_prompt: str = "docs-v1") -> Answer:
+            budget: int = CONTEXT_TOKENS, decompose_prompt: str | None = None, profile: str = "v0.1",
+            verify_llm: bool = False, **settings) -> Answer:
         """Two LLM calls (decomposition, answer), both cached. style "answer": prose with [n] citations;
         "label": the short-label benchmark mode (Yes / No / a name / Insufficient information.).
+        profile: "v0.1" (default, the v0.1.0 behaviour) or "v0.2" (Phase 5 fixes); single settings can be overridden
+        by name (redstring.profiles). verify_llm: a third call checking citations the local check cannot judge.
         decompose_prompt "v2" is the frozen benchmark prompt (news outlets, 2023), for reproduction only."""
         provider, model = llm.resolve(provider or self.provider, model or self.model)
         return ask(self.searcher(), question, provider, model, style=style, budget=budget,
-                   decompose_prompt=decompose_prompt, cache_dir=self.cache_dir)
+                   decompose_prompt=decompose_prompt, cache_dir=self.cache_dir, profile=profile,
+                   verify_llm=verify_llm, **settings)
 
     def extract(self, estimate_only: bool = False, schema: str = "news", provider: str | None = None,
                 model: str | None = None, workers: int = 4, progress=None):
@@ -144,6 +151,11 @@ class Redstring:
     def stats(self) -> dict:
         s = self.store().stats()
         s["cache_replies"] = len(list(self.cache_dir.glob("*.json"))) if self.cache_dir.is_dir() else 0
+        s["chunker"] = self.store().chunker
+        ignored: list[str] = []
+        if self.folder.is_dir() and (self.folder / IGNORE_FILE).exists():
+            scan(self.folder, ignored)
+        s["ignored"] = len(ignored)
         return s
 
     def documents(self) -> list[dict]:

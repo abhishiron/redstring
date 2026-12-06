@@ -6,7 +6,7 @@ from pathlib import Path
 
 import openai
 
-from redstring import __version__, extract_folder, llm
+from redstring import __version__, extract_folder, llm, profiles, segment
 from redstring.api import Redstring
 
 
@@ -15,7 +15,7 @@ def _progress(done: int, total: int):
 
 
 def cmd_index(a) -> int:
-    rs = Redstring(a.folder, db=a.db)
+    rs = Redstring(a.folder, db=a.db, chunker=a.chunker)
     print(f"Indexing {Path(a.folder).resolve()} -> {rs.db_path}", file=sys.stderr)
     r = rs.index(progress=None if a.quiet else _progress)
     for path, why in r.skipped:
@@ -23,7 +23,8 @@ def cmd_index(a) -> int:
     for w in r.warnings:
         print(f"  warning {w}", file=sys.stderr)
     print(f"{len(r.added)} added, {len(r.updated)} updated, {len(r.removed)} removed, {r.unchanged} unchanged, "
-          f"{len(r.skipped)} skipped; {r.chunks:,} chunks in the index")
+          f"{len(r.skipped)} skipped" + (f", {len(r.ignored)} ignored (.redstringignore)" if r.ignored else "")
+          + f"; {r.chunks:,} chunks in the index ({r.chunker})")
     return 0
 
 
@@ -31,7 +32,14 @@ def cmd_ask(a) -> int:
     rs = Redstring(db=a.db) if a.db else Redstring()
     provider, model = llm.resolve(a.provider, a.model)
     print(f"Using {provider} ({model})", file=sys.stderr)
-    ans = rs.ask(a.question, style=a.style, provider=provider, model=model, budget=a.budget)
+    overrides = {}
+    for kv in a.set or []:
+        k, sep, v = kv.partition("=")
+        if not sep:
+            raise ValueError(f"--set wants KEY=VALUE, got {kv!r}")
+        overrides[k.strip()] = profiles.parse_value(v.strip())
+    ans = rs.ask(a.question, style=a.style, provider=provider, model=model, budget=a.budget, profile=a.profile,
+                 verify_llm=a.verify, **overrides)
     if a.json:
         print(json.dumps(ans.to_dict(), indent=1))
         return 0
@@ -40,7 +48,12 @@ def cmd_ask(a) -> int:
     if ans.sub_queries and a.verbose:
         for s in ans.sub_queries:
             print(f"  sub-query: {s.get('query')!r} sources={s.get('sources')} dates={s.get('dates')}", file=sys.stderr)
+    if a.show_evidence and ans.evidence:
+        print(ans.evidence + "\n" + "-" * 40)
     print(ans.text)
+    if ans.unsupported_count:
+        print(f"\n({ans.unsupported_count} sentence{'s' if ans.unsupported_count > 1 else ''} marked "
+              f"[unsupported]: the cited passages do not show {'them' if ans.unsupported_count > 1 else 'it'})")
     if ans.citations:
         print("\nSources:" if ans.style == "answer" else "\nContext:")
         for c in ans.citations:
@@ -49,7 +62,14 @@ def cmd_ask(a) -> int:
     if ans.invalid_citations:
         print(f"(the answer cites {ans.invalid_citations}, which are not in the context)")
     cost = f", ${ans.cost_usd:.4f}" if ans.cost_usd is not None else ""
-    print(f"({ans.provider} {ans.model}, {'cached' if ans.cached else '2 calls'}{cost})", file=sys.stderr)
+    calls = "3 calls" if a.verify else "2 calls"
+    verify_cost = ""
+    if a.verify and (ans.usage or {}).get("verify"):
+        from redstring.ask import cost as usage_cost
+        vc = usage_cost([ans.usage["verify"]], ans.model)
+        verify_cost = f", verify ${vc:.4f}" if vc is not None else ""
+    print(f"({ans.provider} {ans.model}, profile {ans.profile}, {'cached' if ans.cached else calls}{cost}{verify_cost})",
+          file=sys.stderr)
     return 0
 
 
@@ -96,7 +116,8 @@ def cmd_inspect(a) -> int:
             return 0
         n = s["documents"]
         print(f"store      {s['store']} ({s['bytes'] / 1e6:.1f} MB)\ndocuments  {n:,}\nchunks     {s['chunks']:,}\n"
-              f"words      {s['words']:,}")
+              f"words      {s['words']:,}\nchunker    {s['chunker']}" + (f"\nignored    {s['ignored']} files (.redstringignore)"
+                                                                       if s["ignored"] else ""))
         for f, origins in s["metadata"].items():
             have = n - origins.get("none", 0)
             print(f"{f:<10} {have} of {n}" + (" (" + ", ".join(f"{k} {v}" for k, v in origins.items() if k != "none")
@@ -160,6 +181,8 @@ def main(argv=None) -> int:
     s.add_argument("folder")
     s.add_argument("--db", help=db_help)
     s.add_argument("--quiet", action="store_true")
+    s.add_argument("--chunker", choices=segment.CHUNKERS,
+                   help="new index only (default words-v1); an existing index keeps its chunker")
     s.set_defaults(fn=cmd_index)
 
     s = sub.add_parser("ask", help="ask a question; answer with citations (2 LLM calls, cached)")
@@ -172,6 +195,13 @@ def main(argv=None) -> int:
     s.add_argument("--budget", type=int, default=2000, help="context tokens (default 2000)")
     s.add_argument("--json", action="store_true")
     s.add_argument("--show-context", action="store_true", help="print the passages sent to the model")
+    s.add_argument("--profile", choices=list(profiles.PROFILES), default=profiles.DEFAULT,
+                   help=f"answer settings (default {profiles.DEFAULT}); v0.2 = Phase 5 fixes")
+    s.add_argument("--set", action="append", metavar="KEY=VALUE",
+                   help=f"override one profile setting ({', '.join(profiles.PROFILES[profiles.DEFAULT])})")
+    s.add_argument("--verify", action="store_true",
+                   help="one extra LLM call to check citations the local check cannot judge (costs tokens)")
+    s.add_argument("--show-evidence", action="store_true", help="print the evidence list (evidence_first)")
     s.add_argument("-v", "--verbose", action="store_true", help="print the sub-queries")
     s.add_argument("--db", help=db_help)
     s.set_defaults(fn=cmd_ask)

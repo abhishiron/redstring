@@ -1,5 +1,9 @@
 """LLM question decomposition (Phase 3 selected system): one call returns 1-3 sub-queries, each with its entities,
 sources and dates labelled publish / content, taken only from the question."""
+import json
+import re
+from datetime import date
+
 from redstring.extract import parse_reply
 from redstring.llm import complete
 from redstring.retrieval import norm
@@ -28,9 +32,25 @@ PROMPTS = {"v1": ("decompose-v1", SYSTEM_V1), "v2": ("decompose-v2", SYSTEM_V2)}
 MAX_LISTED_SOURCES = 50
 
 
-def docs_system(sources: list[str], date_range: tuple[str, str] | None) -> str:
+LATEST_RULE = ('- latest: true if the question asks for the latest, current or most recent state of something '
+               '("currently", "now", "latest", "still", "as of the latest update"), else false.\n')
+
+
+def docs_system(sources: list[str], date_range: tuple[str, str] | None, version: str = "docs-v1") -> str:
     """decompose-docs-v1: decompose-v2 for any folder of documents. Its own source names (up to 50) and date range
-    replace the news outlets and 'September to December 2023'; without dates the date-range sentence is left out."""
+    replace the news outlets and 'September to December 2023'; without dates the date-range sentence is left out.
+    docs-v2 (Phase 5): docs-v1 plus a top-level "latest" flag, which turns on the recency boost."""
+    out = _docs_v1(sources, date_range)
+    if version == "docs-v1":
+        return out
+    if version != "docs-v2":
+        raise ValueError(f"unknown decomposition prompt {version!r}")
+    a = '{"sub_queries": [{"query"'
+    assert a in out
+    return out.replace(a, '{"latest": false, "sub_queries": [{"query"') + LATEST_RULE
+
+
+def _docs_v1(sources: list[str], date_range: tuple[str, str] | None) -> str:
     known = sorted(sources)[:MAX_LISTED_SOURCES] if len(sources) <= MAX_LISTED_SOURCES else []
     span = (f"The documents are dated {date_range[0]} to {date_range[1]}; a date without a year is in "
             f"{date_range[1][:4]}.") if date_range else ""
@@ -66,7 +86,54 @@ def decompose(query: str, provider: str = "wandb", prompt: str = "v1", model: st
     if subs is not None:
         subs = [s for s in subs if isinstance(s, dict) and str(s.get("query", "")).strip()][:3] or None
     return {"subs": subs, "usage": r["usage"], "cached": r["cached"], "text": r["text"], "model": r["model"],
-            "provider": r["provider"], "prompt_version": version}
+            "provider": r["provider"], "prompt_version": version, "latency_ms": r.get("latency_ms"),
+            "latest": subs is not None and _latest_flag(r["text"])}
+
+
+def _latest_flag(text: str | None) -> bool:
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", (text or "").strip())
+    for cand in (t, t[t.find("{"):t.rfind("}") + 1]):
+        try:
+            data = json.loads(cand)
+        except ValueError:
+            continue
+        return isinstance(data, dict) and data.get("latest") is True
+    return False
+
+
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+           "november", "december"]
+_MD = re.compile(r"\b(?:(\d{1,2})(?:st|nd|rd|th)?\s+(%s)|(%s)\.?\s+(\d{1,2})(?:st|nd|rd|th)?)\b(?:,?\s+(\d{4}))?"
+                 % ((("|".join(m[:3] + r"[a-z]*" for m in _MONTHS)),) * 2), re.I)
+
+
+def sub_dates(subs: list[dict] | None, fallback_year: int | None) -> list[date]:
+    """Every date the decomposition found (publish and content), as the first day it covers. A value that does not
+    parse is read from its text ("December 2", "2 Dec"), with `fallback_year` (the corpus's latest year) when the
+    text names none. So a question never has to name the year."""
+    out = []
+    for s in subs or []:
+        for d in s.get("dates") or []:
+            if not isinstance(d, dict):
+                continue
+            v = str(d.get("value", "")).split("..")[0].strip()
+            try:
+                out.append(date.fromisoformat(v) if len(v) == 10 else date(int(v[:4]), int(v[5:7]), 1))
+                continue
+            except ValueError:
+                pass
+            m = _MD.search(str(d.get("text", "")))
+            if not m:
+                continue
+            day, mon = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
+            year = int(m.group(5)) if m.group(5) else fallback_year
+            if year is None:
+                continue
+            try:
+                out.append(date(year, [x[:3] for x in _MONTHS].index(mon[:3].lower()) + 1, int(day)))
+            except ValueError:
+                pass
+    return out
 
 
 def leaked_entities(sub: dict, question: str) -> list[str]:

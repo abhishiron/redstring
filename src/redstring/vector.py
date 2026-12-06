@@ -29,6 +29,8 @@ def chunk(docs: list[dict]) -> list[dict]:
 def embed_text(c: dict) -> str:
     """Questions name the source and title, so they are embedded with the text; missing parts are left out."""
     head = " | ".join(x for x in (c.get("source"), c.get("title")) if x)
+    if c.get("heading"):  # sentences-v2 only: the section heading above a chunk; words-v1 chunks have none
+        head = f"{head}\n{c['heading']}" if head else c["heading"]
     return f"{head}\n{c['text']}" if head else c["text"]
 
 
