@@ -1,0 +1,834 @@
+{
+ "prompt_version": "judge-entail-v1",
+ "summary": {
+  "cited_sentences": 50,
+  "supported": 45,
+  "partial": 3,
+  "unsupported": 2,
+  "missing": 0,
+  "supported_share": 0.9,
+  "answers_with_unsupported": 2,
+  "answers_with_partial_or_unsupported": 3
+ },
+ "agreement": {
+  "unsupported": {
+   "tp": 1,
+   "fp": 1,
+   "fn": 4,
+   "tn": 9,
+   "flagged": [
+    13,
+    26
+   ]
+  },
+  "partial_or_unsupported": {
+   "tp": 2,
+   "fp": 1,
+   "fn": 3,
+   "tn": 9,
+   "flagged": [
+    13,
+    21,
+    26
+   ]
+  },
+  "spearman_not_supported_share_vs_evidence_score": -0.397
+ },
+ "rows": [
+  {
+   "id": 12,
+   "human": true,
+   "evidence_score": 2.5,
+   "sentences": [
+    {
+     "sentence": "The documents do not state that Harborline ever began receiving automated customer SMS notifications, nor do they describe an initial rollout scope for such messages.",
+     "cited": [
+      1,
+      4,
+      6,
+      9,
+      12,
+      13
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "The available passages consistently note that customer SMS is exploratory, excluded from the RouteBoard Core MVP, and remains disabled in production pending consent and opt‑out approval (e.g., [1][4][6][9][12][13]).",
+     "cited": [
+      1,
+      4,
+      6,
+      9,
+      12,
+      13
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 130,
+    "prompt_tokens": 1210,
+    "total_tokens": 1340,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 81,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 64,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 13,
+   "human": true,
+   "evidence_score": 1.5,
+   "sentences": [
+    {
+     "sentence": "* **Internal stale‑delivery alert** – an alert shown only inside RouteBoard to warn dispatchers when a delivery’s status has not been updated for the configured stale‑threshold.",
+     "cited": [
+      2,
+      9
+     ],
+     "label": "partial"
+    },
+    {
+     "sentence": "It is enabled for test‑tenant environments but is not yet generally available. [2][9]",
+     "cited": [
+      2,
+      9
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "* **Customer‑facing SMS** – a text‑message sent to the customer when a delivery experiences a major delay.",
+     "cited": [
+      2,
+      9
+     ],
+     "label": "unsupported"
+    },
+    {
+     "sentence": "This external notification is not part of the Core MVP and remains turned off in the production configuration. [2][9]",
+     "cited": [
+      2,
+      9
+     ],
+     "label": "partial"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 334,
+    "prompt_tokens": 694,
+    "total_tokens": 1028,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 269,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 64,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 14,
+   "human": false,
+   "evidence_score": 2,
+   "sentences": [
+    {
+     "sentence": "RouteBoard already had CSV **import** capability.",
+     "cited": [
+      1,
+      4,
+      8
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "The engineering design notes describe the “first import path” that accepts CSV files with required columns, and the kickoff meeting confirms that a manual CSV import will be used for the first pilot [1][4][8].",
+     "cited": [
+      1,
+      4,
+      8
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "CSV **export** was not yet available and had been deliberately postponed.",
+     "cited": [
+      5,
+      9,
+      11
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "Both the July roadmap and the June decision log state that “CSV export remains deferred” and that the export will be deferred until after the pilot [5][9][11].",
+     "cited": [
+      5,
+      9,
+      11
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 321,
+    "prompt_tokens": 1228,
+    "total_tokens": 1549,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 256,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 15,
+   "human": true,
+   "evidence_score": 2.5,
+   "sentences": [
+    {
+     "sentence": "“Update overdue” is the label shown in the RouteBoard UI when the most recent driver‑submitted status for a delivery is older than the configured freshness threshold.",
+     "cited": [
+      2,
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "It signals that the status information is stale, not that the delivery itself is running late.",
+     "cited": [
+      2,
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "The label was renamed from “stale” and a tooltip was added to clarify that it refers only to the age of the last update, not to the delivery’s timeliness[2][1].",
+     "cited": [
+      2,
+      1
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 177,
+    "prompt_tokens": 626,
+    "total_tokens": 803,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 125,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 16,
+   "human": false,
+   "evidence_score": 3,
+   "sentences": [
+    {
+     "sentence": "The August data‑quality review noted that 9 percent of driver‑status events were received more than ten minutes after their event timestamp, typically because the driver’s device re‑connected after a period of loss [1].",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "The report recommends that these late‑arriving events be flagged as “delayed‑arrival” and handled separately from genuinely old (stale) statuses, rather than automatically counting them as driver failures [2].",
+     "cited": [
+      2
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 151,
+    "prompt_tokens": 576,
+    "total_tokens": 727,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 102,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 17,
+   "human": false,
+   "evidence_score": 3,
+   "sentences": [
+    {
+     "sentence": "The experiment showed that the median board‑update delay dropped from 54 seconds to 28 seconds (a ‑26‑second change), the API error rate moved from 0.7 % to 0.8 % (a +0.1 % change), and the estimated infrastructure cost rose by 3.5 % (a +3.5 % change).",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "The report states that the test met the predefined success criterion[1].",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 86,
+    "prompt_tokens": 505,
+    "total_tokens": 591,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 47,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 18,
+   "human": false,
+   "evidence_score": 3,
+   "sentences": [
+    {
+     "sentence": "- **Status coverage** rose from 74 % in May to 82 % in August – an increase of **8 percentage points** ( 82 % − 74 % ) and a **≈ 10.8 % relative increase** ( 8 ÷ 74 ≈ 0.108 )[4][1]",
+     "cited": [
+      4,
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- **Stale rate** fell from 18 % in May to 12 % in August – a decrease of **6 percentage points** ( 12 % − 18 % ) and a **≈ 33 % relative decrease** ( ‑6 ÷ 18 ≈ ‑0.33 )[4][1]",
+     "cited": [
+      4,
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- **Coordination time** dropped from 96 minutes per shift in May to 83 minutes in August – a **13‑minute reduction** ( 96 − 83 ) and a **≈ 13.5 % relative reduction** ( ‑13 ÷ 96 ≈ ‑0.135 )[4][1]",
+     "cited": [
+      4,
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "**Evidence limitations:** the August coordination‑time figure is based on only six shifts with complete time logs, which the review notes is too small to support a strong causal claim; therefore the coordination‑time change should be interpreted cautiously[1][3].",
+     "cited": [
+      1,
+      3
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "Status‑coverage and stale‑rate figures are considered more reliable at this stage[3].",
+     "cited": [
+      3
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 368,
+    "prompt_tokens": 894,
+    "total_tokens": 1262,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 290,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 19,
+   "human": false,
+   "evidence_score": 3,
+   "sentences": [
+    {
+     "sentence": "The “Needs attention” flag can be in three states – **unflagged**, **needs attention**, and **resolved**[1].",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "When the flag is changed it must record **who made the change and the timestamp** of that change[1].",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "Later the team approved adding a **dispatcher‑board filter that lets users view deliveries flagged as “Needs attention” or “Resolved”**[4].",
+     "cited": [
+      4
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 263,
+    "prompt_tokens": 663,
+    "total_tokens": 926,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 211,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 20,
+   "human": false,
+   "evidence_score": 3,
+   "sentences": [
+    {
+     "sentence": "- Rollback procedure rehearsed.[1]",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- **Reliability / rollback:** Omar[1][2]",
+     "cited": [
+      1,
+      2
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- **Regression testing:** Ravi (regression suite and defect status)[1][2]",
+     "cited": [
+      1,
+      2
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- **Metric validation:** Ben[1][2]",
+     "cited": [
+      1,
+      2
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- **UI verification:** Aisha[1][2]",
+     "cited": [
+      1,
+      2
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- **Product acceptance (sign‑off):** Priya[2]",
+     "cited": [
+      2
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 313,
+    "prompt_tokens": 576,
+    "total_tokens": 889,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 222,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 21,
+   "human": true,
+   "evidence_score": 1.5,
+   "sentences": [
+    {
+     "sentence": "Atlas v1 was defined to deliver a weekly operations summary that shows delivery volume by day and route, status‑coverage metrics, the stale‑rate, the count of “Needs attention” flags created and resolved, and the median time from flag creation to resolution[3].",
+     "cited": [
+      3
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "The specification explicitly left out predictive ETA (as well as driver ranking and customer‑satisfaction scoring) because those metrics could give a false impression of precision given the current data quality[3].",
+     "cited": [
+      3
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "Subsequent roadmap and review notes reinforce that predictive ETA was postponed until the underlying RouteBoard event data is “sufficiently complete” and of reliable quality, noting that the event data quality is still a risk and that building predictive ETA before the data improves could produce misleading reports[4][5].",
+     "cited": [
+      4,
+      5
+     ],
+     "label": "partial"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 300,
+    "prompt_tokens": 778,
+    "total_tokens": 1078,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 248,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 22,
+   "human": true,
+   "evidence_score": 2,
+   "sentences": [
+    {
+     "sentence": "The MVP is built as a **modular monolith** that runs a FastAPI service for the API, PostgreSQL for operational data, Redis for short‑lived caching and job coordination, a React frontend, and a background worker that validates and imports CSV files [2].",
+     "cited": [
+      2
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "The team rejected a micro‑service architecture because the development team is small and the added deployment complexity would slow iteration [2].",
+     "cited": [
+      2
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "For driver‑status updates the pilot uses **polling every 60 seconds** (the default for new tenants) rather than websockets.",
+     "cited": [
+      3,
+      6
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "The decision was made because Harborline said a one‑minute refresh is sufficient for dispatch decisions and because websockets would introduce additional operational complexity [3][6].",
+     "cited": [
+      3,
+      6
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 327,
+    "prompt_tokens": 897,
+    "total_tokens": 1224,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 262,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 23,
+   "human": false,
+   "evidence_score": 2.5,
+   "sentences": [
+    {
+     "sentence": "- Metric definitions are owned by **Ben**[1].",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- Event extraction is owned by **Noah**[1][12].",
+     "cited": [
+      1,
+      12
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- Report requirements are owned by **Priya**[1][12].",
+     "cited": [
+      1,
+      12
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- Pilot feedback is coordinated by **Sofia**[5].",
+     "cited": [
+      5
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 211,
+    "prompt_tokens": 665,
+    "total_tokens": 876,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 155,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 24,
+   "human": false,
+   "evidence_score": 3,
+   "sentences": [
+    {
+     "sentence": "During the September incident the background import worker’s retry created duplicate **status events** for 143 deliveries, which caused the dispatcher board to show some deliveries as updated twice and temporarily inflated the weekly event count.",
+     "cited": [
+      1,
+      11
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "The **delivery records themselves were not duplicated**, and **no customer messages were sent** as a result [1][11].",
+     "cited": [
+      1,
+      11
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 128,
+    "prompt_tokens": 560,
+    "total_tokens": 688,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 89,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 25,
+   "human": false,
+   "evidence_score": 3,
+   "sentences": [
+    {
+     "sentence": "- Harborline polling interval: 30 seconds[1]",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- Default polling interval for new tenants: 60 seconds[1]",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- Stale/update‑overdue threshold: 5 minutes[1]",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    },
+    {
+     "sentence": "- Customer SMS in production: disabled[1]",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 86,
+    "prompt_tokens": 466,
+    "total_tokens": 552,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 21,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  },
+  {
+   "id": 26,
+   "human": false,
+   "evidence_score": 3,
+   "sentences": [
+    {
+     "sentence": "The documents do not answer this.",
+     "cited": [
+      1
+     ],
+     "label": "unsupported"
+    },
+    {
+     "sentence": "They describe that a backfill corrected duplicate status events for 143 deliveries and that the weekly event count was inaccurate until the backfill completed, but they do not state the exact number of duplicate rows removed or the number of unique customer records affected [1].",
+     "cited": [
+      1
+     ],
+     "label": "supported"
+    }
+   ],
+   "usage": {
+    "completion_tokens": 220,
+    "prompt_tokens": 448,
+    "total_tokens": 668,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 181,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 192,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "cached": false
+  }
+ ]
+}

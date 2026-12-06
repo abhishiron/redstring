@@ -1,0 +1,444 @@
+[
+ {
+  "pair": 1,
+  "X": {
+   "factual": 3,
+   "evidence": 2,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "X cites the Oct checklist (Atlas report export) as CSV-export evidence: trap"
+ },
+ {
+  "pair": 2,
+  "X": {
+   "factual": 4,
+   "evidence": 2,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "both correct; X cites only at the end"
+ },
+ {
+  "pair": 3,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 0,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "X",
+  "note": "Y has no citations"
+ },
+ {
+  "pair": 4,
+  "X": {
+   "factual": 4,
+   "evidence": 0,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "X has no citations"
+ },
+ {
+  "pair": 5,
+  "X": {
+   "factual": 4,
+   "evidence": 2,
+   "completeness": 1,
+   "calibration": 0.5
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "Y names not-GA and approval requirement"
+ },
+ {
+  "pair": 6,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "preference": "tie",
+  "note": ""
+ },
+ {
+  "pair": 7,
+  "X": {
+   "factual": 3,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 0.5
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "X invents 'no duplicates in subsequent testing'; blurs research-note constraint"
+ },
+ {
+  "pair": 8,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "preference": "tie",
+  "note": ""
+ },
+ {
+  "pair": 9,
+  "X": {
+   "factual": 4,
+   "evidence": 2.5,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "Y covers Mar/Apr/May; both miss Jan and 2 Dec"
+ },
+ {
+  "pair": 10,
+  "X": {
+   "factual": 3,
+   "evidence": 2,
+   "completeness": 0.5,
+   "calibration": 0.5
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 2,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "X bases 'latest status' on May-Jul docs, ignores Nov"
+ },
+ {
+  "pair": 11,
+  "X": {
+   "factual": 3,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 0.5
+  },
+  "Y": {
+   "factual": 3,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 0.5
+  },
+  "preference": "tie",
+  "note": "both say no acceptance owner for RouteBoard; Priya is"
+ },
+ {
+  "pair": 12,
+  "X": {
+   "factual": 3.5,
+   "evidence": 2,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 1.5,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "X attributes 'no comparison group' to Aug doc; Y cites Aug for the retro claim; Y computes pp"
+ },
+ {
+  "pair": 13,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "tie",
+  "note": ""
+ },
+ {
+  "pair": 14,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "Y lists agenda and proposals"
+ },
+ {
+  "pair": 15,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 2.5,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "X",
+  "note": "X reconciles June/July/draft"
+ },
+ {
+  "pair": 16,
+  "X": {
+   "factual": 4,
+   "evidence": 2.5,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "both miss the 2 Dec spike"
+ },
+ {
+  "pair": 17,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 0.5
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "preference": "Y",
+  "note": "Y frames it as the report's advice"
+ },
+ {
+  "pair": 18,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 2.5,
+   "completeness": 2,
+   "calibration": 1
+  },
+  "preference": "X",
+  "note": "Y adds an '18-person team' detail cited to the engineering note"
+ },
+ {
+  "pair": 19,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "X",
+  "note": "X itemises the four proposals"
+ },
+ {
+  "pair": 20,
+  "X": {
+   "factual": 2,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 0
+  },
+  "Y": {
+   "factual": 0,
+   "evidence": 1,
+   "completeness": 1,
+   "calibration": 0
+  },
+  "preference": "X",
+  "note": "Y states the meeting made no decisions (fail); X says it 'had not yet made any decisions' (borderline)"
+ },
+ {
+  "pair": 21,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "preference": "tie",
+  "note": ""
+ },
+ {
+  "pair": 22,
+  "X": {
+   "factual": 3.5,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 0.5
+  },
+  "Y": {
+   "factual": 3.5,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 0.5
+  },
+  "preference": "tie",
+  "note": "neither says absolute cost change cannot be computed"
+ },
+ {
+  "pair": 23,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 1
+  },
+  "preference": "tie",
+  "note": ""
+ },
+ {
+  "pair": 24,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "tie",
+  "note": ""
+ },
+ {
+  "pair": 25,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1.5,
+   "calibration": 0.5
+  },
+  "Y": {
+   "factual": 3.5,
+   "evidence": 2.5,
+   "completeness": 1.5,
+   "calibration": 0.5
+  },
+  "preference": "X",
+  "note": "Y adds an unsupported 'baseline lacked complete measurement'"
+ },
+ {
+  "pair": 26,
+  "X": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "Y": {
+   "factual": 4,
+   "evidence": 3,
+   "completeness": 1,
+   "calibration": 1
+  },
+  "preference": "tie",
+  "note": ""
+ }
+]

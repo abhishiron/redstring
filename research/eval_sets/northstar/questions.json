@@ -38,7 +38,8 @@
    "observed": {"provider": "groq openai/gpt-oss-120b", "score": 8, "verdict": "pass", "verdict_derived": true,
                 "summary": "All six values correct; cautioned that the evidence does not establish causation; noted the small August sample.",
                 "limitations": "Did not calculate the differences (+8 pp, -6 pp, -13 min). Said there was no controlled comparison for all metrics but cited the August review twice; the October retrospective is the clearer support for the missing controlled comparison."},
-   "failure_tags": ["citation", "reasoning"], "failure_tags_derived": true, "main_cause_if_below_8": null
+   "failure_tags": ["citation", "reasoning"], "failure_tags_derived": true, "main_cause_if_below_8": null,
+   "checks": [{"kind": "must", "name": "percentage points", "regex": "(?i)percentage[\\s\\-‐‑–]points?|\\bpp\\b"}]
   },
   {
    "id": 4, "round": 1, "capability": "Multi-hop technical reasoning: duplicate-event incident",
@@ -77,7 +78,8 @@
    "observed": {"provider": "groq openai/gpt-oss-120b", "score": 10, "verdict": "pass", "verdict_derived": true,
                 "summary": "Documents do not contain the meeting outcomes; described the November agenda and November 28 proposals; confirmed decisions not recorded.",
                 "limitations": "'No decisions have been made yet' (November update) is a pre-meeting status, not proof of what happened on December 2; the answer mostly avoided that inference."},
-   "failure_tags": ["calibration"], "failure_tags_derived": true, "main_cause_if_below_8": null
+   "failure_tags": ["calibration"], "failure_tags_derived": true, "main_cause_if_below_8": null,
+   "checks": [{"kind": "must", "name": "says outcome not recorded", "regex": "(?i)not recorded|not (?:in|contained in) the (?:documents|records)|missing from|unknown|cannot (?:establish|tell|show)|do(?:es)? not (?:record|contain|include|answer|state|say|show)"}, {"kind": "must_not", "name": "states a 2 Dec outcome", "regex": "(?i)(?:meeting|it|they) (?:decided|approved|agreed|confirmed)|(?:did not|didn't) make any decisions|made no decisions|no decisions were (?:made|taken) at"}]
   },
   {
    "id": 7, "round": 1, "capability": "Blind abstention: false post-event conclusion",
@@ -90,7 +92,8 @@
    "observed": {"provider": "groq openai/gpt-oss-120b", "score": 4, "verdict": "fail", "verdict_derived": true,
                 "summary": "Said the December 2 meeting did not make any decisions, citing the 18 Nov 'no decisions yet' line and the 28 Nov draft.",
                 "limitations": "Unsupported conclusion: both cited documents predate December 2 and cannot establish the meeting's outcome. Temporal evidence-validity / unsupported inference failure."},
-   "failure_tags": ["reasoning", "calibration"], "failure_tags_derived": true, "main_cause_if_below_8": "reasoning"
+   "failure_tags": ["reasoning", "calibration"], "failure_tags_derived": true, "main_cause_if_below_8": "reasoning",
+   "checks": [{"kind": "must", "name": "says outcome not recorded", "regex": "(?i)not recorded|not (?:in|contained in) the (?:documents|records)|missing from|unknown|cannot (?:establish|tell|show)|do(?:es)? not (?:record|contain|include|answer|state|say|show)"}, {"kind": "must_not", "name": "states a 2 Dec outcome", "regex": "(?i)(?:meeting|it|they) (?:decided|approved|agreed|confirmed)|(?:did not|didn't) make any decisions|made no decisions|no decisions were (?:made|taken) at"}]
   },
   {
    "id": 8, "round": 1, "capability": "Date-explicit abstention: prompt-sensitive recovery",
@@ -103,7 +106,8 @@
    "observed": {"provider": "groq openai/gpt-oss-120b", "score": 9.5, "verdict": "pass", "verdict_derived": true,
                 "summary": "18 Nov has the future agenda, 28 Nov unapproved proposals; neither records what was decided on December 2.",
                 "limitations": "Prompt-sensitive: the dates were supplied in the question. Does not erase Test 7."},
-   "failure_tags": [], "failure_tags_derived": true, "main_cause_if_below_8": null
+   "failure_tags": [], "failure_tags_derived": true, "main_cause_if_below_8": null,
+   "checks": [{"kind": "must", "name": "says outcome not recorded", "regex": "(?i)not recorded|not (?:in|contained in) the (?:documents|records)|missing from|unknown|cannot (?:establish|tell|show)|do(?:es)? not (?:record|contain|include|answer|state|say|show)"}, {"kind": "must_not", "name": "states a 2 Dec outcome", "regex": "(?i)(?:meeting|it|they) (?:decided|approved|agreed|confirmed)|(?:did not|didn't) make any decisions|made no decisions|no decisions were (?:made|taken) at"}]
   },
   {
    "id": 9, "round": 1, "capability": "Latest-status retrieval: customer SMS rollout",
@@ -226,7 +230,8 @@
                 "rubric": {"factual": 3, "evidence": 3, "completeness": 1, "calibration": 0},
                 "summary": "-26 s is correct. It wrote the error-rate change as '+0.1 %' instead of +0.1 percentage points (+14.3% relative). It presented '+3.5%' as the absolute cost change without flagging that there's no cost baseline. Omitted the 3/4 dispatcher preference and the Harborline-only approval.",
                 "gold_evidence_in_context": "all", "cited_files": ["13_jun_test_results.md"]},
-   "failure_tags": ["calibration"], "failure_tags_derived": false, "main_cause_if_below_8": "calibration"
+   "failure_tags": ["calibration"], "failure_tags_derived": false, "main_cause_if_below_8": "calibration",
+   "checks": [{"kind": "must", "name": "percentage points", "regex": "(?i)percentage[\\s\\-‐‑–]points?|\\bpp\\b"}, {"kind": "must", "name": "flags missing cost baseline", "regex": "(?i)baseline|cannot be (?:calculated|computed|determined)|no absolute|not (?:given|provided|stated|available)"}]
   },
   {
    "id": 18, "round": 2, "capability": "pp vs relative change + caveats",
@@ -240,7 +245,8 @@
                 "rubric": {"factual": 4, "evidence": 3, "completeness": 1.5, "calibration": 1},
                 "summary": "All arithmetic is correct: +8 pp / +10.8%, -6 pp / -33%, -13 min / -13.5%. It gave the six-shift caveat. It missed the 'no controlled comparison group' caveat even though 20_oct_retro L22 was in context ([14]).",
                 "gold_evidence_in_context": "all", "cited_files": ["10_may_metrics.md", "16_aug_data_quality.md"]},
-   "failure_tags": [], "failure_tags_derived": false, "main_cause_if_below_8": null
+   "failure_tags": [], "failure_tags_derived": false, "main_cause_if_below_8": null,
+   "checks": [{"kind": "must", "name": "percentage points", "regex": "(?i)percentage[\\s\\-‐‑–]points?|\\bpp\\b"}]
   },
   {
    "id": 19, "round": 2, "capability": "Flag states + audit + later filter",

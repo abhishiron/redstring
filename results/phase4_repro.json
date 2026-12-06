@@ -2,7 +2,7 @@
  "phase": 4,
  "split": "dev",
  "date": "2026-12-06",
- "code_commit": "fb3984705f247d89c6dd1c5d219148db28a8bb0d+dirty",
+ "code_commit": "e5770189aa4c97b0ca0acf8f00d0d1a22e322e6b+dirty",
  "reference": "results\\dev_wandb_decomp2-2000_t0_n200.json",
  "summary": {
   "questions": 200,
@@ -17,10 +17,10 @@
  "index": {
   "documents": 609,
   "chunks": 13441,
-  "index_seconds": 1177.4,
+  "index_seconds": 6.8,
   "db_bytes": 54075392,
   "vector_bytes": 20645376,
-  "search_ms_per_query": 6.3,
+  "search_ms_per_query": 7.5,
   "chunk_text_diffs": 0,
   "metadata_diffs": [
    111,

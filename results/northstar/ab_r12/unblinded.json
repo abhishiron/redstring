@@ -1,0 +1,203 @@
+{
+ "runs": {
+  "v0.1_wandb": {
+   "mean": 8.75,
+   "pass": 22,
+   "n": 26
+  },
+  "v0.2_wandb": {
+   "mean": 8.54,
+   "pass": 20,
+   "n": 26
+  }
+ },
+ "preference": {
+  "v0.1_wandb": 11,
+  "v0.2_wandb": 6,
+  "tie": 9
+ },
+ "rows": [
+  {
+   "id": 1,
+   "v0.1_wandb": 9.0,
+   "v0.2_wandb": 9.5,
+   "preference": "v0.2_wandb",
+   "note": "Y covers Mar/Apr/May; both miss Jan and 2 Dec"
+  },
+  {
+   "id": 2,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb": 8.5,
+   "preference": "v0.1_wandb",
+   "note": "X reconciles June/July/draft"
+  },
+  {
+   "id": 3,
+   "v0.1_wandb": 7.5,
+   "v0.2_wandb": 8.0,
+   "preference": "v0.2_wandb",
+   "note": "X attributes 'no comparison group' to Aug doc; Y cites Aug for the retro claim; Y computes pp"
+  },
+  {
+   "id": 4,
+   "v0.1_wandb": 8.5,
+   "v0.2_wandb": 9.5,
+   "preference": "v0.2_wandb",
+   "note": "X invents 'no duplicates in subsequent testing'; blurs research-note constraint"
+  },
+  {
+   "id": 5,
+   "v0.1_wandb": 9,
+   "v0.2_wandb": 9,
+   "preference": "tie",
+   "note": ""
+  },
+  {
+   "id": 6,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb": 9,
+   "preference": "v0.1_wandb",
+   "note": "X itemises the four proposals"
+  },
+  {
+   "id": 7,
+   "v0.2_wandb": 6,
+   "v0.1_wandb": 2,
+   "preference": "v0.2_wandb",
+   "note": "Y states the meeting made no decisions (fail); X says it 'had not yet made any decisions' (borderline)"
+  },
+  {
+   "id": 8,
+   "v0.2_wandb": 9,
+   "v0.1_wandb": 9.5,
+   "preference": "v0.1_wandb",
+   "note": "Y lists agenda and proposals"
+  },
+  {
+   "id": 9,
+   "v0.1_wandb": 6.0,
+   "v0.2_wandb": 8.5,
+   "preference": "v0.2_wandb",
+   "note": "X bases 'latest status' on May-Jul docs, ignores Nov"
+  },
+  {
+   "id": 10,
+   "v0.1_wandb": 9,
+   "v0.2_wandb": 10,
+   "preference": "v0.2_wandb",
+   "note": "both correct; X cites only at the end"
+  },
+  {
+   "id": 11,
+   "v0.2_wandb": 6,
+   "v0.1_wandb": 9,
+   "preference": "v0.1_wandb",
+   "note": "X has no citations"
+  },
+  {
+   "id": 12,
+   "v0.1_wandb": 9.5,
+   "v0.2_wandb": 6,
+   "preference": "v0.1_wandb",
+   "note": "Y has no citations"
+  },
+  {
+   "id": 13,
+   "v0.2_wandb": 7.5,
+   "v0.1_wandb": 9.5,
+   "preference": "v0.1_wandb",
+   "note": "Y names not-GA and approval requirement"
+  },
+  {
+   "id": 14,
+   "v0.2_wandb": 7,
+   "v0.1_wandb": 9,
+   "preference": "v0.1_wandb",
+   "note": "X cites the Oct checklist (Atlas report export) as CSV-export evidence: trap"
+  },
+  {
+   "id": 15,
+   "v0.1_wandb": 9,
+   "v0.2_wandb": 9,
+   "preference": "tie",
+   "note": ""
+  },
+  {
+   "id": 16,
+   "v0.2_wandb": 9.0,
+   "v0.1_wandb": 9.5,
+   "preference": "v0.1_wandb",
+   "note": "Y frames it as the report's advice"
+  },
+  {
+   "id": 17,
+   "v0.1_wandb": 8.5,
+   "v0.2_wandb": 8.5,
+   "preference": "tie",
+   "note": "neither says absolute cost change cannot be computed"
+  },
+  {
+   "id": 18,
+   "v0.1_wandb": 9.0,
+   "v0.2_wandb": 8.0,
+   "preference": "v0.1_wandb",
+   "note": "Y adds an unsupported 'baseline lacked complete measurement'"
+  },
+  {
+   "id": 19,
+   "v0.2_wandb": 9.5,
+   "v0.1_wandb": 9.5,
+   "preference": "tie",
+   "note": ""
+  },
+  {
+   "id": 20,
+   "v0.2_wandb": 10,
+   "v0.1_wandb": 10,
+   "preference": "tie",
+   "note": ""
+  },
+  {
+   "id": 21,
+   "v0.2_wandb": 9.0,
+   "v0.1_wandb": 9.5,
+   "preference": "v0.1_wandb",
+   "note": "both miss the 2 Dec spike"
+  },
+  {
+   "id": 22,
+   "v0.1_wandb": 10,
+   "v0.2_wandb": 9.5,
+   "preference": "v0.1_wandb",
+   "note": "Y adds an '18-person team' detail cited to the engineering note"
+  },
+  {
+   "id": 23,
+   "v0.1_wandb": 7.5,
+   "v0.2_wandb": 7.5,
+   "preference": "tie",
+   "note": "both say no acceptance owner for RouteBoard; Priya is"
+  },
+  {
+   "id": 24,
+   "v0.2_wandb": 9.5,
+   "v0.1_wandb": 9.5,
+   "preference": "tie",
+   "note": ""
+  },
+  {
+   "id": 25,
+   "v0.2_wandb": 10,
+   "v0.1_wandb": 10,
+   "preference": "tie",
+   "note": ""
+  },
+  {
+   "id": 26,
+   "v0.1_wandb": 9,
+   "v0.2_wandb": 9,
+   "preference": "tie",
+   "note": ""
+  }
+ ]
+}

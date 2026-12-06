@@ -19,7 +19,6 @@ import re
 from pathlib import Path
 
 from redstring import __version__
-from redstring.ask import ANSWER_PROMPT_VERSION
 from research.citecheck import check_answer, corpus_names, spearman
 from research.evaluate import code_commit
 
@@ -59,21 +58,27 @@ def part_files(parts: list[str]) -> list[str]:
 
 
 def gold_in_context(gold: list[str], files: list[str]) -> str:
+    if not gold:
+        return "n/a"  # questions without gold files (Round 3 before grading)
     have = sum(g in files for g in gold)
     return "all" if have == len(gold) else "some" if have else "none"
 
 
-def run(name: str, provider: str, ids: list[int] | None):
+def run(name: str, provider: str, ids: list[int] | None, profile: str = "v0.1", overrides: dict | None = None,
+        chunker: str = "words-v1", verify_llm: bool = False, questions: Path | None = None):
+    """questions: another question file ([{id, question, gold_files?}], e.g. Round 3 once unsealed)."""
     from redstring import Redstring
 
     os.environ["REDSTRING_CACHE"] = str(CACHE)
-    rs = Redstring(CORPUS)
+    db = CORPUS / ".redstring" / ("redstring.db" if chunker == "words-v1" else f"redstring-{chunker}.db")
+    rs = Redstring(CORPUS, db=db, chunker=chunker)
     report = rs.index()
-    qs = [q for q in load_questions() if not ids or q["id"] in ids]
+    qs = load_questions() if questions is None else json.loads(Path(questions).read_text(encoding="utf-8"))
+    qs = [{"round": None, "gold_files": [], **q} for q in qs if not ids or q["id"] in ids]
     vocab = names()
     rows = []
     for q in qs:
-        a = rs.ask(q["question"], provider=provider)
+        a = rs.ask(q["question"], provider=provider, profile=profile, verify_llm=verify_llm, **(overrides or {}))
         files = part_files(a.context)
         cc = check_answer(a.text, a.context, vocab)
         rows.append({"id": q["id"], "round": q["round"], "question": q["question"], "answer": a.text,
@@ -83,14 +88,17 @@ def run(name: str, provider: str, ids: list[int] | None):
                      "gold_in_context": gold_in_context(q["gold_files"], files),
                      "cited_files": sorted({c.path for c in a.citations}), "citecheck": cc,
                      "provider": a.provider, "model": a.model, "usage": a.usage, "cost_usd": a.cost_usd,
-                     "cached": a.cached})
+                     "cached": a.cached, "profile": a.profile, "settings": a.settings, "evidence": a.evidence,
+                     "unsupported_count": a.unsupported_count, "verification": a.verification,
+                     "latency_ms": a.latency_ms, "checks": run_checks(q, a.text)})
         print(f"{q['id']:>2} {rows[-1]['gold_in_context']:<4} cc={cc['counts']} ${a.cost_usd} "
               f"{'cached' if a.cached else 'new'}", flush=True)
     stats = rs.stats()
     out = {"name": name, "date": datetime.date.today().isoformat(), "code_commit": code_commit(),
            "package_version": __version__, "provider": provider, "model": rows[0]["model"] if rows else None,
-           "settings": {"style": "answer", "budget": 2000, "decompose_prompt": "docs-v1",
-                        "answer_prompt": ANSWER_PROMPT_VERSION, "temperature": 0, "reasoning_effort": "low"},
+           "settings": {"style": "answer", "budget": 2000, "profile": profile, "overrides": overrides or {},
+                        "chunker": chunker, "verify_llm": verify_llm, "temperature": 0, "reasoning_effort": "low",
+                        **(rows[0]["settings"] if rows else {})},
            "corpus": {"path": str(CORPUS.relative_to(ROOT)), "sha256": corpus_sha256(), "documents": stats["documents"],
                       "chunks": stats["chunks"], "index_added": len(report.added)},
            "summary": summarize(rows), "rows": rows}
@@ -99,6 +107,23 @@ def run(name: str, provider: str, ids: list[int] | None):
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
     print(json.dumps(out["summary"], indent=1))
     print(f"-> {path.relative_to(ROOT)}")
+
+
+def run_checks(q: dict, answer: str) -> list[dict]:
+    """questions.json "checks": a must regex has to match the answer, a must_not regex must not; failures are
+    reviewed by hand (a regex cannot read)."""
+    return [{"name": c["name"], "kind": c["kind"],
+             "ok": bool(re.search(c["regex"], answer)) == (c["kind"] == "must")} for c in q.get("checks", [])]
+
+
+def checks_report(names: list[str]):
+    qs = {q["id"]: q for q in load_questions()}
+    for name in names:
+        rows = json.loads((OUT_DIR / f"{name}.json").read_text(encoding="utf-8"))["rows"]
+        res = {r["id"]: run_checks(qs[r["id"]], r["answer"]) for r in rows if qs.get(r["id"], {}).get("checks")}
+        fails = {i: [c["name"] for c in cs if not c["ok"]] for i, cs in res.items()}
+        print(f"{name}: {sum(c['ok'] for cs in res.values() for c in cs)}/{sum(len(cs) for cs in res.values())} "
+              f"checks pass; failing: {({i: f for i, f in fails.items() if f})}")
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -112,7 +137,19 @@ def summarize(rows: list[dict]) -> dict:
             "invalid_citations": sum(len(r["invalid_citations"]) for r in rows),
             "citecheck_sentences": counts,
             "citecheck_unsupported_share": round(counts["unsupported"] / checked, 4) if checked else None,
-            "answers_with_unsupported_sentence": sum(r["citecheck"]["any_unsupported"] for r in rows)}
+            "answers_with_unsupported_sentence": sum(r["citecheck"]["any_unsupported"] for r in rows),
+            "marked_unsupported": sum(r.get("unsupported_count") or 0 for r in rows),
+            "recited": sum(len((r.get("verification") or {}).get("recited", [])) for r in rows),
+            "latency_ms_median": {k: _median([(r.get("latency_ms") or {}).get(k) for r in rows])
+                                  for k in ("decompose", "answer", "verify", "local")},
+            "llm_latency_ms_per_question": _median([sum(v or 0 for k, v in (r.get("latency_ms") or {}).items()
+                                                        if k in ("decompose", "answer", "verify")) for r in rows]),
+            "cost_usd_per_question": round(sum(r["cost_usd"] or 0 for r in rows) / len(rows), 6) if rows else None}
+
+
+def _median(xs: list) -> float | None:
+    xs = sorted(x for x in xs if x is not None)
+    return xs[len(xs) // 2] if len(xs) % 2 else (xs[len(xs) // 2 - 1] + xs[len(xs) // 2]) / 2 if xs else None
 
 
 # --- Round 2 recorded outputs ---------------------------------------------------------------------------------------
@@ -198,10 +235,21 @@ def main():
     r.add_argument("--name", required=True)
     r.add_argument("--provider", default="wandb")
     r.add_argument("--ids", type=int, nargs="*")
+    r.add_argument("--profile", default="v0.1")
+    r.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    r.add_argument("--chunker", default="words-v1")
+    r.add_argument("--verify", action="store_true")
+    r.add_argument("--questions", help="question file (default: Rounds 1-2)")
     sub.add_parser("citecheck-round2")
+    c = sub.add_parser("checks")
+    c.add_argument("names", nargs="+")
     a = ap.parse_args()
     if a.cmd == "run":
-        run(a.name, a.provider, a.ids)
+        from redstring.profiles import parse_value
+        overrides = {k: parse_value(v) for k, _, v in (kv.partition("=") for kv in a.set)}
+        run(a.name, a.provider, a.ids, a.profile, overrides, a.chunker, a.verify, a.questions)
+    elif a.cmd == "checks":
+        checks_report(a.names)
     else:
         citecheck_round2()
 
