@@ -22,11 +22,10 @@ Date: 2026-12-06. Outcome: **v0.1 stays the default.** The v0.2 fixes ship as th
   The R3-11 correction was made before any Round 3 run. Timing, all IST on 6 Dec 2026:
   - `expected.json` was last written at 21:19.
   - The Round 3 runs started after 21:21. The first attempt failed with `ModuleNotFoundError` before producing any
-    answers. The runs finished by about 21:37.
+    answers. All 60 model calls were made 21:22–21:25 IST, per the cache timestamps.
   - The run files record only their date (`"date": "2026-12-06"`), not a start time.
-  - The LLM cache (`.redstring/cache`) has no entries written between 21:19 and 21:21. Its 60 new entries are dated
-    21:22–21:25, consistent with 15 questions × 2 calls × 2 profiles, all answered fresh (`cached: false` in both
-    run files).
+  - The LLM cache (`.redstring/cache`) has no entries written between 21:19 and 21:21. Its 60 new entries fit
+    15 questions × 2 calls × 2 profiles, all answered fresh (`cached: false` in both run files).
   - The 21:53 times on `r3_v0.1.json` and the package files come from the later `git switch main` rewriting the
     files, not from the runs.
 
