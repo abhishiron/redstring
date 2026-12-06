@@ -267,6 +267,12 @@ Changed after the TestPyPI upload, before PyPI: the LICENSE copyright holder (no
 the displayed answer text shows `[n]`, not gpt-oss's `【n】` (the code already did this). The PyPI 0.1.0 files are
 therefore rebuilt from the tagged commit `v0.1.0` and differ from the TestPyPI 0.1.0 files in the LICENSE text only.
 
+**PyPI (2026-12-06).** 0.1.0 is on PyPI; its wheel and sdist are byte-identical to the `v0.1.0` build (wheel sha256
+`94617529…23ad55`, sdist `d2e29857…659c`). `pip install redstring-kg` into a new venv gives 0.1.0 without `research` or
+Langfuse; `index` + `inspect` on `examples/notes` give the same coverage as above, and `ask` answers with citations on
+the example notes (with metadata) and on a single `.txt` without metadata. The API key is in no stored file. Release
+notes: `docs/releases/v0.1.0.md`.
+
 README quickstart (replaces the current top section; research notes move below):
 
 ```bash

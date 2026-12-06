@@ -1,5 +1,7 @@
 # Redstring
 
+[![PyPI](https://img.shields.io/pypi/v/redstring-kg)](https://pypi.org/project/redstring-kg/)
+
 *Connect the clues across your documents.*
 
 Point Redstring at a folder of your own `.md` and `.txt` files and ask questions across them. Answers cite the
