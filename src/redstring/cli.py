@@ -51,7 +51,7 @@ def cmd_ask(a) -> int:
     if a.show_evidence and ans.evidence:
         print(ans.evidence + "\n" + "-" * 40)
     print(ans.text)
-    if ans.unsupported_count:
+    if ans.unsupported_count and ans.settings.get("mark_unsupported"):  # otherwise reported in --json only
         print(f"\n({ans.unsupported_count} sentence{'s' if ans.unsupported_count > 1 else ''} marked "
               f"[unsupported]: the cited passages do not show {'them' if ans.unsupported_count > 1 else 'it'})")
     if ans.citations:

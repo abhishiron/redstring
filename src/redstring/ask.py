@@ -33,13 +33,14 @@ ANSWER_SYSTEM_V2 = """Answer the question using only the numbered context passag
 - Write a short, direct answer in plain prose: a few sentences, or a short list if the question asks for several items.
 - Cite every sentence: after each statement, put the number of the passage that states it in square brackets, e.g. [2] or [1][3]. Cite the passage that states the fact, not one on a related topic. Cite only numbers that appear in the context.
 - Use no outside knowledge. If the passages do not contain the answer, say "The documents do not answer this." and then, briefly, what related information they do contain, with citations.
+- Cite in every answer, including one saying the documents do not answer or establish something: cite the passages that show what is known (the latest recorded status, what was planned or proposed, what was asked for). Never give an answer without citations.
 - If passages disagree, say so and cite each side.
 - Status: keep each fact's status as its passage states it: requested, proposed, recommended, tested, approved, deferred, rejected, shipped or live. Never upgrade a status: a proposal or draft is not a decision, a recommendation is not an implementation, a controlled test is not a default. When later passages change a status, give the latest one and its date.
 - Dates: each passage carries its date. Evidence dated before an event cannot establish what happened at or after that event: a note written before a meeting tells what was planned or still undecided then, not what the meeting decided. If the question asks about something later than every passage, say that the documents end on that date and the outcome is not recorded, then give the latest known status.
 - Numbers: a change between two percentages is in percentage points; give the relative change separately and label it as relative. Give an absolute change only when the passages give both values; otherwise say it cannot be computed and why. Show the values you computed from."""
 EVIDENCE_FIRST = """
-- Reply in two parts. First a line "Evidence:" followed by one line per passage that bears on the question: its number, its date, and what it says that matters here, including any status word (requested, proposed, approved, ...). Then a line "Answer:" followed by the answer, written only from those evidence lines. The reader sees only the answer, not the evidence lines, so cite every answer sentence again with its passage numbers in square brackets, e.g. [2]."""
-ANSWER_PROMPTS = {"v1": ("answer-cited-v1", ANSWER_SYSTEM), "v2": ("answer-cited-v2", ANSWER_SYSTEM_V2)}
+- Reply in two parts. First a line "Evidence:" followed by one line per passage that bears on the question: its number, its date, and what it says that matters here, including any status word (requested, proposed, approved, ...). Then a line "Answer:" followed by the answer, written only from those evidence lines. The reader sees only the answer, not the evidence lines, so cite every answer sentence again with its passage numbers in square brackets, e.g. [2], also when the answer is that the documents do not establish something."""
+ANSWER_PROMPTS = {"v1": ("answer-cited-v1", ANSWER_SYSTEM), "v2": ("answer-cited-v2.1", ANSWER_SYSTEM_V2)}
 _ANSWER_LINE = re.compile(r"^\s*(?:#+\s*)?(?:\*\*)?Answer(?:\*\*)?\s*:?\s*(?:\*\*)?\s*(.*)$", re.I | re.M)
 # [2], [1, 3], and gpt-oss's own 【2】 / 【1†L64-L70】 markers (it uses them despite the prompt)
 _CITE = re.compile(r"[\[【](\d+(?:\s*[,;]\s*\d+)*)(?:†[^\]】]*)?[\]】]")
@@ -314,7 +315,7 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
     else:
         version, system = ANSWER_PROMPTS[s["answer_prompt"]]
         if s["evidence_first"]:
-            version, system = version + "+ef2", system + EVIDENCE_FIRST  # ef2: the answer repeats its citations
+            version, system = version + "+ef3", system + EVIDENCE_FIRST  # ef2: the answer repeats its citations; ef3: abstentions too
     user = "Context:\n" + "\n\n".join(parts) + f"\n\nQuestion: {question}"
     note = temporal_note(passages, d["subs"], searcher.date_range) if style == "answer" and s["temporal_note"] else None
     if note:
@@ -335,14 +336,16 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
         if s["evidence_first"]:
             evidence, text = split_evidence(text)
         if s["verify_citations"]:
-            text, verification = verify.apply(text, parts, searcher.names())
+            text, verification = verify.apply(text, parts, searcher.names(), mark=s["mark_unsupported"])
         if verify_llm:
             t2 = time.perf_counter()
-            text, rep = verify.llm_check(text, parts, provider, model, cache_dir)
+            text, rep = verify.llm_check(text, parts, provider, model, cache_dir, mark=s["mark_unsupported"])
             llm_wall += time.perf_counter() - t2
             usages["verify"], latency["verify"] = rep.pop("usage"), rep.pop("latency_ms")
             verification = {**(verification or {}), "llm": rep}
-        unsupported = text.count(verify.MARK)
+        # sentences no passage was found for (left as written unless mark_unsupported); --json reports them
+        unsupported = len((verification or {}).get("unsupported", [])) + len(
+            ((verification or {}).get("llm") or {}).get("unsupported", []))
     if style == "label":
         numbers, invalid = list(range(1, len(passages) + 1)), []
     else:

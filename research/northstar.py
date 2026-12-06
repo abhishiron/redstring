@@ -65,12 +65,17 @@ def gold_in_context(gold: list[str], files: list[str]) -> str:
 
 
 def run(name: str, provider: str, ids: list[int] | None, profile: str = "v0.1", overrides: dict | None = None,
-        chunker: str = "words-v1", verify_llm: bool = False, questions: Path | None = None):
+        chunker: str = "words-v1", verify_llm: bool = False, questions: Path | None = None, corpus: Path | None = None):
     """questions: another question file ([{id, question, gold_files?}], e.g. Round 3 once unsealed)."""
     from redstring import Redstring
 
     os.environ["REDSTRING_CACHE"] = str(CACHE)
-    db = CORPUS / ".redstring" / ("redstring.db" if chunker == "words-v1" else f"redstring-{chunker}.db")
+    global CORPUS
+    if corpus:  # another document folder (e.g. Round 3's); its index goes under results/, never into that folder
+        CORPUS = Path(corpus).resolve()
+        db = OUT_DIR / "index" / f"{CORPUS.name}-{chunker}.db"
+    else:
+        db = CORPUS / ".redstring" / ("redstring.db" if chunker == "words-v1" else f"redstring-{chunker}.db")
     rs = Redstring(CORPUS, db=db, chunker=chunker)
     report = rs.index()
     qs = load_questions() if questions is None else json.loads(Path(questions).read_text(encoding="utf-8"))
@@ -99,7 +104,7 @@ def run(name: str, provider: str, ids: list[int] | None, profile: str = "v0.1", 
            "settings": {"style": "answer", "budget": 2000, "profile": profile, "overrides": overrides or {},
                         "chunker": chunker, "verify_llm": verify_llm, "temperature": 0, "reasoning_effort": "low",
                         **(rows[0]["settings"] if rows else {})},
-           "corpus": {"path": str(CORPUS.relative_to(ROOT)), "sha256": corpus_sha256(), "documents": stats["documents"],
+           "corpus": {"path": str(CORPUS.relative_to(ROOT)) if CORPUS.is_relative_to(ROOT) else CORPUS.name, "sha256": corpus_sha256(), "documents": stats["documents"],
                       "chunks": stats["chunks"], "index_added": len(report.added)},
            "summary": summarize(rows), "rows": rows}
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -240,6 +245,7 @@ def main():
     r.add_argument("--chunker", default="words-v1")
     r.add_argument("--verify", action="store_true")
     r.add_argument("--questions", help="question file (default: Rounds 1-2)")
+    r.add_argument("--corpus", help="document folder (default: the Northstar corpus)")
     sub.add_parser("citecheck-round2")
     c = sub.add_parser("checks")
     c.add_argument("names", nargs="+")
@@ -247,7 +253,7 @@ def main():
     if a.cmd == "run":
         from redstring.profiles import parse_value
         overrides = {k: parse_value(v) for k, _, v in (kv.partition("=") for kv in a.set)}
-        run(a.name, a.provider, a.ids, a.profile, overrides, a.chunker, a.verify, a.questions)
+        run(a.name, a.provider, a.ids, a.profile, overrides, a.chunker, a.verify, a.questions, a.corpus)
     elif a.cmd == "checks":
         checks_report(a.names)
     else:

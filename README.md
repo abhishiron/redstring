@@ -137,6 +137,31 @@ benchmark, one model, English news; the free-form answer style has no accuracy n
 - The claim graph (`extract`) is not used by `ask` in v0.1.
 - A different PyPI project is named `redstring`; installing both in one environment would clash on the import name.
 
+### The v0.2 answer profile (in development, opt-in)
+
+`redstring ask "..." --profile v0.2` turns on the Phase 5 answer fixes ([docs/phase5_design.md](docs/phase5_design.md));
+`--set KEY=VALUE` overrides one setting. v0.1 stays the default until the held-out Round 3 test decides. Its limits:
+
+- **The citation check reads words, not meaning.** It compares a sentence's numbers, dates, quoted phrases and
+  names with the passages it cites. It cannot judge a paraphrase, and on news text most of the sentences it flags
+  are in fact supported (an LLM judge called about two thirds of them supported). So it only moves a citation when
+  another passage contains the sentence's numbers, dates and quoted items; sentences it cannot fix are left as
+  written and listed in `--json` (`unsupported_count`, `verification`), not marked in the answer
+  (`--set mark_unsupported=true` marks them).
+- `--verify` adds one LLM call (same model) for the sentences the word check cannot judge; it costs about 20% more
+  per question and is a check by the same model, not an independent one.
+- **Some answers still come without citations** (2 of 26 on the regression set), mostly "the documents do not
+  establish this" answers, despite a prompt rule against it.
+- The date note relies on the dates the decomposition finds in the question; a date it misses gets no note. A
+  question about an event after the newest document should be answered "not recorded", but this is a prompt rule,
+  not a guarantee.
+- The recency boost only applies when the decomposition flags a "latest / current" question.
+- Sentence-aware chunks (`redstring index <folder> --chunker sentences-v2`, a new index) put more of the needed
+  facts in context on MultiHop-RAG (+9.6 points fact recall) but did not hold label-mode accuracy within the
+  non-regression bound (83.5% vs 84.0%, 95% CI down to −5 points), so they are an option, not the default.
+- The regression set (26 questions from user testing) was also the design set, graded by Claude Code; it shows no
+  more than that nothing obvious broke. The decisive test is a sealed Round 3, graded independently.
+
 ---
 
 ## Research and development

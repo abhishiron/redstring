@@ -38,8 +38,10 @@ def test_apply_recites_marks_and_keeps_every_sentence():
               "Sources:\n[1] a.md 45")
     text, rep = verify.apply(answer, PARTS, {"Harborline", "Omar"})
     assert "Harborline polls every 30 seconds [2]." in text  # re-cited to the passage that has the number
-    assert "The budget is 45 dollars [2]. " + verify.MARK in text or verify.MARK in text.split("\n")[0]
+    assert verify.MARK not in text and "The budget is 45 dollars [2]." in text  # reported, not marked (default)
     assert rep["unsupported"] == ["The budget is 45 dollars [2]."]
+    marked, _ = verify.apply(answer, PARTS, {"Harborline", "Omar"}, mark=True)
+    assert "The budget is 45 dollars [2]. " + verify.MARK in marked
     assert rep["recited"][0]["from"] == [1] and rep["recited"][0]["to"] == [2]
     assert text.endswith("Sources:\n[1] a.md 45")  # nothing after Sources: is touched
     assert len(verify.sentences(text.split("Sources:")[0])) == 2  # nothing dropped
@@ -58,8 +60,25 @@ def test_llm_check_marks_and_recites(monkeypatch):
     answer = "The team prefers slower polling [1]. Ownership is shared [1]."
     text, rep = verify.llm_check(answer, PARTS, "wandb", "m")
     assert seen["prompt_version"] == verify.LLM_PROMPT_VERSION and seen["temperature"] == 0
-    assert "The team prefers slower polling [2]." in text and "Ownership is shared [1]. " + verify.MARK in text
+    assert "The team prefers slower polling [2]." in text and "Ownership is shared [1]." in text
+    assert verify.MARK not in text
     assert rep["checked"] == 2 and rep["usage"]["prompt_tokens"] == 10 and len(rep["unsupported"]) == 1
+    marked, _ = verify.llm_check(answer, PARTS, "wandb", "m", mark=True)
+    assert "Ownership is shared [1]. " + verify.MARK in marked
+
+
+def test_no_recite_on_names_alone():
+    """A sentence whose only checkable items are names is never moved to another passage (too loose on news text)."""
+    answer = "Omar leads Harborline polling [2]."  # [2] lacks "Omar"; [1] has it, but names alone do not re-cite
+    text, rep = verify.apply(answer, PARTS, {"harborline", "omar"})  # corpus names are lowercase
+    assert text == answer and rep["recited"] == [] and rep["unsupported"] == [answer]
+
+
+def test_abstention_answers_must_cite():
+    """Every answer cites, including "the documents do not establish this" (prompt rule, v0.2 and its evidence part)."""
+    assert "Never give an answer without citations" in ask_mod.ANSWER_SYSTEM_V2
+    assert "also when the answer is that the documents do not establish something" in ask_mod.EVIDENCE_FIRST
+    assert ask_mod.ANSWER_PROMPTS["v2"][0] == "answer-cited-v2.1"
 
 
 # decomposition: latest flag and dates -----------------------------------------------------------------------------

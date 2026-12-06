@@ -276,11 +276,32 @@ def _passage_dates(parts: list[str]) -> dict[int, str]:
     return out
 
 
-def _fix(row: dict, support: dict[int, str], dates: dict[int, str]) -> tuple[str, str | None]:
-    """(new sentence, action) for one checked sentence: recite / mark / drop_weak / None."""
+def _hard_ok(row: dict, passage: str) -> bool:
+    """The sentence has numbers, dates or quoted items, and `passage` contains every one of them. Names alone are
+    too loose a match on news text to move a citation (Phase 5: most name-only re-cites and marks were wrong)."""
+    hard = [(k, it) for k in ("numbers", "dates", "quotes") for it in row["items"][k]]
+    if not hard:
+        return False
+    nt = _num_text(passage)
+    for k, it in hard:
+        if k == "dates":
+            d, mon = it.split()
+            if not (_has(passage, it) or re.search(rf"\b{mon}\s+{d}\b", passage)):
+                return False
+        elif not _has(nt, it):
+            return False
+    return True
+
+
+def _fix(row: dict, support: dict[int, str], dates: dict[int, str], mark: bool = False) -> tuple[str, str | None]:
+    """(new sentence, action) for one checked sentence: recite / unsupported / drop_weak / None. A re-cite needs a
+    passage holding the sentence's numbers, dates and quoted items (_hard_ok). An unsupported sentence that cannot be
+    re-cited is left as written (reported), or gets MARK appended when mark=True."""
     s = row["sentence"]
     if row["status"] == "unsupported":
-        if row.get("recite"):
+        cands = [n for n in row.get("recite", []) if _hard_ok(row, support[n])]
+        if cands:
+            row = {**row, "recite": cands}
             items = [f"{k[:-1]}:{it}" for k in row["items"] for it in row["items"][k]]
             def score(n):  # most of the sentence's items, then the later passage, then the lower number
                 return (sum(_has(_num_text(support[n]), i.split(":", 1)[1]) for i in items), dates.get(n, ""), -n)
@@ -289,7 +310,7 @@ def _fix(row: dict, support: dict[int, str], dates: dict[int, str]) -> tuple[str
                     and any(_has(_num_text(support[n]), i.split(":", 1)[1]) and
                             not _has(_num_text(support[best]), i.split(":", 1)[1]) for i in items)]
             return set_cites(s, [best] + keep), "recite"
-        return _mark(s), "mark"
+        return (_mark(s) if mark else s), "unsupported"
     if row["status"] == "supported" and row.get("weak") and not row["inherited"]:
         rest = [n for n in row["cited"] if n not in row["weak"]]
         if rest:
@@ -297,8 +318,8 @@ def _fix(row: dict, support: dict[int, str], dates: dict[int, str]) -> tuple[str
     return s, None
 
 
-def apply(answer: str, parts: list[str], names: set[str] | None = None) -> tuple[str, dict]:
-    """(answer with wrong citations replaced and unsupported sentences marked, report). No sentence is removed or
+def apply(answer: str, parts: list[str], names: set[str] | None = None, mark: bool = False) -> tuple[str, dict]:
+    """(answer with wrong citations replaced, report; unsupported sentences are marked only when mark=True). No sentence is removed or
     reworded; only citation markers change and MARK is appended."""
     support, dates = parse_parts(parts), _passage_dates(parts)
     lines = answer.split("\n")
@@ -318,10 +339,10 @@ def apply(answer: str, parts: list[str], names: set[str] | None = None) -> tuple
         rows_all += rows
         new = []
         for r in rows:
-            s, action = _fix(r, support, dates)
+            s, action = _fix(r, support, dates, mark)
             if action == "recite":
                 report["recited"].append({"sentence": r["sentence"], "from": r["cited"], "to": cites(s)})
-            elif action == "mark":
+            elif action == "unsupported":
                 report["unsupported"].append(r["sentence"])
             elif action == "drop_weak":
                 report["weak_dropped"] += len(r["weak"])
@@ -341,9 +362,10 @@ Reply with JSON only: {"results": [{"i": 1, "supported": true, "passage": null}]
 
 
 def llm_check(answer: str, parts: list[str], provider: str, model: str, cache_dir=None,
-              only_unchecked: bool = True) -> tuple[str, dict]:
+              only_unchecked: bool = True, mark: bool = False) -> tuple[str, dict]:
     """Opt-in: one LLM call judging cited sentences (by default only those the word check cannot judge: no numbers,
-    names or dates). Unsupported ones are re-cited to the passage the model names, else marked. Returns (answer,
+    names or dates). Unsupported ones are re-cited to the passage the model names, else reported (and marked when
+    mark=True). Returns (answer,
     report with usage)."""
     import json
 
@@ -378,7 +400,7 @@ def llm_check(answer: str, parts: list[str], provider: str, model: str, cache_di
             new = set_cites(r["sentence"], [p])
             report["recited"].append({"sentence": r["sentence"], "from": r["cited"], "to": [p]})
         else:
-            new = _mark(r["sentence"])
+            new = _mark(r["sentence"]) if mark else r["sentence"]
             report["unsupported"].append(r["sentence"])
         out = out.replace(r["sentence"], new, 1)
     report["raw"] = json.dumps(results)[:2000]

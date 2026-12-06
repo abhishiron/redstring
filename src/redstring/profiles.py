@@ -9,7 +9,9 @@ PROFILES = {
         "answer_prompt": "v1",           # v2: status, date and number rules
         "evidence_first": False,         # the model lists the relevant passages, then answers from them
         "temporal_note": False,          # a computed line stating passage dates vs the question's dates
-        "verify_citations": False,       # local check of each cited sentence: re-cite or mark [unsupported]
+        "verify_citations": False,       # local check of each cited sentence: re-cite when a passage has its numbers,
+                                         # dates and quotes; the rest reported in --json
+        "mark_unsupported": False,       # also append [unsupported] to those sentences in the shown answer
     },
     "v0.2": {
         "decompose_prompt": "docs-v2",
@@ -19,6 +21,7 @@ PROFILES = {
         "evidence_first": True,
         "temporal_note": True,
         "verify_citations": True,
+        "mark_unsupported": False,
     },
 }
 DEFAULT = "v0.1"

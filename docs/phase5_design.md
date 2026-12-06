@@ -319,3 +319,28 @@ Deviations from sections 2–8, as built:
 - **Chunker headings.** The section heading goes into the embedded text only, not into the passage text shown to
   the model (the passage text stays the exact body slice, plus a repeated table header where rows are cut from it).
 - **Not built:** the README-present-and-ignored variant corpus (`.redstringignore` is unit-tested instead).
+
+## 13. Frozen v0.2 and the Round 3 decision rule (written before Round 3 runs)
+
+One fix round after the first Rounds 1–2 results (general rules only, nothing aimed at single questions):
+
+- **Abstentions cite:** `answer-cited-v2.1` and evidence-first `+ef3` require citations in every answer, including
+  "the documents do not establish this" (cite what is known). Test: `test_abstention_answers_must_cite`.
+- **No visible marks by default:** `mark_unsupported=False`. Citation repair moves a citation only when the new
+  passage contains the sentence's numbers, dates and quoted items (names alone never move one); sentences it cannot
+  repair are reported in `--json` only. Test: `test_no_recite_on_names_alone`.
+
+**Frozen v0.2** (tag `v0.2-candidate`): chunker `words-v1` (sentences-v2 an option); `decompose_prompt=docs-v2`;
+`recency_boost=0.05` (latest questions only); `context_order=by_document`; `answer_prompt=v2`
+(`answer-cited-v2.1`); `evidence_first=True` (`+ef3`); `temporal_note=True`; `verify_citations=True`;
+`mark_unsupported=False`; `--verify` opt-in.
+
+**Round 3 decision rule.** Both systems answer every Round 3 question (W&B gpt-oss-120b, temperature 0, same index);
+a fresh session grades randomised, unlabelled pairs with the rubric and the sealed expected answers. v0.2 becomes
+the default **only if all three hold**:
+
+1. v0.2 is preferred on more Round 3 questions than v0.1;
+2. v0.2's mean score is at least v0.1's;
+3. no question's v0.2 score is 3 points or more below its v0.1 score.
+
+Otherwise v0.1 stays the default and the v0.2 features ship as options (`--profile v0.2`, `--set`).
