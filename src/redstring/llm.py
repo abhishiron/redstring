@@ -1,4 +1,7 @@
-"""Single entry point for every LLM call: route by task, retry, failover, disk cache, Langfuse trace."""
+"""Single entry point for every LLM call: route by task, retry, failover, disk cache, optional Langfuse trace.
+
+API keys are read from the environment at call time and never written: the cache stores reply text, provider,
+model, usage and latency only."""
 import functools
 import hashlib
 import json
@@ -8,12 +11,11 @@ from pathlib import Path
 
 import httpx
 import openai
-from langfuse.openai import OpenAI  # drop-in client: traces every call when LANGFUSE_* env keys are set
 
 PROVIDERS = {  # name -> (base_url, api-key env var); all speak the OpenAI API
     "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY"),
     "openrouter": ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY"),
-    "custom": (os.environ.get("OPENAI_BASE_URL"), "OPENAI_API_KEY"),
+    "custom": (None, "REDSTRING_API_KEY"),  # any OpenAI-compatible endpoint: REDSTRING_BASE_URL (+ key if it needs one)
     "litellm": ("http://localhost:4000", "LITELLM_MASTER_KEY"),  # local proxy, see litellm.config.yaml
     "wandb": ("https://api.inference.wandb.ai/v1", "WANDB_API_KEY"),  # W&B Inference; also needs WANDB_PROJECT
 }
@@ -34,7 +36,19 @@ ROUTES = {
     "decompose": [("groq", "openai/gpt-oss-120b"), ("wandb", "openai/gpt-oss-120b")],  # Phase 3 question decomposition
 }
 
+# Package presets (redstring ask / extract): one provider and model per call, never failover.
+PRESETS = {"wandb": "openai/gpt-oss-120b", "groq": "openai/gpt-oss-120b", "openrouter": "openai/gpt-oss-120b"}
+NO_PROVIDER = ("No LLM provider configured. Set one of: WANDB_API_KEY + WANDB_PROJECT=<team>/<project>, GROQ_API_KEY, "
+               "OPENROUTER_API_KEY, or REDSTRING_BASE_URL (+ REDSTRING_API_KEY) + REDSTRING_MODEL for any "
+               "OpenAI-compatible endpoint. REDSTRING_PROVIDER picks one when several are set.")
+
 CACHE_DIR = Path(os.environ.get("REDSTRING_CACHE", ".redstring/cache"))
+
+
+class CacheMiss(RuntimeError):
+    """REDSTRING_CACHE_ONLY=1 and the reply is not cached: no API call is made."""
+
+
 class EmptyResponse(Exception):
     """Provider answered 200 with no choices (OpenRouter does this for upstream errors)."""
 
@@ -46,15 +60,61 @@ def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _client(provider: str) -> OpenAI:
+def resolve(provider: str | None = None, model: str | None = None) -> tuple[str, str]:
+    """(provider, model) for the package: argument, else REDSTRING_PROVIDER / REDSTRING_MODEL, else the first preset
+    whose key is set (W&B, Groq, OpenRouter), else a custom endpoint if REDSTRING_BASE_URL is set."""
+    provider = provider or os.environ.get("REDSTRING_PROVIDER") or None
+    if provider is None:
+        provider = next((p for p in PRESETS if os.environ.get(PROVIDERS[p][1])), None)
+        provider = provider or ("custom" if os.environ.get("REDSTRING_BASE_URL") else None)
+    if provider is None:
+        raise RuntimeError(NO_PROVIDER)
+    if provider not in (*PRESETS, "custom"):
+        raise ValueError(f"Unknown provider {provider!r}: use one of {', '.join((*PRESETS, 'custom'))}")
+    model = model or os.environ.get("REDSTRING_MODEL") or PRESETS.get(provider)
+    if not model:
+        raise RuntimeError("Provider custom needs a model: set REDSTRING_MODEL")
+    return provider, model
+
+
+def _tracing() -> bool:
+    return os.environ.get("REDSTRING_TRACING") == "1"
+
+
+def _openai_class():
+    if not _tracing():
+        return openai.OpenAI
+    try:
+        from langfuse.openai import OpenAI  # drop-in client: traces every call with the LANGFUSE_* keys
+    except ImportError:
+        raise RuntimeError("REDSTRING_TRACING=1 needs the tracing extra: pip install 'redstring-kg[tracing]'") from None
+    return OpenAI
+
+
+def _trace_kwargs(task: str, prompt_version: str, content_hash: str) -> dict:
+    """Langfuse-only arguments; plain OpenAI-compatible endpoints would reject them."""
+    if not _tracing():
+        return {}
+    return {"name": task, "metadata": {"prompt_version": prompt_version, "chunk_hash": content_hash}}
+
+
+def _client(provider: str):
     base_url, key_env = PROVIDERS[provider]
+    api_key = os.environ.get(key_env)
+    if provider == "custom":
+        base_url = os.environ.get("REDSTRING_BASE_URL")
+        if not base_url:
+            raise RuntimeError("Provider custom needs REDSTRING_BASE_URL")
+        api_key = api_key or "not-needed"  # local servers often take no key; the SDK needs a non-empty string
+    elif not api_key:
+        raise RuntimeError(f"No API key: set {key_env}")
     project = None
     if provider == "wandb":  # W&B bills and tracks usage per <team>/<project>
         project = os.environ.get("WANDB_PROJECT")
         if not project or "/" not in project:
             raise RuntimeError("Set WANDB_PROJECT=<team>/redstring for provider wandb")
     # SDK retries 429/5xx/connection errors with exponential backoff
-    return OpenAI(base_url=base_url, api_key=os.environ[key_env], project=project, max_retries=3)
+    return _openai_class()(base_url=base_url, api_key=api_key, project=project, max_retries=3)
 
 
 @functools.cache
@@ -79,7 +139,8 @@ def litellm_backend(alias: str) -> str:
     return backends[0]
 
 
-def complete(task, messages, prompt_version, chunk_hash=None, evaluation=None, provider=None, model=None, **params):
+def complete(task, messages, prompt_version, chunk_hash=None, evaluation=None, provider=None, model=None,
+             cache_dir=None, **params):
     """Return {"text", "provider", "model", "backend_model", "deployment_id", "usage", "cached"}.
 
     Cache key = prompt_version + model + chunk_hash (+ params). Without chunk_hash, the messages are hashed.
@@ -87,32 +148,43 @@ def complete(task, messages, prompt_version, chunk_hash=None, evaluation=None, p
     provider="groq"|"openrouter"|"wandb" (or REDSTRING_PROVIDER) pins one provider: no failover, error if its key is missing.
     provider="litellm" sends every task to the local proxy alias `model` (default redstring-main), never failing over;
     "model" is then the alias, "backend_model" the deployment model (x-litellm-model-name), "deployment_id" x-litellm-model-id.
+    provider + model (both given): that one route, e.g. the package's resolve(); provider "custom" = REDSTRING_BASE_URL.
+    A pinned provider's cached reply is served even without its key. REDSTRING_CACHE_ONLY=1: a miss raises CacheMiss.
     """
+    cache_dir = Path(cache_dir) if cache_dir else CACHE_DIR
     if evaluation is None:
         evaluation = os.environ.get("REDSTRING_EVAL") == "1"
     content_hash = chunk_hash or sha256(json.dumps(messages, sort_keys=True))
     provider = provider or os.environ.get("REDSTRING_PROVIDER") or None
     if provider == "litellm":
         return _complete_litellm(task, messages, prompt_version, content_hash, model or LITELLM_DEFAULT_ALIAS, params)
-    routes = [r for r in ROUTES[task] if provider == r[0] or (provider is None and r[0] != "wandb")]
+    if provider and model:
+        routes = [(provider, model)]
+    else:
+        routes = [r for r in ROUTES[task] if provider == r[0] or (provider is None and r[0] != "wandb")]
     if not routes:
         raise ValueError(f"Task {task!r} has no route for provider {provider!r}: {ROUTES[task]}")
-    routes = [r for r in routes if os.environ.get(PROVIDERS[r[0]][1])]
-    if not routes:
-        raise RuntimeError(f"No API key set for any provider of task {task!r}: {ROUTES[task]}")
+    if not provider:
+        routes = [r for r in routes if os.environ.get(PROVIDERS[r[0]][1])]
+        if not routes:
+            raise RuntimeError(f"No API key set for any provider of task {task!r}: {ROUTES[task]}")
     if evaluation or provider:
         routes = routes[:1]
 
     for i, (provider, model) in enumerate(routes):
-        key = sha256(json.dumps([prompt_version, provider, model, content_hash, params], sort_keys=True))
-        path = CACHE_DIR / f"{key}.json"
+        cache_provider = f"custom:{os.environ.get('REDSTRING_BASE_URL')}" if provider == "custom" else provider
+        key = sha256(json.dumps([prompt_version, cache_provider, model, content_hash, params], sort_keys=True))
+        path = cache_dir / f"{key}.json"
         if path.exists():
             return {**json.loads(path.read_text(encoding="utf-8")), "cached": True}
+        if os.environ.get("REDSTRING_CACHE_ONLY") == "1":
+            raise CacheMiss(f"{task} reply not cached ({provider} {model}, prompt {prompt_version}) and REDSTRING_CACHE_ONLY=1")
+        if provider != "custom" and not os.environ.get(PROVIDERS[provider][1]):
+            raise RuntimeError(f"No API key set for provider {provider!r} ({PROVIDERS[provider][1]})")
         start = time.perf_counter()
         try:
             resp = _client(provider).chat.completions.create(
-                model=model, messages=messages, name=task,
-                metadata={"prompt_version": prompt_version, "chunk_hash": content_hash}, **params)
+                model=model, messages=messages, **_trace_kwargs(task, prompt_version, content_hash), **params)
             if not resp.choices:
                 raise EmptyResponse(f"{provider} {model}: {resp}")
         except FAILOVER_ERRORS:
@@ -140,11 +212,12 @@ def _complete_litellm(task, messages, prompt_version, content_hash, alias, param
     path = CACHE_DIR / f"{key}.json"
     if path.exists():
         return {**json.loads(path.read_text(encoding="utf-8")), "cached": True}
+    if os.environ.get("REDSTRING_CACHE_ONLY") == "1":
+        raise CacheMiss(f"{task} reply not cached (litellm {alias}) and REDSTRING_CACHE_ONLY=1")
     start = time.perf_counter()
     try:
         raw = _client("litellm").chat.completions.with_raw_response.create(
-            model=alias, messages=messages, name=task,
-            metadata={"prompt_version": prompt_version, "chunk_hash": content_hash}, **params)
+            model=alias, messages=messages, **_trace_kwargs(task, prompt_version, content_hash), **params)
     except openai.APIConnectionError:
         raise RuntimeError(f"LiteLLM proxy stopped responding. {START_LITELLM}") from None
     except openai.AuthenticationError:
@@ -169,5 +242,6 @@ if __name__ == "__main__":  # Phase 0 gate: one traced call, then the same call 
     for _ in range(2):
         r = complete("answer", msgs, prompt_version="smoke-v1")
         print(r["provider"], r["model"], "cached" if r["cached"] else "live", repr(r["text"]), r["usage"])
-    from langfuse import get_client
-    get_client().flush()
+    if _tracing():
+        from langfuse import get_client
+        get_client().flush()

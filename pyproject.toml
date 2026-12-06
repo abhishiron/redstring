@@ -11,7 +11,6 @@ requires-python = ">=3.11"
 license = "MIT"
 dependencies = [
     "openai>=1.40",
-    "langfuse>=3",
     "fastembed>=0.4",
     "numpy",
     "tiktoken>=0.7",
@@ -24,6 +23,7 @@ dependencies = [
 redstring = "redstring.cli:main"
 
 [project.optional-dependencies]
+tracing = ["langfuse>=3"]  # Langfuse tracing, off unless REDSTRING_TRACING=1
 dev = ["pytest>=8", "deptry>=0.20", "rapidfuzz>=3"]  # rapidfuzz: research/ only
 
 [tool.hatch.version]
