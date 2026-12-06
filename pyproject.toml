@@ -17,13 +17,19 @@ dependencies = [
     "tiktoken>=0.7",
     "pydantic>=2",
     "pyyaml>=6",
+    "rapidfuzz>=3",
+    "httpx",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "deptry>=0.20"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/redstring"]
+
+[tool.deptry]
+# CI fails if src/ imports a package not declared above (or declares one it never imports).
+optional_dependencies_dev_groups = ["dev"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
