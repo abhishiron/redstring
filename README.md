@@ -4,7 +4,8 @@
 
 *Connect the clues across your documents.*
 
-Point Redstring at a folder of your own `.md` and `.txt` files and ask questions across them. Answers cite the
+Point Redstring at a folder of your own `.md` and `.txt` files (and PDF / DOCX with the optional extras) and ask
+questions across them. Answers cite the
 exact file and lines they come from. Indexing runs locally and free; answering uses an LLM endpoint you choose, with
 your own API key.
 
@@ -127,24 +128,45 @@ vector search, and the same 200 answers are reproduced through the public packag
 ([docs/phase4_package_design.md](docs/phase4_package_design.md), `results/phase4_repro.json`). Caveats: one
 benchmark, one model, English news; the free-form answer style has no accuracy number yet.
 
-## PDF and DOCX (optional extras, unreleased)
+## PDF and DOCX (optional extras, from 0.2.0)
 
-`pip install "redstring-kg[pdf]"` (pypdf) and/or `"redstring-kg[docx]"` (python-docx). Without the extra, such
-files are listed as skipped by `redstring index` with the install hint; nothing else changes. Citations for a PDF
+```bash
+pip install "redstring-kg[pdf,docx]"      # or just [pdf] (pypdf) or [docx] (python-docx)
+redstring index ./reports                 # .pdf and .docx files are indexed next to .md / .txt
+redstring ask "What did the Q3 review conclude?"
+```
+
+```
+[1] q3-review.pdf p. 4–5  Q3 review | 2026-10-02
+[2] 2026-09-14 minutes.docx:12-18  Minutes | 2026-09-14
+```
+
+Without the extra, such files are listed as skipped by `redstring index` with the install hint; nothing else
+changes. Citations for a PDF
 give its pages (`report.pdf p. 2–3`), using the PDF's own page labels when it defines them (`p. iv`), else page
 positions; `--json` says which (`page_numbering`) and keeps line ranges in the extracted text. DOCX is cited by line.
 Extracted text is cleaned: ligatures (`ﬁ`) become plain letters; in PDFs, page headers/footers repeated on 30% of
 pages (documents of 4+ pages) and contents dot-leader lines are dropped, and words hyphenated at a line end are
 rejoined (`representa-⏎tion` → `representation`; `comma-⏎separated` stays hyphenated). A PDF/DOCX fingerprint includes
 the extractor version, so files indexed by an older extractor are re-extracted on the next `index`.
-Limits: no OCR (a PDF without a text layer is skipped as `no text layer (scanned?)`); PDFs that need a password are skipped (owner-password-only PDFs open);
-complex tables, merged cells and multi-column layouts come out in the library's reading order (spans and column
-alignment are lost; DOCX tables become one `a | b` line per row, lines within a cell joined with `; `); images, text boxes, headers, footers, comments,
-footnotes and tracked changes are not read; `.doc` is not supported.
+Limits:
+
+- **Scanned PDFs:** no OCR. A PDF without a text layer is skipped as `no text layer (scanned?)`.
+- **Password-protected PDFs** are skipped (`encrypted PDF`); PDFs with only an owner password open normally.
+- **Complex tables and merged cells:** text comes out in the library's reading order; cell spans and alignment are
+  lost. DOCX tables become one `a | b` line per row, lines within a cell joined with `; `.
+- **Multi-column layouts:** columns can interleave in the extracted text.
+- **Images, charts, text boxes, DOCX headers/footers, comments, footnotes and tracked changes** are not read.
+- `.doc` (binary Word) is not supported.
+
+**Upgrading from 0.1.x.** Opening an existing index with 0.2.0 migrates it to index schema 2 (adds page columns;
+your text files are not re-embedded). **0.1.x cannot read a migrated index**: it stops with "built with other
+settings"; to go back, delete `.redstring/` and index again with 0.1.x. PDF/DOCX files are re-extracted
+automatically when the extractor version changes in a later release; text files never are.
 
 ## v0.1 limits
 
-- `.md`, `.markdown` and `.txt` only, UTF-8. **No PDF until v0.2**; no DOCX or HTML.
+- `.md`, `.markdown` and `.txt` only, UTF-8 (PDF and DOCX from 0.2.0 with the extras above); no HTML.
 - English embedding model.
 - Brute-force search: comfortable up to about 200,000 chunks (≈ 16 million words). Embedding on a CPU is the
   first limit: about 11 chunks a second on a laptop, so 13,000 chunks (600 news articles) take about 20 minutes;

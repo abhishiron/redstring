@@ -42,7 +42,7 @@ path = "src/redstring/__init__.py"
 packages = ["src/redstring"]  # the wheel ships only user-facing code; research/ stays unpublished
 
 [tool.hatch.build.targets.sdist]
-include = ["src/redstring", "README.md", "LICENSE", "pyproject.toml"]  # nothing else: no research, results, local config
+include = ["/src/redstring", "/README.md", "/LICENSE", "/pyproject.toml"]  # nothing else: no research, results, local config
 
 [tool.hatch.build]
 dev-mode-dirs = ["src", "."]  # editable installs also see research/ (benchmark code that imports the package)

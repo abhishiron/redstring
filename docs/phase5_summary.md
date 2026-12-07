@@ -21,7 +21,7 @@ Detailed results are in the linked documents. Each decision rule was fixed befor
 | 2 conflict detection | negative: precision 50% / 0%, recall 3/7; off | [Step 2](phase5_part2_step2_results.md) |
 | 3 grade_evidence | negative: J 0.00–0.47 vs the model's own abstention at 0.79–0.90; dropped | [Step 3](phase5_part2_step3_results.md) |
 | 4 CRAG loop | skipped by the fixed rule (Step 3 dropped) | — |
-| 5 per-claim confidence | not taken up in Phase 5 | — |
+| 5 per-claim confidence | deferred: per-claim confidence belongs to the claim graph; the ask path uses chunks. Planned with Phase 6's `facts_about` tool | — |
 | 6 LLM judge (Gemma 4 31B) | negative: κ 0.328 [−0.057, 0.658] against 40 human labels; gate not met | [Step 6](phase5_part2_step6_results.md) |
 | 7 PDF / DOCX loaders | **shipped** as optional extras, schema 2 with forward migration, extraction cleaning | [Step 7](phase5_part2_step7_results.md) |
 

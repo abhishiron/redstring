@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-07)
 
+See `docs/releases/v0.2.0.md`. Default behaviour is unchanged: the v0.1 profile stays the default and v0.1 answers
+are byte-identical.
+
+- `--profile v0.2` (opt-in answer profile from Phase 5 Part 1). On the frozen 200 MultiHop-RAG dev questions
+  (label mode) v0.2 scores 85.0% vs v0.1 84.0%: **within noise** (5 lost, 7 gained; exact McNemar p = 0.77, not
+  significant). On the sealed Round 3 it tied (5 / 5 / 5), so it is not the default.
 - PDF and DOCX loaders as optional extras: `redstring-kg[pdf]` (pypdf), `redstring-kg[docx]` (python-docx). Same
   metadata rules as text files; PDF citations carry page numbers, DOCX cites by line. Without the extra, the files
   are listed as skipped. Limits in the README.
@@ -15,7 +21,13 @@
   forward automatically the first time this version opens it. **Older versions cannot read a migrated index**: they
   stop with "built with other settings"; delete `.redstring/` and index again with that version if you go back.
 - `redstring chunks --json` rows gain `page_start` / `page_end` (null for text files).
-- Opt-in report-only checks added and left off (Phase 5 Part 2 Steps 1–3; see `docs/`).
+- Experimental settings, **off by default and off in `--profile v0.2`** (turn on with `--set`):
+  - `scope_check`: flags answer sentences that present an old state as current. Failed its precision criterion
+    (59% false positives on Northstar). [docs/phase5_part2_step1_results.md](docs/phase5_part2_step1_results.md)
+  - `conflict_check`: reports disagreeing values between passages. Precision 50% / 0%, recall 3 of 7 known
+    disagreements. [docs/phase5_part2_step2_results.md](docs/phase5_part2_step2_results.md)
+  - `grade_evidence`: rule-based sufficient / weak / missing grade in `--json`. Predicted abstention worse than the
+    model's own (J 0.00–0.47 vs 0.79–0.90). [docs/phase5_part2_step3_results.md](docs/phase5_part2_step3_results.md)
 
 ## 0.1.0
 
