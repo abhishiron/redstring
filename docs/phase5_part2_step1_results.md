@@ -231,3 +231,50 @@ what a document says at the precision needed, on these sets. The v0.1 S02 miss i
 
 Spend of the fix pass: tag calls on Northstar ≈ $0.025, repairs and fresh probe answers ≈ $0.03, MultiHop tags
 $0.137; ≈ $0.19.
+
+## Appendix A. Question-level tag accuracy (zero-cost, cached Step 1 tag calls)
+
+Every question-level tag (`kind`, `start`, `end`, `event`) recorded by the Step 1 detector-only runs: tagger v1
+(`s1_*`) and v2 (`fx_*`), both profiles, Rounds 1–2 + probes (84 tags per version), and the 527 MultiHop answers
+(498 tagged per version; 29 skipped by the gate before tagging). No new LLM calls. Labels are mine (self-graded),
+one gold label per question, applied to every tag of that question; they are saved with the per-instance errors in
+`results/northstar/question_tag_labels.json`.
+
+**Gold rule.** Group A (`event_outcome`/`ongoing`) = the question asks the outcome of an event or a current/ongoing
+status. Group B (`source`/`period`/`timeless`) = it asks what a source says, a definition or description, or what
+happened within a bounded past period.
+- Northstar: A = 2, 6, 7, 8, 9, 11, 12, 13, 14, 17, S01–S08, M1–M5; B = 1, 3, 5, 10, 15, 16, 18–22, M6–M8; **either**
+  (defensible both ways, excluded from accuracy) = 4, 23, 24, 25, 26 (past incident/backfill outcome vs bounded
+  period; "who owns" / "as of the latest update" as status vs source).
+- MultiHop: **all B.** I read every MultiHop question that was tagged A in either version (103 temporal, 140
+  comparison, 120 inference). Each asks what articles report, whether reports agree or changed between two
+  articles, or which entity the reports describe. None asks the state of the world.
+
+| set | tagger | tags predicted A: correct / judged (precision) | tags predicted B: correct / judged | gold-A recall |
+|---|---|---|---|---|
+| Northstar | v1 | 45 / 51 (**88%**) | 22 / 23 (96%) | 45 / 46 |
+| Northstar | v2 | 45 / 53 (**85%**) | 20 / 21 (95%) | 45 / 46 |
+| MultiHop | v1 | **0 / 285 (0%)** | 213 / 213 (100%) | — (no gold A) |
+| MultiHop | v2 | **0 / 285 (0%)** | 212 / 212 (100%) | — |
+
+MultiHop A-tag errors by type (v2): comparison 97, inference 93, temporal 95. 57% of tagged MultiHop questions are
+in the wrong group.
+
+Errors on Northstar (all are B questions tagged A, except the one A question tagged B):
+- v1: Q1 "How did the polling interval decision evolve from January to November?" → ongoing; Q5 (what the
+  idempotency fix solves) → ongoing ×2; Q20 (October release gates and owners) → ongoing; Q22 (architecture) →
+  ongoing; M6 ("What did the November update say…") → ongoing; Q14 (A) → period.
+- v2: Q5 → ongoing, event_outcome; Q16 ("What did the August review report…") → ongoing, event_outcome; Q18 (May–August
+  change) → ongoing ×2; Q21 (Atlas v1 scope) → ongoing; Q22 → ongoing; Q14 (A) → period.
+
+Dates and events in the question tag: of the 28 tags on questions that name a dated or named event (6, 7, 8, S01,
+S02, S03, M2), **15 carry the date or event**; S01 (the meeting named without a date) never does, and M2 ("the
+October release") never does. Separately, S08's status question gets `start: January` in all 4 tags.
+
+**Decision for Step 3.** The group-level question tag is usable on Northstar, where questions ask about the world,
+and useless on MultiHop, where questions ask about articles: every one of its A tags there is wrong. Its dates are
+missing about half the time. grade_evidence is kept or dropped on the MultiHop tuning sets *and* Northstar, so an
+LLM question tag would be a harmful input on the main keep set. **Step 3 drops the LLM question-level temporal
+signal (`evidence_signal` from the tag call).** Temporal coverage in grade_evidence uses only the deterministic
+date comparison the package already makes (question and decomposition dates vs passage written dates, as in
+`temporal_note`). That needs no LLM call and abstains when the question names no date.
