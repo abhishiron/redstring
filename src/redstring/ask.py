@@ -14,7 +14,7 @@ from datetime import date
 
 import numpy as np
 
-from redstring import conflicts, scope, vector, verify
+from redstring import conflicts, evidence as evidence_mod, scope, vector, verify
 from redstring.answer import (CONTEXT_TOKENS, LABEL_PROMPT_VERSION, LABEL_SYSTEM, PRICE, TEMPERATURE, TOKENIZERS,
                               pack as label_pack)
 from redstring.decompose import decompose, docs_system, sub_dates
@@ -90,6 +90,7 @@ class Answer:
     scope: dict | None = None  # scope_check: tags, verdicts and actions per sentence (redstring.scope)
     scope_violations: int = 0  # sentences whose claim still outruns the dates of their evidence (noted, or reported)
     conflicts: dict | None = None  # conflict_check: verified disagreements between the passages (redstring.conflicts)
+    evidence_grade: dict | None = None  # grade_evidence: sufficient / weak / missing, rule-based (redstring.evidence)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -346,6 +347,8 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
     conflict_rep, conflict_cached = None, True
     usages = {"decompose": d["usage"], "answer": r["usage"]}
     latency = {"decompose": d.get("latency_ms"), "answer": r.get("latency_ms")}
+    graded = (evidence_mod.grade(question, parts, passages, d["subs"], searcher.date_range, searcher.names())
+              if s["grade_evidence"] else None)  # report-only, no call; gates nothing until Step 4
     if style == "answer":
         text = normalize_citations(text)
         if s["evidence_first"]:
@@ -423,4 +426,5 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
                             "temporal_note_text": note, "verify_llm": verify_llm},
                   evidence=evidence, verification=verification, unsupported_count=unsupported, latency_ms=latency,
                   uncited=uncited, guard=guard, scope=scope_rep,
-                  scope_violations=(scope_rep or {}).get("violations", 0), conflicts=conflict_rep)
+                  scope_violations=(scope_rep or {}).get("violations", 0), conflicts=conflict_rep,
+                  evidence_grade=graded)

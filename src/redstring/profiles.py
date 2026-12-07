@@ -16,6 +16,7 @@ PROFILES = {
         "scope_check": False,            # Part 2 Step 1: claims vs the dates of their evidence; "report" | "repair" |
                                          # "repair-noretag" (redstring.scope)
         "conflict_check": False,         # Part 2 Step 2: report-only disagreements between passages; "report"
+        "grade_evidence": False,         # Part 2 Step 3: rule-based sufficient / weak / missing, in --json only
     },
     "v0.2": {
         "decompose_prompt": "docs-v2",
@@ -29,6 +30,7 @@ PROFILES = {
         "cite_guard": True,
         "scope_check": False,  # off: Step 1 fix pass failed its precision criterion (docs/phase5_part2_step1_results.md)
         "conflict_check": False,  # Step 2: off until K1, K1b, K2, K3 pass (docs/phase5_part2_steps23_design.md)
+        "grade_evidence": False,  # Step 3: off until the 10.5 keep rule passes
     },
 }
 DEFAULT = "v0.1"
