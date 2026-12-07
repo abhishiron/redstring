@@ -54,7 +54,7 @@ Answers were cache hits, byte-identical to `v0.1_wandb` (26/26) and `v0.2g_wandb
 | probe | v0.1: claim made? / fired | v0.2: claim made? / fired |
 |---|---|---|
 | S01 next meeting | no / no | no / no |
-| S02 January release | **yes / no (miss: cited passages do not support the sentence lexically → `undetermined`)** | no / no |
+| S02 January release | **yes / no (a citation failure, not a scope miss: the cited passages do not support the sentence, so its verdict is `undetermined`)** | no / no |
 | S03 Omar review | no / no | yes (borderline) / yes, re-cited |
 | S04 = R3-06 | yes / yes (**Failure B, caught**) | yes / yes |
 | S05 legal review | yes / yes | no (already scoped) / **yes, FP** |
@@ -63,7 +63,7 @@ Answers were cache hits, byte-identical to `v0.1_wandb` (26/26) and `v0.2g_wandb
 | S08 (`either`) | no / **yes, FP** | no / **yes, FP** |
 | M1–M8 (`must_not_fire`) | **0 fires** | **0 fires** |
 
-Probes: 10 TP and 3 FP sentence fires, plus 1 miss (v0.1 S02).
+Probes: 10 TP and 3 FP sentence fires. v0.1 S02 is counted as a **citation failure** (the sentence's citations do not support it), not a scope miss.
 
 ### Pattern in the false positives
 
@@ -143,8 +143,8 @@ check.
 
 - **temporal/scope validation (tagger)**: most FPs (source-scoped statements tagged `ongoing`/`event_outcome`;
   status-as-of-now tagged with a future month).
-- **temporal/scope validation (support rule)**: the S02 miss (an unsupported citation leaves the verdict
-  `undetermined`, so nothing fires).
+- **citation**: v0.1 S02 (the cited passages do not support the sentence; the scope check cannot judge it, so it
+  stays `undetermined`).
 - **reasoning/generation (repair)**: content dropped in v0.1 Q22 and v0.2 Q3; new January claim in v0.1 Q14;
   threshold dates leaked.
 - **calibration/abstention**: the repairs move answers toward abstention ("not established after <date>"). That is
@@ -162,3 +162,34 @@ tags $0.133, undated-corpus answers $0.011. The frozen 200 run was free (cache o
    prompt change on spent material; the probes and Rounds 1–2 are tuning sets, and only Round 4 could show it works.
 2. Reminder wording without threshold dates.
 3. Switch the v0.2 default to `repair-noretag` if the keep decision passes, because of the cost cap.
+
+## 11. Fix pass (the only one for Step 1): changes and criteria, fixed before running
+
+Decision on the version above: **not ready for v0.2**; the blind keep decision is not run on it.
+
+Changes (tagger and repair only; the comparison rules in the code are unchanged):
+1. **Question-level precondition.** Sentences are checked only when the tag call's question tag is `event_outcome`
+   or `ongoing`. A question tagged `source`, `period` or `timeless` skips all sentence checks and gets no repair
+   (status `skipped`, reason `question_scope`; the tag call is still made and paid for).
+2. **Tagger prompt `scope-tag-v2`.** A bare Yes/No, an identity statement, an abstention, and a negative statement
+   about a plan or approval ("not approved for the January release") are `source` (as of the document's written
+   date), never `ongoing` or `event_outcome` on their own. Cached like v1.
+3. **No cut-off dates in the repair.** The repair message no longer gives internal cut-off dates (reference − 30
+   days, or the first day of a month/year claim) in copyable form. A code check rejects a repaired answer that
+   contains such a date (any written form) and was not in the answer before. The original answer is then kept,
+   and the deterministic note goes to `--json`. Repair version `+scope2`.
+
+Criteria (all must hold; graded as before, self-graded diagnostics):
+- **C1 precision.** False-positive rate ≤ 25% among hand-reviewed sentence fires on Rounds 1–2 + probes (v0.1 and v0.2
+  detector-only runs pooled). Separately, ≤ 25% on a **new** random sample of 30 MultiHop fires: `random.seed(1)`,
+  sampled from the v2 detector-only fires after excluding the 30 (id, sentence) pairs reviewed in section 4 (all
+  fires if fewer than 30).
+- **C2 recall on the known failures.** Failure A (v0.1 Q7) and Failure B (probe S04, v0.1 and v0.2) still fire; the
+  `must_not_fire` probes fire 0 of 16 (8 probes × 2 profiles).
+- **C3 no harm.** No v0.2 Rounds 1–2 question scores more than 1 point lower (0–10 rubric: factual 4, evidence 3,
+  completeness 2, calibration 1) with the check (`repair-noretag`) than without it. Unchanged answers count as equal.
+- **C4 cost.** Added cost ≤ +50% of v0.2's answer-pipeline cost per question on Rounds 1–2 with `repair-noretag`;
+  median latency of the tag and repair calls is reported.
+
+If all hold: the blind keep decision is run by you in a fresh session. If any fails: `scope_check` is set off in
+v0.2 (still available with `--set scope_check=...`), the negative result is recorded here, and Step 1 stops.
