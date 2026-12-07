@@ -1,0 +1,594 @@
+{
+ "model": "google/gemma-4-31b-it",
+ "provider": "openrouter",
+ "prompt_version": "judge6-redocred-v1",
+ "headline_vs_human": {
+  "n": 40,
+  "missing": [],
+  "kappa": 0.3284,
+  "ci95": [
+   -0.0569,
+   0.6575
+  ],
+  "raw_agreement": 0.775,
+  "confusion_human_vs_judge": {
+   "correct/correct": 27,
+   "correct/incorrect": 4,
+   "incorrect/correct": 5,
+   "incorrect/incorrect": 4
+  },
+  "usable_gate": {
+   "kappa_min": 0.6,
+   "ci_lower_min": 0.3,
+   "passed": false
+  },
+  "without_borderline": {
+   "n": 35,
+   "kappa": 0.3966
+  },
+  "human_vs_gold": {
+   "kappa": 0.35,
+   "raw_agreement": 0.675
+  }
+ },
+ "secondary_vs_gold": {
+  "documents": 50,
+  "n": 506,
+  "kappa": 0.0976,
+  "ci95": [
+   0.0059,
+   0.1944
+  ],
+  "raw_agreement": 0.5573,
+  "confusion_gold_vs_judge": {
+   "correct/correct": 231,
+   "correct/incorrect": 29,
+   "incorrect/correct": 195,
+   "incorrect/incorrect": 51
+  },
+  "complete": true
+ },
+ "per_claim": [
+  {
+   "item": 1,
+   "claim_index": 81,
+   "label": "correct",
+   "note": "borderline: The passage places the branch line in a Norwegian State Railways context and identifies Jæren Line as its parent line; Norway is implied for Jæren Line, though not stated directly.",
+   "borderline": true,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Jæren Line -> country -> Norway",
+   "agree": true
+  },
+  {
+   "item": 2,
+   "claim_index": 252,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "BCI Group -> country -> Switzerland",
+   "agree": true
+  },
+  {
+   "item": 3,
+   "claim_index": 500,
+   "label": "incorrect",
+   "note": "The passage places the championship in Gothenburg, but the supplied relation guidance says to use P276 for events; this is the wrong relation type.",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "2006 European Athletics Championships -> located_in_the_administrative_territorial_entity -> Gothenburg",
+   "agree": false
+  },
+  {
+   "item": 4,
+   "claim_index": 2,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Little Mahantango Creek -> located_in_the_administrative_territorial_entity -> Pennsylvania",
+   "agree": true
+  },
+  {
+   "item": 5,
+   "claim_index": 355,
+   "label": "incorrect",
+   "note": "San Giovanni Laterano is given as the place of Scala Santa, but the passage does not establish it as an administrative territorial entity; the relation guidance calls for P276 for non-administrative places.",
+   "borderline": false,
+   "judge": "incorrect",
+   "gold": "correct",
+   "claim": "Scala Santa -> located_in_the_administrative_territorial_entity -> San Giovanni Laterano",
+   "agree": true
+  },
+  {
+   "item": 6,
+   "claim_index": 134,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Pettigrew State Park -> located_in_the_administrative_territorial_entity -> North Carolina",
+   "agree": true
+  },
+  {
+   "item": 7,
+   "claim_index": 168,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Delphine \"Delphi\" Greenlaw -> part_of_the_series -> Shortland Street",
+   "agree": true
+  },
+  {
+   "item": 8,
+   "claim_index": 416,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Ernst Anton Nicolai -> employer -> University of Jena",
+   "agree": true
+  },
+  {
+   "item": 9,
+   "claim_index": 391,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Cornelis or Cornelius Ketel -> date_of_death -> 8 August 1616",
+   "agree": true
+  },
+  {
+   "item": 10,
+   "claim_index": 77,
+   "label": "correct",
+   "note": "borderline: Stavanger is linked to the Norwegian national railway context (Norwegian State Railways, Jæren Line, and the proposed route to Oslo); the country is implied rather than stated directly for Stavanger.",
+   "borderline": true,
+   "judge": "incorrect",
+   "gold": "correct",
+   "claim": "Stavanger -> country -> Norway",
+   "agree": false
+  },
+  {
+   "item": 11,
+   "claim_index": 44,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Celtic Football Club -> member_of -> Scottish Premier League",
+   "agree": true
+  },
+  {
+   "item": 12,
+   "claim_index": 89,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Film City -> located_in_the_administrative_territorial_entity -> Mumbai",
+   "agree": true
+  },
+  {
+   "item": 13,
+   "claim_index": 45,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Celtic Football Club -> member_of -> Scottish Professional Football League",
+   "agree": true
+  },
+  {
+   "item": 14,
+   "claim_index": 253,
+   "label": "incorrect",
+   "note": "The passage says Platit’s subsidiaries are located in Chicago; it does not say Platit AG itself is located there. Its headquarters are stated to be in Selzach, Switzerland.",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Platit AG -> located_in_the_administrative_territorial_entity -> Chicago",
+   "agree": false
+  },
+  {
+   "item": 15,
+   "claim_index": 418,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Ernst Anton Nicolai -> influenced_by -> Gottfried Leibniz",
+   "agree": true
+  },
+  {
+   "item": 16,
+   "claim_index": 24,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Game -> has_part_s -> rule book",
+   "agree": true
+  },
+  {
+   "item": 17,
+   "claim_index": 476,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Appenzell -> instance_of -> statistic town",
+   "agree": true
+  },
+  {
+   "item": 18,
+   "claim_index": 407,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Delaware General Assembly -> location -> Legislative Hall",
+   "agree": true
+  },
+  {
+   "item": 19,
+   "claim_index": 112,
+   "label": "incorrect",
+   "note": "borderline: The passage says Sadée travelled in Belgium; it does not establish Belgium as the location of the person under this relation. Travel through a place is not enough to support an unqualified location claim.",
+   "borderline": true,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Philip Lodewijk Jacob Frederik Sadée -> location -> Belgium",
+   "agree": false
+  },
+  {
+   "item": 20,
+   "claim_index": 288,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Golden Girls -> cast_member -> Joseph Whipp",
+   "agree": true
+  },
+  {
+   "item": 21,
+   "claim_index": 312,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Laurence Massillon Keitt -> date_of_birth -> October 4, 1824",
+   "agree": true
+  },
+  {
+   "item": 22,
+   "claim_index": 113,
+   "label": "incorrect",
+   "note": "borderline: The passage says Sadée travelled in Italy; it does not establish Italy as the location of the person under this relation. Travel through a place is not enough to support an unqualified location claim.",
+   "borderline": true,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Philip Lodewijk Jacob Frederik Sadée -> location -> Italy",
+   "agree": false
+  },
+  {
+   "item": 23,
+   "claim_index": 464,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "What a Time to Be Alive -> record_label -> OVO Sound",
+   "agree": true
+  },
+  {
+   "item": 24,
+   "claim_index": 140,
+   "label": "incorrect",
+   "note": "Somerset Place is explicitly described as a state historic site, not an administrative territorial entity. The park surrounding it does not support this administrative-subdivision relation.",
+   "borderline": false,
+   "judge": "incorrect",
+   "gold": "incorrect",
+   "claim": "Pettigrew State Park -> contains_the_administrative_territorial_entity -> Somerset Place",
+   "agree": true
+  },
+  {
+   "item": 25,
+   "claim_index": 198,
+   "label": "incorrect",
+   "note": "Being included on best-album lists is not membership in an organization, club, or musical group as this relation defines it.",
+   "borderline": false,
+   "judge": "incorrect",
+   "gold": "incorrect",
+   "claim": "Bone Machine -> member_of -> Best Albums of the 1990s",
+   "agree": true
+  },
+  {
+   "item": 26,
+   "claim_index": 246,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Orange Business Services India -> located_in_the_administrative_territorial_entity -> India",
+   "agree": true
+  },
+  {
+   "item": 27,
+   "claim_index": 244,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Gurgaon -> country -> India",
+   "agree": true
+  },
+  {
+   "item": 28,
+   "claim_index": 35,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Army Air Corps -> inception -> 1957",
+   "agree": true
+  },
+  {
+   "item": 29,
+   "claim_index": 429,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Perdono -> publication_date -> May 26, 2001",
+   "agree": true
+  },
+  {
+   "item": 30,
+   "claim_index": 489,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "incorrect",
+   "gold": "correct",
+   "claim": "Kamalapur Railway Station -> country -> Bangladesh",
+   "agree": false
+  },
+  {
+   "item": 31,
+   "claim_index": 19,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Game -> creator -> Reinhold Wittig",
+   "agree": true
+  },
+  {
+   "item": 32,
+   "claim_index": 375,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Bloomberg L.P. -> product_or_material_produced -> Bloomberg Professional Service",
+   "agree": true
+  },
+  {
+   "item": 33,
+   "claim_index": 178,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Shortland Street -> cast_member -> Emmeline Hawthorne",
+   "agree": true
+  },
+  {
+   "item": 34,
+   "claim_index": 427,
+   "label": "correct",
+   "note": "The passage says Cooper moved to Kansas and spent the final decades of his life there, which supports the location claim.",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Joseph Alexander Cooper -> location -> Kansas",
+   "agree": true
+  },
+  {
+   "item": 35,
+   "claim_index": 487,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "incorrect",
+   "gold": "correct",
+   "claim": "General Post Office -> country -> Bangladesh",
+   "agree": false
+  },
+  {
+   "item": 36,
+   "claim_index": 329,
+   "label": "incorrect",
+   "note": "borderline: The passage says the painting was discovered in England in 1930 and then brought to Detroit. That supports a historical presence in England, but not the unqualified location claim when the same passage records its subsequent move.",
+   "borderline": true,
+   "judge": "incorrect",
+   "gold": "incorrect",
+   "claim": "Wedding Dance -> location -> England",
+   "agree": true
+  },
+  {
+   "item": 37,
+   "claim_index": 403,
+   "label": "incorrect",
+   "note": "The passage says Delaware General Assembly is the legislature of Delaware. The relation is directed from the governed territory to its legislative body; this claim reverses that direction.",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Delaware General Assembly -> legislative_body -> Delaware",
+   "agree": false
+  },
+  {
+   "item": 38,
+   "claim_index": 188,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "correct",
+   "claim": "Bone Machine -> record_label -> Island Records",
+   "agree": true
+  },
+  {
+   "item": 39,
+   "claim_index": 352,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Andrea Lilio -> instance_of -> painter",
+   "agree": true
+  },
+  {
+   "item": 40,
+   "claim_index": 221,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "incorrect",
+   "gold": "incorrect",
+   "claim": "Mehdi Karroubi -> member_of -> Expediency Discernment Council",
+   "agree": false
+  }
+ ],
+ "disagreements": [
+  {
+   "item": 3,
+   "claim_index": 500,
+   "label": "incorrect",
+   "note": "The passage places the championship in Gothenburg, but the supplied relation guidance says to use P276 for events; this is the wrong relation type.",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "2006 European Athletics Championships -> located_in_the_administrative_territorial_entity -> Gothenburg",
+   "agree": false
+  },
+  {
+   "item": 10,
+   "claim_index": 77,
+   "label": "correct",
+   "note": "borderline: Stavanger is linked to the Norwegian national railway context (Norwegian State Railways, Jæren Line, and the proposed route to Oslo); the country is implied rather than stated directly for Stavanger.",
+   "borderline": true,
+   "judge": "incorrect",
+   "gold": "correct",
+   "claim": "Stavanger -> country -> Norway",
+   "agree": false
+  },
+  {
+   "item": 14,
+   "claim_index": 253,
+   "label": "incorrect",
+   "note": "The passage says Platit’s subsidiaries are located in Chicago; it does not say Platit AG itself is located there. Its headquarters are stated to be in Selzach, Switzerland.",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Platit AG -> located_in_the_administrative_territorial_entity -> Chicago",
+   "agree": false
+  },
+  {
+   "item": 19,
+   "claim_index": 112,
+   "label": "incorrect",
+   "note": "borderline: The passage says Sadée travelled in Belgium; it does not establish Belgium as the location of the person under this relation. Travel through a place is not enough to support an unqualified location claim.",
+   "borderline": true,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Philip Lodewijk Jacob Frederik Sadée -> location -> Belgium",
+   "agree": false
+  },
+  {
+   "item": 22,
+   "claim_index": 113,
+   "label": "incorrect",
+   "note": "borderline: The passage says Sadée travelled in Italy; it does not establish Italy as the location of the person under this relation. Travel through a place is not enough to support an unqualified location claim.",
+   "borderline": true,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Philip Lodewijk Jacob Frederik Sadée -> location -> Italy",
+   "agree": false
+  },
+  {
+   "item": 30,
+   "claim_index": 489,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "incorrect",
+   "gold": "correct",
+   "claim": "Kamalapur Railway Station -> country -> Bangladesh",
+   "agree": false
+  },
+  {
+   "item": 35,
+   "claim_index": 487,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "incorrect",
+   "gold": "correct",
+   "claim": "General Post Office -> country -> Bangladesh",
+   "agree": false
+  },
+  {
+   "item": 37,
+   "claim_index": 403,
+   "label": "incorrect",
+   "note": "The passage says Delaware General Assembly is the legislature of Delaware. The relation is directed from the governed territory to its legislative body; this claim reverses that direction.",
+   "borderline": false,
+   "judge": "correct",
+   "gold": "incorrect",
+   "claim": "Delaware General Assembly -> legislative_body -> Delaware",
+   "agree": false
+  },
+  {
+   "item": 40,
+   "claim_index": 221,
+   "label": "correct",
+   "note": "",
+   "borderline": false,
+   "judge": "incorrect",
+   "gold": "incorrect",
+   "claim": "Mehdi Karroubi -> member_of -> Expediency Discernment Council",
+   "agree": false
+  }
+ ]
+}
