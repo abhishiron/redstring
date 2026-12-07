@@ -11,6 +11,8 @@ jobs:
       - run: pip install -e ".[dev,pdf,docx]"
       - run: deptry src
       - run: pytest -q
+        env:
+          REDSTRING_REQUIRE_EXTRAS: "1"  # loader tests fail, not skip, if pypdf / python-docx are missing
 
   wheel:
     # The published artifact on its own: build, install into a fresh venv (no research/, no dev extras), then index and

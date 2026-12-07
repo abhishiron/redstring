@@ -7,6 +7,7 @@ settings), so the frozen-200 result can be reproduced through this code. style="
 Settings come from a profile (redstring.profiles): "v0.1" is the v0.1.0 behaviour byte for byte; "v0.2" adds the
 Phase 5 fixes (docs/phase5_design.md). In label mode only the retrieval and context-layout settings apply.
 """
+import json
 import re
 import time
 from dataclasses import asdict, dataclass, field
@@ -63,8 +64,9 @@ class Citation:
     source: str | None
     date: str | None
     text: str
-    page_start: int | None = None  # PDF pages; None for other files
-    page_end: int | None = None
+    page_start: int | str | None = None  # PDF pages: the PDF's page labels if it has them, else positions (from 1)
+    page_end: int | str | None = None
+    page_numbering: str | None = None  # "label" | "position" | None (not a PDF)
 
 
 @dataclass
@@ -96,6 +98,16 @@ class Answer:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+def _pages(c: dict) -> tuple:
+    """(page_start, page_end, numbering) for a citation: PDF page labels when the PDF defines them."""
+    if not c.get("page_start"):
+        return None, None, None
+    labels = json.loads(c["page_labels"]) if c.get("page_labels") else None
+    if labels:
+        return labels[c["page_start"] - 1], labels[c["page_end"] - 1], "label"
+    return c["page_start"], c["page_end"], "position"
 
 
 def _answer_part(n: int, c: dict) -> str:
@@ -417,8 +429,7 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
         numbers = [n for n in cited if 1 <= n <= len(passages)]
         invalid = [n for n in cited if not 1 <= n <= len(passages)]
     citations = [Citation(n, c["path"], c["line_start"], c["line_end"], c["char_start"], c["char_end"], c["title"],
-                          c["source"], c["date"], c["text"], c.get("page_start"), c.get("page_end"))
-                 for n in numbers for c in [passages[n - 1]]]
+                          c["source"], c["date"], c["text"], *_pages(c)) for n in numbers for c in [passages[n - 1]]]
     latency["local"] = round((time.perf_counter() - t0 - llm_wall) * 1000)  # retrieval, packing, verification
     latency["total_wall"] = round((time.perf_counter() - t0) * 1000)
     cached = bool(d["cached"] and r["cached"] and (guard or {}).get("cached", True) and scope_cached and conflict_cached

@@ -71,3 +71,40 @@ page's top or bottom; join `word-⏎word` when the joined word is lower-case on 
 - **3 figures** (images) are not indexed; their captions and in-text references are (`Fig. 1. CampusOne component
   structure…`).
 - No merged cells, equations or content controls in this file, so those cases remain untested on a real document.
+
+## 5. Fixes (PDF/DOCX path only) and before / after
+
+Fixes, each with a unit test (`tests/test_loaders.py`): ligatures ﬁ ﬂ ﬀ ﬃ ﬄ ﬅ ﬆ → letters (not NFKC); line-end
+hyphenation joined without the hyphen only if the joined word occurs unhyphenated elsewhere in the document, else
+kept with its hyphen; lines (digits as a placeholder) among the top/bottom 2 lines of ≥ 30% of pages dropped from
+those positions, for ≥ 4 pages; contents lines (a run of 8+ leader dots, then a page number) dropped; PDF page
+labels used when the PDF defines `/PageLabels`, else positions (`page_numbering` in `--json`); DOCX title from the
+first paragraph if no Title/Heading 1 and under 200 characters; DOCX cell lines joined with `; `. CI sets
+`REDSTRING_REQUIRE_EXTRAS=1` so loader tests fail instead of skipping without the extras.
+
+Dot-leader rule: the first version (leaders at least as long as the entry) left 6 long Fed contents entries; it was
+changed to the 8-dot run before the counts below.
+
+Same files, fresh scratch index (chunk-level counts; chunk text reflows line breaks, so hyphenation is counted as
+`word- word`):
+
+| document | chunks | header/footer chunks | chunks with ligatures | `word- word` splits | dot-leader runs |
+|---|---|---|---|---|---|
+| RFC 9110 | 892 → 859 | 238 → 0 | 792 → 0 | 49 → 3 | 0 → 0 |
+| BERT | 127 → 123 | – | 88 → 0 | 314 → 0 | 0 → 0 |
+| Fed annual report | 963 → 943 | 129 → 1 | 6 → 0 | 690 → 13 | 61 → 0 |
+| CampusOne .docx | 56 → 56 | – | 0 → 0 | 0 → 0 | 0 → 0 |
+| synopsis2.pdf | 4 → 4 | – | 0 → 0 | 0 → 0 | 0 → 0 |
+
+- The 16 `word- word` left are real suspended hyphens (`low- and moderate-income`, `transport- or session-layer`),
+  correctly kept; `comma-separated` and `User-Agent` survive in RFC 9110.
+- The 1 Fed header left is on the contents page, where it shares a line with the roman page number (`ii 110th
+  Annual Report | 2023`), so its digit-placeholder key differs.
+- Page labels: BERT defines them (citation `p. 1–2`, `page_numbering: label`); RFC 9110 and the Fed report don't
+  (positions). A Fed chunk spanning the cover and blank pages shows `p. 1–5`.
+- DOCX: title now `CampusOne: A Cloud-Native Campus Management System` (first paragraph); the author row is
+  `Garv Goel; Independent Student Researcher; MSIT Delhi, India | Aryan Mishra; …`.
+- `cyprus-russia-dta-1998.pdf` still skipped as `no text layer (scanned?)`.
+- **Existing indexes keep their old extraction**: the fingerprint is the file bytes, so a PDF/DOCX indexed before this
+  change is re-extracted only when the file changes or `.redstring/` is deleted (noted in the README).
+- Not fixed: the DOCX title's `metadata_from` says `heading` also when it came from the first paragraph.

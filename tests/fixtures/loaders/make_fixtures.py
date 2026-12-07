@@ -57,6 +57,17 @@ def main():
     d.add_paragraph("Predictive ETA is held back.")
     d.core_properties.title = "Embedded title (ignored)"
     d.save(HERE / "2026-03-04 pilot review.docx")
+    d = docx.Document()  # hand-formatted: no Title / Heading style, a multi-line table cell
+    d.add_paragraph("CampusOne: A Campus System")
+    t = d.add_table(rows=1, cols=2)
+    t.cell(0, 0).text, t.cell(0, 1).text = "Garv Goel\nStudent\nMSIT Delhi", "Dr. P. Sehrawat\nFaculty Guide"
+    d.add_paragraph("Abstract. Attendance is recorded by location.")
+    d.save(HERE / "unstyled.docx")
+    w = pypdf.PdfWriter(clone_from=HERE / "pilot_report.pdf")  # page labels: "iv", then "1"
+    w.set_page_label(0, 0, style="/r", start=4)
+    w.set_page_label(1, 1, style="/D", start=1)
+    with open(HERE / "labelled.pdf", "wb") as f:
+        w.write(f)
     (HERE / "metadata.jsonl").write_text('{"path": "pilot_report.pdf", "source": "pilot team", "date": "2026-06-24"}\n',
                                          encoding="utf-8")
 

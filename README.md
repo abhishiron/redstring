@@ -77,7 +77,7 @@ Each field is taken from the first of:
    else the file name.
 
 PDF and DOCX files (with the extras below) follow the same order; they have no front matter, a DOCX title falls back
-to its first Title / Heading 1 paragraph, and their embedded properties (creation date, title, author) are not used.
+to its first Title / Heading 1 paragraph (else its first paragraph if under 200 characters), and their embedded properties (creation date, title, author) are not used.
 
 A file's modification time is **never** used as its date: it changes on copy, sync and checkout. Without metadata
 everything still works; questions just cannot be narrowed by source or date. `redstring inspect` shows how many
@@ -131,10 +131,15 @@ benchmark, one model, English news; the free-form answer style has no accuracy n
 
 `pip install "redstring-kg[pdf]"` (pypdf) and/or `"redstring-kg[docx]"` (python-docx). Without the extra, such
 files are listed as skipped by `redstring index` with the install hint; nothing else changes. Citations for a PDF
-give its pages (`report.pdf p. 2–3`); `--json` also keeps line ranges in the extracted text. DOCX is cited by line.
+give its pages (`report.pdf p. 2–3`), using the PDF's own page labels when it defines them (`p. iv`), else page
+positions; `--json` says which (`page_numbering`) and keeps line ranges in the extracted text. DOCX is cited by line.
+Extracted text is cleaned: ligatures (`ﬁ`) become plain letters; in PDFs, page headers/footers repeated on 30% of
+pages (documents of 4+ pages) and contents dot-leader lines are dropped, and words hyphenated at a line end are
+rejoined (`representa-⏎tion` → `representation`; `comma-⏎separated` stays hyphenated). A PDF indexed before an
+upgrade keeps its old text until the file changes: delete `.redstring/` to re-extract.
 Limits: no OCR (a PDF without a text layer is skipped as `no text layer (scanned?)`); PDFs that need a password are skipped (owner-password-only PDFs open);
 complex tables, merged cells and multi-column layouts come out in the library's reading order (spans and column
-alignment are lost; DOCX tables become one `a | b` line per row); images, text boxes, headers, footers, comments,
+alignment are lost; DOCX tables become one `a | b` line per row, lines within a cell joined with `; `); images, text boxes, headers, footers, comments,
 footnotes and tracked changes are not read; `.doc` is not supported.
 
 ## v0.1 limits

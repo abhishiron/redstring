@@ -1,6 +1,8 @@
 """Phase 5 Part 2 Step 7: PDF / DOCX loaders (optional extras), schema 2 with PDF pages, migration of a v0.1.0 index
 (design docs/phase5_part2_steps67_design.md section 2). Fake embeddings; no network."""
 import builtins
+import importlib
+import os
 import shutil
 import sqlite3
 from pathlib import Path
@@ -16,6 +18,13 @@ from test_index import fake_embeddings  # noqa: F401  (autouse fixture)
 
 FIX = Path(__file__).parent / "fixtures" / "loaders"
 DOCX = "2026-03-04 pilot review.docx"
+
+
+def need(module: str):
+    """Skip without the extra, except in CI (REDSTRING_REQUIRE_EXTRAS=1), where a missing extra fails the test."""
+    if os.environ.get("REDSTRING_REQUIRE_EXTRAS") == "1":
+        return importlib.import_module(module)
+    return pytest.importorskip(module)
 
 
 def _folder(tmp_path, *names):
@@ -37,9 +46,9 @@ def _block(monkeypatch, *mods):
 
 
 def test_pdf_text_pages_and_sidecar_metadata(tmp_path):
-    pytest.importorskip("pypdf")
-    text, pages, title = loaders.extract(FIX / "pilot_report.pdf")
-    assert pages == [0, text.index("Page two")] and title is None
+    need("pypdf")
+    text, pages, title, labels = loaders.extract(FIX / "pilot_report.pdf")
+    assert pages == [0, text.index("Page two")] and title is None and labels is None
     assert "Polling runs every 30 seconds" in text and "Customer SMS remains disabled." in text
     rs = Redstring(_folder(tmp_path, "pilot_report.pdf", "metadata.jsonl"))
     r = rs.index()
@@ -52,8 +61,8 @@ def test_pdf_text_pages_and_sidecar_metadata(tmp_path):
 
 
 def test_docx_text_table_title_and_filename_date(tmp_path):
-    pytest.importorskip("docx")
-    text, pages, title = loaders.extract(FIX / DOCX)
+    need("docx")
+    text, pages, title, labels = loaders.extract(FIX / DOCX)
     assert pages is None and title == "Pilot review"
     assert "Item | Status\nCSV export | Deferred" in text and text.index("Maya") < text.index("Predictive")
     rs = Redstring(_folder(tmp_path, DOCX))
@@ -66,15 +75,15 @@ def test_docx_text_table_title_and_filename_date(tmp_path):
 
 
 def test_scanned_and_encrypted_pdfs_are_skipped_with_reasons(tmp_path):
-    pytest.importorskip("pypdf")
+    need("pypdf")
     r = Redstring(_folder(tmp_path, "scanned.pdf", "encrypted.pdf")).index()
     assert r.added == [] and sorted(r.skipped) == [("encrypted.pdf", "encrypted PDF"),
                                                    ("scanned.pdf", "no text layer (scanned?)")]
 
 
 def test_owner_password_only_pdf_is_read(tmp_path):
-    pytest.importorskip("pypdf")
-    text, pages, _ = loaders.extract(FIX / "owner_only.pdf")
+    need("pypdf")
+    text, pages, _, _ = loaders.extract(FIX / "owner_only.pdf")
     assert "Polling runs every 30 seconds" in text and len(pages) == 2
     r = Redstring(_folder(tmp_path, "owner_only.pdf", "encrypted.pdf")).index()
     assert r.added == ["owner_only.pdf"] and r.skipped == [("encrypted.pdf", "encrypted PDF")]
@@ -120,6 +129,11 @@ def test_v010_index_is_migrated_forward(tmp_path):
     assert s.db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0] == "2"
     chunks, vecs = s.index()
     assert len(chunks) == 2 and all(c["page_start"] is None for c in chunks) and vecs.shape[0] == 2
+    assert "page_labels" in {r["name"] for r in s.db.execute("PRAGMA table_info(documents)")}
+    s.db.execute("ALTER TABLE documents DROP COLUMN page_labels")  # a schema-2 index migrated before the column
+    s.close()
+    s = Store(db)
+    assert "page_labels" in {r["name"] for r in s.db.execute("PRAGMA table_info(documents)")}
     s.close()
     Store(db).close()  # opening again is a no-op
     r = Redstring(folder).index()
@@ -147,3 +161,55 @@ def test_cli_shows_pdf_pages_and_text_lines():
     md = Citation(3, "a.md", 3, 7, 0, 9, None, None, None, "t")
     assert citation_line(md) == "[3] a.md:3-7"  # unchanged v0.1 form
     assert (pdf.line_start, pdf.line_end) == (1, 4)  # --json (asdict) keeps line ranges
+
+
+# --- cleaning (Step 7 fixes) ------------------------------------------------------------------------------------
+
+def test_ligatures_become_plain_letters_and_nothing_else_changes():
+    assert "ﬁne ﬂow eﬀect oﬃce waﬄe ﬅ ﬆ".translate(loaders.LIGATURES) == "fine flow effect office waffle st st"
+    assert "café ½ ² Ⅳ".translate(loaders.LIGATURES) == "café ½ ² Ⅳ"  # not NFKC
+
+
+def test_hyphenation_joins_only_words_seen_elsewhere():
+    pages = ["a pre-trained represen-\ntation", "the representation is comma-\nseparated"]
+    assert loaders.clean_pages(pages) == ["a pre-trained representation", "the representation is comma-separated"]
+
+
+def test_repeated_headers_and_footers_dropped_from_page_edges_only():
+    page = "RFC 9110 HTTP Semantics June 2022\n{w} opens.\n{w} closes.\nFielding, et al. Standards Track Page {n}"
+    words = ["Alpha", "Beta", "Gamma", "Delta"]
+    pages = [page.format(n=n, w=w) for n, w in enumerate(words, 1)] + [
+        "Body.\nRFC 9110 HTTP Semantics June 2022 is cited here\nEnd"]
+    out = loaders.clean_pages(pages)
+    assert out[0] == "Alpha opens.\nAlpha closes." and out[3] == "Delta opens.\nDelta closes."
+    assert "cited here" in out[4]  # a different line: kept
+    three = [page.format(n=n, w=w) for n, w in enumerate(words[:3], 1)]
+    assert loaders.clean_pages(three)[0].startswith("RFC 9110")  # fewer than 4 pages: untouched
+
+
+def test_dot_leader_contents_lines_dropped():
+    page = ("Contents\nAbout the Federal Reserve ................................ 1\n"
+            "1 Overview .......................................... 1\nPreface ......... iv\n"
+            "The Board of Governors and the Government Performance and Results Act ........ 178\n"
+            "The rate was 5.25 ... then 5.5 in 2023\nA long entry title that runs on and on .... 12")
+    assert loaders.drop_dot_leaders(page) == ("Contents\nThe rate was 5.25 ... then 5.5 in 2023\n"
+                                              "A long entry title that runs on and on .... 12")
+
+
+def test_pdf_page_labels_used_when_present(tmp_path):
+    need("pypdf")
+    from redstring.ask import _pages
+    assert loaders.extract(FIX / "labelled.pdf")[3] == ["iv", "1"]
+    rs = Redstring(_folder(tmp_path, "labelled.pdf", "pilot_report.pdf"))
+    rs.index()
+    chunks, _ = rs.store().index()
+    got = {c["path"]: _pages(c) for c in chunks}
+    assert got == {"labelled.pdf": ("iv", "1", "label"), "pilot_report.pdf": (1, 2, "position")}
+
+
+def test_docx_title_falls_back_to_short_first_paragraph_and_cells_stay_on_one_line(tmp_path):
+    need("docx")
+    text, _, title, _ = loaders.extract(FIX / "unstyled.docx")
+    assert title == "CampusOne: A Campus System"
+    assert "Garv Goel; Student; MSIT Delhi | Dr. P. Sehrawat; Faculty Guide" in text
+    assert loaders.docx_cell("a\n\n b \nc") == "a; b; c"

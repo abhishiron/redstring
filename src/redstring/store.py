@@ -8,13 +8,14 @@ import numpy as np
 
 from redstring import segment, vector
 
-SCHEMA_VERSION = "2"  # 2: chunks.page_start / page_end (PDF pages); 1 is migrated forward on open
+SCHEMA_VERSION = "2"  # 2: chunks.page_start / page_end, documents.page_labels (PDF pages); 1 is migrated on open
+SCHEMA_2_COLUMNS = {"chunks": ("page_start INTEGER", "page_end INTEGER"), "documents": ("page_labels TEXT",)}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS documents (
   id INTEGER PRIMARY KEY, path TEXT UNIQUE NOT NULL, sha256 TEXT NOT NULL, n_chars INTEGER, n_words INTEGER,
   title TEXT, source TEXT, date TEXT, metadata_from TEXT, body_offset INTEGER, body_line INTEGER,
-  indexed_at TEXT, extracted_at TEXT);
+  indexed_at TEXT, extracted_at TEXT, page_labels TEXT);
 CREATE TABLE IF NOT EXISTS chunks (
   id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE, ord INTEGER,
   text TEXT NOT NULL, char_start INTEGER, char_end INTEGER, line_start INTEGER, line_end INTEGER,
@@ -50,8 +51,8 @@ class Store:
         self.db.execute("PRAGMA journal_mode = WAL")
         self.db.executescript(SCHEMA)
         stored = {r["key"]: r["value"] for r in self.db.execute("SELECT key, value FROM meta")}
-        if stored.get("schema_version") == "1":
-            self._migrate_1_to_2()
+        if stored.get("schema_version") in ("1", "2"):  # 2: an index migrated before documents.page_labels existed
+            self._migrate_to_2()
             stored["schema_version"] = "2"
         if not stored:
             self.db.executemany("INSERT INTO meta VALUES (?, ?)",
@@ -67,15 +68,16 @@ class Store:
                                f"again, or use --db for a second index")
         self._index = None
 
-    def _migrate_1_to_2(self):
-        """Forward only: nullable page columns on chunks (existing rows stay NULL). Versions before 2 refuse the
-        migrated index ("built with other settings")."""
+    def _migrate_to_2(self):
+        """Forward only: the nullable schema-2 columns (existing rows stay NULL); a no-op when they exist. Versions
+        before 2 refuse the migrated index ("built with other settings")."""
         with self.db:
-            have = {r["name"] for r in self.db.execute("PRAGMA table_info(chunks)")}
-            for col in ("page_start", "page_end"):
-                if col not in have:
-                    self.db.execute(f"ALTER TABLE chunks ADD COLUMN {col} INTEGER")
-            self.db.execute("UPDATE meta SET value = '2' WHERE key = 'schema_version'")
+            for table, cols in SCHEMA_2_COLUMNS.items():
+                have = {r["name"] for r in self.db.execute(f"PRAGMA table_info({table})")}
+                for col in cols:
+                    if col.split()[0] not in have:
+                        self.db.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
+            self.db.execute("UPDATE meta SET value = '2' WHERE key = 'schema_version' AND value != '2'")
 
     def close(self):
         self.db.close()
@@ -89,9 +91,10 @@ class Store:
         self.db.execute("DELETE FROM documents WHERE path = ?", (doc["path"],))  # cascades to chunks and claims
         cur = self.db.execute(
             "INSERT INTO documents (path, sha256, n_chars, n_words, title, source, date, metadata_from, body_offset,"
-            " body_line, indexed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " body_line, indexed_at, page_labels) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (doc["path"], doc["sha256"], doc["n_chars"], doc["n_words"], doc["title"], doc["source"], doc["date"],
-             json.dumps(doc["metadata_from"]), doc["body_offset"], doc["body_line"], now()))
+             json.dumps(doc["metadata_from"]), doc["body_offset"], doc["body_line"], now(),
+             json.dumps(doc["page_labels"]) if doc.get("page_labels") else None))
         self.db.executemany(
             "INSERT INTO chunks (doc_id, ord, text, char_start, char_end, line_start, line_end, embedding, page_start,"
             " page_end) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -143,7 +146,7 @@ class Store:
         if self._index is None:
             rows = self.db.execute(
                 "SELECT c.id, c.doc_id, c.text, c.char_start, c.char_end, c.line_start, c.line_end, c.embedding,"
-                " c.page_start, c.page_end, d.path, d.title, d.source, d.date FROM chunks c JOIN documents d ON d.id = c.doc_id"
+                " c.page_start, c.page_end, d.page_labels, d.path, d.title, d.source, d.date FROM chunks c JOIN documents d ON d.id = c.doc_id"
                 " ORDER BY d.path, c.ord").fetchall()
             vecs = np.frombuffer(b"".join(r["embedding"] for r in rows), dtype=np.float32).reshape(len(rows), vector.DIM)
             chunks = [{k: r[k] for k in r.keys() if k != "embedding"} for r in rows]

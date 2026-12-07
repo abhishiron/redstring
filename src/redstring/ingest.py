@@ -171,9 +171,9 @@ def read_document(file: Path, folder: Path, sidecar: dict[str, dict], chunker: s
     PDF or DOCX that cannot be read."""
     raw = file.read_bytes()
     path = rel_path(file, folder)
-    pages, heading_title = None, None
+    pages, heading_title, labels = None, None, None
     if file.suffix.lower() in loaders.EXTRAS:
-        text, pages, heading_title = loaders.extract(file)
+        text, pages, heading_title, labels = loaders.extract(file)
         front, offset, warning = {}, 0, None
     else:
         text = raw.decode("utf-8-sig")  # no newline translation: offsets are positions in the file's text
@@ -200,4 +200,5 @@ def read_document(file: Path, folder: Path, sidecar: dict[str, dict], chunker: s
                        **({"heading": heading} if heading else {})})
     return {"path": path, "sha256": fingerprint, "n_chars": len(text), "n_words": len(body.split()), **meta,
             "metadata_from": origin, "body_offset": offset, "body_line": line(offset),
+            **({"page_labels": labels} if labels else {}),
             "warnings": ([warning] if warning else []) + warnings, "chunks": chunks}
