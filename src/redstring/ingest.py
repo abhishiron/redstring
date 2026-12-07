@@ -1,7 +1,11 @@
-"""Read a folder of .md / .txt files: body text, metadata (title, source, date) and chunks with file positions.
+"""Read a folder of .md / .txt files (and .pdf / .docx with the extras): body text, metadata (title, source, date)
+and chunks with file positions.
 
 Each metadata field comes from the first of: metadata.jsonl sidecar, YAML front matter, the file name (date) or first
-markdown heading (title). File modification time is never used as a date.
+markdown heading (title). File modification time is never used as a date. PDF and DOCX follow the same order (they
+have no front matter; a DOCX title falls back to its first Title / Heading 1 paragraph); their embedded properties
+(creation date, title, author) are not used. Positions in a PDF or DOCX are in its extracted text; PDF chunks also
+record their pages.
 """
 import bisect
 import fnmatch
@@ -14,9 +18,9 @@ from pathlib import Path
 
 import yaml
 
-from redstring import segment
+from redstring import loaders, segment
 
-EXTS = {".md", ".markdown", ".txt"}
+EXTS = {".md", ".markdown", ".txt", *loaders.EXTRAS}
 SIDECAR = "metadata.jsonl"
 FIELDS = ("title", "source", "date")
 DATE_KEYS = ("date", "published", "published_at", "created")
@@ -129,8 +133,9 @@ def split_front_matter(text: str) -> tuple[dict, int, str | None]:
     return fm, m.end(), None
 
 
-def resolve_metadata(path: str, body: str, front: dict, side: dict | None) -> tuple[dict, dict, list[str]]:
-    """({title, source, date}, {field: where it came from}, warnings)."""
+def resolve_metadata(path: str, body: str, front: dict, side: dict | None,
+                     heading_title: str | None = None) -> tuple[dict, dict, list[str]]:
+    """({title, source, date}, {field: where it came from}, warnings). heading_title: a DOCX's first heading."""
     got, origin, warnings = {}, {}, []
     front = {"date": next((front[k] for k in DATE_KEYS if front.get(k) is not None), None),
              "title": front.get("title"), "source": front.get("source")}
@@ -138,8 +143,9 @@ def resolve_metadata(path: str, body: str, front: dict, side: dict | None) -> tu
     side = {**side, "date": next((side[k] for k in DATE_KEYS if side.get(k) is not None), None)}
     name_date = _NAME_DATE.search(Path(path).name)
     heading = _HEADING.search(body) if Path(path).suffix.lower() in (".md", ".markdown") else None
+    heading = heading[1].strip() if heading else heading_title
     fallback = {"date": name_date and iso_date(f"{name_date[1]}-{name_date[3]}-{name_date[4]}"),
-                "title": heading[1].strip() if heading else Path(path).stem}
+                "title": heading or Path(path).stem}
     for f in FIELDS:
         for where, d in (("sidecar", side), ("front_matter", front)):
             v = d.get(f)
@@ -161,19 +167,28 @@ def resolve_metadata(path: str, body: str, front: dict, side: dict | None) -> tu
 
 def read_document(file: Path, folder: Path, sidecar: dict[str, dict], chunker: str = segment.DEFAULT) -> dict:
     """One file as a document dict with its chunks (text, char and line ranges in the file); no embeddings.
-    Raises UnicodeDecodeError for a file that is not UTF-8."""
+    Raises UnicodeDecodeError for a text file that is not UTF-8, loaders.MissingExtra / loaders.Unreadable for a
+    PDF or DOCX that cannot be read."""
     raw = file.read_bytes()
-    text = raw.decode("utf-8-sig")  # no newline translation: offsets are positions in the file's text
     path = rel_path(file, folder)
-    front, offset, warning = split_front_matter(text)
+    pages, heading_title = None, None
+    if file.suffix.lower() in loaders.EXTRAS:
+        text, pages, heading_title = loaders.extract(file)
+        front, offset, warning = {}, 0, None
+    else:
+        text = raw.decode("utf-8-sig")  # no newline translation: offsets are positions in the file's text
+        front, offset, warning = split_front_matter(text)
     body = text[offset:]
     side = sidecar.get(path)
-    meta, origin, warnings = resolve_metadata(path, body, front, side)
+    meta, origin, warnings = resolve_metadata(path, body, front, side, heading_title)
     fingerprint = hashlib.sha256(raw + json.dumps(side, sort_keys=True, default=str).encode()).hexdigest()
     newlines = [i for i, ch in enumerate(text) if ch == "\n"]
 
     def line(pos: int) -> int:
         return bisect.bisect_left(newlines, pos) + 1
+
+    def page(pos: int) -> int:
+        return bisect.bisect_right(pages, pos)
 
     chunks = []
     for ord_, (t, s, e, heading) in enumerate(segment.chunk(body, chunker)):
@@ -181,6 +196,7 @@ def read_document(file: Path, folder: Path, sidecar: dict[str, dict], chunker: s
             continue  # empty body: no chunk
         chunks.append({"ord": ord_, "text": t, "char_start": offset + s, "char_end": offset + e,
                        "line_start": line(offset + s), "line_end": line(offset + max(e - 1, s)),
+                       **({"page_start": page(offset + s), "page_end": page(offset + max(e - 1, s))} if pages else {}),
                        **({"heading": heading} if heading else {})})
     return {"path": path, "sha256": fingerprint, "n_chars": len(text), "n_words": len(body.split()), **meta,
             "metadata_from": origin, "body_offset": offset, "body_line": line(offset),

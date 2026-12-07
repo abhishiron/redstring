@@ -8,7 +8,7 @@ import numpy as np
 
 from redstring import segment, vector
 
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"  # 2: chunks.page_start / page_end (PDF pages); 1 is migrated forward on open
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS documents (
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS documents (
 CREATE TABLE IF NOT EXISTS chunks (
   id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE, ord INTEGER,
   text TEXT NOT NULL, char_start INTEGER, char_end INTEGER, line_start INTEGER, line_end INTEGER,
-  embedding BLOB NOT NULL);
+  embedding BLOB NOT NULL, page_start INTEGER, page_end INTEGER);
 CREATE INDEX IF NOT EXISTS chunks_doc ON chunks(doc_id);
 CREATE TABLE IF NOT EXISTS entities (id INTEGER PRIMARY KEY, name TEXT NOT NULL, norm TEXT UNIQUE NOT NULL, type TEXT);
 CREATE TABLE IF NOT EXISTS claims (
@@ -50,6 +50,9 @@ class Store:
         self.db.execute("PRAGMA journal_mode = WAL")
         self.db.executescript(SCHEMA)
         stored = {r["key"]: r["value"] for r in self.db.execute("SELECT key, value FROM meta")}
+        if stored.get("schema_version") == "1":
+            self._migrate_1_to_2()
+            stored["schema_version"] = "2"
         if not stored:
             self.db.executemany("INSERT INTO meta VALUES (?, ?)",
                                 [*SETTINGS.items(), ("chunker", chunker or segment.DEFAULT)])
@@ -63,6 +66,16 @@ class Store:
             raise RuntimeError(f"{self.path} was built with chunker {self.chunker}, not {chunker}; delete it and index "
                                f"again, or use --db for a second index")
         self._index = None
+
+    def _migrate_1_to_2(self):
+        """Forward only: nullable page columns on chunks (existing rows stay NULL). Versions before 2 refuse the
+        migrated index ("built with other settings")."""
+        with self.db:
+            have = {r["name"] for r in self.db.execute("PRAGMA table_info(chunks)")}
+            for col in ("page_start", "page_end"):
+                if col not in have:
+                    self.db.execute(f"ALTER TABLE chunks ADD COLUMN {col} INTEGER")
+            self.db.execute("UPDATE meta SET value = '2' WHERE key = 'schema_version'")
 
     def close(self):
         self.db.close()
@@ -80,10 +93,11 @@ class Store:
             (doc["path"], doc["sha256"], doc["n_chars"], doc["n_words"], doc["title"], doc["source"], doc["date"],
              json.dumps(doc["metadata_from"]), doc["body_offset"], doc["body_line"], now()))
         self.db.executemany(
-            "INSERT INTO chunks (doc_id, ord, text, char_start, char_end, line_start, line_end, embedding)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO chunks (doc_id, ord, text, char_start, char_end, line_start, line_end, embedding, page_start,"
+            " page_end) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [(cur.lastrowid, c["ord"], c["text"], c["char_start"], c["char_end"], c["line_start"], c["line_end"],
-              np.asarray(v, dtype=np.float32).tobytes()) for c, v in zip(doc["chunks"], vecs, strict=True)])
+              np.asarray(v, dtype=np.float32).tobytes(), c.get("page_start"), c.get("page_end"))
+             for c, v in zip(doc["chunks"], vecs, strict=True)])
         self._index = None
 
     def delete_documents(self, paths: list[str]):
@@ -100,7 +114,8 @@ class Store:
 
     def chunks(self, path: str) -> list[dict]:
         return [dict(r) for r in self.db.execute(
-            "SELECT c.ord, c.line_start, c.line_end, c.char_start, c.char_end, c.text FROM chunks c"
+            "SELECT c.ord, c.line_start, c.line_end, c.char_start, c.char_end, c.page_start, c.page_end, c.text"
+            " FROM chunks c"
             " JOIN documents d ON d.id = c.doc_id WHERE d.path = ? ORDER BY c.ord", (path,))]
 
     # claims ---------------------------------------------------------------------------------------------------
@@ -128,7 +143,7 @@ class Store:
         if self._index is None:
             rows = self.db.execute(
                 "SELECT c.id, c.doc_id, c.text, c.char_start, c.char_end, c.line_start, c.line_end, c.embedding,"
-                " d.path, d.title, d.source, d.date FROM chunks c JOIN documents d ON d.id = c.doc_id"
+                " c.page_start, c.page_end, d.path, d.title, d.source, d.date FROM chunks c JOIN documents d ON d.id = c.doc_id"
                 " ORDER BY d.path, c.ord").fetchall()
             vecs = np.frombuffer(b"".join(r["embedding"] for r in rows), dtype=np.float32).reshape(len(rows), vector.DIM)
             chunks = [{k: r[k] for k in r.keys() if k != "embedding"} for r in rows]

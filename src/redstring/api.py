@@ -3,7 +3,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from redstring import llm, vector
+from redstring import llm, loaders, vector
 from redstring.answer import CONTEXT_TOKENS
 from redstring.ask import Answer, Searcher, ask
 from redstring.ingest import IGNORE_FILE, load_sidecar, read_document, rel_path, scan
@@ -39,7 +39,7 @@ def find_db(start: Path | None = None) -> Path:
 
 
 class Redstring:
-    """A folder of .md / .txt files and its index at <folder>/.redstring/redstring.db (or `db`)."""
+    """A folder of .md / .txt (and .pdf / .docx with the extras) files and its index at <folder>/.redstring/redstring.db (or `db`)."""
 
     def __init__(self, folder: str | Path | None = None, db: str | Path | None = None, provider: str | None = None,
                  model: str | None = None, chunker: str | None = None):
@@ -84,6 +84,9 @@ class Redstring:
                 doc = read_document(f, self.folder, sidecar, store.chunker)
             except UnicodeDecodeError:
                 report.skipped.append((path, "not UTF-8"))
+                continue
+            except (loaders.MissingExtra, loaders.Unreadable) as e:  # a PDF / DOCX: listed, not indexed
+                report.skipped.append((path, str(e)))
                 continue
             seen.add(path)
             report.warnings += [f"{path}: {w}" for w in doc["warnings"]]

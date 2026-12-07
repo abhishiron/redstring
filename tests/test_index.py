@@ -76,10 +76,13 @@ def test_index_is_incremental_and_skips_hidden_and_non_utf8(tmp_path):
     write(docs, "sub/b.txt", "delta epsilon")
     write(docs, ".hidden/c.md", "secret")
     write(docs, "latin1.txt", "caf\xe9".encode("latin-1"))
-    write(docs, "ignored.pdf", "x")
+    write(docs, "broken.pdf", "x")  # listed as skipped (unreadable, or the [pdf] extra missing), never indexed
+    write(docs, "other.xlsx", "x")  # not a supported type: not even listed
     rs = Redstring(docs)
     r = rs.index()
-    assert r.added == ["a.md", "sub/b.txt"] and r.skipped == [("latin1.txt", "not UTF-8")] and r.chunks == 2
+    assert r.added == ["a.md", "sub/b.txt"] and r.chunks == 2
+    assert [s[0] for s in r.skipped] == ["broken.pdf", "latin1.txt"] and r.skipped[1][1] == "not UTF-8"
+    assert r.skipped[0][1].startswith(("not a readable PDF", "install redstring-kg[pdf]"))
     assert (docs / ".redstring" / ".gitignore").read_text() == "*\n"
     assert rs.index().unchanged == 2  # nothing to do
     write(docs, "sub/b.txt", "delta epsilon zeta")

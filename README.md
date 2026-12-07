@@ -76,6 +76,9 @@ Each field is taken from the first of:
 3. A date in the file name (`2024-03-01 notes.md`, `report_20240301.txt`); the title from the first `# Heading`,
    else the file name.
 
+PDF and DOCX files (with the extras below) follow the same order; they have no front matter, a DOCX title falls back
+to its first Title / Heading 1 paragraph, and their embedded properties (creation date, title, author) are not used.
+
 A file's modification time is **never** used as its date: it changes on copy, sync and checkout. Without metadata
 everything still works; questions just cannot be narrowed by source or date. `redstring inspect` shows how many
 files have each field.
@@ -123,6 +126,16 @@ gpt-oss-120b on W&B, temperature 0) this pipeline answers **84.0%** correctly (9
 vector search, and the same 200 answers are reproduced through the public package
 ([docs/phase4_package_design.md](docs/phase4_package_design.md), `results/phase4_repro.json`). Caveats: one
 benchmark, one model, English news; the free-form answer style has no accuracy number yet.
+
+## PDF and DOCX (optional extras, unreleased)
+
+`pip install "redstring-kg[pdf]"` (pypdf) and/or `"redstring-kg[docx]"` (python-docx). Without the extra, such
+files are listed as skipped by `redstring index` with the install hint; nothing else changes. Citations for a PDF
+give its pages (`report.pdf p. 2-3:4-9`); line numbers refer to the extracted text. DOCX is cited by line.
+Limits: no OCR (a PDF without a text layer is skipped as `no text layer (scanned?)`); encrypted PDFs are skipped;
+complex tables, merged cells and multi-column layouts come out in the library's reading order (spans and column
+alignment are lost; DOCX tables become one `a | b` line per row); images, text boxes, headers, footers, comments,
+footnotes and tracked changes are not read; `.doc` is not supported.
 
 ## v0.1 limits
 

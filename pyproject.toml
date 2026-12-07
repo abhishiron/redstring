@@ -31,6 +31,8 @@ redstring = "redstring.cli:main"
 
 [project.optional-dependencies]
 tracing = ["langfuse>=3"]  # Langfuse tracing, off unless REDSTRING_TRACING=1
+pdf = ["pypdf>=5"]  # index .pdf files (text layer only; no OCR)
+docx = ["python-docx>=1.1"]  # index .docx files
 dev = ["pytest>=8", "deptry>=0.20", "rapidfuzz>=3", "build", "twine"]  # rapidfuzz: research/ only
 
 [tool.hatch.version]

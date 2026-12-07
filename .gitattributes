@@ -1,0 +1,2 @@
+# loader fixtures are compared byte for byte (file hashes, offsets): no newline conversion
+tests/fixtures/loaders/** -text

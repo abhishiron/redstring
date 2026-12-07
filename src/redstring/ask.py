@@ -63,6 +63,8 @@ class Citation:
     source: str | None
     date: str | None
     text: str
+    page_start: int | None = None  # PDF pages; None for other files
+    page_end: int | None = None
 
 
 @dataclass
@@ -153,7 +155,8 @@ def document_passages(chunks: list[dict]) -> list[dict]:
         for _, c in cs:
             if cur is not None and c["char_start"] <= cur["char_end"] + 2:
                 cur.update(text=merge_text(cur["text"], c["text"]), char_end=max(cur["char_end"], c["char_end"]),
-                           line_end=max(cur["line_end"], c["line_end"]))
+                           line_end=max(cur["line_end"], c["line_end"]),
+                           **({"page_end": max(cur["page_end"], c["page_end"])} if cur.get("page_end") else {}))
                 continue
             cur = {**c, "rank": best}
             out.append(cur)
@@ -414,7 +417,8 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
         numbers = [n for n in cited if 1 <= n <= len(passages)]
         invalid = [n for n in cited if not 1 <= n <= len(passages)]
     citations = [Citation(n, c["path"], c["line_start"], c["line_end"], c["char_start"], c["char_end"], c["title"],
-                          c["source"], c["date"], c["text"]) for n in numbers for c in [passages[n - 1]]]
+                          c["source"], c["date"], c["text"], c.get("page_start"), c.get("page_end"))
+                 for n in numbers for c in [passages[n - 1]]]
     latency["local"] = round((time.perf_counter() - t0 - llm_wall) * 1000)  # retrieval, packing, verification
     latency["total_wall"] = round((time.perf_counter() - t0) * 1000)
     cached = bool(d["cached"] and r["cached"] and (guard or {}).get("cached", True) and scope_cached and conflict_cached
