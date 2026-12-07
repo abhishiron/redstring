@@ -23,6 +23,12 @@ REPEAT_SHARE, REPEAT_MIN_PAGES, EDGE_LINES = 0.3, 4, 2
 _LEADER = re.compile(r"(?:\.\s?){8,}\s*(?:[0-9]+|[ivxlcdm]+)\s*$", re.I)
 _HYPHEN = re.compile(r"(\w+)-\n(\w+)")
 DOCX_TITLE_MAX = 200
+# part of a PDF/DOCX fingerprint: bump when extraction or cleaning changes, so existing indexes re-extract those files
+EXTRACTOR_VERSION = "2"
+
+
+class FirstParagraph(str):
+    """A DOCX title taken from the first paragraph (no Title / Heading 1 style), not from a heading."""
 
 
 class MissingExtra(Exception):
@@ -145,5 +151,5 @@ def _docx(path: Path):
         first = first or t
         blocks.append(t)
     if title is None and first and len(first) < DOCX_TITLE_MAX:
-        title = first  # no Title / Heading 1 style: the first paragraph, if it is short enough to be a title
+        title = FirstParagraph(first)  # no Title / Heading 1 style: the first paragraph, if it is short enough to be a title
     return "\n\n".join(blocks).translate(LIGATURES) + "\n", None, title, None

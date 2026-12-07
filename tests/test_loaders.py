@@ -213,3 +213,22 @@ def test_docx_title_falls_back_to_short_first_paragraph_and_cells_stay_on_one_li
     assert title == "CampusOne: A Campus System"
     assert "Garv Goel; Student; MSIT Delhi | Dr. P. Sehrawat; Faculty Guide" in text
     assert loaders.docx_cell("a\n\n b \nc") == "a; b; c"
+
+
+def test_docx_first_paragraph_title_is_recorded_as_such(tmp_path):
+    need("docx")
+    rs = Redstring(_folder(tmp_path, "unstyled.docx"))
+    rs.index()
+    (d,) = rs.documents()
+    assert d["title"] == "CampusOne: A Campus System" and '"title": "first_paragraph"' in d["metadata_from"]
+
+
+def test_extractor_version_is_in_pdf_fingerprint_only(tmp_path, monkeypatch):
+    need("pypdf")
+    from redstring.ingest import read_document
+    d = _folder(tmp_path, "pilot_report.pdf")
+    (d / "a.md").write_text("# A\n\ntext\n", encoding="utf-8")
+    before = {n: read_document(d / n, d, {})["sha256"] for n in ("pilot_report.pdf", "a.md")}
+    monkeypatch.setattr(loaders, "EXTRACTOR_VERSION", "next")
+    after = {n: read_document(d / n, d, {})["sha256"] for n in ("pilot_report.pdf", "a.md")}
+    assert after["pilot_report.pdf"] != before["pilot_report.pdf"] and after["a.md"] == before["a.md"]

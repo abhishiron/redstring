@@ -135,8 +135,8 @@ give its pages (`report.pdf p. 2–3`), using the PDF's own page labels when it 
 positions; `--json` says which (`page_numbering`) and keeps line ranges in the extracted text. DOCX is cited by line.
 Extracted text is cleaned: ligatures (`ﬁ`) become plain letters; in PDFs, page headers/footers repeated on 30% of
 pages (documents of 4+ pages) and contents dot-leader lines are dropped, and words hyphenated at a line end are
-rejoined (`representa-⏎tion` → `representation`; `comma-⏎separated` stays hyphenated). A PDF indexed before an
-upgrade keeps its old text until the file changes: delete `.redstring/` to re-extract.
+rejoined (`representa-⏎tion` → `representation`; `comma-⏎separated` stays hyphenated). A PDF/DOCX fingerprint includes
+the extractor version, so files indexed by an older extractor are re-extracted on the next `index`.
 Limits: no OCR (a PDF without a text layer is skipped as `no text layer (scanned?)`); PDFs that need a password are skipped (owner-password-only PDFs open);
 complex tables, merged cells and multi-column layouts come out in the library's reading order (spans and column
 alignment are lost; DOCX tables become one `a | b` line per row, lines within a cell joined with `; `); images, text boxes, headers, footers, comments,

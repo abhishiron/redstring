@@ -159,7 +159,9 @@ def resolve_metadata(path: str, body: str, front: dict, side: dict | None,
             break
         else:
             if fallback.get(f):
-                got[f], origin[f] = fallback[f], "filename" if f == "date" or not heading else "heading"
+                got[f], origin[f] = fallback[f], ("filename" if f == "date" or not heading else
+                                                  "first_paragraph" if isinstance(heading, loaders.FirstParagraph)
+                                                  else "heading")
             else:
                 got[f], origin[f] = None, "none"
     return got, origin, warnings
@@ -181,7 +183,8 @@ def read_document(file: Path, folder: Path, sidecar: dict[str, dict], chunker: s
     body = text[offset:]
     side = sidecar.get(path)
     meta, origin, warnings = resolve_metadata(path, body, front, side, heading_title)
-    fingerprint = hashlib.sha256(raw + json.dumps(side, sort_keys=True, default=str).encode()).hexdigest()
+    extractor = f"loaders-{loaders.EXTRACTOR_VERSION}".encode() if file.suffix.lower() in loaders.EXTRAS else b""
+    fingerprint = hashlib.sha256(raw + json.dumps(side, sort_keys=True, default=str).encode() + extractor).hexdigest()
     newlines = [i for i, ch in enumerate(text) if ch == "\n"]
 
     def line(pos: int) -> int:
