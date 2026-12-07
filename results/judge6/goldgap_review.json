@@ -1,0 +1,190 @@
+{
+ "about": "Gold-gap review of 20 judge-vs-gold disagreements (random.Random(0)) out of 224 on 506 claims. Reviewer: Claude (self-labelled, not gold). gold_gap: the document supports the claim under the relation definition and gold misses it. judge_error: the judge's label is wrong. unclear: defensible either way. Disclosed beside the gold kappa; it does not change that number.",
+ "counts": {
+  "gold_gap": 8,
+  "judge_error": 8,
+  "unclear": 4
+ },
+ "items": [
+  {
+   "n": 1,
+   "claim_index": 492,
+   "claim": "Bangladesh Bank Building -> located_in_the_administrative_territorial_entity -> Motijheel",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "gold_gap",
+   "reason": "Motijheel is a thana (administrative division); 'Bangladesh Bank Building [is] in this area' = Motijheel."
+  },
+  {
+   "n": 2,
+   "claim_index": 248,
+   "claim": "Platit AG -> founder -> Blösch group",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "gold_gap",
+   "reason": "'Platit was founded by the Blösch group in 1992.'"
+  },
+  {
+   "n": 3,
+   "claim_index": 444,
+   "claim": "Gun Wharf -> located_in_the_administrative_territorial_entity -> Woolwich Dockyard",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "judge_error",
+   "reason": "Woolwich Dockyard is a site, not an administrative entity; the definition says use P276 (location)."
+  },
+  {
+   "n": 4,
+   "claim_index": 272,
+   "claim": "Boulevard des Italiens -> part_of -> grands boulevards",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "gold_gap",
+   "reason": "The chain of grands boulevards 'also includes ... Boulevard des Italiens'."
+  },
+  {
+   "n": 5,
+   "claim_index": 23,
+   "claim": "Game -> has_part_s -> 281 dice",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "unclear",
+   "reason": "The Game contains 281 dice; '281 dice' as an entity is a quantity mention, not an item."
+  },
+  {
+   "n": 6,
+   "claim_index": 162,
+   "claim": "Dante Alighieri Society -> located_in_the_administrative_territorial_entity -> Italy",
+   "judge": "incorrect",
+   "gold": "correct",
+   "verdict": "unclear",
+   "reason": "Gold correct, judge incorrect: 'formed in Italy' and present in 60+ countries; current location not stated."
+  },
+  {
+   "n": 7,
+   "claim_index": 320,
+   "claim": "Galusha Grow -> position_held -> United States House of Representatives",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "unclear",
+   "reason": "Grow was a Representative, but the object is the body, not the position (member of the House)."
+  },
+  {
+   "n": 8,
+   "claim_index": 304,
+   "claim": "London Calling -> genre -> hard rock",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "gold_gap",
+   "reason": "'incorporates a range of styles, including ... hard rock'."
+  },
+  {
+   "n": 9,
+   "claim_index": 256,
+   "claim": "Platit AG -> located_in_the_administrative_territorial_entity -> Roskilde",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "judge_error",
+   "reason": "Subsidiaries are in Roskilde, not Platit AG (headquarters Selzach)."
+  },
+  {
+   "n": 10,
+   "claim_index": 455,
+   "claim": "Distant Earth -> publisher -> Kontor Records",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "judge_error",
+   "reason": "Kontor Records released the album: record_label (in the schema), not publisher."
+  },
+  {
+   "n": 11,
+   "claim_index": 487,
+   "claim": "General Post Office -> country -> Bangladesh",
+   "judge": "incorrect",
+   "gold": "correct",
+   "verdict": "judge_error",
+   "reason": "Gold correct, judge incorrect: GPO is the zero point of Dhaka, Dhaka, Bangladesh; country clearly implied."
+  },
+  {
+   "n": 12,
+   "claim_index": 199,
+   "claim": "Legend of Zelda: The Minish Cap -> part_of_the_series -> Legend of Zelda series",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "gold_gap",
+   "reason": "'the twelfth entry in The Legend of Zelda series'."
+  },
+  {
+   "n": 13,
+   "claim_index": 302,
+   "claim": "London Calling -> genre -> pop",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "gold_gap",
+   "reason": "'including ... pop'."
+  },
+  {
+   "n": 14,
+   "claim_index": 228,
+   "claim": "Expediency Discernment Council -> country -> Iran",
+   "judge": "incorrect",
+   "gold": "correct",
+   "verdict": "judge_error",
+   "reason": "Gold correct, judge incorrect: Council appointed by Iran's Supreme Leader; country clearly implied."
+  },
+  {
+   "n": 15,
+   "claim_index": 359,
+   "claim": "Andrea Lilio -> creator -> Archangel Michael driving fallen angels from Heaven",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "gold_gap",
+   "reason": "'he painted The Archangel Michael driving fallen angels from Heaven'."
+  },
+  {
+   "n": 16,
+   "claim_index": 115,
+   "claim": "Philip Lodewijk Jacob Frederik Sadée -> location -> Rotterdam",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "judge_error",
+   "reason": "Exhibiting in Rotterdam is not the location (P276) of a person; P276 is for objects, structures, events."
+  },
+  {
+   "n": 17,
+   "claim_index": 319,
+   "claim": "Preston Brooks -> position_held -> United States House of Representatives",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "unclear",
+   "reason": "Same as 7: Representative Preston Brooks; object is the body, not the position."
+  },
+  {
+   "n": 18,
+   "claim_index": 64,
+   "claim": "Microserfs -> publisher -> Wired magazine",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "judge_error",
+   "reason": "The novel was published by HarperCollins; Wired ran the earlier short story."
+  },
+  {
+   "n": 19,
+   "claim_index": 180,
+   "claim": "Delphine \"Delphi\" Greenlaw -> participant_in -> high profile storyline",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "judge_error",
+   "reason": "'a hugely high profile storyline' is not an event entity."
+  },
+  {
+   "n": 20,
+   "claim_index": 443,
+   "claim": "Woolwich Warren -> owned_by -> Board of Ordnance",
+   "judge": "correct",
+   "gold": "incorrect",
+   "verdict": "gold_gap",
+   "reason": "The Board of Ordnance 'purchased the Warren'."
+  }
+ ]
+}

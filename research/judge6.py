@@ -297,15 +297,36 @@ def cmd_score_redocred():
               f"{' (borderline)' if r['borderline'] else ''}")
 
 
+def cmd_goldgap_sample():
+    """20 judge-vs-gold disagreements (design 1.3, seed 0) with their document, for the gold-gap review."""
+    claims, by_doc, texts, rels = _docs("test", CLAIMS)
+    run = json.loads((OUT / "redocred_judge.json").read_text(encoding="utf-8"))["docs"]
+    dis = sorted(i for d in run.values() for i, lab in zip(d["claims"], d["labels"])
+                 if lab and lab != ("correct" if claims[i]["correct"] else "incorrect"))
+    items = []
+    for n, i in enumerate(random.Random(SEED).sample(dis, 20), 1):
+        c = claims[i]
+        lab = dict(zip(run[c["evidence"]["doc_id"]]["claims"], run[c["evidence"]["doc_id"]]["labels"]))[i]
+        items.append({"n": n, "claim_index": i, "document_title": c["evidence"]["doc_id"],
+                      "claim": f"{c['subject']['name']} -> {c['relation']} -> {c['object']['name']}",
+                      "relation_description": rels[c["relation"]].description, "properties": c["properties"],
+                      "evidence_span": c["evidence"]["text"], "judge": lab,
+                      "gold": "correct" if c["correct"] else "incorrect",
+                      "document_text": texts[c["evidence"]["doc_id"]]})
+    (OUT / "goldgap_sample.json").write_text(json.dumps({"disagreements": len(dis), "seed": SEED, "items": items},
+                                                        indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"{len(dis)} disagreements; 20 sampled -> {OUT / 'goldgap_sample.json'}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("labelfile", "labels", "formatcheck", "score-redocred"):
+    for c in ("labelfile", "labels", "formatcheck", "score-redocred", "goldgap-sample"):
         sub.add_parser(c)
     sub.add_parser("redocred").add_argument("--all", action="store_true")
     a = ap.parse_args()
     {"labelfile": cmd_labelfile, "labels": cmd_labels, "formatcheck": cmd_formatcheck,
-     "score-redocred": cmd_score_redocred}.get(a.cmd, lambda: cmd_redocred(a.all))()
+     "score-redocred": cmd_score_redocred, "goldgap-sample": cmd_goldgap_sample}.get(a.cmd, lambda: cmd_redocred(a.all))()
 
 
 if __name__ == "__main__":
