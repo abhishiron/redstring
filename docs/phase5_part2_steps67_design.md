@@ -1,6 +1,6 @@
 # Phase 5 Part 2, Steps 6–7 design: independent LLM judge, PDF/DOCX loaders
 
-Date 2026-12-07. Status: **draft for approval**. Nothing here has been run. Steps 1–3 closed negative (results docs
+Date 2026-12-07. Status: **approved with changes** (changes 1–5 of the review folded in below). Nothing here has been run. Steps 1–3 closed negative (results docs
 for each); Step 4 skipped by the fixed rule; Step 5 is not part of this design.
 
 ## 1. Step 6: an LLM judge from another model family
@@ -21,14 +21,25 @@ and no verdict of Steps 1–3.
   starts failing during the runs, the runs stop and I report; no switch to another model.
 - **Rate limits.** Free OpenRouter models allow ~20 requests/minute and a daily cap (50/day without account credits,
   1,000/day with). Calls are batched (one per Re-DocRED document, one per answer) to ~260 in all (1.6). If the
-  account has the low cap this takes ~6 days of runs; the cache makes reruns free. Spend: $0.
+  account has the low cap, runs proceed under it across days with the cache; the model is never switched mid-run.
+Spend: $0.
 - **Prompts written once, before any validation run**, from the existing rubric texts. Only a format check is
   allowed beforehand: 2 Re-DocRED **dev** documents (not in the validation set) to confirm the reply parses. No
   prompt change after seeing a validation result; a parse bug fix is recorded with what changed and why.
 
 ### 1.3 Primary validation (gold or external labels)
 
-**A. Re-DocRED fact correctness (human labels).** The 506 claims of the Phase 2 final run
+**A. Re-DocRED fact correctness: headline on your labels.** Gold is incomplete (Phase 2: relation F1 0.238
+while a hand spot check found 72.5% of claims correct), so judge vs gold would mostly measure gold coverage, not the
+judge. The headline set is therefore labelled by you:
+- 40 of the 506 claims, `random.Random(6)`, stratified 20 gold-matched and 20 not, shuffled together. Written to
+  `results/judge6/redocred_label_me.json` (+ a readable `.md`): document text, claim (subject, relation and its
+  description, object), evidence span. **No gold label and no judge output** in the file; the stratum can only be
+  recovered from the 506-claim run file.
+- You label each `correct` / `incorrect`. The judge is run only after the labels are returned and committed.
+- Headline = Cohen's κ, judge vs your labels, bootstrap CI over claims (10,000, seed 0).
+
+**A2. Re-DocRED vs gold (secondary).** The 506 claims of the Phase 2 final run
 (`results/redocred_test50_wandb_extract-v4_medium_2pass_final.json`, 50 test documents, 260 correct). Label
 `correct` = the claim matches a human-annotated Re-DocRED triple (the Phase 2 scorer). The judge sees the document
 text and that document's claims (subject, relation with its schema description, object, evidence sentence) and
@@ -44,20 +55,19 @@ original Groq answers are included only if their text is in the repo; the count 
 the grader got (question, expected answer, gold evidence, the answer with its cited passages) and scores the four
 components. Round 3 material is read only from `results/northstar/round3_package/` in this repo.
 
-**Disclosure needed for your decision:** these Northstar grades were made by Claude Code sessions (Round 3 by a
-fresh, blind session), not by a human. Agreement here is judge vs a Claude grader, not judge vs human. I propose
-keeping it as a primary check with that label, since it is the only rubric-level signal; Re-DocRED is the only
-human-labelled one and is therefore the headline.
+**Disclosure (approved):** these Northstar grades were made by Claude Code sessions (Round 3 by a fresh, blind
+session), not by a human. It stays a primary check, reported as "agreement with a Claude grader, not human".
 
 ### 1.4 Metrics and the usability threshold (fixed now)
 
-- **Headline:** Cohen's κ between judge and Re-DocRED gold, with a 95% CI from a bootstrap over documents (10,000
-  resamples, seed 0). Raw agreement and the confusion matrix are reported next to it.
-- **Northstar:** Spearman ρ between judge total and grader total (0–10), 95% CI from a bootstrap over questions
+- **Headline:** Cohen's κ between judge and your labels on the 40 claims (A), 95% CI from a bootstrap over claims
+  (10,000, seed 0); raw agreement and the confusion matrix beside it. Secondary: κ vs Re-DocRED gold on all 506
+  (bootstrap over documents) and the 20-disagreement gold-gap review.
+- **Northstar** (labelled everywhere as **agreement with a Claude grader, not human**): Spearman ρ between judge total and grader total (0–10), 95% CI from a bootstrap over questions
   (pairs from one question resampled together; 10,000, seed 0). Reported beside it: κ on pass/fail (score ≥ 8) and
   quadratic-weighted κ per component.
 - **"Judge usable for Phase 7"** requires both:
-  1. Re-DocRED κ ≥ 0.60 and its 95% CI lower bound ≥ 0.40;
+  1. κ vs your labels ≥ 0.60 and its 95% CI lower bound ≥ 0.30 (wider at n = 40);
   2. Northstar ρ ≥ 0.60 and its 95% CI lower bound ≥ 0.30.
   Otherwise the judge is recorded as not usable and Phase 7 keeps self-graded / human grading with disclosure.
 
@@ -75,8 +85,10 @@ Clearly labelled as **self-labelled**: the labels are mine, from Steps 1–2, ma
   The judge gets the two passages and the stated pair and answers: real disagreement about one attribute's current
   value / values for different periods or things. Measure: precision on the 34 vs gpt-oss's 11/34, and how many of
   D1–D7 it calls real.
-- **Reading rule, fixed now:** "the failure is (at least partly) model-specific" if the judge repeats **at most half**
-  of the false positives in both sets; otherwise "not model-specific with these prompts". No threshold retuning, no
+- **Reading rule, fixed now:** "the failure is (at least partly) model-specific" requires **both**, in both sets:
+  the judge repeats **at most half** of gpt-oss's false positives, **and** confirms **at least half** of the true
+  positives (real scope violations in Step 1; real disagreements among the 34 and D1–D7 in Step 2). Both counts are
+  reported. Otherwise "not model-specific with these prompts". No threshold retuning, no
   prompt change, and no Step 1–3 verdict changes either way. It only informs whether Phase 7 should try a different
   model for these judgements.
 
@@ -85,7 +97,7 @@ Clearly labelled as **self-labelled**: the labels are mine, from Steps 1–2, ma
 | set | calls |
 |---|---|
 | Re-DocRED format check (dev) | 2 |
-| Re-DocRED validation | 50 |
+| Re-DocRED: 40 labelled claims (within the 50 document calls) + all 506 | 50 |
 | Northstar rubric | ≤ 97 (+ Round 1 if present) |
 | Step 1 sentences | ~80 |
 | Step 2 items + D1–D7 | 41 |
@@ -112,9 +124,9 @@ code is committed before the validation runs ("scoring code fixed before results
   order; tables as one line per row, cells joined with ` | `; headers/footers, comments and footnotes skipped.
 - Chunk positions (chars, lines) refer to this **extracted text**, which is deterministic for a given file and
   library version. The citation stays `file lines a–b`; for PDFs the chunk also records its page range, shown as
-  `file p. 3 (lines a–b)`. This needs a nullable `page_start/page_end` on chunks: a schema version bump with a
-  migration that leaves `.md/.txt` rows NULL (golden test unaffected). If you prefer no schema change, the
-  alternative is lines only (no pages) for v0.2; I recommend pages.
+  `file p. 3 (lines a–b)`. Nullable `page_start/page_end` on chunks: schema version bump with a forward
+  migration that leaves existing rows NULL, **tested on an index built by v0.1.0**. CHANGELOG notes that older
+  versions cannot read a migrated index. **DOCX cites by line** (no pages).
 - Fingerprint = SHA-256 of the file bytes + sidecar row, as now, so re-indexing is incremental as for text.
 
 ### 2.3 Metadata: same rules as text files
@@ -148,7 +160,8 @@ title and author are also ignored, to keep one rule for every format.
 
 ## 3. Order and stop points
 
-1. Your approval of this design (and of the 1.3 disclosure choice).
-2. Step 6: transcribe self-labels, commit scoring code, format check on 2 dev documents, validation runs, report;
-   stop for review.
-3. Step 7: build, tests, CI; report; stop for review.
+1. Commit this doc (approved with changes).
+2. Step 6a: generate the 40-claim labelling file; stop for your labels.
+3. Step 7 meanwhile (independent of the judge): build, tests, CI; report; stop.
+4. Step 6b after your labels: transcribe self-labels, commit scoring code, format check on 2 dev documents,
+   validation runs, report; stop for review.
