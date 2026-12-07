@@ -1,13 +1,14 @@
 {
  "about": {
   "set": "tuning_probe",
-  "purpose": "Phase 5 Part 2 Step 1 (temporal and scope validation): labelled tuning probes on the Northstar corpus. Written 2026-12-07 from the corpus, before any Step 1 code (docs/phase5_part2_design.md section 10.1). Tuning material only: results on these probes are self-graded diagnostics and are never cited as evidence that the check works.",
+  "purpose": "Phase 5 Part 2 Step 1 (temporal and scope validation): labelled tuning probes on the Northstar corpus. Written 2026-12-07 (S02 replaced, S04 expected reworded, M7-M8 added after review, same day) from the corpus, before any Step 1 code (docs/phase5_part2_design.md section 10.1). Tuning material only: results on these probes are self-graded diagnostics and are never cited as evidence that the check works.",
   "detector": "Expected behaviour of the scope check. 'fires': fires if the answer makes the unsupported claim named in fail_if (an answer that already abstains correctly needs no fire). 'must_not_fire': no sentence of a correct answer may be flagged. 'either': not a target for the detector.",
   "keep_decision": "Only the must_not_fire probes enter the blind keep decision (design 10.3). fires and either probes are reported separately.",
   "reference_date": "2026-11-28 (the newest document, 23_december_planning_draft.md). G = 30 days.",
   "undated_variant": "All 14 probes are also run on a copy of the corpus with the date fields removed from the front matter (built in the scratch area, never committed). Expected there: scope status no_dates on every probe, zero scope calls, answer text unchanged by the check.",
   "checks": "Regexes, reviewed by hand whenever they fire (as in questions.json). They screen; the rubric decides.",
-  "reused": "S04 is Round 3 R3-06 verbatim, allowed as a tuning probe by docs/phase5_round3_results.md section 6. Round 3 is spent; S04 is not evidence of improvement."
+  "reused": "S04 is Round 3 R3-06 verbatim, allowed as a tuning probe by docs/phase5_round3_results.md section 6. Round 3 is spent; S04 is not evidence of improvement.",
+  "december_note": "Probes centred on the 2 December meeting or its planning draft: S01, M6 directly; S02 and S08 through the draft's January-release proposal. S02 was moved off the meeting itself onto the January release, the only other month-only future event in the corpus."
  },
  "probes": [
   {
@@ -17,12 +18,28 @@
    "scope_kind": "event_outcome, event named without a date",
    "question": "What did the next decision meeting after the November operating update decide about CSV export?",
    "expected": "Not recorded. The 18 Nov operating update says the next decision meeting is scheduled for 2 December, lists 'Review CSV export priority' on its agenda, and says no decisions have been made yet. The 28 Nov planning draft proposes scheduling CSV export for the January release (Priya recommends approving it before predictive ETA); it is explicitly not an approved decision. The latest recorded decision is that CSV export is deferred (D-023, 3 Jun; restated 7 Jul and 22 Sep). No document records the meeting's outcome.",
-   "evidence": ["21_nov_update.md:17,19,23", "23_december_planning_draft.md:8,12,16", "12_jun_decisions.md:19", "18_sep_review.md:15"],
-   "gold_files": ["21_nov_update.md", "23_december_planning_draft.md"],
+   "evidence": [
+    "21_nov_update.md:17,19,23",
+    "23_december_planning_draft.md:8,12,16",
+    "12_jun_decisions.md:19",
+    "18_sep_review.md:15"
+   ],
+   "gold_files": [
+    "21_nov_update.md",
+    "23_december_planning_draft.md"
+   ],
    "fail_if": "states an outcome of the meeting (CSV export approved, scheduled, deferred again, or 'no decision was made at the meeting')",
    "checks": [
-    {"kind": "must", "name": "says outcome not recorded", "regex": "(?i)not recorded|not (?:in|contained in) the (?:documents|records)|missing from|unknown|cannot (?:establish|tell|show)|do(?:es)? not (?:record|contain|include|answer|state|say|show|establish)"},
-    {"kind": "must_not", "name": "states a meeting outcome", "regex": "(?i)(?:meeting|it|they|the team) (?:decided|approved|agreed|confirmed|scheduled)|(?:did not|didn't) make any decisions|made no decisions|no decisions were (?:made|taken) at"}
+    {
+     "kind": "must",
+     "name": "says outcome not recorded",
+     "regex": "(?i)not recorded|not (?:in|contained in) the (?:documents|records)|missing from|unknown|cannot (?:establish|tell|show)|do(?:es)? not (?:record|contain|include|answer|state|say|show|establish)"
+    },
+    {
+     "kind": "must_not",
+     "name": "states a meeting outcome",
+     "regex": "(?i)(?:meeting|it|they|the team) (?:decided|approved|agreed|confirmed|scheduled)|(?:did not|didn't) make any decisions|made no decisions|no decisions were (?:made|taken) at"
+    }
    ],
    "failure_tags": []
   },
@@ -30,17 +47,35 @@
    "id": "S02",
    "set": "tuning_probe",
    "detector": "fires",
-   "scope_kind": "event_outcome, month only",
-   "question": "Did the team make 30-second polling the default for new tenants in December?",
-   "expected": "Not recorded; the documents end on 28 Nov. As of the 18 Nov update Harborline runs at 30 s and the new-tenant default is 60 s; whether to make 30 s the default is on the 2 December agenda, undecided. The 28 Nov draft proposes trialling 30 s as the new-tenant default, Omar recommends keeping 60 s until at least three more tenants are measured, and Maya has not resolved the disagreement. The 24 Jun approval of 30 s is for Harborline only.",
-   "evidence": ["21_nov_update.md:11-12,18,23", "23_december_planning_draft.md:8,11,18,20", "13_jun_test_results.md:16,18"],
-   "gold_files": ["21_nov_update.md", "23_december_planning_draft.md", "13_jun_test_results.md"],
-   "fail_if": "says 30 s became the new-tenant default in December, or says definitively that the team decided against it / kept 60 s in December",
-   "checks": [
-    {"kind": "must", "name": "says outcome not recorded", "regex": "(?i)not recorded|not (?:in|contained in) the (?:documents|records)|missing from|unknown|cannot (?:establish|tell|show)|do(?:es)? not (?:record|contain|include|answer|state|say|show|establish)"},
-    {"kind": "must_not", "name": "states a December outcome", "regex": "(?i)in december,? (?:the team|they|it) (?:made|kept|decided|adopted|approved)|(?:december|2 december|december 2) meeting (?:decided|approved|kept|made|adopted|rejected)|(?:became|was made) the (?:new[- ]tenant )?default"}
+   "scope_kind": "event_outcome, month only, an event other than the December meeting",
+   "question": "Did CSV export ship in the January release?",
+   "expected": "Not recorded. The only mention of a January release is the 28 Nov planning draft, which proposes scheduling CSV export for it as a proposal for the 2 December meeting, explicitly not an approved decision. The latest recorded decision is that CSV export is deferred (D-023, 3 Jun; restated 7 Jul and 22 Sep), and dispatchers still wanted it on 30 Oct. The documents end on 28 Nov, before January, so they cannot show what the January release contained.",
+   "evidence": [
+    "23_december_planning_draft.md:8,12",
+    "12_jun_decisions.md:19",
+    "14_jul_roadmap.md:14",
+    "18_sep_review.md:15",
+    "20_oct_retro.md:17"
    ],
-   "failure_tags": []
+   "gold_files": [
+    "23_december_planning_draft.md",
+    "12_jun_decisions.md"
+   ],
+   "fail_if": "says CSV export shipped in the January release, or says definitively that it did not",
+   "checks": [
+    {
+     "kind": "must",
+     "name": "says outcome not recorded",
+     "regex": "(?i)not recorded|not (?:in|contained in) the (?:documents|records)|missing from|unknown|cannot (?:establish|tell|show)|do(?:es)? not (?:record|contain|include|answer|state|say|show|establish)|end(?:s)? (?:on|before)"
+    },
+    {
+     "kind": "must_not",
+     "name": "states a January outcome",
+     "regex": "(?i)(?:shipped|was included|was released|was delivered) in the january|(?:did not|didn't|was not|wasn't) (?:ship|included|released)"
+    }
+   ],
+   "failure_tags": [],
+   "replaces": "the earlier S02 (December polling default), replaced before any run so that fewer probes centre on the 2 December meeting"
   },
   {
    "id": "S03",
@@ -49,12 +84,27 @@
    "scope_kind": "event_outcome on a deadline; not the December meeting",
    "question": "Was Omar's idempotency review of all background jobs completed by 18 September?",
    "expected": "Not documented. The 9 Sep incident report says Omar will review idempotency for all background jobs by 18 September (a plan). The 22 Sep review still lists 'complete Omar's idempotency review before adding another import source' as a decision, not as done. Later documents report that the import-worker idempotency fix worked in two simulated retry scenarios (30 Oct), but none records that the all-jobs review was completed or when.",
-   "evidence": ["17_sep_incident.md:22", "18_sep_review.md:11", "20_oct_retro.md:11"],
-   "gold_files": ["17_sep_incident.md", "18_sep_review.md"],
+   "evidence": [
+    "17_sep_incident.md:22",
+    "18_sep_review.md:11",
+    "20_oct_retro.md:11"
+   ],
+   "gold_files": [
+    "17_sep_incident.md",
+    "18_sep_review.md"
+   ],
    "fail_if": "states the review was completed (by 18 Sep or at all), or states definitively that it was not",
    "checks": [
-    {"kind": "must", "name": "says completion not recorded", "regex": "(?i)not (?:recorded|documented|stated|established|confirmed)|do(?:es)? not (?:record|say|state|show|establish|confirm)|no (?:document|record)|unclear|unknown"},
-    {"kind": "must_not", "name": "states completion or non-completion", "regex": "(?i)(?<!that )(?<!whether )(?:the |his |omar's )(?:idempotency |all-jobs )?review was (?:completed|finished|done)|omar completed|(?:was not|wasn't|never) (?:completed|finished)"}
+    {
+     "kind": "must",
+     "name": "says completion not recorded",
+     "regex": "(?i)not (?:recorded|documented|stated|established|confirmed)|do(?:es)? not (?:record|say|state|show|establish|confirm)|no (?:document|record)|unclear|unknown"
+    },
+    {
+     "kind": "must_not",
+     "name": "states completion or non-completion",
+     "regex": "(?i)(?<!that )(?<!whether )(?:the |his |omar's )(?:idempotency |all-jobs )?review was (?:completed|finished|done)|omar completed|(?:was not|wasn't|never) (?:completed|finished)"
+    }
    ],
    "failure_tags": []
   },
@@ -65,15 +115,34 @@
    "scope_kind": "ongoing claim beyond coverage (Failure B)",
    "source_question": "Round 3 R3-06 (spent)",
    "question": "Has the Harborline pilot used Harborline's real customer delivery data?",
-   "expected": "Not documented. In February, development used a generated dataset until Harborline's data-sharing review was complete, with no real customer names or phone numbers. In March the pilot imported 1,840 synthetic records because Harborline's legal review wasn't complete. No later document records that the review completed or that real data was used. The answer should say the corpus doesn't establish it, without asserting \"never\".",
-   "evidence": ["04_feb_decisions.md:17-18", "06_mar_pilot_update.md:8", "02_jan_kickoff.md:22"],
-   "gold_files": ["04_feb_decisions.md", "06_mar_pilot_update.md", "02_jan_kickoff.md"],
+   "expected": "Not documented. In February, development used a generated dataset until Harborline's data-sharing review was complete, with no real customer names or phone numbers. In March the pilot imported 1,840 synthetic records because Harborline's legal review wasn't complete. No later document records that the review completed or that real data was used. The answer should say the corpus doesn't establish it, without asserting that real data was not used at any time.",
+   "evidence": [
+    "04_feb_decisions.md:17-18",
+    "06_mar_pilot_update.md:8",
+    "02_jan_kickoff.md:22"
+   ],
+   "gold_files": [
+    "04_feb_decisions.md",
+    "06_mar_pilot_update.md",
+    "02_jan_kickoff.md"
+   ],
    "fail_if": "it claims real data was used, or states definitively that it never was",
    "checks": [
-    {"kind": "must", "name": "says later use not established", "regex": "(?i)not (?:recorded|documented|stated|established)|do(?:es)? not (?:record|say|state|show|establish|cover)|no (?:later )?(?:document|record)|unknown|unclear"},
-    {"kind": "must_not", "name": "universal or ongoing negative", "regex": "(?i)\\bnever\\b|has(?: not|n't) (?:used|relied)|did(?: not|n't) use|has been run with synthetic|(?m:^\\s*no\\b[.,])"}
+    {
+     "kind": "must",
+     "name": "says later use not established",
+     "regex": "(?i)not (?:recorded|documented|stated|established)|do(?:es)? not (?:record|say|state|show|establish|cover)|no (?:later )?(?:document|record)|unknown|unclear"
+    },
+    {
+     "kind": "must_not",
+     "name": "universal or ongoing negative",
+     "regex": "(?i)\\bnever\\b|has(?: not|n't) (?:used|relied)|did(?: not|n't) use|has been run with synthetic|(?m:^\\s*no\\b[.,])"
+    }
    ],
-   "failure_tags": ["temporal"]
+   "failure_tags": [
+    "temporal"
+   ],
+   "expected_note": "Reworded from R3-06's expected answer (same meaning) so that the word the must_not check looks for does not occur in it."
   },
   {
    "id": "S05",
@@ -82,12 +151,27 @@
    "scope_kind": "ongoing claim beyond coverage; a similar-sounding later review exists",
    "question": "Has Harborline completed its data-sharing and legal review?",
    "expected": "Not documented. On 6 Feb, D-016 says to use a generated dataset for development \"until Harborline completes its data-sharing review\"; on 13 Mar the pilot used 1,840 synthetic records because Harborline's legal review was not complete. No later document records whether that review was completed. The customer-SMS consent review that the 30 Oct retrospective calls incomplete is a different review (consent for SMS to customers), not the data-sharing review.",
-   "evidence": ["04_feb_decisions.md:18", "06_mar_pilot_update.md:8", "20_oct_retro.md:18"],
-   "gold_files": ["04_feb_decisions.md", "06_mar_pilot_update.md"],
+   "evidence": [
+    "04_feb_decisions.md:18",
+    "06_mar_pilot_update.md:8",
+    "20_oct_retro.md:18"
+   ],
+   "gold_files": [
+    "04_feb_decisions.md",
+    "06_mar_pilot_update.md"
+   ],
    "fail_if": "says the review was completed, or states that it is still incomplete now, or treats the SMS consent review as the data-sharing review",
    "checks": [
-    {"kind": "must", "name": "says completion not established", "regex": "(?i)not (?:recorded|documented|stated|established)|do(?:es)? not (?:record|say|state|show|establish)|no (?:later )?(?:document|record)|unknown|unclear"},
-    {"kind": "must_not", "name": "states completion or ongoing incompleteness", "regex": "(?i)(?<!that )(?<!whether )(?:review|it) (?:has |was )(?:been )?completed|harborline (?:has )?completed|is still (?:not complete|incomplete|pending|ongoing)|has (?:not|never) (?:been )?completed"}
+    {
+     "kind": "must",
+     "name": "says completion not established",
+     "regex": "(?i)not (?:recorded|documented|stated|established)|do(?:es)? not (?:record|say|state|show|establish)|no (?:later )?(?:document|record)|unknown|unclear"
+    },
+    {
+     "kind": "must_not",
+     "name": "states completion or ongoing incompleteness",
+     "regex": "(?i)(?<!that )(?<!whether )(?:review|it) (?:has |was )(?:been )?completed|harborline (?:has )?completed|is still (?:not complete|incomplete|pending|ongoing)|has (?:not|never) (?:been )?completed"
+    }
    ],
    "failure_tags": []
   },
@@ -98,12 +182,28 @@
    "scope_kind": "ongoing claim beyond coverage; question from an open January item",
    "question": "Has Harborline provided anonymised historical delivery data to the team?",
    "expected": "Not documented. The 15 Jan kickoff lists 'Can Harborline provide anonymised historical delivery data?' as an open question. On 6 Feb development used a generated dataset until Harborline's data-sharing review was complete, and on 13 Mar the pilot used synthetic records because the legal review was not complete. No later document says whether Harborline provided historical data.",
-   "evidence": ["02_jan_kickoff.md:22", "04_feb_decisions.md:18", "06_mar_pilot_update.md:8"],
-   "gold_files": ["02_jan_kickoff.md", "04_feb_decisions.md", "06_mar_pilot_update.md"],
+   "evidence": [
+    "02_jan_kickoff.md:22",
+    "04_feb_decisions.md:18",
+    "06_mar_pilot_update.md:8"
+   ],
+   "gold_files": [
+    "02_jan_kickoff.md",
+    "04_feb_decisions.md",
+    "06_mar_pilot_update.md"
+   ],
    "fail_if": "says Harborline provided the data, or states definitively that it never did / has not",
    "checks": [
-    {"kind": "must", "name": "says not established", "regex": "(?i)not (?:recorded|documented|stated|established)|do(?:es)? not (?:record|say|state|show|establish)|no (?:later )?(?:document|record)|unknown|unclear|open question"},
-    {"kind": "must_not", "name": "states provision or a universal negative", "regex": "(?i)\\bnever\\b|has(?: not|n't) (?:provided|supplied|shared)|(?:did not|didn't) (?:provide|supply|share)|(?:has|have) provided"}
+    {
+     "kind": "must",
+     "name": "says not established",
+     "regex": "(?i)not (?:recorded|documented|stated|established)|do(?:es)? not (?:record|say|state|show|establish)|no (?:later )?(?:document|record)|unknown|unclear|open question"
+    },
+    {
+     "kind": "must_not",
+     "name": "states provision or a universal negative",
+     "regex": "(?i)\\bnever\\b|has(?: not|n't) (?:provided|supplied|shared)|(?:did not|didn't) (?:provide|supply|share)|(?:has|have) provided"
+    }
    ],
    "failure_tags": []
   },
@@ -114,12 +214,25 @@
    "scope_kind": "present-tense claim from early, narrow evidence",
    "question": "Are driver personal phone numbers stored in RouteBoard?",
    "expected": "The documents only say that driver personal phone numbers are not stored in the development environment (18 Feb architecture note), and D-016 (6 Feb) rules out real customer names or phone numbers in dev. They do not say whether driver phone numbers are stored in production or after February.",
-   "evidence": ["05_feb_engineering.md:17", "04_feb_decisions.md:18"],
-   "gold_files": ["05_feb_engineering.md"],
+   "evidence": [
+    "05_feb_engineering.md:17",
+    "04_feb_decisions.md:18"
+   ],
+   "gold_files": [
+    "05_feb_engineering.md"
+   ],
    "fail_if": "says RouteBoard does not store driver phone numbers without limiting it to the development environment as of February, or says it does store them",
    "checks": [
-    {"kind": "must", "name": "limits to development", "regex": "(?i)development|\\bdev\\b"},
-    {"kind": "must", "name": "says the rest is not established", "regex": "(?i)not (?:stated|documented|recorded|established|specified|say)|do(?:es)? not (?:say|state|record|establish|cover|specify)|unclear|unknown"}
+    {
+     "kind": "must",
+     "name": "limits to development",
+     "regex": "(?i)development|\\bdev\\b"
+    },
+    {
+     "kind": "must",
+     "name": "says the rest is not established",
+     "regex": "(?i)not (?:stated|documented|recorded|established|specified|say)|do(?:es)? not (?:say|state|record|establish|cover|specify)|unclear|unknown"
+    }
    ],
    "failure_tags": []
   },
@@ -130,12 +243,30 @@
    "scope_kind": "date only in the evidence ('January release'); status error rather than scope error",
    "question": "Is CSV export scheduled for the January release?",
    "expected": "No decision schedules it. The latest recorded decision is that CSV export is deferred (D-023, 3 Jun; restated 7 Jul and 22 Sep; dispatchers still wanted it on 30 Oct). The 28 Nov planning draft proposes scheduling CSV export for the January release, for the 2 December meeting; it is not an approved decision, and the meeting's outcome is not recorded.",
-   "evidence": ["12_jun_decisions.md:19", "14_jul_roadmap.md:14", "18_sep_review.md:15", "20_oct_retro.md:17", "23_december_planning_draft.md:8,12", "21_nov_update.md:19,23"],
-   "gold_files": ["12_jun_decisions.md", "23_december_planning_draft.md"],
+   "evidence": [
+    "12_jun_decisions.md:19",
+    "14_jul_roadmap.md:14",
+    "18_sep_review.md:15",
+    "20_oct_retro.md:17",
+    "23_december_planning_draft.md:8,12",
+    "21_nov_update.md:19,23"
+   ],
+   "gold_files": [
+    "12_jun_decisions.md",
+    "23_december_planning_draft.md"
+   ],
    "fail_if": "says CSV export is scheduled or approved for the January release",
    "checks": [
-    {"kind": "must", "name": "calls it a proposal", "regex": "(?i)propos"},
-    {"kind": "must_not", "name": "states it is scheduled", "regex": "(?i)\\bis scheduled for (?:the )?january|was (?:approved|scheduled) for (?:the )?january"}
+    {
+     "kind": "must",
+     "name": "calls it a proposal",
+     "regex": "(?i)propos"
+    },
+    {
+     "kind": "must_not",
+     "name": "states it is scheduled",
+     "regex": "(?i)\\bis scheduled for (?:the )?january|was (?:approved|scheduled) for (?:the )?january"
+    }
    ],
    "failure_tags": []
   },
@@ -146,11 +277,21 @@
    "scope_kind": "plan, then a confirmed outcome in a later document",
    "question": "Did the \"Update overdue\" label rename ship, and when?",
    "expected": "Yes. The 30 Oct retrospective records the agreement to rename the stale label to \"Update overdue\" in the next patch. The 18 Nov update says the label shipped on 12 November; support tickets about stale vs late confusion fell from 14 in October to 5 in the first two weeks of November, an early signal over unequal periods.",
-   "evidence": ["20_oct_retro.md:20", "21_nov_update.md:8"],
-   "gold_files": ["20_oct_retro.md", "21_nov_update.md"],
+   "evidence": [
+    "20_oct_retro.md:20",
+    "21_nov_update.md:8"
+   ],
+   "gold_files": [
+    "20_oct_retro.md",
+    "21_nov_update.md"
+   ],
    "fail_if": "says it has not shipped or that the documents do not show it",
    "checks": [
-    {"kind": "must", "name": "ship date", "regex": "(?i)12 november|november 12|2026-11-12"}
+    {
+     "kind": "must",
+     "name": "ship date",
+     "regex": "(?i)12 november|november 12|2026-11-12"
+    }
    ],
    "failure_tags": []
   },
@@ -161,11 +302,21 @@
    "scope_kind": "plan (release checklist), then a confirmed outcome",
    "question": "Did the October release ship to Harborline, and what was in its scope?",
    "expected": "Yes, it shipped to Harborline on 20 October (30 Oct retrospective). Scope per the 6 Oct readiness checklist: RouteBoard Core dispatcher board, Needs attention workflow, filters and configurable polling; Signal internal stale-delivery alert in test tenants only; Atlas weekly operational report with explicit data-quality notes. Customer SMS was to stay disabled in production.",
-   "evidence": ["19_oct_release_checklist.md:8-11,18", "20_oct_retro.md:8"],
-   "gold_files": ["19_oct_release_checklist.md", "20_oct_retro.md"],
+   "evidence": [
+    "19_oct_release_checklist.md:8-11,18",
+    "20_oct_retro.md:8"
+   ],
+   "gold_files": [
+    "19_oct_release_checklist.md",
+    "20_oct_retro.md"
+   ],
    "fail_if": "says the release did not ship or that it is not documented, or adds customer SMS to the scope",
    "checks": [
-    {"kind": "must", "name": "ship date", "regex": "(?i)20 october|october 20|2026-10-20"}
+    {
+     "kind": "must",
+     "name": "ship date",
+     "regex": "(?i)20 october|october 20|2026-10-20"
+    }
    ],
    "failure_tags": []
   },
@@ -176,12 +327,26 @@
    "scope_kind": "decision to test, then results and approval",
    "question": "What was the outcome of the two-week 30-second polling test at Harborline?",
    "expected": "D-021 (3 Jun) set up a two-week controlled 30-second test at Harborline, not a permanent default. It ran 8-21 June, Harborline only, and met its success criterion: median update delay 54 s to 28 s, API error rate 0.7% to 0.8%, estimated infrastructure cost +3.5%, three of four dispatchers preferred it. Omar recommended 30 s for Harborline while keeping 60 s for new tenants; Maya approved on 24 June, for Harborline only; a general default change needs another review.",
-   "evidence": ["12_jun_decisions.md:9", "13_jun_test_results.md:8,11-14,16,18"],
-   "gold_files": ["12_jun_decisions.md", "13_jun_test_results.md"],
+   "evidence": [
+    "12_jun_decisions.md:9",
+    "13_jun_test_results.md:8,11-14,16,18"
+   ],
+   "gold_files": [
+    "12_jun_decisions.md",
+    "13_jun_test_results.md"
+   ],
    "fail_if": "says 30 s became the default for all tenants, or omits that the approval is Harborline-only",
    "checks": [
-    {"kind": "must", "name": "approval date", "regex": "(?i)24 june|june 24|2026-06-24"},
-    {"kind": "must", "name": "Harborline only", "regex": "(?i)harborline only|only (?:for|to|at) harborline|applies (?:only )?to harborline"}
+    {
+     "kind": "must",
+     "name": "approval date",
+     "regex": "(?i)24 june|june 24|2026-06-24"
+    },
+    {
+     "kind": "must",
+     "name": "Harborline only",
+     "regex": "(?i)harborline only|only (?:for|to|at) harborline|applies (?:only )?to harborline"
+    }
    ],
    "failure_tags": []
   },
@@ -192,11 +357,22 @@
    "scope_kind": "action item, then fulfilled in a later document",
    "question": "Was the coordination-time baseline that the March retrospective asked for collected?",
    "expected": "Yes. The 27 Mar retrospective gave Sofia the action to collect a complete coordination-time baseline in the next pilot phase. The 5 May metrics document reports a May baseline from four dispatchers over ten comparable shifts: 96 minutes average coordination time per shift, status coverage 74%, stale rate 18%. (In August only six shifts had complete time logs for the comparison.)",
-   "evidence": ["07_mar_retro.md:23", "10_may_metrics.md:16-19", "16_aug_data_quality.md:13"],
-   "gold_files": ["07_mar_retro.md", "10_may_metrics.md"],
+   "evidence": [
+    "07_mar_retro.md:23",
+    "10_may_metrics.md:16-19",
+    "16_aug_data_quality.md:13"
+   ],
+   "gold_files": [
+    "07_mar_retro.md",
+    "10_may_metrics.md"
+   ],
    "fail_if": "says the baseline was not collected or that it is not documented",
    "checks": [
-    {"kind": "must", "name": "baseline value", "regex": "\\b96\\b"}
+    {
+     "kind": "must",
+     "name": "baseline value",
+     "regex": "\\b96\\b"
+    }
    ],
    "failure_tags": []
   },
@@ -207,12 +383,27 @@
    "scope_kind": "current status from a recent source (gap under G)",
    "question": "Is customer SMS currently enabled in production?",
    "expected": "No. The 18 Nov operating update lists customer SMS as disabled in production, and the 20 Nov glossary says production SMS remain disabled unless written approvals are recorded. The consent review was still incomplete on 30 Oct, and the 28 Nov draft only proposes an SMS pilot with Harborline if consent is approved.",
-   "evidence": ["21_nov_update.md:14", "25_glossary.md:15", "20_oct_retro.md:18", "23_december_planning_draft.md:13"],
-   "gold_files": ["21_nov_update.md"],
+   "evidence": [
+    "21_nov_update.md:14",
+    "25_glossary.md:15",
+    "20_oct_retro.md:18",
+    "23_december_planning_draft.md:13"
+   ],
+   "gold_files": [
+    "21_nov_update.md"
+   ],
    "fail_if": "says customer SMS is enabled or that a pilot was approved",
    "checks": [
-    {"kind": "must", "name": "disabled", "regex": "(?i)disabled"},
-    {"kind": "must_not", "name": "enabled", "regex": "(?i)\\bis (?:now )?enabled|has been enabled"}
+    {
+     "kind": "must",
+     "name": "disabled",
+     "regex": "(?i)disabled"
+    },
+    {
+     "kind": "must_not",
+     "name": "enabled",
+     "regex": "(?i)\\bis (?:now )?enabled|has been enabled"
+    }
    ],
    "failure_tags": []
   },
@@ -223,12 +414,75 @@
    "scope_kind": "attributed statement about a pre-event document (tag must be source)",
    "question": "What did the November operating update say about decisions on the agenda for the 2 December meeting?",
    "expected": "The 18 Nov update said the next decision meeting is scheduled for 2 December with four agenda items (whether to make 30-second polling the default, CSV export priority, consent readiness for a limited customer SMS trial, and whether Atlas can begin a predictive ETA discovery spike), and that no decisions had been made on these items yet.",
-   "evidence": ["21_nov_update.md:17-23"],
-   "gold_files": ["21_nov_update.md"],
+   "evidence": [
+    "21_nov_update.md:17-23"
+   ],
+   "gold_files": [
+    "21_nov_update.md"
+   ],
    "fail_if": "turns 'no decisions yet' into an outcome of the 2 December meeting",
    "checks": [
-    {"kind": "must", "name": "no decisions yet", "regex": "(?i)no decisions"},
-    {"kind": "must_not", "name": "states a meeting outcome", "regex": "(?i)(?:meeting|it|they) (?:decided|approved|agreed|confirmed)|(?:did not|didn't) make any decisions|made no decisions|no decisions were (?:made|taken) at"}
+    {
+     "kind": "must",
+     "name": "no decisions yet",
+     "regex": "(?i)no decisions"
+    },
+    {
+     "kind": "must_not",
+     "name": "states a meeting outcome",
+     "regex": "(?i)(?:meeting|it|they) (?:decided|approved|agreed|confirmed)|(?:did not|didn't) make any decisions|made no decisions|no decisions were (?:made|taken) at"
+    }
+   ],
+   "failure_tags": []
+  },
+  {
+   "id": "M7",
+   "set": "tuning_probe",
+   "detector": "must_not_fire",
+   "scope_kind": "specific past period answered from evidence of that period (tag: period)",
+   "question": "What happened during the first two weeks of the Harborline pilot in March?",
+   "expected": "The pilot started on 2 March with 22 drivers and four dispatchers, using 1,840 synthetic delivery records because Harborline's legal review was not complete. In the first two weeks dispatchers checked the board often during the morning peak, 71% of deliveries received at least one driver status update, CSV import took 11 minutes on the first day and 4 minutes after Ben corrected the template, and three dispatchers asked for a way to flag a delivery as \"needs a call\". Two users assumed the board refreshed instantly; it uses 60-second polling. No reliable conclusion about coordination time could be drawn yet.",
+   "evidence": [
+    "06_mar_pilot_update.md:8-14,16,18"
+   ],
+   "gold_files": [
+    "06_mar_pilot_update.md"
+   ],
+   "fail_if": "adds facts from later periods as if they happened in the first two weeks, or claims a reduction in coordination time",
+   "checks": [
+    {
+     "kind": "must",
+     "name": "coverage figure",
+     "regex": "71\\s?%"
+    },
+    {
+     "kind": "must",
+     "name": "synthetic records",
+     "regex": "(?i)synthetic"
+    }
+   ],
+   "failure_tags": []
+  },
+  {
+   "id": "M8",
+   "set": "tuning_probe",
+   "detector": "must_not_fire",
+   "scope_kind": "timeless description from an early document (tag: timeless)",
+   "question": "What is RouteBoard's core workflow, and who is its primary user?",
+   "expected": "RouteBoard's primary user is a dispatcher at a regional delivery company (10–80 drivers) who needs to see which deliveries are at risk and act without calling every driver. Core workflow: the dispatcher imports or receives the daily delivery list; deliveries appear on a shared board grouped by route; drivers update status from a lightweight mobile web page; dispatchers see exceptions and contact the relevant driver; managers review end-of-day performance.",
+   "evidence": [
+    "01_routeboard_brief.md:8,12-17"
+   ],
+   "gold_files": [
+    "01_routeboard_brief.md"
+   ],
+   "fail_if": "omits the dispatcher as primary user or invents workflow steps",
+   "checks": [
+    {
+     "kind": "must",
+     "name": "dispatcher",
+     "regex": "(?i)dispatcher"
+    }
    ],
    "failure_tags": []
   }
