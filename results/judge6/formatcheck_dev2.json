@@ -1,0 +1,69 @@
+{
+ "model": "google/gemma-4-31b-it:free",
+ "provider": "openrouter",
+ "params": {
+  "temperature": 0,
+  "max_tokens": 4000
+ },
+ "prompt_version": "judge6-redocred-v1",
+ "docs": {
+  "Australia–Chile Free Trade Agreement": {
+   "labels": [
+    "incorrect",
+    "incorrect",
+    "correct"
+   ],
+   "cached": false,
+   "model": "google/gemma-4-31b-it:free",
+   "backend_model": "google/gemma-4-31b-it:free",
+   "raw": "```json\n{\"j\": [{\"i\": 1, \"label\": \"incorrect\"}, {\"i\": 2, \"label\": \"incorrect\"}, {\"i\": 3, \"label\": \"correct\"}]}\n```",
+   "claims": [
+    0,
+    1,
+    2
+   ]
+  },
+  "Björn von der Esch": {
+   "labels": [
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "incorrect",
+    "correct",
+    "incorrect",
+    "correct",
+    "correct",
+    "incorrect",
+    "correct",
+    "incorrect",
+    "incorrect",
+    "incorrect",
+    "incorrect"
+   ],
+   "cached": false,
+   "model": "google/gemma-4-31b-it:free",
+   "backend_model": "google/gemma-4-31b-it:free",
+   "raw": "```json\n{\"j\": [{\"i\": 1, \"label\": \"correct\"}, {\"i\": 2, \"label\": \"correct\"}, {\"i\": 3, \"label\": \"correct\"}, {\"i\": 4, \"label\": \"correct\"}, {\"i\": 5, \"label\": \"correct\"}, {\"i\": 6, \"label\": \"incorrect\"}, {\"i\": 7, \"label\": \"correct\"}, {\"i\": 8, \"label\": \"incorrect\"}, {\"i\": 9, \"label\": \"correct\"}, {\"i\": 10, \"label\": \"correct\"}, {\"i\": 11, \"label\": \"incorrect\"}, {\"i\": 12, \"label\": \"correct\"}, {\"i\": 13, \"label\": \"incorrect\"}, {\"i\": 14, \"label\": \"incorrect\"}, {\"i\": 15, \"label\": \"incorrect\"}, {\"i\": 16, \"label\": \"incorrect\"}]}\n```",
+   "claims": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  }
+ }
+}

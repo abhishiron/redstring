@@ -27,6 +27,25 @@ Spend: $0.
   allowed beforehand: 2 Re-DocRED **dev** documents (not in the validation set) to confirm the reply parses. No
   prompt change after seeing a validation result; a parse bug fix is recorded with what changed and why.
 
+#### Amendment A1 (2026-12-07, before any score was computed or viewed): paid route, one pinned provider
+
+- **Reason.** The free route's shared upstream pool (`google/gemma-4-31b-it:free`, Google AI Studio) returned
+  429 "temporarily rate-limited upstream" for ~3 hours: 2 of the 27 documents holding the 40 labelled claims were
+  judged. The key's own daily quota stayed 50/50 throughout, so the limit was the shared pool, not the account. No
+  score had been computed or viewed (`score-redocred` never run; `score_redocred.json` does not exist).
+- **Same model, paid route:** `google/gemma-4-31b-it` (not `:free`), same weights.
+- **One provider, no fallback**, via OpenRouter provider routing: `provider = {"order": ["open-inference/bf16"],
+  "allow_fallbacks": false}`. OpenInference is the only endpoint listed as non-quantised (bf16) in OpenRouter's
+  endpoint list for this model on 2026-12-07 (context 65,536; $0.10 / $0.34 per million input / output tokens).
+  The provider that served each call is recorded with the reply.
+- **All 27 documents on one setup.** The 2 documents judged on the free route are re-judged on the paid route.
+  Their free-route outputs stay in the cache and in `results/judge6/redocred_judge_free_route.json`; no number
+  uses them. The 2-document dev format check (free route, parse only) is not a validation number and is kept.
+- **Spend cap $1.** Cost per call is summed (OpenRouter's reported cost, else tokens × the listed price); a run
+  stops and reports before the next call once Step 6 spend exceeds $1.
+- Unchanged: prompts and prompt versions, temperature 0, `max_tokens` 4000, gates, scoring code, order of runs
+  (Re-DocRED headline on the 40 labels first, reported, then Northstar and the secondary sets).
+
 ### 1.3 Primary validation (gold or external labels)
 
 **A. Re-DocRED fact correctness: headline on your labels.** Gold is incomplete (Phase 2: relation F1 0.238

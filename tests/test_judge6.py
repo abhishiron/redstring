@@ -30,3 +30,13 @@ def test_parse_labels_is_verbatim_and_strict():
         judge6.parse_labels(md.replace("A — country", "A — capital"), items)
     with pytest.raises(ValueError):
         judge6.parse_labels(md.replace("incorrect", "maybe"), items)
+
+
+def test_spend_cost_and_cap(tmp_path, monkeypatch):
+    monkeypatch.setattr(judge6, "SPEND", tmp_path / "spend.json")
+    assert judge6.call_cost({"cost": 0.002, "prompt_tokens": 10}) == 0.002
+    assert judge6.call_cost({"prompt_tokens": 1_000_000, "completion_tokens": 1_000_000}) == pytest.approx(0.44)
+    judge6.add_spend({"cost": 0.5})
+    judge6.add_spend(None)
+    assert judge6.spent() == 0.5
+    assert judge6.PARAMS["extra_body"]["provider"] == {"order": [judge6.ROUTE], "allow_fallbacks": False}

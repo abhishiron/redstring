@@ -6,8 +6,9 @@ python -m research.judge6 formatcheck      the judge on 2 Re-DocRED dev document
 python -m research.judge6 redocred [--all] the judge on the test documents holding the 40 labelled claims (--all: all 50)
 python -m research.judge6 score-redocred   kappa vs your labels (headline) and vs Re-DocRED gold (secondary)
 
-Judge: OpenRouter google/gemma-4-31b-it:free, temperature 0, one provider, no fallback, every call cached. The free
-tier allows 50 requests a day; a run stops at the first refused call and resumes from the cache the next day.
+Judge (design amendment A1): OpenRouter google/gemma-4-31b-it, paid route, one pinned provider (OpenInference bf16),
+no fallback, temperature 0, every call cached. A run stops at the first failed call (resumes from the cache) and before
+any call once Step 6 spend exceeds SPEND_CAP_USD.
 """
 import argparse
 import json
@@ -21,8 +22,13 @@ DEV_CLAIMS = Path("results/redocred_dev50_wandb_extract-v4_medium_2pass_r3.json"
 LABELS_MD = OUT / "redocred_label_me_completed.md"
 LABELS = OUT / "redocred_labels_human.json"
 LABEL_SEED, LABEL_N = 6, 40
-PROVIDER, MODEL = "openrouter", "google/gemma-4-31b-it:free"
-PARAMS = {"temperature": 0, "max_tokens": 4000}
+PROVIDER, MODEL = "openrouter", "google/gemma-4-31b-it"
+ROUTE = "open-inference/bf16"  # amendment A1: the only non-quantised endpoint listed on 2026-12-07
+PARAMS = {"temperature": 0, "max_tokens": 4000,
+          "extra_body": {"provider": {"order": [ROUTE], "allow_fallbacks": False}}}
+PRICE_IN, PRICE_OUT = 0.10e-6, 0.34e-6  # USD per token at ROUTE, 2026-12-07; used when the reply reports no cost
+SPEND = OUT / "spend.json"
+SPEND_CAP_USD = 1.0
 BOOT, SEED = 10_000, 0
 GATE_KAPPA, GATE_LOWER = 0.60, 0.30  # design 1.4, approved: kappa vs your labels >= 0.60 and CI lower bound >= 0.30
 
@@ -121,8 +127,32 @@ def judge_document(text: str, claims: list[dict], rels) -> dict:
     r = complete("judge", [{"role": "system", "content": REDOCRED_SYSTEM},
                            {"role": "user", "content": f"Document:\n{text}\n\nClaims:\n{body}"}],
                  prompt_version=REDOCRED_VERSION, evaluation=True, provider=PROVIDER, model=MODEL, **PARAMS)
+    if not r["cached"]:
+        add_spend(r.get("usage"))
     return {"labels": parse_reply(r["text"], len(claims)), "cached": r["cached"], "model": r["model"],
-            "backend_model": r.get("backend_model"), "raw": r["text"]}
+            "backend_model": r.get("backend_model"), "served_by": r.get("served_by"), "raw": r["text"]}
+
+
+def call_cost(usage: dict | None) -> float:
+    u = usage or {}
+    if u.get("cost") is not None:
+        return float(u["cost"])
+    return (u.get("prompt_tokens") or 0) * PRICE_IN + (u.get("completion_tokens") or 0) * PRICE_OUT
+
+
+def spent() -> float:
+    return json.loads(SPEND.read_text(encoding="utf-8"))["usd"] if SPEND.exists() else 0.0
+
+
+def add_spend(usage: dict | None):
+    s = json.loads(SPEND.read_text(encoding="utf-8")) if SPEND.exists() else {"calls": 0, "usd": 0.0}
+    s["calls"] += 1
+    s["usd"] = round(s["usd"] + call_cost(usage), 8)
+    SPEND.write_text(json.dumps(s), encoding="utf-8")
+
+
+class SpendCap(Exception):
+    pass
 
 
 def parse_reply(text: str | None, n: int) -> list[str | None]:
@@ -166,12 +196,14 @@ def run_docs(name: str, titles: list[str], claims, by_doc, texts, rels):
         if t in done and all(done[t]["labels"]):
             continue
         try:
+            if spent() > SPEND_CAP_USD:
+                raise SpendCap(f"Step 6 spend ${spent():.4f} > cap ${SPEND_CAP_USD}")
             done[t] = {**judge_document(texts[t], [claims[i] for i in by_doc[t]], rels), "claims": by_doc[t]}
         except Exception as e:  # daily cap (429) or provider error: keep what is done, resume later from the cache
             print(f"stopped at {t!r}: {type(e).__name__}: {str(e)[:160]}")
             break
         finally:
-            path.write_text(json.dumps({"model": MODEL, "provider": PROVIDER, "params": PARAMS,
+            path.write_text(json.dumps({"model": MODEL, "provider": PROVIDER, "route": ROUTE, "params": PARAMS,
                                         "prompt_version": REDOCRED_VERSION, "docs": done}, indent=1,
                                        ensure_ascii=False), encoding="utf-8")
     todo = [t for t in titles if t not in done]

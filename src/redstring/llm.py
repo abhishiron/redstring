@@ -193,6 +193,7 @@ def complete(task, messages, prompt_version, chunk_hash=None, evaluation=None, p
             continue
         out = {"text": resp.choices[0].message.content, "provider": provider, "model": model,
                "backend_model": getattr(resp, "model", None) or model,
+               "served_by": getattr(resp, "provider", None),  # OpenRouter: the upstream provider that answered
                "latency_ms": round((time.perf_counter() - start) * 1000),  # incl. SDK retries
                "usage": resp.usage.model_dump() if resp.usage else None}
         return _store(path, out)
