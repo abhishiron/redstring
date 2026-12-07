@@ -1,0 +1,285 @@
+{
+ "source": "results\\judge6\\redocred_label_me_completed.md",
+ "labels": [
+  {
+   "item": 1,
+   "claim_index": 81,
+   "label": "correct",
+   "note": "borderline: The passage places the branch line in a Norwegian State Railways context and identifies Jæren Line as its parent line; Norway is implied for Jæren Line, though not stated directly.",
+   "borderline": true
+  },
+  {
+   "item": 2,
+   "claim_index": 252,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 3,
+   "claim_index": 500,
+   "label": "incorrect",
+   "note": "The passage places the championship in Gothenburg, but the supplied relation guidance says to use P276 for events; this is the wrong relation type.",
+   "borderline": false
+  },
+  {
+   "item": 4,
+   "claim_index": 2,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 5,
+   "claim_index": 355,
+   "label": "incorrect",
+   "note": "San Giovanni Laterano is given as the place of Scala Santa, but the passage does not establish it as an administrative territorial entity; the relation guidance calls for P276 for non-administrative places.",
+   "borderline": false
+  },
+  {
+   "item": 6,
+   "claim_index": 134,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 7,
+   "claim_index": 168,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 8,
+   "claim_index": 416,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 9,
+   "claim_index": 391,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 10,
+   "claim_index": 77,
+   "label": "correct",
+   "note": "borderline: Stavanger is linked to the Norwegian national railway context (Norwegian State Railways, Jæren Line, and the proposed route to Oslo); the country is implied rather than stated directly for Stavanger.",
+   "borderline": true
+  },
+  {
+   "item": 11,
+   "claim_index": 44,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 12,
+   "claim_index": 89,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 13,
+   "claim_index": 45,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 14,
+   "claim_index": 253,
+   "label": "incorrect",
+   "note": "The passage says Platit’s subsidiaries are located in Chicago; it does not say Platit AG itself is located there. Its headquarters are stated to be in Selzach, Switzerland.",
+   "borderline": false
+  },
+  {
+   "item": 15,
+   "claim_index": 418,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 16,
+   "claim_index": 24,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 17,
+   "claim_index": 476,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 18,
+   "claim_index": 407,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 19,
+   "claim_index": 112,
+   "label": "incorrect",
+   "note": "borderline: The passage says Sadée travelled in Belgium; it does not establish Belgium as the location of the person under this relation. Travel through a place is not enough to support an unqualified location claim.",
+   "borderline": true
+  },
+  {
+   "item": 20,
+   "claim_index": 288,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 21,
+   "claim_index": 312,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 22,
+   "claim_index": 113,
+   "label": "incorrect",
+   "note": "borderline: The passage says Sadée travelled in Italy; it does not establish Italy as the location of the person under this relation. Travel through a place is not enough to support an unqualified location claim.",
+   "borderline": true
+  },
+  {
+   "item": 23,
+   "claim_index": 464,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 24,
+   "claim_index": 140,
+   "label": "incorrect",
+   "note": "Somerset Place is explicitly described as a state historic site, not an administrative territorial entity. The park surrounding it does not support this administrative-subdivision relation.",
+   "borderline": false
+  },
+  {
+   "item": 25,
+   "claim_index": 198,
+   "label": "incorrect",
+   "note": "Being included on best-album lists is not membership in an organization, club, or musical group as this relation defines it.",
+   "borderline": false
+  },
+  {
+   "item": 26,
+   "claim_index": 246,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 27,
+   "claim_index": 244,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 28,
+   "claim_index": 35,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 29,
+   "claim_index": 429,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 30,
+   "claim_index": 489,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 31,
+   "claim_index": 19,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 32,
+   "claim_index": 375,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 33,
+   "claim_index": 178,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 34,
+   "claim_index": 427,
+   "label": "correct",
+   "note": "The passage says Cooper moved to Kansas and spent the final decades of his life there, which supports the location claim.",
+   "borderline": false
+  },
+  {
+   "item": 35,
+   "claim_index": 487,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 36,
+   "claim_index": 329,
+   "label": "incorrect",
+   "note": "borderline: The passage says the painting was discovered in England in 1930 and then brought to Detroit. That supports a historical presence in England, but not the unqualified location claim when the same passage records its subsequent move.",
+   "borderline": true
+  },
+  {
+   "item": 37,
+   "claim_index": 403,
+   "label": "incorrect",
+   "note": "The passage says Delaware General Assembly is the legislature of Delaware. The relation is directed from the governed territory to its legislative body; this claim reverses that direction.",
+   "borderline": false
+  },
+  {
+   "item": 38,
+   "claim_index": 188,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 39,
+   "claim_index": 352,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  },
+  {
+   "item": 40,
+   "claim_index": 221,
+   "label": "correct",
+   "note": "",
+   "borderline": false
+  }
+ ]
+}
