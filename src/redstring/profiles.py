@@ -30,7 +30,7 @@ PROFILES = {
         "cite_guard": True,
         "scope_check": False,  # off: Step 1 fix pass failed its precision criterion (docs/phase5_part2_step1_results.md)
         "conflict_check": False,  # Step 2: off until K1, K1b, K2, K3 pass (docs/phase5_part2_steps23_design.md)
-        "grade_evidence": False,  # Step 3: off until the 10.5 keep rule passes
+        "grade_evidence": False,  # Step 3 dropped: failed the 10.5 keep rule (docs/phase5_part2_step3_results.md)
     },
 }
 DEFAULT = "v0.1"
