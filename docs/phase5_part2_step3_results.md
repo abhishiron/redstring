@@ -94,6 +94,28 @@ New calls: MultiHop label 2 × 567 ($0.646), MultiHop null free-form 2 × 40 ($0
 ($0.045). Free-form on the 527 and Northstar free-form: all cached. Total **$0.752** (estimate ≤ $0.8).
 grade_evidence itself makes no call.
 
+## Common cause across Steps 1–3
+
+| step | what it measured | external check | result |
+|---|---|---|---|
+| 1 scope check | precision of flagging answer sentences that present an old state as current | gpt-oss tagger (+ deterministic dates) | FP 59% Northstar, 15/15 MultiHop after the fix pass |
+| 2 conflict detection | precision and recall of real value disagreements between passages | gpt-oss pair finder + verbatim-quote code | precision 50% / 0%, recall 3/7 |
+| 3 grade_evidence | whether evidence signals predict when to abstain, vs the model's own abstention | key-item coverage, sources, dates (no LLM) | J 0.00–0.47 vs 0.79–0.90 |
+
+- **The model's own abstention beat every external check.** Step 3 measured it head-on: gpt-oss's label-mode
+  "Insufficient information." had J 0.79–0.90, against 0.00–0.47 for the rules. Steps 1 and 2 were not
+  abstention tests, but the same holds in their terms: most of their flags were on statements that were already
+  correct as written (a source's statement read as "now"; values each stated for their own period). The checks
+  added errors more often than they caught them.
+- **All three needed one judgement: does this text answer this question, for this time and this thing?** Step 1
+  needed "is this sentence about the present?", Step 2 "are these values for the same period?", Step 3 "is the
+  asked fact here, or only things it mentions?". Code can check quotes, documents, names and dates; it cannot
+  answer those. gpt-oss with an explicit rule in the prompt did not answer them reliably either (Steps 1–2), yet
+  when it answers the question itself it abstains well.
+- **Consequence for Part 2:** no more external checks built on gpt-oss judgements or surface signals. Step 6 tests
+  whether a model from another family makes the time-scope judgement better (secondary, self-labelled), which
+  decides whether any such check is worth trying again in Phase 7.
+
 ## Next (fixed rule)
 
 Step 3 dropped → Step 4 (CRAG) skipped. Part 2 continues with Step 6 (LLM judge) and Step 7 (PDF/DOCX loaders),
