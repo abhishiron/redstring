@@ -395,9 +395,10 @@ def test_v01_and_label_mode_never_run_the_check(rs):
     assert a.scope is None and not _tag_calls(rs.sent)
 
 
-def test_v02_runs_after_citation_repair_and_reports(rs):
-    a = rs.ask("What did the 2 December meeting decide?", profile="v0.2")
-    assert a.settings["scope_check"] == "repair"
+def test_v02_default_is_off_but_opt_in_runs_after_citation_repair(rs):
+    off = rs.ask("What did the 2 December meeting decide?", profile="v0.2")
+    assert off.settings["scope_check"] is False and off.scope is None and not _tag_calls(rs.sent)
+    a = rs.ask("What did the 2 December meeting decide?", profile="v0.2", scope_check="repair-noretag")
     assert len(_tag_calls(rs.sent)) >= 1 and "scope_tag" in a.usage and "scope_tag" in a.latency_ms
     assert a.scope["status"] in ("ok", "violations") and a.verification is not None
     # the same sentence that the citation check saw is the one the scope check tagged

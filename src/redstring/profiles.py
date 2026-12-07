@@ -26,7 +26,7 @@ PROFILES = {
         "verify_citations": True,
         "mark_unsupported": False,
         "cite_guard": True,
-        "scope_check": "repair",
+        "scope_check": False,  # off: Step 1 fix pass failed its precision criterion (docs/phase5_part2_step1_results.md)
     },
 }
 DEFAULT = "v0.1"

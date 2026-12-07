@@ -193,3 +193,41 @@ Criteria (all must hold; graded as before, self-graded diagnostics):
 
 If all hold: the blind keep decision is run by you in a fresh session. If any fails: `scope_check` is set off in
 v0.2 (still available with `--set scope_check=...`), the negative result is recorded here, and Step 1 stops.
+
+## 12. Fix pass results: **criterion C1 fails; `scope_check` is off in v0.2**
+
+Code: commit 7f501ca (changes 1–3, unit tests incl. the cut-off leak check). Runs: `results/northstar/fx_*.json`,
+`results/phase5/answers_fx_detect_v0.2_words.json`. Answers are cache hits except where the probes and repairs
+needed new ones; all labels self-graded, as before.
+
+| criterion | result | verdict |
+|---|---|---|
+| C1 Rounds 1–2 + probes FP ≤ 25% | 17 sentence fires: **7 TP, 10 FP = 59%** (46% without the Q23 owner lines) | **fail** |
+| C1 MultiHop new sample FP ≤ 25% | only 15 new fires after excluding the 30 reviewed (19 fires in all); all 15 reviewed: **15 FP = 100%** | **fail** |
+| C2 Failure A, Failure B, must_not_fire | v0.1 Q7 fires; S04 fires in v0.1 and v0.2; must_not_fire 0 of 16 (M6–M8 now skipped by the question precondition, M1–M5 no fires) | pass |
+| C3 no v0.2 Rounds 1–2 drop > 1 point | one changed answer (Q8, a false fire); repaired text keeps the same content (no; agenda and unapproved proposals; outcome not recorded) → equal score; 25 unchanged | pass |
+| C4 cost ≤ +50% (repair-noretag) | v0.2 Rounds 1–2: $0.000360/q on $0.000815 = **+44%**; median latency: tag 7.5 s, repair 11.3 s (n = 1); probes: tag 4.8 s, repair 4.7 s | pass (latency is high) |
+
+Fires by set (fix pass, detector only):
+- v0.1 Rounds 1–2 (8): TP Q7 (Failure A), Q22 polling (borderline); FP Q14 "not yet approved for the January release"
+  (still tagged `event_outcome`, January), Q22 modular monolith, Q23 four owner lines.
+- v0.2 Rounds 1–2 (1): FP Q8 "No decisions or outcomes … are recorded in these documents" (an abstention, still
+  tagged `event_outcome`).
+- probes v0.1 (4): TP S04, S05, S07 ("No.", still tagged `ongoing`); FP S08.
+  Probes v0.2 (4): TP S03 (borderline), S04; FP S05 (already scoped), S08 ("not scheduled for the January release").
+- MultiHop: the question precondition skips 213/527 answers (skip rate 46% in all), and fires fall from 86 to 19.
+  But the remaining fires are the same kind: identity statements ("The individual is Sam Bankman‑Fried", "The
+  company is Google") and restatements of what an article says, tagged `ongoing` against the newest corpus date.
+
+What the fix did: the precondition removed most fires (Rounds 1–2 v0.2: 6 → 1; MultiHop 86 → 19). The v2 prompt
+rule did **not** hold: the tagger still labels bare Yes/No, identity statements, abstentions and negative plan
+statements `ongoing`/`event_outcome` in the cases above. The cut-off check never had to reject a real repair (0
+rejections; the reworded reminder no longer gives the dates). The leak is fixed, but precision is not.
+
+Outcome, as fixed in section 11: **`scope_check` is set to `False` in v0.2** (`src/redstring/profiles.py`). It is
+still available with `--set scope_check=report|repair|repair-noretag`. The blind keep decision is not run. Step 1
+ends here with a negative result: one tag call cannot separate time-scoped status claims from statements about
+what a document says at the precision needed, on these sets. The v0.1 S02 miss is a citation failure (section 2).
+
+Spend of the fix pass: tag calls on Northstar ≈ $0.025, repairs and fresh probe answers ≈ $0.03, MultiHop tags
+$0.137; ≈ $0.19.
