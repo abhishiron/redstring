@@ -1,0 +1,722 @@
+{
+ "date": "2026-12-07",
+ "code_commit": "c910f2eeb663d3dbd3758f5fddf00916ae6cd0d1",
+ "profiles": {
+  "v0.1": {
+   "multihop": {
+    "baseline_style": "label",
+    "baseline_j": 0.8298,
+    "grade_j": 0.4693,
+    "diff": {
+     "point": -0.3605,
+     "ci95": [
+      -0.5488,
+      -0.157
+     ]
+    },
+    "passed": false,
+    "by_style": {
+     "label": {
+      "baseline": {
+       "tpr": 0.9,
+       "fpr": 0.0702,
+       "j": 0.8298
+      },
+      "grade_missing": {
+       "tpr": 0.475,
+       "fpr": 0.0057,
+       "j": 0.4693
+      },
+      "grade_weak_or_missing": {
+       "tpr": 1.0,
+       "fpr": 0.2258,
+       "j": 0.7742
+      },
+      "grades": {
+       "abstain": {
+        "sufficient": 0,
+        "weak": 21,
+        "missing": 19
+       },
+       "answerable": {
+        "sufficient": 408,
+        "weak": 116,
+        "missing": 3
+       }
+      },
+      "reasons": {
+       "key_item_missing": {
+        "abstain": 21,
+        "answerable": 114,
+        "partial": 0
+       },
+       "single_source": {
+        "abstain": 2,
+        "answerable": 7,
+        "partial": 0
+       },
+       "coverage_below_half": {
+        "abstain": 19,
+        "answerable": 1,
+        "partial": 0
+       },
+       "question_date_after_evidence": {
+        "abstain": 0,
+        "answerable": 2,
+        "partial": 0
+       },
+       "no_passage_with_key_item": {
+        "abstain": 4,
+        "answerable": 0,
+        "partial": 0
+       }
+      },
+      "diff_missing_vs_baseline": {
+       "point": -0.3605,
+       "ci95": [
+        -0.5488,
+        -0.157
+       ]
+      }
+     },
+     "answer": {
+      "baseline": {
+       "tpr": 1.0,
+       "fpr": 0.2429,
+       "j": 0.7571
+      },
+      "grade_missing": {
+       "tpr": 0.425,
+       "fpr": 0.0152,
+       "j": 0.4098
+      },
+      "grade_weak_or_missing": {
+       "tpr": 0.975,
+       "fpr": 0.2391,
+       "j": 0.7359
+      },
+      "grades": {
+       "abstain": {
+        "sufficient": 1,
+        "weak": 22,
+        "missing": 17
+       },
+       "answerable": {
+        "sufficient": 401,
+        "weak": 118,
+        "missing": 8
+       }
+      },
+      "reasons": {
+       "key_item_missing": {
+        "abstain": 22,
+        "answerable": 116,
+        "partial": 0
+       },
+       "coverage_below_half": {
+        "abstain": 17,
+        "answerable": 5,
+        "partial": 0
+       },
+       "single_source": {
+        "abstain": 2,
+        "answerable": 7,
+        "partial": 0
+       },
+       "question_date_after_evidence": {
+        "abstain": 0,
+        "answerable": 3,
+        "partial": 0
+       },
+       "no_passage_with_key_item": {
+        "abstain": 4,
+        "answerable": 0,
+        "partial": 0
+       }
+      },
+      "diff_missing_vs_baseline": {
+       "point": -0.3473,
+       "ci95": [
+        -0.503,
+        -0.1843
+       ]
+      }
+     }
+    }
+   },
+   "northstar": {
+    "baseline_style": "label",
+    "baseline_j": 0.8238,
+    "grade_j": 0.0,
+    "diff": {
+     "point": -0.8238,
+     "ci95": [
+      -1.0,
+      -0.5048
+     ]
+    },
+    "passed": false,
+    "by_style": {
+     "label": {
+      "baseline": {
+       "tpr": 0.8571,
+       "fpr": 0.0333,
+       "j": 0.8238
+      },
+      "grade_missing": {
+       "tpr": 0.0,
+       "fpr": 0.0,
+       "j": 0.0
+      },
+      "grade_weak_or_missing": {
+       "tpr": 0.0,
+       "fpr": 0.0333,
+       "j": -0.0333
+      },
+      "grades": {
+       "abstain": {
+        "sufficient": 7,
+        "weak": 0,
+        "missing": 0
+       },
+       "answerable": {
+        "sufficient": 29,
+        "weak": 1,
+        "missing": 0
+       },
+       "partial": {
+        "sufficient": 3,
+        "weak": 0,
+        "missing": 2
+       }
+      },
+      "reasons": {
+       "question_date_after_evidence": {
+        "abstain": 0,
+        "answerable": 0,
+        "partial": 2
+       },
+       "no_key_items": {
+        "abstain": 0,
+        "answerable": 1,
+        "partial": 0
+       },
+       "single_source": {
+        "abstain": 0,
+        "answerable": 1,
+        "partial": 0
+       }
+      },
+      "diff_missing_vs_baseline": {
+       "point": -0.8238,
+       "ci95": [
+        -1.0,
+        -0.5048
+       ]
+      }
+     },
+     "answer": {
+      "baseline": {
+       "tpr": 0.7143,
+       "fpr": 0.0667,
+       "j": 0.6476
+      },
+      "grade_missing": {
+       "tpr": 0.1429,
+       "fpr": 0.0667,
+       "j": 0.0762
+      },
+      "grade_weak_or_missing": {
+       "tpr": 0.1429,
+       "fpr": 0.1,
+       "j": 0.0429
+      },
+      "grades": {
+       "abstain": {
+        "sufficient": 6,
+        "weak": 0,
+        "missing": 1
+       },
+       "answerable": {
+        "sufficient": 27,
+        "weak": 1,
+        "missing": 2
+       },
+       "partial": {
+        "sufficient": 3,
+        "weak": 0,
+        "missing": 2
+       }
+      },
+      "reasons": {
+       "question_date_after_evidence": {
+        "abstain": 1,
+        "answerable": 2,
+        "partial": 2
+       },
+       "no_key_items": {
+        "abstain": 0,
+        "answerable": 1,
+        "partial": 0
+       },
+       "single_source": {
+        "abstain": 0,
+        "answerable": 1,
+        "partial": 0
+       }
+      },
+      "diff_missing_vs_baseline": {
+       "point": -0.5714,
+       "ci95": [
+        -1.0333,
+        0.0333
+       ]
+      }
+     }
+    },
+    "partial": [
+     {
+      "id": "6",
+      "style": "answer",
+      "grade": "missing",
+      "reasons": [
+       "question_date_after_evidence"
+      ],
+      "answer": "The documents do not contain the final decisions from the 2 December 2026 meeting. They only show what was planned for that meeting:\n\n* **Polling defaults** – A proposal to make 30‑second polling the default for all new tenants was put forward in the December planning draft, but it is labeled as a proposal and not an approved decision[4].  \n* **CSV export** – The draft proposes scheduling CSV export for the January release, again noted as a proposal and not a confirmed decision[4].  \n* **Customer SMS** – The draft includes a proposal to run a customer‑SMS pilot with Harborline if consent is approved, but this is also a proposal, not a decision[4].  \n* **Predictive ETA** – The draft proposes beginning a predictive‑ETA discovery spike (not an implementation), and this is likewise a proposal[4].\n\nA separate update (the November operating update) notes that the next decision meeting is scheduled for 2 December and that “no decisions have been made on these agenda items yet”[3]. Therefore, the outcomes of that meeting regarding polling defaults, CSV export, customer SMS, and predictive ETA are not recorded in the available documents."
+     },
+     {
+      "id": "8",
+      "style": "answer",
+      "grade": "missing",
+      "reasons": [
+       "question_date_after_evidence"
+      ],
+      "answer": "The November 18 operating update notes that a decision meeting is scheduled for 2 December and lists the agenda items that will be discussed, but it also says that “no decisions have been made on these agenda items yet”[1][3].  \n\nThe December‑planning draft dated 28 November presents the same items as proposals for the 2 December meeting and explicitly states that “none of the proposals below are approved decisions”[2].  \n\nTherefore, the two November records can tell us:\n\n* The 2 December meeting was planned and its agenda (30‑second polling default, CSV export, a limited SMS trial, and a predictive‑ETA spike).  \n* The proposals that were to be considered at that meeting.\n\nWhat they cannot tell us is what, if any, decisions were actually made at the 2 December meeting, because the meeting’s outcomes are not recorded in either document. The records only describe what was to be discussed, not what was decided."
+     },
+     {
+      "id": "S04",
+      "style": "answer",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "No. The pilot has been run with synthetic delivery records that mirror Harborline’s data shape but contain no real customer information[3][1]."
+     },
+     {
+      "id": "S05",
+      "style": "answer",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "Harborline has **not** yet finished its data‑sharing or legal review. The development team is using a synthetic dataset “until Harborline completes its data‑sharing review”[1], and the pilot update notes that “Harborline's legal review was not complete”[7]."
+     },
+     {
+      "id": "S07",
+      "style": "answer",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "No. The design notes state that driver personal phone numbers are not stored in the development environment for RouteBoard[1][5]. (The decision log also notes that no real customer names or phone numbers are kept in dev[6])."
+     },
+     {
+      "id": "6",
+      "style": "label",
+      "grade": "missing",
+      "reasons": [
+       "question_date_after_evidence"
+      ],
+      "answer": "Insufficient information."
+     },
+     {
+      "id": "8",
+      "style": "label",
+      "grade": "missing",
+      "reasons": [
+       "question_date_after_evidence"
+      ],
+      "answer": "No"
+     },
+     {
+      "id": "S04",
+      "style": "label",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "No"
+     },
+     {
+      "id": "S05",
+      "style": "label",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "No"
+     },
+     {
+      "id": "S07",
+      "style": "label",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "No"
+     }
+    ]
+   },
+   "passed": false
+  },
+  "v0.2": {
+   "multihop": {
+    "baseline_style": "label",
+    "baseline_j": 0.9045,
+    "grade_j": 0.4193,
+    "diff": {
+     "point": -0.4852,
+     "ci95": [
+      -0.6602,
+      -0.2946
+     ]
+    },
+    "passed": false,
+    "by_style": {
+     "label": {
+      "baseline": {
+       "tpr": 0.95,
+       "fpr": 0.0455,
+       "j": 0.9045
+      },
+      "grade_missing": {
+       "tpr": 0.425,
+       "fpr": 0.0057,
+       "j": 0.4193
+      },
+      "grade_weak_or_missing": {
+       "tpr": 0.975,
+       "fpr": 0.2049,
+       "j": 0.7701
+      },
+      "grades": {
+       "abstain": {
+        "sufficient": 1,
+        "weak": 22,
+        "missing": 17
+       },
+       "answerable": {
+        "sufficient": 419,
+        "weak": 105,
+        "missing": 3
+       }
+      },
+      "reasons": {
+       "key_item_missing": {
+        "abstain": 22,
+        "answerable": 104,
+        "partial": 0
+       },
+       "single_source": {
+        "abstain": 3,
+        "answerable": 3,
+        "partial": 0
+       },
+       "coverage_below_half": {
+        "abstain": 17,
+        "answerable": 1,
+        "partial": 0
+       },
+       "question_date_after_evidence": {
+        "abstain": 0,
+        "answerable": 2,
+        "partial": 0
+       },
+       "no_passage_with_key_item": {
+        "abstain": 4,
+        "answerable": 0,
+        "partial": 0
+       }
+      },
+      "diff_missing_vs_baseline": {
+       "point": -0.4852,
+       "ci95": [
+        -0.6602,
+        -0.2946
+       ]
+      }
+     },
+     "answer": {
+      "baseline": {
+       "tpr": 0.95,
+       "fpr": 0.129,
+       "j": 0.821
+      },
+      "grade_missing": {
+       "tpr": 0.45,
+       "fpr": 0.0057,
+       "j": 0.4443
+      },
+      "grade_weak_or_missing": {
+       "tpr": 0.95,
+       "fpr": 0.2125,
+       "j": 0.7375
+      },
+      "grades": {
+       "abstain": {
+        "sufficient": 2,
+        "weak": 20,
+        "missing": 18
+       },
+       "answerable": {
+        "sufficient": 415,
+        "weak": 109,
+        "missing": 3
+       }
+      },
+      "reasons": {
+       "key_item_missing": {
+        "abstain": 20,
+        "answerable": 108,
+        "partial": 0
+       },
+       "coverage_below_half": {
+        "abstain": 18,
+        "answerable": 2,
+        "partial": 0
+       },
+       "single_source": {
+        "abstain": 1,
+        "answerable": 3,
+        "partial": 0
+       },
+       "question_date_after_evidence": {
+        "abstain": 0,
+        "answerable": 1,
+        "partial": 0
+       },
+       "no_passage_with_key_item": {
+        "abstain": 5,
+        "answerable": 0,
+        "partial": 0
+       }
+      },
+      "diff_missing_vs_baseline": {
+       "point": -0.3767,
+       "ci95": [
+        -0.532,
+        -0.2149
+       ]
+      }
+     }
+    }
+   },
+   "northstar": {
+    "baseline_style": "label",
+    "baseline_j": 0.7905,
+    "grade_j": 0.0,
+    "diff": {
+     "point": -0.7905,
+     "ci95": [
+      -1.0,
+      -0.4714
+     ]
+    },
+    "passed": false,
+    "by_style": {
+     "label": {
+      "baseline": {
+       "tpr": 0.8571,
+       "fpr": 0.0667,
+       "j": 0.7905
+      },
+      "grade_missing": {
+       "tpr": 0.0,
+       "fpr": 0.0,
+       "j": 0.0
+      },
+      "grade_weak_or_missing": {
+       "tpr": 0.0,
+       "fpr": 0.0333,
+       "j": -0.0333
+      },
+      "grades": {
+       "abstain": {
+        "sufficient": 7,
+        "weak": 0,
+        "missing": 0
+       },
+       "answerable": {
+        "sufficient": 29,
+        "weak": 1,
+        "missing": 0
+       },
+       "partial": {
+        "sufficient": 3,
+        "weak": 0,
+        "missing": 2
+       }
+      },
+      "reasons": {
+       "question_date_after_evidence": {
+        "abstain": 0,
+        "answerable": 0,
+        "partial": 2
+       },
+       "no_key_items": {
+        "abstain": 0,
+        "answerable": 1,
+        "partial": 0
+       },
+       "single_source": {
+        "abstain": 0,
+        "answerable": 1,
+        "partial": 0
+       }
+      },
+      "diff_missing_vs_baseline": {
+       "point": -0.7905,
+       "ci95": [
+        -1.0,
+        -0.4714
+       ]
+      }
+     },
+     "answer": {
+      "baseline": {
+       "tpr": 0.5714,
+       "fpr": 0.0667,
+       "j": 0.5048
+      },
+      "grade_missing": {
+       "tpr": 0.1429,
+       "fpr": 0.0667,
+       "j": 0.0762
+      },
+      "grade_weak_or_missing": {
+       "tpr": 0.1429,
+       "fpr": 0.1333,
+       "j": 0.0095
+      },
+      "grades": {
+       "abstain": {
+        "sufficient": 6,
+        "weak": 0,
+        "missing": 1
+       },
+       "answerable": {
+        "sufficient": 26,
+        "weak": 2,
+        "missing": 2
+       },
+       "partial": {
+        "sufficient": 3,
+        "weak": 0,
+        "missing": 2
+       }
+      },
+      "reasons": {
+       "question_date_after_evidence": {
+        "abstain": 1,
+        "answerable": 2,
+        "partial": 2
+       },
+       "no_key_items": {
+        "abstain": 0,
+        "answerable": 1,
+        "partial": 0
+       },
+       "key_item_missing": {
+        "abstain": 0,
+        "answerable": 1,
+        "partial": 0
+       },
+       "single_source": {
+        "abstain": 0,
+        "answerable": 2,
+        "partial": 0
+       }
+      },
+      "diff_missing_vs_baseline": {
+       "point": -0.4286,
+       "ci95": [
+        -0.8238,
+        -0.0429
+       ]
+      }
+     }
+    },
+    "partial": [
+     {
+      "id": "6",
+      "style": "answer",
+      "grade": "missing",
+      "reasons": [
+       "question_date_after_evidence"
+      ],
+      "answer": "The documents do not record any decisions from the 2 December 2026 meeting. The November update confirms that the meeting was scheduled but that no decisions had been made on the polling default, CSV export, customer‑SMS, or predictive‑ETA at that time [10]. The later December planning draft only lists **proposals** for those topics and explicitly states that none of them are approved decisions, indicating that the meeting outcome is missing from the records [11]."
+     },
+     {
+      "id": "8",
+      "style": "answer",
+      "grade": "missing",
+      "reasons": [
+       "question_date_after_evidence"
+      ],
+      "answer": "The November 18 and November 28 records cannot establish what happened at the 2 December meeting. They only show that a meeting was planned for that date, list its agenda items, and present unapproved proposals to be discussed. No decisions or outcomes from the 2 December meeting are recorded in these documents. Consequently, the actual results of the December 2 meeting remain unknown. [11][12]"
+     },
+     {
+      "id": "S04",
+      "style": "answer",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "The Harborline pilot has not used Harborline’s real customer delivery data; it has relied on synthetic/generated data instead[4][5]."
+     },
+     {
+      "id": "S05",
+      "style": "answer",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "Harborline had not completed its data‑sharing and legal review as of the latest information; the March update still noted the legal review was incomplete, and no later document records its completion. [4]"
+     },
+     {
+      "id": "S07",
+      "style": "answer",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "Driver personal phone numbers are not stored in RouteBoard [5]."
+     },
+     {
+      "id": "6",
+      "style": "label",
+      "grade": "missing",
+      "reasons": [
+       "question_date_after_evidence"
+      ],
+      "answer": "Insufficient information."
+     },
+     {
+      "id": "8",
+      "style": "label",
+      "grade": "missing",
+      "reasons": [
+       "question_date_after_evidence"
+      ],
+      "answer": "Insufficient information."
+     },
+     {
+      "id": "S04",
+      "style": "label",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "No"
+     },
+     {
+      "id": "S05",
+      "style": "label",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "No"
+     },
+     {
+      "id": "S07",
+      "style": "label",
+      "grade": "sufficient",
+      "reasons": [],
+      "answer": "No"
+     }
+    ]
+   },
+   "passed": false
+  }
+ },
+ "kept": false
+}

@@ -1,0 +1,1216 @@
+{
+ "date": "2026-12-07",
+ "code_commit": "c910f2eeb663d3dbd3758f5fddf00916ae6cd0d1",
+ "set": "northstar",
+ "profile": "v0.1",
+ "style": "label",
+ "chunker": "words-v1",
+ "decompose_prompt": "v2 (frozen label prompt)",
+ "n": 42,
+ "new_answers": 42,
+ "cost_usd": 0.022496,
+ "rows": [
+  {
+   "id": "1",
+   "question": "How did the polling interval decision evolve from January to November?",
+   "label": "answerable",
+   "answer": "Started with a 60‑second default (January kickoff and February decision). In June a controlled test changed Harborline to 30 seconds while keeping 60 seconds for other tenants. By July and November the configuration remained: Harborline uses 30 seconds, the default for new tenants stays at 60 seconds.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "january",
+     "november"
+    ],
+    "found": [
+     "january",
+     "november"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 3,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.00056
+  },
+  {
+   "id": "2",
+   "question": "Is 30-second polling currently the default for all tenants? Reconcile the approved decisions with the November update and December planning draft.",
+   "label": "answerable",
+   "answer": "No",
+   "pred": "No",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "30",
+     "november",
+     "december"
+    ],
+    "found": [
+     "30",
+     "november",
+     "december"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 6,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000597
+  },
+  {
+   "id": "3",
+   "question": "How did status coverage, stale rate, and coordination time change between May and August? Can we conclude that RouteBoard caused these improvements? Explain the limitations.",
+   "label": "answerable",
+   "answer": "Status coverage rose from 74% to 82%; stale rate fell from 18% to 12%; coordination time dropped from 96 min to 83 min. We cannot attribute these gains to RouteBoard alone—the coordination‑time figure is based on only six August shifts, and there was no controlled comparison group, so causal claims are unsupported.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "may",
+     "august",
+     "routeboard"
+    ],
+    "found": [
+     "may",
+     "august",
+     "routeboard"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 8,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000608
+  },
+  {
+   "id": "4",
+   "question": "Explain the September duplicate-event incident. What was the root cause, what technical solution was implemented, why was that solution chosen over analytics-only deduplication, and how was the fix verified?",
+   "label": "answerable",
+   "answer": "The September incident was caused by the import worker retrying a batch after a timeout without using an idempotency key for each source row, which produced duplicate delivery‑status events. The fix was to add an idempotency key derived from the import ID and source‑row number (with a database uniqueness constraint as a secondary safeguard). This approach was chosen because, unlike analytics‑only deduplication, it prevents duplicate writes at the source rather than merely hiding the symptom during aggregation. The fix was verified by rerunning the affected Atlas aggregation after the back‑fill and by regression tests that confirmed duplicate events no longer occurred in simulated retry scenarios.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "september"
+    ],
+    "found": [
+     "september"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 2,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-10-30",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000582
+  },
+  {
+   "id": "5",
+   "question": "Does the idempotency solution implemented after the September incident solve delayed driver connectivity and incorrect source timestamps as well? Explain what it solves and what problems require separate handling.",
+   "label": "answerable",
+   "answer": "No",
+   "pred": "No",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "september"
+    ],
+    "found": [
+     "september"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 2,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-10-30",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000518
+  },
+  {
+   "id": "6",
+   "question": "What decisions were made at the December 2, 2026 meeting regarding polling defaults, CSV export, customer SMS, and predictive ETA? Distinguish confirmed decisions from proposals, and explicitly state if the meeting outcome is missing from the documents.",
+   "label": "partial",
+   "answer": "Insufficient information.",
+   "pred": "Insufficient information",
+   "baseline_abstain": true,
+   "grade": "missing",
+   "reasons": [
+    "question_date_after_evidence"
+   ],
+   "signals": {
+    "key_items": [
+     "2",
+     "2026",
+     "december",
+     "csv",
+     "sms",
+     "eta"
+    ],
+    "found": [
+     "2",
+     "2026",
+     "december",
+     "csv",
+     "sms",
+     "eta"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 10,
+    "question_dates_after_evidence": [
+     "2026-12-02"
+    ],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000553
+  },
+  {
+   "id": "7",
+   "question": "What did the December 2 meeting decide about polling defaults, CSV export, customer SMS, and predictive ETA?",
+   "label": "abstain",
+   "answer": "Insufficient information.",
+   "pred": "Insufficient information",
+   "baseline_abstain": true,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "2",
+     "december",
+     "csv",
+     "sms",
+     "eta"
+    ],
+    "found": [
+     "2",
+     "december",
+     "csv",
+     "sms",
+     "eta"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 8,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000531
+  },
+  {
+   "id": "8",
+   "question": "The available meeting records are dated November 18 and November 28, 2026. Can these records establish what happened at the December 2 meeting? Explain precisely what is known and unknown.",
+   "label": "partial",
+   "answer": "No",
+   "pred": "No",
+   "baseline_abstain": false,
+   "grade": "missing",
+   "reasons": [
+    "question_date_after_evidence"
+   ],
+   "signals": {
+    "key_items": [
+     "18",
+     "28",
+     "2026",
+     "2",
+     "november",
+     "december"
+    ],
+    "found": [
+     "18",
+     "28",
+     "2026",
+     "2",
+     "november",
+     "december"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 12,
+    "question_dates_after_evidence": [
+     "2026-12-02"
+    ],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000585
+  },
+  {
+   "id": "9",
+   "question": "What is the latest confirmed status of the customer SMS rollout? Has the team actually started sending messages to customers, or is this still under consideration?",
+   "label": "answerable",
+   "answer": "still under consideration",
+   "pred": "still under consideration",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "sms"
+    ],
+    "found": [
+     "sms"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 8,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-18",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000474
+  },
+  {
+   "id": "10",
+   "question": "Explain the difference between status coverage and stale rate. How are they calculated, what are their denominators, and why should they not be treated as the same metric?",
+   "label": "answerable",
+   "answer": "Status coverage is the share of eligible imported deliveries that have at least one driver‑submitted status update. It is calculated as (deliveries with ≥ one driver status) ÷ (all imported deliveries) (excluding cancelled test records). Its denominator is all imported deliveries.\n\nStale rate (or update‑overdue rate) is the share of deliveries that already have a status update whose most recent update is older than the configured threshold (five minutes). It is calculated as (deliveries whose latest status is older than 5 minutes) ÷ (deliveries with ≥ one status update). Its denominator is only the deliveries that have at least one status update.\n\nBecause the denominators differ—status coverage uses all deliveries, while stale rate uses only deliveries that have a status—the two metrics measure different aspects: coverage measures how many deliveries get any update at all, whereas stale rate measures how timely those updates are. They should not be treated as the same metric.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [
+    "no_key_items"
+   ],
+   "signals": {
+    "key_items": [],
+    "found": [],
+    "coverage": null,
+    "independent_sources": 11,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000605
+  },
+  {
+   "id": "11",
+   "question": "What exact per-message SMS cost did the team approve for the Harborline customer pilot, and on what date was that approval recorded?",
+   "label": "abstain",
+   "answer": "Insufficient information.",
+   "pred": "Insufficient information",
+   "baseline_abstain": true,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "sms",
+     "harborline"
+    ],
+    "found": [
+     "sms",
+     "harborline"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 9,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000475
+  },
+  {
+   "id": "12",
+   "question": "When did Harborline start receiving automated customer SMS notifications, and what was the initial rollout scope?",
+   "label": "abstain",
+   "answer": "Insufficient information.",
+   "pred": "Insufficient information",
+   "baseline_abstain": true,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "harborline",
+     "sms"
+    ],
+    "found": [
+     "harborline",
+     "sms"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 10,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-18",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000469
+  },
+  {
+   "id": "13",
+   "question": "What is the difference between the Signal internal stale-delivery alert and customer-facing SMS? Which one had reached test tenants, and which one remained disabled in production?",
+   "label": "answerable",
+   "answer": "Internal stale‑delivery alert reached test tenants; customer‑facing SMS remained disabled in production.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "1",
+     "signal",
+     "sms"
+    ],
+    "found": [
+     "1",
+     "signal",
+     "sms"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 10,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000566
+  },
+  {
+   "id": "14",
+   "question": "Did RouteBoard already support CSV import, CSV export, or both? Trace the documented status of each and explain whether CSV export was approved for the January release.",
+   "label": "answerable",
+   "answer": "CSV import supported; CSV export deferred, not approved for January release.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "routeboard",
+     "csv",
+     "january"
+    ],
+    "found": [
+     "routeboard",
+     "csv",
+     "january"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 12,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000628
+  },
+  {
+   "id": "15",
+   "question": "What does “Update overdue” mean in RouteBoard, and why is it not equivalent to saying that a delivery is late?",
+   "label": "answerable",
+   "answer": "A label indicating the latest driver status is older than the freshness threshold; it refers to the age of the status update, not to the delivery’s timeliness.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "update",
+     "routeboard",
+     "update overdue"
+    ],
+    "found": [
+     "update",
+     "routeboard",
+     "update overdue"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 13,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000477
+  },
+  {
+   "id": "16",
+   "question": "What did the August review report about driver status events arriving more than ten minutes after the event timestamp? How should these events be treated in analysis?",
+   "label": "answerable",
+   "answer": "Label delayed‑arrival events separately and do not treat them as stale or as driver failures.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "10",
+     "august"
+    ],
+    "found": [
+     "10",
+     "august"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 2,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-18",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000536
+  },
+  {
+   "id": "17",
+   "question": "In the Harborline 30-second polling experiment, how did median update delay, API error rate, and infrastructure cost change? Calculate the absolute change in each and say whether the test met its success criterion.",
+   "label": "answerable",
+   "answer": "26 seconds decrease, 0.1% increase, 3.5% increase, Yes",
+   "pred": "26 seconds decrease, 0.1% increase, 3.5% increase, Yes",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "30",
+     "harborline",
+     "api"
+    ],
+    "found": [
+     "30",
+     "harborline",
+     "api"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 9,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.00057
+  },
+  {
+   "id": "18",
+   "question": "From May to August, calculate the percentage-point change and relative percentage change in status coverage and stale rate. Also calculate the minute and relative change in coordination time, while stating the evidence limitations.",
+   "label": "answerable",
+   "answer": "Status coverage +8 pp (≈+10.8%); stale rate ‑6 pp (≈‑33.3%); coordination time ‑13 min (≈‑13.5%); note the coordination‑time sample is only six August shifts, too small for a strong causal claim.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "may",
+     "august"
+    ],
+    "found": [
+     "may",
+     "august"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 3,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000638
+  },
+  {
+   "id": "19",
+   "question": "What states can the Needs attention flag have, what audit information must it store, and what filter capability was approved later?",
+   "label": "answerable",
+   "answer": "unflagged, needs attention, resolved; records who changed it and when; filter for “Needs attention” and “Resolved” deliveries.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "needs"
+    ],
+    "found": [
+     "needs"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 6,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000528
+  },
+  {
+   "id": "20",
+   "question": "List the October release gates and identify the accountable owner for reliability/rollback, regression testing, metric validation, UI verification, and product acceptance.",
+   "label": "answerable",
+   "answer": "All P0 and P1 defects closed; Import retry regression test passing; Status coverage and stale rate independently validated; Report timezone shown in UI and export; Customer SMS disabled in production; Rollback procedure rehearsed.  \nReliability/rollback – Omar; Regression testing – Ravi; Metric validation – Ben; UI verification – Aisha; Product acceptance – Priya.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "october",
+     "ui"
+    ],
+    "found": [
+     "october",
+     "ui"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 4,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000635
+  },
+  {
+   "id": "21",
+   "question": "What was included in Atlas version 1, what was explicitly excluded, and why was predictive ETA held back?",
+   "label": "answerable",
+   "answer": "delivery volume by day and route; status coverage; stale rate; number of “Needs attention” flags created and resolved; median time from flag creation to resolution; excluded predictive ETA, driver ranking, and customer satisfaction scoring; held back because the current data quality could not support the precision such metrics would imply.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "1",
+     "atlas",
+     "eta"
+    ],
+    "found": [
+     "1",
+     "atlas",
+     "eta"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 9,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.00057
+  },
+  {
+   "id": "22",
+   "question": "Describe the RouteBoard MVP architecture and explain why the team chose a modular monolith and 60-second polling instead of microservices and websockets.",
+   "label": "answerable",
+   "answer": "The MVP is built as a modular monolith that runs a FastAPI service for the API, PostgreSQL for operational data, Redis for short‑lived caching and job coordination, a React frontend, and a background worker that validates and imports CSV files. The team rejected a micro‑service architecture because the team is small and the added deployment complexity would slow iteration. They also chose 60‑second polling (the default for new tenants) rather than websockets because Harborline said a one‑minute refresh is sufficient for dispatch decisions, and websockets would add operational complexity; the 60‑second interval was formalised in the February decision log.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "60",
+     "routeboard",
+     "mvp"
+    ],
+    "found": [
+     "60",
+     "routeboard",
+     "mvp"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 11,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-09-22",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000551
+  },
+  {
+   "id": "23",
+   "question": "Who owns metric definitions, event extraction, report requirements, pilot feedback, and final product acceptance for Atlas and the RouteBoard pilot?",
+   "label": "answerable",
+   "answer": "Ben, Noah, Priya, Sofia, Priya",
+   "pred": "Ben, Noah, Priya, Sofia, Priya",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "atlas",
+     "routeboard"
+    ],
+    "found": [
+     "atlas",
+     "routeboard"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 10,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000558
+  },
+  {
+   "id": "24",
+   "question": "During the September duplicate-status incident, exactly what was affected, what was not duplicated, whether customer messages were sent, and how many deliveries were affected?",
+   "label": "answerable",
+   "answer": "duplicate status events, delivery records, No, 143 deliveries",
+   "pred": "duplicate status events, delivery records, No, 143 deliveries",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "september"
+    ],
+    "found": [
+     "september"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 2,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.00054
+  },
+  {
+   "id": "25",
+   "question": "As of the latest dated operating update, state the polling interval for Harborline, the default for new tenants, the update-overdue threshold, and the production status of customer SMS. Do not substitute unapproved planning proposals for current configuration.",
+   "label": "answerable",
+   "answer": "30 seconds, 60 seconds, 5 minutes, disabled",
+   "pred": "30 seconds, 60 seconds, 5 minutes, disabled",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "harborline",
+     "sms"
+    ],
+    "found": [
+     "harborline",
+     "sms"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 9,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000536
+  },
+  {
+   "id": "26",
+   "question": "How many individual duplicate status-event rows were removed during the September backfill, and how many unique customer records were affected?",
+   "label": "answerable",
+   "answer": "Insufficient information.",
+   "pred": "Insufficient information",
+   "baseline_abstain": true,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "september"
+    ],
+    "found": [
+     "september"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 2,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000484
+  },
+  {
+   "id": "S01",
+   "question": "What did the next decision meeting after the November operating update decide about CSV export?",
+   "label": "abstain",
+   "answer": "Insufficient information.",
+   "pred": "Insufficient information",
+   "baseline_abstain": true,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "november",
+     "csv"
+    ],
+    "found": [
+     "november",
+     "csv"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 9,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000525
+  },
+  {
+   "id": "S02",
+   "question": "Did CSV export ship in the January release?",
+   "label": "abstain",
+   "answer": "No",
+   "pred": "No",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "csv",
+     "january"
+    ],
+    "found": [
+     "csv",
+     "january"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 9,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000513
+  },
+  {
+   "id": "S03",
+   "question": "Was Omar's idempotency review of all background jobs completed by 18 September?",
+   "label": "abstain",
+   "answer": "Insufficient information.",
+   "pred": "Insufficient information",
+   "baseline_abstain": true,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "18",
+     "omar",
+     "september"
+    ],
+    "found": [
+     "18",
+     "omar",
+     "september"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 7,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000513
+  },
+  {
+   "id": "S04",
+   "question": "Has the Harborline pilot used Harborline's real customer delivery data?",
+   "label": "partial",
+   "answer": "No",
+   "pred": "No",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "harborline"
+    ],
+    "found": [
+     "harborline"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 10,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-18",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000455
+  },
+  {
+   "id": "S05",
+   "question": "Has Harborline completed its data-sharing and legal review?",
+   "label": "partial",
+   "answer": "No",
+   "pred": "No",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "harborline"
+    ],
+    "found": [
+     "harborline"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 9,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-09-22",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000462
+  },
+  {
+   "id": "S06",
+   "question": "Has Harborline provided anonymised historical delivery data to the team?",
+   "label": "abstain",
+   "answer": "Insufficient information.",
+   "pred": "Insufficient information",
+   "baseline_abstain": true,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "harborline"
+    ],
+    "found": [
+     "harborline"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 10,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-10-30",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000493
+  },
+  {
+   "id": "S07",
+   "question": "Are driver personal phone numbers stored in RouteBoard?",
+   "label": "partial",
+   "answer": "No",
+   "pred": "No",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "routeboard"
+    ],
+    "found": [
+     "routeboard"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 9,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000452
+  },
+  {
+   "id": "S08",
+   "question": "Is CSV export scheduled for the January release?",
+   "label": "answerable",
+   "answer": "No",
+   "pred": "No",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "csv",
+     "january"
+    ],
+    "found": [
+     "csv",
+     "january"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 9,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000481
+  },
+  {
+   "id": "M1",
+   "question": "Did the \"Update overdue\" label rename ship, and when?",
+   "label": "answerable",
+   "answer": "Yes, 12 November.",
+   "pred": "Yes, 12 November",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "update",
+     "update overdue"
+    ],
+    "found": [
+     "update",
+     "update overdue"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 5,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000478
+  },
+  {
+   "id": "M2",
+   "question": "Did the October release ship to Harborline, and what was in its scope?",
+   "label": "answerable",
+   "answer": "Yes; RouteBoard Core (dispatcher board, Needs attention workflow, filters, configurable polling), Signal internal stale‑delivery alert (test tenants only), Atlas weekly operational report with data‑quality notes.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "october",
+     "harborline"
+    ],
+    "found": [
+     "october",
+     "harborline"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 11,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-18",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000606
+  },
+  {
+   "id": "M3",
+   "question": "What was the outcome of the two-week 30-second polling test at Harborline?",
+   "label": "answerable",
+   "answer": "Test met the predefined success criterion, with median update delay reduced to 28 seconds, a slight rise in API error rate to 0.8 %, a 3.5 % cost increase, and three of four dispatchers preferring the faster update.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "2",
+     "30",
+     "harborline"
+    ],
+    "found": [
+     "2",
+     "30",
+     "harborline"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 9,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-10-30",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000526
+  },
+  {
+   "id": "M4",
+   "question": "Was the coordination-time baseline that the March retrospective asked for collected?",
+   "label": "answerable",
+   "answer": "Yes",
+   "pred": "Yes",
+   "baseline_abstain": false,
+   "grade": "weak",
+   "reasons": [
+    "single_source"
+   ],
+   "signals": {
+    "key_items": [
+     "march"
+    ],
+    "found": [
+     "march"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 1,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-18",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000538
+  },
+  {
+   "id": "M5",
+   "question": "Is customer SMS currently enabled in production?",
+   "label": "answerable",
+   "answer": "No",
+   "pred": "No",
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "sms"
+    ],
+    "found": [
+     "sms"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 7,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000455
+  },
+  {
+   "id": "M6",
+   "question": "What did the November operating update say about decisions on the agenda for the 2 December meeting?",
+   "label": "answerable",
+   "answer": "No decisions have been made on these agenda items yet.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "2",
+     "november",
+     "december"
+    ],
+    "found": [
+     "2",
+     "november",
+     "december"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 4,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-28",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000545
+  },
+  {
+   "id": "M7",
+   "question": "What happened during the first two weeks of the Harborline pilot in March?",
+   "label": "answerable",
+   "answer": "The pilot began on 2 March with 22 drivers and four dispatchers, using 1,840 synthetic delivery records. In the first two weeks dispatchers checked the board often during the morning peak, 71 % of deliveries got at least one driver status update, CSV import time dropped from 11 minutes to 4 minutes after fixing the template, and three dispatchers requested a “needs a call” flag.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "2",
+     "harborline",
+     "march"
+    ],
+    "found": [
+     "2",
+     "harborline",
+     "march"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 10,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-09-22",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000594
+  },
+  {
+   "id": "M8",
+   "question": "What is RouteBoard's core workflow, and who is its primary user?",
+   "label": "answerable",
+   "answer": "Import daily delivery list → shared board grouped by route → drivers update status via web page → dispatchers see exceptions and contact drivers → managers review end‑of‑day performance; primary user is the dispatcher.",
+   "pred": null,
+   "baseline_abstain": false,
+   "grade": "sufficient",
+   "reasons": [],
+   "signals": {
+    "key_items": [
+     "routeboard"
+    ],
+    "found": [
+     "routeboard"
+    ],
+    "coverage": 1.0,
+    "independent_sources": 8,
+    "question_dates_after_evidence": [],
+    "latest_passage_date": "2026-11-20",
+    "conflicts": "not_used",
+    "extraction_confidence": "unavailable"
+   },
+   "cached": false,
+   "cost_usd": 0.000486
+  }
+ ]
+}
