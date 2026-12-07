@@ -72,6 +72,45 @@ indices, 2 same document).
   incompatible values for one attribute), and everything flagged is a false positive.
 - A cheaper version is possible (+41% cost, 1.5 s), but not a precise one.
 
+## Correctness fix after the verdict (not tuning; verdict unchanged)
+
+The design (2.2) says each quote is copied verbatim from its passage **and contains its value**. The code checked
+the first part (every quote must occur in its passage after normalisation). For the second it checked only values
+that contain numbers; a text value ("did not admit wrongdoing", MultiHop #6) was never compared with its quote. The
+validator now requires a text value to occur in its quote after the same normalisation; values with digits keep the
+number check ("30 seconds" matches "30-second"). Unit test: `test_text_value_must_occur_in_its_quote`. K1 and K1b
+are **not** rerun and the recorded verdict stands. The fix would have removed some of the MultiHop items (#6–#8 at
+least), but it cannot touch the Northstar T4 false positives, whose values ("74%", "96 minutes") are in their quotes.
+
+## Common cause across Steps 1 and 2
+
+Both steps failed on the same judgement: **whether a statement or value belongs to its own period (or its own
+source) rather than to the present**. The model was gpt-oss-120b both times, and the prompts stated the rule
+explicitly both times.
+
+- **Step 1 (scope tagger).** The v2 prompt says bare Yes/No, identity statements, abstentions and negative statements
+  about plans are `source` (true as of the document's date), never `ongoing` or `event_outcome` on their own. The
+  tagger still labelled:
+  - "No." on S07 as `ongoing`;
+  - "The individual is Sam Bankman‑Fried" and "The company is Google" on MultiHop as `ongoing`, compared with the
+    corpus's newest date (15/15 sampled fix-pass fires false);
+  - "No decisions or outcomes … are recorded in these documents" (Q8) as `event_outcome`;
+  - "not yet approved / not scheduled for the January release" (Q14, S08) as an outcome dated January.
+  At question level, every MultiHop question it tagged `event_outcome`/`ongoing` (285/285) was about what articles
+  said, not about the present (Step 1 results, Appendix A).
+- **Step 2 (conflict detector).** The prompt says not to report "values that each passage states for its own period
+  or run, which the passages keep apart (for example "in May" and "in August")". 9 of the 11 Northstar false
+  positives are exactly that: May vs August status coverage, stale rate and coordination time, reported as
+  `change_over_time` conflicts. The other recall misses (SMS, ETA, the "stale" rename) are status and label values
+  that are also time-bound.
+
+So with this model, adding a prompt rule did not make the distinction hold, in either direction: present-tense
+restatements were read as "now", and period-stated values were read as competing current values. Code can check
+quotes, documents and dates. It cannot tell which period a value belongs to without that same judgement. Any later
+step that needs it (CRAG, per-claim confidence) should assume this judgement is unreliable with gpt-oss-120b, and
+should either get it from structure (metadata, explicit dates next to values) or test a different model family
+(Step 6's judge) first.
+
 ## Spend
 
 Northstar: 84 checked answers, ≈ $0.026 in conflict calls (answers cached). MultiHop: 453 calls ≈ $0.139. Frozen 200:

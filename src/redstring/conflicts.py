@@ -83,8 +83,13 @@ def _value(v: str, written: date | None) -> tuple:
 
 
 def _value_in_quote(v: str, quote: str) -> bool:
+    """The stated value occurs in its quote (design 2.2): a value with digits by its numbers (so "30 seconds" matches
+    "30-second"), any other value as text after normalisation."""
     vn = set(re.findall(r"\d+(?:\.\d+)?", str(v)))
-    return vn <= set(re.findall(r"\d+(?:\.\d+)?", quote)) if vn else True
+    if vn:
+        return vn <= set(re.findall(r"\d+(?:\.\d+)?", quote))
+    val = verify.norm(str(v)).strip(" .,;:'\"")
+    return bool(val) and val in verify.norm(quote)
 
 
 def verify_items(raw: list, passages: list[dict], selected: list[int], items: list[str]) -> tuple[list, dict]:

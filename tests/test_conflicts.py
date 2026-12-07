@@ -95,6 +95,22 @@ def test_quote_must_be_verbatim_whitespace_and_dashes_tolerated(fake):
     assert len(rep["items"]) == 1 and rep["dropped"]["unverified"] == 1
 
 
+def test_text_value_must_occur_in_its_quote(fake):
+    """MultiHop Step 2 item #6: a verbatim quote whose stated value is not in it ("did not admit wrongdoing")."""
+    a = _p("a.md", "2026-10-12", "On 9 November Harborline confessed the theft of customer funds to Changpeng Zhao.")
+    b = _p("b.md", "2026-10-28", "Besides the two obvious lies Harborline told on the stand on 27 October, I was struck by how little "
+                                 "he knows.")
+    q = "Did Harborline admit taking customer funds?"
+    bad = _item(1, 2, "confessed the theft of customer funds", "did not admit wrongdoing",
+                "confessed the theft of customer funds", "the two obvious lies Harborline told on the stand",
+                "contradiction")
+    rep, _ = _run(fake, [a, b], {"conflicts": [bad]}, question=q)
+    assert rep["items"] == [] and rep["dropped"]["unverified"] == 1
+    ok = {**bad, "value_b": "two obvious lies"}
+    rep, _ = _run(fake, [a, b], {"conflicts": [ok]}, question=q)
+    assert len(rep["items"]) == 1
+
+
 def test_same_document_dropped(fake):
     two = {**FEB, "text": "Polling stays at 30 seconds for Harborline."}
     rep, _ = _run(fake, [FEB, two, DRAFT], {"conflicts": [_item(
