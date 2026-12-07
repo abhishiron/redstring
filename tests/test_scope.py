@@ -256,7 +256,34 @@ def test_repair_that_bounds_the_claim_passes(fake):
     out, rep, calls = _run(FAIL_B, [FEB, MAR], "repair", fake)
     assert out == fixed and rep["repair"] == {"fired": True, "fixed": True} and rep["notes_added"] == 0
     assert set(calls) == {"scope_tag", "scope_repair", "scope_retag"} and rep["violations"] == 0
-    assert "2026-03-13" in fake.reask_calls[0] and "2026-10-29" in fake.reask_calls[0]
+    assert "2026-03-13" in fake.reask_calls[0] and "2026-10-29" not in fake.reask_calls[0]  # no cut-off date
+
+
+@pytest.mark.parametrize("leak", ["2026-10-29", "2026‑10‑29", "October 29, 2026", "29 October"])
+def test_repair_with_a_cutoff_date_is_rejected(fake, leak):
+    fake.tags = [_tags(("ongoing", None, "now", None), ("ongoing", None, "now", None))]
+    fake.reasks = [f"No [1]. The documents contain no statements dated on or after {leak} about real data [2]."]
+    out, rep, _ = _run(FAIL_B, [FEB, MAR], "repair-noretag", fake)
+    assert out == FAIL_B and rep["repair"]["rejected"] == {"reason": "cutoff_date", "dates": ["2026-10-29"]}
+    assert rep["repair"]["fixed"] is False and rep["notes_added"] == 2 and rep["violations"] == 2
+
+
+def test_month_claim_cutoff_is_rejected_but_evidence_dates_are_not():
+    viol = [{"claim": ["2027-01-01", "2027-01-31", "month"]}]
+    banned = scope.cutoff_dates(viol, REF)
+    assert banned == {date(2026, 10, 29), date(2027, 1, 1)}
+    assert scope.leaked("No source on or after 1 January 2027 confirms it.", "x", banned, REF) == ["2027-01-01"]
+    assert scope.leaked("As of 13 March 2026 and 28 November, nothing.", "x", banned, REF) == []
+    assert scope.leaked("Before 2026-10-29 [1].", "Before 2026-10-29 [1].", banned, REF) == []  # already there
+
+
+@pytest.mark.parametrize("kind", ["source", "period", "timeless", None])
+def test_question_scope_precondition_skips_sentence_checks(fake, kind):
+    fake.tags = [_tags(("ongoing", None, "now", None), ("ongoing", None, "now", None),
+                       question={"kind": kind, "start": None, "end": None, "event": None})]
+    out, rep, calls = _run(FAIL_B, [FEB, MAR], "repair", fake)
+    assert out == FAIL_B and rep["status"] == "skipped" and rep["skip_reason"] == "question_scope"
+    assert fake.reask_calls == [] and set(calls) == {"scope_tag"} and "sentences" not in rep
 
 
 def test_repair_citing_a_late_irrelevant_passage_still_gets_a_note(fake):
