@@ -266,7 +266,8 @@ def test_repair_citing_a_late_irrelevant_passage_still_gets_a_note(fake):
     fake.reasks = [bad]
     out, rep, _ = _run(FAIL_B, [FEB, MAR, UNRELATED], "repair", fake)
     assert len(fake.reask_calls) == 1  # never a second repair
-    assert out.startswith(bad) and "do not establish what happened after 2026-03-13" in out
+    notes = [x["note"] for x in rep["after_repair"] if x.get("action") == "note"]
+    assert out == bad and "do not establish what happened after 2026-03-13" in notes[0]  # note in --json only
     assert rep["notes_added"] == 1 and rep["violations"] == 1 and rep["repair"]["fixed"] is False
 
 
@@ -274,8 +275,15 @@ def test_failed_repair_keeps_original_sentences_with_notes(fake):
     fake.tags = [_tags(("event_outcome", "2 December", None, None))]
     fake.reasks = [""]  # an empty reply: the original answer stays
     out, rep, _ = _run(FAIL_A, [NOV, DRAFT], "repair", fake, question="What did the 2 December meeting decide?")
-    assert out.startswith(FAIL_A) and "predate 2026-12-02 and cannot show its outcome" in out
-    assert rep["notes_added"] == 1
+    assert out == FAIL_A and rep["notes_added"] == 1
+
+
+def test_visible_note_is_appended_when_switched_on(fake, monkeypatch):
+    monkeypatch.setattr(scope, "NOTE_VISIBLE", True)
+    fake.tags = [_tags(("event_outcome", "2 December", None, None))]
+    fake.reasks = [""]
+    out, _, _ = _run(FAIL_A, [NOV, DRAFT], "repair", fake, question="What did the 2 December meeting decide?")
+    assert out.startswith(FAIL_A.split(".")[0]) and "predate 2026-12-02 and cannot show its outcome" in out
 
 
 def test_repair_without_retag_uses_old_tags_for_unchanged_sentences(fake):

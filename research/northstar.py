@@ -176,8 +176,8 @@ def scope_summary(rows: list[dict]) -> dict:
         "answers_with_violation": sum((x.get("violations_found") or 0) > 0 for x in sc),
         "violations_found": sum(x.get("violations_found") or 0 for x in sc),
         "violations_left": sum(r.get("scope_violations") or 0 for r in rows),
-        "repairs_fired": sum((x.get("repair") or {}).get("fired", False) for x in sc),
-        "repairs_fixed": sum((x.get("repair") or {}).get("fixed", False) for x in sc),
+        "repairs_fired": sum(bool((x.get("repair") or {}).get("fired")) for x in sc),
+        "repairs_fixed": sum(bool((x.get("repair") or {}).get("fixed")) for x in sc),
         "notes_added": sum(x.get("notes_added") or 0 for x in sc),
         "cost_usd_by_step": {k: round(v, 6) for k, v in by_step.items()},
         "cost_usd_per_question": round(sum(by_step.values()) / len(rows), 6)}}
