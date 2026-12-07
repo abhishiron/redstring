@@ -24,8 +24,8 @@ Indexed a scratch copy of the folder (nothing written into it), with `[pdf,docx]
   https://www.federalreserve.gov/publications/files/2023-annual-report.pdf (222 pages; my choice for item 3).
 
 Result: 4 added, 1,986 chunks, 313 s (CPU embedding). `cyprus-russia-dta-1998.pdf` **skipped with
-`no text layer (scanned?)`**, as intended. **No .docx was in the folder**, so DOCX table rows and reading order were
-not checked on a real file (only on the fixture).
+`no text layer (scanned?)`**, as intended. A real .docx was added afterwards (`CampusOne_Research_Paper.docx`, an
+IEEE-style paper, two-column sections) and indexed the same way: 56 chunks, cited by line (pages NULL); section 4.
 
 ## 3. Extraction problems found (no fixes)
 
@@ -53,3 +53,21 @@ Notes:
 
 Possible fixes, for your decision (none made): NFKC on extracted text; drop lines repeated on ≥ 30% of pages at a
 page's top or bottom; join `word-⏎word` when the joined word is lower-case on both sides; drop dot-leader lines.
+
+## 4. Real DOCX (`CampusOne_Research_Paper.docx`)
+
+- **Text complete, reading order correct.** 4,490 words extracted vs 4,459 in `document.xml` (the difference is the
+  ` | ` cell separators). The two-column sections come out in logical order (DOCX stores text in order; columns are
+  only layout). Each of the 4 tables sits after its caption (`TABLE I ⏎ Implementation Components…` then
+  `Subsystem | Technology / files | Responsibility…`). No text boxes, footnotes, endnotes, comments, headers,
+  footers or tracked changes in the file, so nothing was lost there.
+- **Title not found:** all 106 paragraphs use style `Normal`; headings are formatted by hand, not styled. The title
+  falls back to the file name (`CampusOne_Research_Paper`), and section headings (`I. Introduction`, `A. Campus
+  and Learning Management Systems`) are plain text, not chunk headings.
+- **Multi-line cells break the one-line-per-row rule:** the author block is a 1 × 4 table whose cells hold
+  name / role / affiliation on separate lines, so the row comes out as
+  `Garv Goel ⏎ Independent Student Researcher ⏎ MSIT Delhi, India | Aryan Mishra ⏎ …`, and cell boundaries fall
+  mid-line. Data tables (one line per cell) are clean: `Area | Checks`, `Authentication and lockout | 8`.
+- **3 figures** (images) are not indexed; their captions and in-text references are (`Fig. 1. CampusOne component
+  structure…`).
+- No merged cells, equations or content controls in this file, so those cases remain untested on a real document.
