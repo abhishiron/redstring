@@ -211,7 +211,9 @@ def test_v02_ask_end_to_end(calls, tmp_path, monkeypatch):  # noqa: F811
     a1 = rs.ask("What did the December 2 meeting decide about polling?")
     a2 = rs.ask("What did the December 2 meeting decide about polling?", profile="v0.2")
     assert a1.profile == "v0.1" and a2.profile == "v0.2"
-    sys2, user2 = calls[-1][0]["content"], calls[-1][1]["content"]
+    from redstring import scope
+    last = [c for c in calls if c[0]["content"] != scope.TAG_SYSTEM][-1]  # v0.2 adds the scope tag call after it
+    sys2, user2 = last[0]["content"], last[1]["content"]
     assert "before an event cannot establish" in sys2 and "Evidence:" in sys2
     assert "Dates: the passages below are dated" in user2 and "2026-12-02" in user2
     assert a2.settings["context_order"] == "by_document" and a2.settings["recency_applied"] == 0.0  # no latest flag

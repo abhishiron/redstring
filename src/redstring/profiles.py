@@ -13,6 +13,8 @@ PROFILES = {
                                          # dates and quotes; the rest reported in --json
         "mark_unsupported": False,       # also append [unsupported] to those sentences in the shown answer
         "cite_guard": False,             # an answer with no valid citation is re-asked once with a reminder
+        "scope_check": False,            # Part 2 Step 1: claims vs the dates of their evidence; "report" | "repair" |
+                                         # "repair-noretag" (redstring.scope)
     },
     "v0.2": {
         "decompose_prompt": "docs-v2",
@@ -24,6 +26,7 @@ PROFILES = {
         "verify_citations": True,
         "mark_unsupported": False,
         "cite_guard": True,
+        "scope_check": "repair",
     },
 }
 DEFAULT = "v0.1"

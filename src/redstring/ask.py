@@ -14,7 +14,7 @@ from datetime import date
 
 import numpy as np
 
-from redstring import vector, verify
+from redstring import scope, vector, verify
 from redstring.answer import (CONTEXT_TOKENS, LABEL_PROMPT_VERSION, LABEL_SYSTEM, PRICE, TEMPERATURE, TOKENIZERS,
                               pack as label_pack)
 from redstring.decompose import decompose, docs_system, sub_dates
@@ -87,6 +87,8 @@ class Answer:
     uncited: bool = False  # cite_guard: still no valid citation after the one re-ask
     guard: dict | None = None  # cite_guard: {"fired": bool, "cited_after": bool} when it fired
     latency_ms: dict = field(default_factory=dict)  # per LLM call (as first measured, also when cached) + local
+    scope: dict | None = None  # scope_check: tags, verdicts and actions per sentence (redstring.scope)
+    scope_violations: int = 0  # sentences whose claim still outruns the dates of their evidence (noted, or reported)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -339,6 +341,7 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
     llm_wall += 0 if d["cached"] else (d.get("latency_ms") or 0) / 1000  # decomposition ran inside retrieve
     text = (r["text"] or "").strip()
     evidence, verification, unsupported, guard, uncited = None, None, 0, None, False
+    scope_rep, scope_cached = None, True
     usages = {"decompose": d["usage"], "answer": r["usage"]}
     latency = {"decompose": d.get("latency_ms"), "answer": r.get("latency_ms")}
     if style == "answer":
@@ -370,6 +373,25 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
             llm_wall += time.perf_counter() - t2
             usages["verify"], latency["verify"] = rep.pop("usage"), rep.pop("latency_ms")
             verification = {**(verification or {}), "llm": rep}
+        if s["scope_check"]:
+            def reask(current: str, reminder: str):  # the one scope repair call, like the cite guard's re-ask
+                rr = complete("answer", msgs + [{"role": "assistant", "content": current},
+                                                {"role": "user", "content": reminder}],
+                              prompt_version=version + scope.REPAIR_VERSION, evaluation=True, provider=provider,
+                              model=model, cache_dir=cache_dir, reasoning_effort="low", temperature=TEMPERATURE)
+                new = normalize_citations((rr["text"] or "").strip())
+                if s["evidence_first"]:
+                    new = split_evidence(new)[1]
+                if new and s["verify_citations"]:
+                    new = verify.apply(new, parts, searcher.names(), mark=s["mark_unsupported"])[0]
+                return new, rr
+            text, scope_rep, scope_calls = scope.run(text, question, parts, passages, d["subs"], searcher.date_range,
+                                                     searcher.names(), s["scope_check"], provider, model, cache_dir,
+                                                     reask)
+            llm_wall += scope_rep.pop("llm_s")
+            for k, rr in scope_calls.items():
+                usages[k], latency[k] = rr["usage"], rr.get("latency_ms")
+                scope_cached = scope_cached and rr["cached"]
         # sentences no passage was found for (left as written unless mark_unsupported); --json reports them
         unsupported = len((verification or {}).get("unsupported", [])) + len(
             ((verification or {}).get("llm") or {}).get("unsupported", []))
@@ -383,11 +405,13 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
                           c["source"], c["date"], c["text"]) for n in numbers for c in [passages[n - 1]]]
     latency["local"] = round((time.perf_counter() - t0 - llm_wall) * 1000)  # retrieval, packing, verification
     latency["total_wall"] = round((time.perf_counter() - t0) * 1000)
-    cached = bool(d["cached"] and r["cached"] and (guard or {}).get("cached", True) and (not verify_llm or (verification or {}).get("llm", {}).get("cached", True)))
+    cached = bool(d["cached"] and r["cached"] and (guard or {}).get("cached", True) and scope_cached
+                  and (not verify_llm or (verification or {}).get("llm", {}).get("cached", True)))
     return Answer(question=question, text=text, style=style, citations=citations, invalid_citations=invalid,
                   sub_queries=d["subs"], context=parts, provider=r["provider"], model=r["model"], usage=usages,
                   cost_usd=cost(list(usages.values()), model), cached=cached, profile=profile,
                   settings={**s, "recency_applied": r0["recency_applied"], "latest_flag": bool(d.get("latest")),
                             "temporal_note_text": note, "verify_llm": verify_llm},
                   evidence=evidence, verification=verification, unsupported_count=unsupported, latency_ms=latency,
-                  uncited=uncited, guard=guard)
+                  uncited=uncited, guard=guard, scope=scope_rep,
+                  scope_violations=(scope_rep or {}).get("violations", 0))

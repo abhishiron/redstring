@@ -79,7 +79,8 @@ def run(name: str, provider: str, ids: list[int] | None, profile: str = "v0.1", 
     rs = Redstring(CORPUS, db=db, chunker=chunker)
     report = rs.index()
     qs = load_questions() if questions is None else json.loads(Path(questions).read_text(encoding="utf-8"))
-    qs = [{"round": None, "gold_files": [], **q} for q in qs if not ids or q["id"] in ids]
+    qs = qs["probes"] if isinstance(qs, dict) else qs  # probe files: {"about": ..., "probes": [...]}
+    qs = [{"round": None, "gold_files": [], **q} for q in qs if not ids or str(q["id"]) in ids]
     vocab = names()
     rows = []
     for q in qs:
@@ -96,9 +97,13 @@ def run(name: str, provider: str, ids: list[int] | None, profile: str = "v0.1", 
                      "cached": a.cached, "profile": a.profile, "settings": a.settings, "evidence": a.evidence,
                      "unsupported_count": a.unsupported_count, "verification": a.verification,
                      "latency_ms": a.latency_ms, "checks": run_checks(q, a.text),
-                     "guard": a.guard, "uncited": a.uncited})
-        print(f"{q['id']:>2} {rows[-1]['gold_in_context']:<4} cc={cc['counts']} ${a.cost_usd} "
-              f"{'cached' if a.cached else 'new'}", flush=True)
+                     "guard": a.guard, "uncited": a.uncited, "scope": a.scope, "scope_violations": a.scope_violations,
+                     "detector": q.get("detector")})
+        sc = a.scope or {}
+        print(f"{q['id']:>3} {rows[-1]['gold_in_context']:<4} cc={cc['counts']} ${a.cost_usd} "
+              f"{'cached' if a.cached else 'new'}"
+              + (f" scope={sc.get('status')}/{sc.get('skip_reason') or sc.get('violations_found', 0)}" if sc else ""),
+              flush=True)
     stats = rs.stats()
     out = {"name": name, "date": datetime.date.today().isoformat(), "code_commit": code_commit(),
            "package_version": __version__, "provider": provider, "model": rows[0]["model"] if rows else None,
@@ -150,7 +155,32 @@ def summarize(rows: list[dict]) -> dict:
                                   for k in ("decompose", "answer", "verify", "local")},
             "llm_latency_ms_per_question": _median([sum(v or 0 for k, v in (r.get("latency_ms") or {}).items()
                                                         if k in ("decompose", "answer", "verify")) for r in rows]),
-            "cost_usd_per_question": round(sum(r["cost_usd"] or 0 for r in rows) / len(rows), 6) if rows else None}
+            "cost_usd_per_question": round(sum(r["cost_usd"] or 0 for r in rows) / len(rows), 6) if rows else None,
+            **scope_summary(rows)}
+
+
+def scope_summary(rows: list[dict]) -> dict:
+    """scope_check: skip rate, calls, fires and actions, and the list-price cost of its own calls."""
+    from redstring.ask import cost
+    sc = [r["scope"] for r in rows if r.get("scope")]
+    if not sc:
+        return {}
+    steps = ("scope_tag", "scope_repair", "scope_retag")
+    by_step = {k: sum(cost([(r.get("usage") or {}).get(k)], r["model"]) or 0 for r in rows) for k in steps}
+    return {"scope": {
+        "checked": len(sc), "status": {k: sum(x["status"] == k for x in sc) for k in sorted({x["status"] for x in sc})},
+        "skip_reasons": {k: sum(x.get("skip_reason") == k for x in sc) for k in sorted({x.get("skip_reason") for x in sc
+                                                                                        if x.get("skip_reason")})},
+        "skip_rate": round(sum(x["status"] in ("no_dates", "skipped") for x in sc) / len(sc), 4),
+        "tag_calls": sum("scope_tag" in (r.get("usage") or {}) for r in rows),
+        "answers_with_violation": sum((x.get("violations_found") or 0) > 0 for x in sc),
+        "violations_found": sum(x.get("violations_found") or 0 for x in sc),
+        "violations_left": sum(r.get("scope_violations") or 0 for r in rows),
+        "repairs_fired": sum((x.get("repair") or {}).get("fired", False) for x in sc),
+        "repairs_fixed": sum((x.get("repair") or {}).get("fixed", False) for x in sc),
+        "notes_added": sum(x.get("notes_added") or 0 for x in sc),
+        "cost_usd_by_step": {k: round(v, 6) for k, v in by_step.items()},
+        "cost_usd_per_question": round(sum(by_step.values()) / len(rows), 6)}}
 
 
 def _median(xs: list) -> float | None:
@@ -240,7 +270,7 @@ def main():
     r = sub.add_parser("run")
     r.add_argument("--name", required=True)
     r.add_argument("--provider", default="wandb")
-    r.add_argument("--ids", type=int, nargs="*")
+    r.add_argument("--ids", nargs="*")
     r.add_argument("--profile", default="v0.1")
     r.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     r.add_argument("--chunker", default="words-v1")

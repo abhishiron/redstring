@@ -54,6 +54,10 @@ def cmd_ask(a) -> int:
     if ans.unsupported_count and ans.settings.get("mark_unsupported"):  # otherwise reported in --json only
         print(f"\n({ans.unsupported_count} sentence{'s' if ans.unsupported_count > 1 else ''} marked "
               f"[unsupported]: the cited passages do not show {'them' if ans.unsupported_count > 1 else 'it'})")
+    notes = (ans.scope or {}).get("notes_added", 0)
+    if notes:
+        print(f"\n({notes} sentence{'s' if notes > 1 else ''} got a date note: the cited documents end before the time "
+              f"{'they describe' if notes > 1 else 'it describes'})")
     if ans.citations:
         print("\nSources:" if ans.style == "answer" else "\nContext:")
         for c in ans.citations:

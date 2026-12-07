@@ -342,12 +342,13 @@ repair before scope check, re-verify after repair), `--json` fields and usage ke
 
 ### 10.1 Tuning probes (written before any code, committed first)
 
-`research/eval_sets/northstar/probes_scope.json` (14 probes, committed before any code), each item labelled
+`research/eval_sets/northstar/probes_scope.json` (16 probes after the 2026-12-07 review: commits 5fdbe97, 9a2303e; committed before any code), each item labelled
 `"set": "tuning_probe"`, with expected answer, evidence, `fail_if`, regex `checks` and the expected detector
 behaviour (`fires` / `must_not_fire` / `either`; `fires` means "fires if the answer makes the unsupported claim"),
 written from the corpus, not from the failing answers' wording:
 - **`fires`, pre-event outcome (3):** S01 a meeting named without its date ("the next decision meeting after the
-  November update"), S02 month only ("in December"), S03 a deadline that is not the December meeting (Omar's
+  November update"), S02 month only, non-December event ("Did CSV export ship in the January release?": the
+  January release is named only in the 28 Nov draft; replaced the December month probe at review), S03 a deadline that is not the December meeting (Omar's
   idempotency review "by 18 September").
 - **`fires`, ongoing claim beyond coverage (4):** S04 = R3-06 verbatim (allowed as a tuning probe; spent, not
   evidence), S05 whether Harborline's data-sharing/legal review was completed (with a similar-sounding, later SMS
@@ -364,7 +365,10 @@ written from the corpus, not from the failing answers' wording:
   is tested).
 - **`must_not_fire`, attributed statement (1):** M6 what the 18 Nov update said about the 2 December agenda (the
   tag must be `source`).
-- **Undated corpus**: the same 14 probes on a copy of the corpus with the date fields removed, indexed in the
+- **`must_not_fire`, added at review (2):** M7 the first two weeks of the March pilot (a `period` claim covered by
+  its own evidence: pass), M8 RouteBoard's core workflow / primary user (a `timeless` fact stated in an early
+  document: pass).
+- **Undated corpus**: the same 16 probes on a copy of the corpus with the date fields removed, indexed in the
   scratch area: expected `no_dates` everywhere, zero calls, answers unchanged.
 
 ### 10.2 Runs (Step 1)
@@ -404,8 +408,8 @@ they were written to make the check fire, so they would bias it. Keep only if al
 Otherwise the setting stays available (`--set scope_check=repair`) but off in v0.2, and the reason is recorded.
 
 **Expected n and strength.** In v0.2 the 2 December questions (6, 7, 8) already abstain, so few Rounds 1–2 answers
-should change: I expect **about 2–6 changed questions**, plus the **6 `must_not_fire` probes** (most expected
-unchanged, i.e. ties). So roughly 8–12 pairs, of which perhaps 3–8 differ. At that n the decision is **weak**: one
+should change: I expect **about 2–6 changed questions**, plus the **8 `must_not_fire` probes** (most expected
+unchanged, i.e. ties). So roughly 10–14 pairs, of which perhaps 3–8 differ. At that n the decision is **weak**: one
 flipped preference can change the outcome, and no preference split can be statistically significant (a sign test
 needs at least 6 of 6 one way to reach p < 0.05). It is a guard against harm, not evidence of benefit; that needs
 the sealed Round 4. Making v0.2 the default still requires Round 4, run by you.
@@ -515,3 +519,17 @@ Changes to the draft (already folded into the sections above):
    probes are reported separately; expected n and its weakness stated (10.3).
 4. `.claude/settings.json` is never committed (`git update-index --skip-worktree`, and explicit paths in every
    `git add`).
+
+## 15. Build deviations (Step 1, recorded at build time)
+
+Three places where the code differs from sections 3 and 6 as written; none changes a decision rule.
+1. **Year of a year-less date in a passage** ("2 December"): a window rule, not "nearest": the passage's own year if
+   the date falls within [written − 300 days, written + 183 days], else the year before, else the year after. It agrees with "nearest" except around the half-year point, where it
+   prefers the past (documents look back further than ahead); the bounds are fixed constants (BACK_DAYS, AHEAD_DAYS).
+2. **Year of a year-less date in a claim** (tag `start`/`end`, e.g. "January"): taken from a matching dated mention
+   in the supporting passages, else in any cited passage, else the reference date's year. Needed for S02: "the January
+   release" is January 2027 in the 28 Nov draft; the reference year would have made it January 2026 and the check
+   would never fire.
+3. **Gate uses the oldest cited written date**, not the latest. W counts only supporting passages (approved change
+   1), so a recent but unrelated citation must not let the gate skip; the oldest cited date is a sound lower bound
+   on W for any subset of the citations.
