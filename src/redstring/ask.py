@@ -14,7 +14,7 @@ from datetime import date
 
 import numpy as np
 
-from redstring import scope, vector, verify
+from redstring import conflicts, scope, vector, verify
 from redstring.answer import (CONTEXT_TOKENS, LABEL_PROMPT_VERSION, LABEL_SYSTEM, PRICE, TEMPERATURE, TOKENIZERS,
                               pack as label_pack)
 from redstring.decompose import decompose, docs_system, sub_dates
@@ -89,6 +89,7 @@ class Answer:
     latency_ms: dict = field(default_factory=dict)  # per LLM call (as first measured, also when cached) + local
     scope: dict | None = None  # scope_check: tags, verdicts and actions per sentence (redstring.scope)
     scope_violations: int = 0  # sentences whose claim still outruns the dates of their evidence (noted, or reported)
+    conflicts: dict | None = None  # conflict_check: verified disagreements between the passages (redstring.conflicts)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -342,6 +343,7 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
     text = (r["text"] or "").strip()
     evidence, verification, unsupported, guard, uncited = None, None, 0, None, False
     scope_rep, scope_cached = None, True
+    conflict_rep, conflict_cached = None, True
     usages = {"decompose": d["usage"], "answer": r["usage"]}
     latency = {"decompose": d.get("latency_ms"), "answer": r.get("latency_ms")}
     if style == "answer":
@@ -392,6 +394,13 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
             for k, rr in scope_calls.items():
                 usages[k], latency[k] = rr["usage"], rr.get("latency_ms")
                 scope_cached = scope_cached and rr["cached"]
+        if s["conflict_check"]:  # report-only: reads the passages, never changes the text
+            conflict_rep, cr = conflicts.run(question, passages, searcher.names(), s["conflict_check"], provider, model,
+                                             cache_dir)
+            llm_wall += conflict_rep.pop("llm_s")
+            if cr is not None:
+                usages["conflicts"], latency["conflicts"] = cr["usage"], cr.get("latency_ms")
+                conflict_cached = cr["cached"]
         # sentences no passage was found for (left as written unless mark_unsupported); --json reports them
         unsupported = len((verification or {}).get("unsupported", [])) + len(
             ((verification or {}).get("llm") or {}).get("unsupported", []))
@@ -405,7 +414,7 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
                           c["source"], c["date"], c["text"]) for n in numbers for c in [passages[n - 1]]]
     latency["local"] = round((time.perf_counter() - t0 - llm_wall) * 1000)  # retrieval, packing, verification
     latency["total_wall"] = round((time.perf_counter() - t0) * 1000)
-    cached = bool(d["cached"] and r["cached"] and (guard or {}).get("cached", True) and scope_cached
+    cached = bool(d["cached"] and r["cached"] and (guard or {}).get("cached", True) and scope_cached and conflict_cached
                   and (not verify_llm or (verification or {}).get("llm", {}).get("cached", True)))
     return Answer(question=question, text=text, style=style, citations=citations, invalid_citations=invalid,
                   sub_queries=d["subs"], context=parts, provider=r["provider"], model=r["model"], usage=usages,
@@ -414,4 +423,4 @@ def ask(searcher: Searcher, question: str, provider: str, model: str, style: str
                             "temporal_note_text": note, "verify_llm": verify_llm},
                   evidence=evidence, verification=verification, unsupported_count=unsupported, latency_ms=latency,
                   uncited=uncited, guard=guard, scope=scope_rep,
-                  scope_violations=(scope_rep or {}).get("violations", 0))
+                  scope_violations=(scope_rep or {}).get("violations", 0), conflicts=conflict_rep)

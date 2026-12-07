@@ -98,6 +98,7 @@ def run(name: str, provider: str, ids: list[int] | None, profile: str = "v0.1", 
                      "unsupported_count": a.unsupported_count, "verification": a.verification,
                      "latency_ms": a.latency_ms, "checks": run_checks(q, a.text),
                      "guard": a.guard, "uncited": a.uncited, "scope": a.scope, "scope_violations": a.scope_violations,
+                     "conflicts": a.conflicts,
                      "detector": q.get("detector")})
         sc = a.scope or {}
         print(f"{q['id']:>3} {rows[-1]['gold_in_context']:<4} cc={cc['counts']} ${a.cost_usd} "
@@ -156,7 +157,34 @@ def summarize(rows: list[dict]) -> dict:
             "llm_latency_ms_per_question": _median([sum(v or 0 for k, v in (r.get("latency_ms") or {}).items()
                                                         if k in ("decompose", "answer", "verify")) for r in rows]),
             "cost_usd_per_question": round(sum(r["cost_usd"] or 0 for r in rows) / len(rows), 6) if rows else None,
-            **scope_summary(rows)}
+            **scope_summary(rows), **conflict_summary(rows)}
+
+
+def conflict_summary(rows: list[dict]) -> dict:
+    """conflict_check: skip rate, verified items by relation, drops, cost and latency of its call."""
+    import statistics
+    from redstring.ask import cost
+    cs = [r["conflicts"] for r in rows if r.get("conflicts")]
+    if not cs:
+        return {}
+    items = [x for c in cs for x in c["items"]]
+    lat = [(r.get("latency_ms") or {}).get("conflicts") for r in rows]
+    lat = [x for x in lat if x]
+    spent = sum(cost([(r.get("usage") or {}).get("conflicts")], r["model"]) or 0 for r in rows)
+    return {"conflicts": {
+        "checked": len(cs), "status": {k: sum(c["status"] == k for c in cs) for k in sorted({c["status"] for c in cs})},
+        "skip_reasons": {k: sum(c.get("skip_reason") == k for c in cs)
+                         for k in sorted({c.get("skip_reason") for c in cs if c.get("skip_reason")})},
+        "skip_rate": round(sum(c["status"] == "skipped" for c in cs) / len(cs), 4),
+        "answers_with_items": sum(bool(c["items"]) for c in cs), "items": len(items),
+        "relevant_items": sum(x["relevant"] for x in items),
+        "by_relation": {k: sum(x["relation"] == k for x in items) for k in
+                        ("change_over_time", "plan_vs_outcome", "contradiction")},
+        "dropped": {k: sum(c["dropped"][k] for c in cs) for k in ("invalid", "unverified", "same_document",
+                                                                  "same_value")},
+        "passages_sent_median": statistics.median([len(c["selected"]) for c in cs if c["status"] != "skipped"] or [0]),
+        "latency_ms_median": statistics.median(lat) if lat else None,
+        "cost_usd_per_question": round(spent / len(rows), 6)}}
 
 
 def scope_summary(rows: list[dict]) -> dict:

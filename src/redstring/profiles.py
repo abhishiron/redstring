@@ -15,6 +15,7 @@ PROFILES = {
         "cite_guard": False,             # an answer with no valid citation is re-asked once with a reminder
         "scope_check": False,            # Part 2 Step 1: claims vs the dates of their evidence; "report" | "repair" |
                                          # "repair-noretag" (redstring.scope)
+        "conflict_check": False,         # Part 2 Step 2: report-only disagreements between passages; "report"
     },
     "v0.2": {
         "decompose_prompt": "docs-v2",
@@ -27,6 +28,7 @@ PROFILES = {
         "mark_unsupported": False,
         "cite_guard": True,
         "scope_check": False,  # off: Step 1 fix pass failed its precision criterion (docs/phase5_part2_step1_results.md)
+        "conflict_check": False,  # Step 2: off until K1, K1b, K2, K3 pass (docs/phase5_part2_steps23_design.md)
     },
 }
 DEFAULT = "v0.1"

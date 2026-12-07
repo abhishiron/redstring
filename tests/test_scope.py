@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from redstring import llm, scope, vector
+from redstring import conflicts, llm, scope, vector
 from redstring.ask import _answer_part
 from redstring.scope import Span
 
@@ -363,6 +363,10 @@ def rs(monkeypatch, tmp_path):
             if sys_.startswith("You turn a question"):
                 text = json.dumps({"sub_queries": [{"query": "2 December meeting", "entities": [], "sources": [],
                                                     "dates": []}]})
+            elif sys_ == conflicts.SYSTEM:
+                text = json.dumps({"conflicts": [{"a": 1, "b": 2, "thing": "meeting", "attribute": "decisions",
+                                                  "value_a": "x", "value_b": "y", "quote_a": "nope",
+                                                  "quote_b": "nope", "relation": "contradiction"}]})
             elif sys_ == scope.TAG_SYSTEM:
                 text = json.dumps({"question": {"kind": "event_outcome", "start": "2 December", "end": None,
                                                 "event": "meeting"},

@@ -153,6 +153,11 @@ def scope_summary(rows):
     return f(rows)
 
 
+def conflict_summary(rows):
+    from research.northstar import conflict_summary as f
+    return f(rows)
+
+
 def cmd_answers(profile: str, chunker: str, overrides: dict, name: str):
     from research.data import load_multihop_corpus, load_multihop_questions
     questions, corpus = load_multihop_questions(), load_multihop_corpus()
@@ -179,7 +184,7 @@ def cmd_answers(profile: str, chunker: str, overrides: dict, name: str):
                      "latency_ms": a.latency_ms, "cost_usd": a.cost_usd, "cached": a.cached,
                      "latest_flag": a.settings["latest_flag"], "recency_applied": a.settings["recency_applied"],
                      "guard": a.guard, "uncited": a.uncited, "model": a.model, "scope": a.scope,
-                     "scope_violations": a.scope_violations})
+                     "scope_violations": a.scope_violations, "conflicts": a.conflicts})
     n = len(rows)
 
     def tot(key, k):
@@ -202,7 +207,7 @@ def cmd_answers(profile: str, chunker: str, overrides: dict, name: str):
            "guard_fixed": sum(bool(r["guard"] and r["guard"]["cited_after"]) for r in rows),
            "uncited": sum(r["uncited"] for r in rows),
            "cost_usd_per_question": round(sum(r["cost_usd"] or 0 for r in rows) / n, 6),
-           **scope_summary(rows), "rows": rows}
+           **scope_summary(rows), **conflict_summary(rows), "rows": rows}
     _save(f"answers_{name}", out)
 
 
