@@ -28,6 +28,14 @@ def cmd_index(a) -> int:
     return 0
 
 
+def citation_line(c) -> str:
+    """One source line: PDFs by page ("r.pdf p. 1–2"), other files by line ("a.md:3-7"); --json keeps both."""
+    meta = " | ".join(x for x in (c.title, c.source, (c.date or "")[:10]) if x)
+    where = (f" p. {c.page_start}" + (f"–{c.page_end}" if c.page_end != c.page_start else "") if c.page_start
+             else f":{c.line_start}-{c.line_end}")
+    return f"[{c.n}] {c.path}{where}" + (f"  {meta}" if meta else "")
+
+
 def cmd_ask(a) -> int:
     rs = Redstring(db=a.db) if a.db else Redstring()
     provider, model = llm.resolve(a.provider, a.model)
@@ -57,10 +65,7 @@ def cmd_ask(a) -> int:
     if ans.citations:
         print("\nSources:" if ans.style == "answer" else "\nContext:")
         for c in ans.citations:
-            meta = " | ".join(x for x in (c.title, c.source, (c.date or "")[:10]) if x)
-            pages = (f" p. {c.page_start}" + (f"-{c.page_end}" if c.page_end != c.page_start else "")
-                     if c.page_start else "")
-            print(f"[{c.n}] {c.path}{pages}:{c.line_start}-{c.line_end}" + (f"  {meta}" if meta else ""))
+            print(citation_line(c))
     if ans.invalid_citations:
         print(f"(the answer cites {ans.invalid_citations}, which are not in the context)")
     cost = f", ${ans.cost_usd:.4f}" if ans.cost_usd is not None else ""

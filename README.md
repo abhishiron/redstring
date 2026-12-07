@@ -131,8 +131,8 @@ benchmark, one model, English news; the free-form answer style has no accuracy n
 
 `pip install "redstring-kg[pdf]"` (pypdf) and/or `"redstring-kg[docx]"` (python-docx). Without the extra, such
 files are listed as skipped by `redstring index` with the install hint; nothing else changes. Citations for a PDF
-give its pages (`report.pdf p. 2-3:4-9`); line numbers refer to the extracted text. DOCX is cited by line.
-Limits: no OCR (a PDF without a text layer is skipped as `no text layer (scanned?)`); encrypted PDFs are skipped;
+give its pages (`report.pdf p. 2–3`); `--json` also keeps line ranges in the extracted text. DOCX is cited by line.
+Limits: no OCR (a PDF without a text layer is skipped as `no text layer (scanned?)`); PDFs that need a password are skipped (owner-password-only PDFs open);
 complex tables, merged cells and multi-column layouts come out in the library's reading order (spans and column
 alignment are lost; DOCX tables become one `a | b` line per row); images, text boxes, headers, footers, comments,
 footnotes and tracked changes are not read; `.doc` is not supported.

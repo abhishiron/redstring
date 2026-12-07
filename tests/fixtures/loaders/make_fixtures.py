@@ -43,6 +43,10 @@ def main():
     w.encrypt("secret", algorithm="RC4-128")
     with open(HERE / "encrypted.pdf", "wb") as f:
         w.write(f)
+    w = pypdf.PdfWriter(clone_from=HERE / "pilot_report.pdf")
+    w.encrypt(user_password="", owner_password="owner", algorithm="RC4-128")  # opens without a password
+    with open(HERE / "owner_only.pdf", "wb") as f:
+        w.write(f)
     d = docx.Document()
     d.add_paragraph("Internal draft")
     d.add_heading("Pilot review", level=1)

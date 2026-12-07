@@ -72,6 +72,14 @@ def test_scanned_and_encrypted_pdfs_are_skipped_with_reasons(tmp_path):
                                                    ("scanned.pdf", "no text layer (scanned?)")]
 
 
+def test_owner_password_only_pdf_is_read(tmp_path):
+    pytest.importorskip("pypdf")
+    text, pages, _ = loaders.extract(FIX / "owner_only.pdf")
+    assert "Polling runs every 30 seconds" in text and len(pages) == 2
+    r = Redstring(_folder(tmp_path, "owner_only.pdf", "encrypted.pdf")).index()
+    assert r.added == ["owner_only.pdf"] and r.skipped == [("encrypted.pdf", "encrypted PDF")]
+
+
 def test_missing_extra_lists_the_file_and_indexes_nothing(tmp_path, monkeypatch):
     _block(monkeypatch, "pypdf", "docx")
     r = Redstring(_folder(tmp_path, "pilot_report.pdf", DOCX)).index()
@@ -128,3 +136,14 @@ def test_merged_passage_keeps_its_page_range():
     assert (p["page_start"], p["page_end"], p["line_end"]) == (1, 2, 4)
     (m,) = document_passages([{**a, "page_start": None, "page_end": None}])
     assert m["page_start"] is None
+
+
+def test_cli_shows_pdf_pages_and_text_lines():
+    from redstring.ask import Citation
+    from redstring.cli import citation_line
+    pdf = Citation(1, "r.pdf", 1, 4, 0, 9, "Report", None, "2026-06-24", "t", 1, 2)
+    assert citation_line(pdf) == "[1] r.pdf p. 1–2  Report | 2026-06-24"
+    assert citation_line(Citation(2, "r.pdf", 5, 6, 0, 9, None, None, None, "t", 2, 2)) == "[2] r.pdf p. 2"
+    md = Citation(3, "a.md", 3, 7, 0, 9, None, None, None, "t")
+    assert citation_line(md) == "[3] a.md:3-7"  # unchanged v0.1 form
+    assert (pdf.line_start, pdf.line_end) == (1, 4)  # --json (asdict) keeps line ranges

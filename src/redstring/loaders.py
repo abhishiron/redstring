@@ -1,9 +1,10 @@
 """Text from PDF and DOCX files, for the optional extras redstring-kg[pdf] (pypdf) and redstring-kg[docx]
 (python-docx). Neither library is imported until a file of that type is read.
 
-Limits: no OCR (a PDF without a text layer is skipped), encrypted PDFs are skipped, complex tables and multi-column
-layouts come out in the order the library gives (cell spans and column alignment are lost), images, text boxes,
-headers, footers, comments and footnotes are not read, and .doc (binary Word) is not supported.
+Limits: no OCR (a PDF without a text layer is skipped), PDFs that need a password are skipped (owner-password-only
+PDFs open), complex tables and multi-column layouts come out in the order the library gives (cell spans and column
+alignment are lost), images, text boxes, headers, footers, comments and footnotes are not read, and .doc (binary
+Word) is not supported.
 """
 from pathlib import Path
 
@@ -36,8 +37,7 @@ def _pdf(path: Path):
         raise MissingExtra(".pdf") from None
     try:
         reader = pypdf.PdfReader(path)
-        # shortcut: PDFs with only an owner password (empty user password) are skipped too; try decrypt("") if needed
-        if reader.is_encrypted:
+        if reader.is_encrypted and not _open_with_empty_password(reader):
             raise Unreadable("encrypted PDF")
         pages = [(p.extract_text() or "").strip() for p in reader.pages]
     except pypdf.errors.PdfReadError as e:
@@ -51,6 +51,14 @@ def _pdf(path: Path):
         starts.append(len(text))
         text += p
     return text + "\n", starts, None
+
+
+def _open_with_empty_password(reader) -> bool:
+    """An owner-password-only PDF (empty user password) opens like any viewer opens it; True if it did."""
+    try:
+        return bool(reader.decrypt(""))
+    except Exception:  # pypdf raises DependencyError for AES without its crypto extra, others for broken encryption
+        return False
 
 
 def _docx(path: Path):
