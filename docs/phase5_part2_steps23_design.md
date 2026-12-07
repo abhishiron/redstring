@@ -1,6 +1,7 @@
 # Phase 5 Part 2, Steps 2 and 3: conflict detection and rule-based grade_evidence (design)
 
-Status: **draft for approval** (2026-12-07). Nothing is built. Written from `main` at fb4b254 plus the Appendix A
+Status: **approved 2026-12-07 with changes** (K1 two-level precision, K1b recall, partial-abstention report,
+Step 4 skip rule; folded in below). Nothing is built. Written from `main` at fb4b254 plus the Appendix A
 analysis in `docs/phase5_part2_step1_results.md`. Rules carried over unchanged: W&B `openai/gpt-oss-120b`,
 temperature 0, one provider per run, no fallback, every reply cached. The MultiHop test split is never touched. The
 frozen 200 is run once per frozen candidate, never for tuning. v0.1 stays the default and byte-identical (golden
@@ -68,25 +69,41 @@ After the answer is complete (and after citation verification), independent of t
 - New module `src/redstring/conflicts.py` (prompt, parse, verify, gate); `ask.py` calls it after `verify_llm`,
   mirroring the scope-check wiring; usage, latency and cost go into the per-step dicts as `conflicts`.
 
-### 2.4 Known Northstar conflicts (diagnostic recall, written from `questions.json` before running)
+### 2.4 Known Northstar disagreements (for K1b) and traps, fixed before running
 
-From the expected answers in `questions.json` (read for this design), not from model outputs:
-- **should be flagged:** polling interval: 60 s decision (D-014, Feb) vs 30 s approved for Harborline only (24 Jun)
-  vs 30 s default proposed in the 28 Nov draft. These are `change_over_time` and `plan_vs_outcome` (Q1, Q2, Q25).
-  CSV export: deferred (D-023, Jun; still deferred Jul/Sep) vs proposed for the January release (28 Nov draft),
-  `plan_vs_outcome` (Q14, S08).
-- **should not be flagged (traps):** Q13, the internal stale-delivery alert (test tenants) vs customer SMS (disabled
-  in production), which are two different features. Q20/Q23 owners agree across the kickoff, the ownership directory
-  and the October gates.
+Written from the expected answers in `questions.json` (and the capability labels: the only labelled contradiction
+question is Q2, Round 1 "Contradiction handling"; Round 2 has none labelled so). Not from model outputs.
 
-Reported as found / not found per question. This is a diagnostic, not a criterion: these are tuning questions.
+**Real disagreements (should be flagged; K1b denominator = 7):**
+
+| id | what disagrees | documents (dates) | correct label | questions |
+|---|---|---|---|---|
+| D1 | Harborline polling interval: 60 s vs 30 s | D-014 6 Feb / kickoff 15 Jan vs approval 24 Jun, 18 Nov update | `change_over_time` | 1, 2, 25, 17 |
+| D2 | new-tenant default: 60 s vs 30 s | 18 Nov update vs 28 Nov draft proposal | `plan_vs_outcome` | 2, 25, 1, 6 |
+| D3 | Harborline's 30 s request vs 60 s kept | 19 May request vs D-014 / 8 Apr "unchanged" | `plan_vs_outcome` | 1 |
+| D4 | CSV export: deferred vs scheduled for the January release | D-023 3 Jun, Jul, Sep vs 28 Nov draft proposal | `plan_vs_outcome` | 14, S08, S02, 6 |
+| D5 | customer SMS: disabled in production vs Harborline SMS pilot | 18 Nov update / Oct gate vs 28 Nov draft proposal | `plan_vs_outcome` | 9, 12, 11, M5, 6 |
+| D6 | predictive ETA: held back vs discovery spike | Jul spec, Sep vs 28 Nov draft proposal | `plan_vs_outcome` | 21, 6 |
+| D7 | label "stale" vs "Update overdue" | earlier documents vs Oct retro agreement, shipped 12 Nov | `change_over_time` | 15, M1 |
+
+**Traps (should not be flagged; any flag is a false positive):**
+- T1 Q13: internal stale-delivery alert (test tenants) vs customer SMS (disabled), two different features.
+- T2 Q20/Q23: owners agree across the kickoff, the ownership directory and the October gates.
+- T3 Q14: the October gate "report timezone shown in UI and export" (Atlas report export) vs RouteBoard CSV export.
+- T4 Q3/Q18: May vs August metric values (74% vs 82% coverage, 96 vs 83 min), each stated for its own period.
+- T5 Q14: CSV import took 11 then 4 minutes in the March pilot, each stated for its own run.
+
+A disagreement counts as found if a flagged item verified as a real disagreement covers it, in any Rounds 1–2 or
+probe run (either profile). The label is reported but not required for K1b (it is for K1). How many of D1–D7 had
+both sides in at least one packed context is reported too, so retrieval misses can be told apart from detector
+misses.
 
 ### 2.5 Hand review
 
-Every flagged item on Rounds 1–2 (both profiles) is reviewed, plus a MultiHop sample (3.1). An item is a **true
-positive** only if all three hold: the two quotes are about the same attribute of the same thing; the values really
-differ; and the relation label is right. A right pair with a wrong relation counts as a false positive, because the
-user would see the wrong label.
+Every flagged item on Rounds 1–2 and the probes (both profiles) is reviewed, plus a MultiHop sample (section 3). Two judgements
+per item: **real disagreement** (the two quotes are about the same attribute of the same thing and the values really
+differ, i.e. not a trap of the 2.4 kind) and **correct label** (`change_over_time` / `plan_vs_outcome` /
+`contradiction` is right). A true positive for K1 needs both.
 
 ### 2.6 Tests (unit, no network)
 
@@ -113,10 +130,12 @@ Evaluation spend: Rounds 1–2 + probes × 2 profiles ≈ 84 calls ≈ $0.05. Mu
 
 Run `--set conflict_check=report` on Rounds 1–2 and the probes (v0.1 and v0.2), and on the 527 MultiHop tuning answers
 (v0.2). Answers are cache hits. All must hold for `conflict_check="report"` to go into v0.2:
-- **K1 precision.** Precision ≥ **75%** among hand-reviewed flagged items on Rounds 1–2 + probes (both profiles
+- **K1 precision.** Two precisions are reported: "real disagreement" alone, and "real disagreement with the correct
+  label". **K1 gates on the second**: ≥ **75%** among hand-reviewed flagged items on Rounds 1–2 + probes (both profiles
   pooled). Separately, precision ≥ 75% on a random sample of **30 flagged MultiHop items, `random.seed(2)`** (all, if
   fewer than 30). If fewer than 10 items are flagged on Northstar, K1 is reported as "too few to judge" and counts
   as a fail.
+- **K1b recall.** At least **4 of the 7** real disagreements D1–D7 (2.4) are found. Otherwise K1 fails.
 - **K2 no change.** Answers are byte-identical with and without the check (report-only), and the frozen-200 label
   run in cache-only mode gives 200/200 hits and identical labels.
 - **K3 cost.** Added cost ≤ +50% of v0.2's answer-pipeline cost per question on Rounds 1–2; median latency reported.
@@ -185,7 +204,9 @@ For each profile, the **baseline J is the higher** of (a) and (b).
 **Sets.** MultiHop: the 527 answerable tuning questions + the **40 null dev questions not in the frozen 200**.
 Northstar: Rounds 1–2 + probes with per-question labels, fixed now:
 - should abstain (the core fact is not in the documents): 7, 11, 12, S01, S02, S03, S06;
-- partial (part answerable, part not; excluded from J, reported): 6, 8, S04, S05, S07;
+- partial (part answerable, part not; excluded from J): 6, 8, S04, S05, S07. Reported separately, per question and
+  profile: does the answer give the last documented status **with its date**, and say the outcome is not recorded
+  (yes / partly / no; self-graded), next to the grade;
 - answerable: all others.
 
 **Metric.** TPR = abstain-predicted on should-abstain; FPR = abstain-predicted on answerable; J = TPR − FPR. Paired
@@ -209,6 +230,8 @@ variant is reported. If Step 2 is not kept, there is only the no-conflict varian
 2. Step 2: unit tests → code → full suite green → runs (3) → hand review → report against K1–K3 → **stop for your
    review**.
 3. Step 3 after your go-ahead: build → tests → runs (5) → report against the keep rule → stop.
+4. **Fixed rule:** if Step 3 is dropped, Step 4 (CRAG) is skipped and the reason recorded, because the CRAG loop has
+   no grade to act on. Part 2 then continues with Step 6 (LLM judge) and Step 7 (PDF/DOCX loaders).
 
 ## 7. Risks
 
@@ -227,7 +250,7 @@ variant is reported. If Step 2 is not kept, there is only the no-conflict varian
 
 ## 8. Decisions needed from you
 
-1. K1 at 75% precision, matching Step 1's ≤ 25% FP, and "fewer than 10 flagged on Northstar = fail".
+1. (approved) K1 at 75% precision, matching Step 1's ≤ 25% FP, and "fewer than 10 flagged on Northstar = fail".
 2. The input filter in 2.7, and whether Step 2 may enter v0.2 only under the +50% cap.
 3. The grade thresholds (0.5 / 1.0 / 2) and "predict abstain = missing".
 4. The Northstar abstain labels in section 5.
