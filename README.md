@@ -36,10 +36,10 @@ Sources:
 
 | command | what it does | cost |
 |---|---|---|
-| `redstring index <folder>` | reads `.md` / `.markdown` / `.txt` files, chunks them and embeds them locally (fastembed, `BAAI/bge-small-en-v1.5`); re-running only processes new, changed and deleted files | free, no API calls (the embedding model downloads once) |
+| `redstring index <folder>` | reads `.md` / `.markdown` / `.txt` files (PDF / DOCX with the extras), chunks them and embeds them locally (fastembed, `BAAI/bge-small-en-v1.5`); re-running only processes new, changed and deleted files. `--embed-batch-size N` (default 32) | free, no API calls (the embedding model downloads once) |
 | `redstring ask "<question>"` | splits the question into 1–3 searches, finds the passages, answers with `[n]` citations. `--style label` gives a short answer (Yes / No / a name); `--json`, `--show-context`, `-v` | 2 LLM calls, cached |
 | `redstring inspect` | stats; `inspect docs`, `inspect chunks <file>`, `inspect entities`, `inspect claims [<file>]` | free |
-| `redstring extract` | optional: extracts claims (who did what, with the evidence sentence) into the index. Shows a token and cost estimate and asks before spending; `--estimate`, `--yes` | tokens |
+| `redstring extract` | optional: extracts claims (who did what, with the evidence sentence) into the index, from text, PDF and DOCX files. Shows documents, chunks, calls and an approximate cost and asks before spending; `--estimate`, `--yes` | tokens |
 
 Commands other than `index` find the index from the current folder upwards; `--db` points at one explicitly.
 
@@ -75,7 +75,8 @@ Each field is taken from the first of:
    ---
    ```
 3. A date in the file name (`2024-03-01 notes.md`, `report_20240301.txt`); the title from the first `# Heading`,
-   else the file name.
+   else the file name. **The file-name date is a guess:** numbers in a name that only look like a date (a report or
+   case number such as `RS-20240301-7.pdf`) are read as one. A `metadata.jsonl` entry or front matter overrides it.
 
 PDF and DOCX files (with the extras below) follow the same order; they have no front matter, a DOCX title falls back
 to its first Title / Heading 1 paragraph (else its first paragraph if under 200 characters), and their embedded properties (creation date, title, author) are not used.
@@ -163,6 +164,22 @@ Limits:
 your text files are not re-embedded). **0.1.x cannot read a migrated index**: it stops with "built with other
 settings"; to go back, delete `.redstring/` and index again with 0.1.x. PDF/DOCX files are re-extracted
 automatically when the extractor version changes in a later release; text files never are.
+
+## Indexing at scale
+
+**Tested scale (0.2.1 defaults, one 16 GB Windows laptop, CPU only):** 487 real documents (PDF, DOCX, Markdown, TXT;
+12 scanned PDFs skipped) / 68,906 chunks / 5.5 M words indexed in about 98 minutes (embedding ~90% of it), peak
+memory about 2.3 GB, index 274 MB. 0.2.0 embedded 256 chunks per call: on long real-document chunks that peaked at
+9.7 GB on 15,000 chunks, so 0.2.1 embeds 32 per call (same vectors). `--embed-batch-size` / `index(embed_batch_size=)`
+change it.
+
+- **A bad file doesn't stop the run.** A file that cannot be read or embedded is listed as `skipped` with the
+  reason, the others are indexed; a file that was indexed before keeps its previous version
+  (`re-read failed, kept previous version: …`).
+- **No resume within a group; interrupt = rerun.** Chunks are embedded and committed in groups of up to 2,048; an
+  interrupted run keeps the committed groups, and running `index` again re-checks every file and embeds the rest.
+- Every run re-reads every file (to compare fingerprints), and holds the text of all new chunks in memory before
+  embedding (about 20 MB per 1,000 chunks).
 
 ## v0.1 limits
 
@@ -268,6 +285,13 @@ Datasets download on first use into `data/raw/` (git-ignored). MultiHop-RAG ques
 767 dev / 1,789 test; tuning only on dev, the test split is touched once for final numbers
 (`tests/test_data.py` pins the split file's hash). Research runs pin `--provider` and cache every reply in
 `.redstring/cache`; `REDSTRING_CACHE_ONLY=1` turns a cache miss into an error instead of an API call.
+
+### Future scope (not built)
+
+- **Streaming ingest:** extract and embed file by file instead of holding every new chunk's text until embedding.
+- **Resumable indexing:** checkpoints within a run, so an interrupted group need not be embedded again.
+- **Query-time memory:** search loads the full vector matrix; very large indexes would need a memory-mapped or
+  approximate index.
 
 ### LiteLLM (research runs only)
 

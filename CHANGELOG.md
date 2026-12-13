@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1 (2026-12-13)
+
+See `docs/releases/v0.2.1.md`. Fixes from a stress test on 487 real documents / 68,906 chunks. Index schema unchanged;
+v0.1 answers byte-identical; frozen 200 reproduces cache-only (v0.1 84.0%, v0.2 85.0%).
+
+- Embedding batch size 32 (was 256): peak memory ~2.3 GB instead of ~9.7 GB on long real-document chunks, same
+  vectors. `redstring index --embed-batch-size N`, `Redstring(folder).index(embed_batch_size=N)`.
+- A file that fails to read or embed is skipped with a reason; the run continues. A file indexed before keeps its
+  previous version (`re-read failed, kept previous version: …`).
+- Lone surrogate characters in PDF/DOCX text (from pypdf) become U+FFFD instead of crashing the tokenizer.
+- `redstring extract` now processes PDF and DOCX files (0.2.0 skipped every one as "changed since indexing"). This
+  costs LLM tokens: the estimate shows documents, chunks, calls and an approximate cost and asks first (`--yes`
+  skips the prompt).
+- Indexes built by 0.2.0 stay valid: text, PDF and DOCX files are all reported unchanged.
+
 ## 0.2.0 (2026-12-07)
 
 See `docs/releases/v0.2.0.md`. Default behaviour is unchanged: the v0.1 profile stays the default and v0.1 answers
