@@ -13,7 +13,7 @@ from redstring.store import Store
 @pytest.fixture(autouse=True)
 def fake_embeddings(monkeypatch):
     """Deterministic unit vectors from the text hash: no model download in unit tests."""
-    def embed(texts, batch_size=256):
+    def embed(texts, batch_size=32):
         out = np.array([np.random.default_rng(abs(hash(t)) % 2**32).standard_normal(vector.DIM) for t in texts],
                        dtype=np.float32).reshape(len(texts), vector.DIM)
         return out / np.linalg.norm(out, axis=1, keepdims=True) if len(texts) else out

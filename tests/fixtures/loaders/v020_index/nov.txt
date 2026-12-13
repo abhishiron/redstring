@@ -1,0 +1,1 @@
+November update. Harborline polling is 30 seconds.

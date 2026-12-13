@@ -15,7 +15,7 @@ TEXT = ("---\nsource: Wire\ndate: 2024-02-01\n---\n"
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
     monkeypatch.setattr(vector, "embed_passages",
-                        lambda texts, batch_size=256: np.ones((len(texts), vector.DIM), dtype=np.float32) / vector.DIM**.5)
+                        lambda texts, batch_size=32: np.ones((len(texts), vector.DIM), dtype=np.float32) / vector.DIM**.5)
     for k in ("REDSTRING_PROVIDER", "REDSTRING_MODEL", "REDSTRING_CACHE_ONLY", "REDSTRING_CACHE", "GROQ_API_KEY",
               "OPENROUTER_API_KEY", "REDSTRING_BASE_URL"):
         monkeypatch.delenv(k, raising=False)
@@ -77,8 +77,30 @@ def test_cli_extract_needs_yes_when_not_a_terminal(folder, capsys, monkeypatch):
     monkeypatch.chdir(path)
     monkeypatch.setattr("sys.stdin", SimpleNamespace(isatty=lambda: False))
     assert cli.main(["extract", "--provider", "wandb"]) == 1 and calls == []
-    assert "1 documents, 1 calls" in capsys.readouterr().out
+    assert "1 documents, 1 chunks, 1 calls" in capsys.readouterr().out
     assert cli.main(["extract", "--provider", "wandb", "--yes"]) == 0 and len(calls) == 1
     assert "1 claims kept" in capsys.readouterr().out
     assert cli.main(["inspect", "claims"]) == 0
     assert "Sundar Pichai --works_for--> Google" in capsys.readouterr().out
+
+
+def test_extract_reads_pdf_and_docx_from_their_extracted_text(folder):
+    """P7 (v0.2.1): extract must fingerprint and read PDF/DOCX like index does."""
+    pytest.importorskip("pypdf")
+    pytest.importorskip("docx")
+    import shutil
+    from pathlib import Path
+    path, calls = folder
+    fix = Path(__file__).parent / "fixtures" / "loaders"
+    for n in ("pilot_report.pdf", "2026-03-04 pilot review.docx"):
+        shutil.copy(fix / n, path / n)
+    rs = Redstring(path, provider="wandb")
+    assert rs.index().added == ["2026-03-04 pilot review.docx", "pilot_report.pdf"]
+    from redstring.extract_folder import _jobs
+    docs, skipped = _jobs(rs.store(), path)
+    assert skipped == []
+    bodies = {d["path"]: d["body"] for d in docs}
+    assert "Polling runs every 30 seconds" in bodies["pilot_report.pdf"]
+    assert "Predictive ETA is held back." in bodies["2026-03-04 pilot review.docx"]
+    est = rs.extract(estimate_only=True)
+    assert est.documents == 3 and est.skipped == [] and est.chunks >= 3

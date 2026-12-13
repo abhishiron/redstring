@@ -167,24 +167,34 @@ def resolve_metadata(path: str, body: str, front: dict, side: dict | None,
     return got, origin, warnings
 
 
+def file_text(file: Path, raw: bytes) -> tuple[str, list[int] | None, str | None, list[str] | None]:
+    """(text, page starts, title, page labels): extracted text for a PDF / DOCX, else the decoded file. Shared by index
+    and extract so both read a file the same way. Raises like read_document."""
+    if file.suffix.lower() in loaders.EXTRAS:
+        return loaders.extract(file)
+    return raw.decode("utf-8-sig"), None, None, None  # no newline translation: offsets are positions in the file's text
+
+
+def fingerprint(file: Path, raw: bytes, side: dict | None) -> str:
+    """The stored document fingerprint: file bytes + its sidecar entry (+ the extractor version for PDF / DOCX)."""
+    extractor = f"loaders-{loaders.EXTRACTOR_VERSION}".encode() if file.suffix.lower() in loaders.EXTRAS else b""
+    return hashlib.sha256(raw + json.dumps(side, sort_keys=True, default=str).encode() + extractor).hexdigest()
+
+
 def read_document(file: Path, folder: Path, sidecar: dict[str, dict], chunker: str = segment.DEFAULT) -> dict:
     """One file as a document dict with its chunks (text, char and line ranges in the file); no embeddings.
     Raises UnicodeDecodeError for a text file that is not UTF-8, loaders.MissingExtra / loaders.Unreadable for a
     PDF or DOCX that cannot be read."""
     raw = file.read_bytes()
     path = rel_path(file, folder)
-    pages, heading_title, labels = None, None, None
+    text, pages, heading_title, labels = file_text(file, raw)
     if file.suffix.lower() in loaders.EXTRAS:
-        text, pages, heading_title, labels = loaders.extract(file)
         front, offset, warning = {}, 0, None
     else:
-        text = raw.decode("utf-8-sig")  # no newline translation: offsets are positions in the file's text
         front, offset, warning = split_front_matter(text)
     body = text[offset:]
     side = sidecar.get(path)
     meta, origin, warnings = resolve_metadata(path, body, front, side, heading_title)
-    extractor = f"loaders-{loaders.EXTRACTOR_VERSION}".encode() if file.suffix.lower() in loaders.EXTRAS else b""
-    fingerprint = hashlib.sha256(raw + json.dumps(side, sort_keys=True, default=str).encode() + extractor).hexdigest()
     newlines = [i for i, ch in enumerate(text) if ch == "\n"]
 
     def line(pos: int) -> int:
@@ -201,7 +211,7 @@ def read_document(file: Path, folder: Path, sidecar: dict[str, dict], chunker: s
                        "line_start": line(offset + s), "line_end": line(offset + max(e - 1, s)),
                        **({"page_start": page(offset + s), "page_end": page(offset + max(e - 1, s))} if pages else {}),
                        **({"heading": heading} if heading else {})})
-    return {"path": path, "sha256": fingerprint, "n_chars": len(text), "n_words": len(body.split()), **meta,
+    return {"path": path, "sha256": fingerprint(file, raw, side), "n_chars": len(text), "n_words": len(body.split()), **meta,
             "metadata_from": origin, "body_offset": offset, "body_line": line(offset),
             **({"page_labels": labels} if labels else {}),
             "warnings": ([warning] if warning else []) + warnings, "chunks": chunks}

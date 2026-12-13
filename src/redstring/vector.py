@@ -40,7 +40,10 @@ def embedder():
     return TextEmbedding(MODEL)
 
 
-def embed_passages(texts: list[str], batch_size: int = 256) -> np.ndarray:
+EMBED_BATCH_SIZE = 32  # texts per ONNX call; 256 × 512-token chunks peaked at 9.7 GB RSS on real documents (v0.2.0)
+
+
+def embed_passages(texts: list[str], batch_size: int = EMBED_BATCH_SIZE) -> np.ndarray:
     """(n, DIM) float32, L2-normalised."""
     if not texts:
         return np.zeros((0, DIM), dtype=np.float32)

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import openai
 
-from redstring import __version__, extract_folder, llm, profiles, segment
+from redstring import __version__, extract_folder, llm, profiles, segment, vector
 from redstring.api import Redstring
 
 
@@ -14,10 +14,17 @@ def _progress(done: int, total: int):
     print(f"\r  embedded {done:,}/{total:,} chunks", end="" if done < total else "\n", file=sys.stderr, flush=True)
 
 
+def _positive(v: str) -> int:
+    n = int(v)
+    if n < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return n
+
+
 def cmd_index(a) -> int:
     rs = Redstring(a.folder, db=a.db, chunker=a.chunker)
     print(f"Indexing {Path(a.folder).resolve()} -> {rs.db_path}", file=sys.stderr)
-    r = rs.index(progress=None if a.quiet else _progress)
+    r = rs.index(progress=None if a.quiet else _progress, embed_batch_size=a.embed_batch_size)
     for path, why in r.skipped:
         print(f"  skipped {path}: {why}", file=sys.stderr)
     for w in r.warnings:
@@ -92,7 +99,7 @@ def cmd_extract(a) -> int:
     cost = ("cost unknown for this model" if est.cost_usd is None
             else f"about ${est.cost_usd:.2f}" if est.cost_usd >= 0.01 else f"about ${est.cost_usd:.4f}")
     print(f"Claim extraction with {provider} ({model}), schema {a.schema}:\n"
-          f"  {est.documents:,} documents, {est.packs:,} calls, {est.prompt_tokens:,} prompt tokens, "
+          f"  {est.documents:,} documents, {est.chunks:,} chunks, {est.packs:,} calls, {est.prompt_tokens:,} prompt tokens, "
           f"~{est.completion_tokens:,} completion tokens (estimated): {cost}\n  ({extract_folder.PHASE2_REFERENCE})")
     if a.estimate:
         return 0
@@ -188,6 +195,8 @@ def main(argv=None) -> int:
     s.add_argument("folder")
     s.add_argument("--db", help=db_help)
     s.add_argument("--quiet", action="store_true")
+    s.add_argument("--embed-batch-size", type=_positive, default=vector.EMBED_BATCH_SIZE, metavar="N",
+                   help=f"texts per embedding call (default {vector.EMBED_BATCH_SIZE}); larger needs much more RAM")
     s.add_argument("--chunker", choices=segment.CHUNKERS,
                    help="new index only (default words-v1); an existing index keeps its chunker")
     s.set_defaults(fn=cmd_index)

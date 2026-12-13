@@ -3,7 +3,6 @@
 Costs tokens, so estimate() comes first: packs are built locally and their prompts counted with tiktoken; completion
 tokens are estimated from the Phase 2 ratio. Only documents not yet extracted (or changed and re-indexed) are sent.
 """
-import hashlib
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -15,7 +14,8 @@ import openai
 from redstring.answer import PRICE
 from redstring.chunking import chunk_text, n_tokens, pack, skip_reason
 from redstring.extract import extract_pack, number_sentences, system_prompt
-from redstring.ingest import load_sidecar
+from redstring import loaders
+from redstring.ingest import file_text, fingerprint, load_sidecar
 from redstring.retrieval import norm
 from redstring.schema import load_schema
 from redstring.store import Store, now
@@ -34,6 +34,7 @@ class Estimate:
     cost_usd: float | None  # None when the model's price is unknown
     model: str
     skipped: list[tuple[str, str]] = field(default_factory=list)  # (path, reason)
+    chunks: int = 0  # extraction chunks in those documents (PDF / DOCX included)
 
 
 @dataclass
@@ -62,14 +63,18 @@ def _jobs(store: Store, folder: Path) -> tuple[list[dict], list[tuple[str, str]]
             continue
         raw = f.read_bytes()
         side = sidecar.get(d["path"])
-        if hashlib.sha256(raw + json.dumps(side, sort_keys=True, default=str).encode()).hexdigest() != d["sha256"]:
+        if fingerprint(f, raw, side) != d["sha256"]:
             skipped.append((d["path"], "changed since indexing; run redstring index"))
             continue
-        body = raw.decode("utf-8-sig")[d["body_offset"]:]
+        try:
+            body = file_text(f, raw)[0][d["body_offset"]:]  # PDF / DOCX: the extracted text, as indexed
+        except (loaders.MissingExtra, loaders.Unreadable) as e:
+            skipped.append((d["path"], str(e)))
+            continue
         key = str(d["id"])
         chunks = [c for c in chunk_text(key, body) if skip_reason(c["text"]) is None]
         meta = {k: v for k, v in (("source", d["source"]), ("published", (d["date"] or "")[:10])) if v}
-        docs.append({**dict(d), "key": key, "body": body, "meta": meta, "packs": pack(chunks)})
+        docs.append({**dict(d), "key": key, "body": body, "meta": meta, "packs": pack(chunks), "n_chunks": len(chunks)})
     return docs, skipped
 
 
@@ -87,7 +92,7 @@ def estimate(store: Store, folder: Path, model: str, schema: str = "news") -> Es
     completion = round(prompt * COMPLETION_RATIO)
     return Estimate(documents=len(docs), packs=sum(len(d["packs"]) for d in docs), prompt_tokens=prompt,
                     completion_tokens=completion, cost_usd=_price(model, prompt, completion), model=model,
-                    skipped=skipped)
+                    skipped=skipped, chunks=sum(d["n_chunks"] for d in docs))
 
 
 def _with_429_wait(fn, *a, **kw):

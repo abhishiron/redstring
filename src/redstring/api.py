@@ -3,6 +3,8 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
+
 from redstring import llm, loaders, vector
 from redstring.answer import CONTEXT_TOKENS
 from redstring.ask import Answer, Searcher, ask
@@ -25,6 +27,35 @@ class IndexReport:
     chunks: int = 0  # in the store after indexing
     ignored: list[str] = field(default_factory=list)  # matched by .redstringignore
     chunker: str = "words-v1"
+
+
+def _why(e: Exception) -> str:
+    return f"{type(e).__name__}: {str(e)[:200]}"
+
+
+def _embed_group(docs: list[dict], batch_size: int) -> list[tuple[dict, np.ndarray | Exception]]:
+    """Vectors per document: one embedding call for the group; if it fails, one call per document, so only the
+    failing documents are lost (the others get what the group call would have given them)."""
+    texts = [[vector.embed_text({**c, "source": d["source"], "title": d["title"]}) for c in d["chunks"]] for d in docs]
+    try:
+        vecs = vector.embed_passages([t for ts in texts for t in ts], batch_size=batch_size)
+    except MemoryError:
+        raise
+    except Exception:
+        out = []
+        for d, ts in zip(docs, texts):
+            try:
+                out.append((d, vector.embed_passages(ts, batch_size=batch_size)))
+            except MemoryError:
+                raise
+            except Exception as e:
+                out.append((d, e))
+        return out
+    out, pos = [], 0
+    for d, ts in zip(docs, texts):
+        out.append((d, vecs[pos:pos + len(ts)]))
+        pos += len(ts)
+    return out
 
 
 def find_db(start: Path | None = None) -> Path:
@@ -66,9 +97,12 @@ class Redstring:
             self._store.close()
             self._store = None
 
-    def index(self, progress=None) -> IndexReport:
+    def index(self, progress=None, embed_batch_size: int = vector.EMBED_BATCH_SIZE) -> IndexReport:
         """Add new and changed files, drop deleted ones. Embeds locally; no API calls.
-        progress(done_chunks, total_chunks) is called after each written batch."""
+        progress(done_chunks, total_chunks) is called after each written batch. embed_batch_size: texts per embedding
+        call (memory: larger batches of long chunks need much more RAM; vectors are the same).
+        A file that cannot be read or embedded is skipped with a reason and the run goes on; if it was indexed before,
+        its previous version is kept."""
         if not self.folder.is_dir():
             raise NotADirectoryError(self.folder)
         store = self.store(create=True)
@@ -88,6 +122,15 @@ class Redstring:
             except (loaders.MissingExtra, loaders.Unreadable) as e:  # a PDF / DOCX: listed, not indexed
                 report.skipped.append((path, str(e)))
                 continue
+            except MemoryError:
+                raise
+            except Exception as e:  # one bad file must not abort the run
+                if path in old:
+                    seen.add(path)  # keep the stored version, don't remove it
+                    report.skipped.append((path, f"re-read failed, kept previous version: {_why(e)}"))
+                else:
+                    report.skipped.append((path, f"error: {_why(e)}"))
+                continue
             seen.add(path)
             report.warnings += [f"{path}: {w}" for w in doc["warnings"]]
             if old.get(path) == doc["sha256"]:
@@ -102,14 +145,16 @@ class Redstring:
         for i, doc in enumerate(todo):
             batch.append(doc)
             if sum(len(d["chunks"]) for d in batch) >= EMBED_BATCH or i == len(todo) - 1:
-                texts = [vector.embed_text({**c, "source": d["source"], "title": d["title"]})
-                         for d in batch for c in d["chunks"]]
-                vecs, pos = vector.embed_passages(texts), 0
-                for d in batch:
-                    store.put_document(d, vecs[pos:pos + len(d["chunks"])])
-                    pos += len(d["chunks"])
+                for d, vecs in _embed_group(batch, embed_batch_size):
+                    if isinstance(vecs, Exception):  # not stored; a previous version, if any, stays
+                        (report.updated if d["path"] in old else report.added).remove(d["path"])
+                        why = f"error while embedding: {_why(vecs)}"
+                        report.skipped.append((d["path"], f"re-read failed, kept previous version: {why}"
+                                               if d["path"] in old else why))
+                    else:
+                        store.put_document(d, vecs)
                 store.commit()
-                done += len(texts)
+                done += sum(len(d["chunks"]) for d in batch)
                 batch = []
                 if progress:
                     progress(done, total)

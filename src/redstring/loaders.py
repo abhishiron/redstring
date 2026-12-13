@@ -22,6 +22,7 @@ REPEAT_SHARE, REPEAT_MIN_PAGES, EDGE_LINES = 0.3, 4, 2
 # a run of 8+ leader dots, then only a page number: a contents line (a prose ellipsis is 3 dots)
 _LEADER = re.compile(r"(?:\.\s?){8,}\s*(?:[0-9]+|[ivxlcdm]+)\s*$", re.I)
 _HYPHEN = re.compile(r"(\w+)-\n(\w+)")
+_SURROGATE = re.compile("[\ud800-\udfff]")
 DOCX_TITLE_MAX = 200
 # part of a PDF/DOCX fingerprint: bump when extraction or cleaning changes, so existing indexes re-extract those files
 EXTRACTOR_VERSION = "2"
@@ -46,7 +47,14 @@ class Unreadable(Exception):
 def extract(path: Path) -> tuple[str, list[int] | None, str | None, list[str] | None]:
     """(text, char offset where each page starts or None, title or None, PDF page labels or None)."""
     suffix = path.suffix.lower()
-    return _pdf(path) if suffix == ".pdf" else _docx(path)
+    text, pages, title, labels = _pdf(path) if suffix == ".pdf" else _docx(path)
+    return no_surrogates(text), pages, title and type(title)(no_surrogates(title)), labels
+
+
+def no_surrogates(text: str) -> str:
+    """Lone surrogate code points (pypdf returns them for some fonts) become U+FFFD: the tokenizer and UTF-8 reject
+    them. One code point each, so character offsets and page starts are unchanged."""
+    return _SURROGATE.sub("\ufffd", text)
 
 
 # --- cleaning (pure functions) ------------------------------------------------------------------------------------

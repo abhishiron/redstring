@@ -38,7 +38,7 @@ def _vec(text: str) -> np.ndarray:
 
 @pytest.fixture
 def calls(monkeypatch, tmp_path):
-    monkeypatch.setattr(vector, "embed_passages", lambda texts, batch_size=256: np.array([_vec(t) for t in texts]))
+    monkeypatch.setattr(vector, "embed_passages", lambda texts, batch_size=32: np.array([_vec(t) for t in texts]))
     monkeypatch.setattr(vector, "embed_query", _vec)
     for k in ("REDSTRING_PROVIDER", "REDSTRING_MODEL", "REDSTRING_CACHE_ONLY", "REDSTRING_TRACING", "REDSTRING_CACHE",
               "GROQ_API_KEY", "OPENROUTER_API_KEY", "REDSTRING_BASE_URL", "REDSTRING_DB"):

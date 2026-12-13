@@ -25,7 +25,7 @@ def _vec(text: str) -> np.ndarray:
 @pytest.fixture(autouse=True)
 def fakes(monkeypatch, tmp_path):
     monkeypatch.setattr(vector, "embed_passages",
-                        lambda texts, batch_size=256: np.array([_vec(t) for t in texts], dtype=np.float32))
+                        lambda texts, batch_size=32: np.array([_vec(t) for t in texts], dtype=np.float32))
     monkeypatch.setattr(vector, "embed_query", _vec)
     monkeypatch.setattr(vector, "embedder", lambda: None)
     for k in ("REDSTRING_PROVIDER", "REDSTRING_MODEL", "REDSTRING_CACHE_ONLY", "REDSTRING_TRACING", "REDSTRING_CACHE",
