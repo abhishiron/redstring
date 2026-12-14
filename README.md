@@ -4,14 +4,56 @@
 
 *Connect the clues across your documents.*
 
-Point Redstring at a folder of your own `.md` and `.txt` files (and PDF / DOCX with the optional extras) and ask
-questions across them. Answers cite the
-exact file and lines they come from. Indexing runs locally and free; answering uses an LLM endpoint you choose, with
+Redstring is a small Python package and command-line tool for asking questions across a folder of your own documents
+(`.md`, `.txt`, and PDF / DOCX with optional extras). Every answer cites the exact file and line range, or PDF page,
+that it comes from. Indexing runs locally and free; answering uses an OpenAI-compatible LLM endpoint you choose, with
 your own API key.
 
+## What is Redstring?
+
+**The problem.** Notes, meeting minutes, reports and policy documents pile up in folders. Search finds words, not
+answers, and a plain chatbot answer cannot be checked. Questions such as "what did we decide about the Acme contract,
+and did Acme owe us anything later?" need facts from several files, with dates and sources taken into account.
+
+**What it does.** `redstring index <folder>` splits the files into chunks with their line and page positions and
+embeds them on your machine. `redstring ask "<question>"` asks an LLM to split the question into 1–3 searches,
+retrieves passages (giving priority to those from the sources and dates the question names), sends about 2,000 tokens
+of them to the LLM, and prints an answer with `[n]` citations mapped back to file and line/page.
+
+**Who it is for.** Someone with a few hundred documents on a laptop who wants cited answers without running a server
+or a vector database: a researcher, analyst or small team working over notes, reports or regulations.
+
+**Why it was built.** It is an AI-engineering portfolio project: a working, installable package (on PyPI as
+`redstring-kg`) plus the evaluation behind it, from a public benchmark to a real 2,000-document corpus collected for
+stress testing. The aim is to show measured engineering decisions, including the failures, rather than a product.
+
+## Quick start
+
+Requires **Python 3.11+**. Tested on Windows (local experiments) and Ubuntu (CI, Python 3.12).
+
 ```bash
-pip install redstring-kg
-export WANDB_API_KEY=... WANDB_PROJECT=<team>/<project>   # or GROQ_API_KEY, OPENROUTER_API_KEY, or any endpoint (below)
+pip install redstring-kg                 # add [pdf], [docx] or [pdf,docx] for those file types
+```
+
+Set **one** LLM provider key in your environment (Redstring reads keys from environment variables only):
+
+```bash
+export GROQ_API_KEY=...                  # or WANDB_API_KEY + WANDB_PROJECT, OPENROUTER_API_KEY, or REDSTRING_BASE_URL (below)
+```
+
+From a clone of this repository you can instead copy the template and load it into your shell. Redstring itself does
+not read `.env`; `.env` is git-ignored, and `.env.example` holds no keys:
+
+```bash
+cp .env.example .env                     # fill in one key
+set -a; source .env; set +a              # bash / zsh
+# PowerShell: . .\scripts\load_env.ps1
+```
+
+Index the example folder in this repository (four small files; local, no API calls; the embedding model downloads
+once) and ask a question:
+
+```bash
 redstring index examples/notes
 cd examples/notes
 redstring ask "What did we decide about the Acme contract, and did Acme owe us anything later?"
@@ -30,18 +72,16 @@ Sources:
 [3] ops-log.txt:1-5  Operations log | Ops log | 2024-05-06
 ```
 
-(A real run on the example folder in this repository, W&B `openai/gpt-oss-120b`, $0.0004 for the two calls.)
+(A real run on the example folder, W&B `openai/gpt-oss-120b`, $0.0004 for the two calls. Another model or provider
+will word the answer differently.)
 
-## Commands
+To see what the model was given and how the question was split:
 
-| command | what it does | cost |
-|---|---|---|
-| `redstring index <folder>` | reads `.md` / `.markdown` / `.txt` files (PDF / DOCX with the extras), chunks them and embeds them locally (fastembed, `BAAI/bge-small-en-v1.5`); re-running only processes new, changed and deleted files. `--embed-batch-size N` (default 32) | free, no API calls (the embedding model downloads once) |
-| `redstring ask "<question>"` | splits the question into 1–3 searches, finds the passages, answers with `[n]` citations. `--style label` gives a short answer (Yes / No / a name); `--json`, `--show-context`, `-v` | 2 LLM calls, cached |
-| `redstring inspect` | stats; `inspect docs`, `inspect chunks <file>`, `inspect entities`, `inspect claims [<file>]` | free |
-| `redstring extract` | optional: extracts claims (who did what, with the evidence sentence) into the index, from text, PDF and DOCX files. Shows documents, chunks, calls and an approximate cost and asks before spending; `--estimate`, `--yes` | tokens |
-
-Commands other than `index` find the index from the current folder upwards; `--db` points at one explicitly.
+```bash
+redstring ask "What did we decide about the Acme contract?" --show-context -v
+redstring ask "What did we decide about the Acme contract?" --json      # citations, sub-queries, usage, latency
+redstring inspect                                                       # index stats
+```
 
 ## Python
 
@@ -58,6 +98,174 @@ rs.ask("Did the March memo approve the budget?", style="label").text   # "Yes"
 rs.extract(estimate_only=True)          # tokens and cost, no calls
 rs.stats(); rs.documents(); rs.chunks("memos/2024-03.md"); rs.claims()
 ```
+
+## Core capabilities
+
+| command | what it does | cost |
+|---|---|---|
+| `redstring index <folder>` | reads `.md` / `.markdown` / `.txt` files (PDF / DOCX with the extras), chunks them and embeds them locally (fastembed, `BAAI/bge-small-en-v1.5`); re-running only processes new, changed and deleted files. `--embed-batch-size N` (default 32), `--chunker {words-v1,sentences-v2}`, `--db`, `--quiet` | free, no API calls (the embedding model downloads once) |
+| `redstring ask "<question>"` | splits the question into 1–3 searches, retrieves passages, answers with `[n]` citations. `--style label` gives a short answer (Yes / No / a name); `--json`, `--show-context`, `-v`, `--budget`, `--profile`, `--provider`, `--model` | 2 LLM calls, cached |
+| `redstring inspect` | stats; `inspect docs`, `inspect chunks <file>`, `inspect entities`, `inspect claims [<file>]` | free |
+| `redstring extract` | optional and **separate from `ask`**: extracts claims (subject, relation, object, with the evidence sentence) into the index. Shows documents, chunks, calls and an approximate cost and asks before spending; `--estimate`, `--yes` | tokens |
+
+Commands other than `index` find the index from the current folder upwards; `--db` points at one explicitly.
+
+What is and is not in the package:
+
+- **Ingestion:** Markdown, TXT (UTF-8); PDF (text layer only, `pypdf`) and DOCX (`python-docx`) as optional extras.
+  Per-file isolation: a file that cannot be read or embedded is skipped with a reason, the run continues.
+- **Chunking:** 100-word windows with 20 words of overlap (`words-v1`, the default), each with character, line and
+  (for PDFs) page positions. `sentences-v2` is an opt-in alternative.
+- **Embeddings:** local ONNX model via fastembed, `BAAI/bge-small-en-v1.5` (384 dimensions), stored as float32 in one
+  SQLite file; search is brute-force cosine similarity over all chunk vectors.
+- **Metadata-aware retrieval:** each file gets a title, source and date (from `metadata.jsonl`, front matter or the
+  file name). Chunks whose source and date match what the decomposed question names are ranked first; the rest
+  follow in vector order. This is a priority ordering, not a hard filter.
+- **LLM-assisted query decomposition:** one call returns 1–3 sub-queries with the sources and dates the question
+  names.
+- **Evidence-grounded answering:** the answer prompt allows only the numbered passages, asks for a citation after each
+  statement, and tells the model to say "The documents do not answer this." when they do not.
+- **Citations:** `[n]` markers map to file and line range; PDF citations give page numbers (the PDF's own page labels
+  when it has them).
+- **Not implemented:** BM25 or any lexical / hybrid retrieval, re-ranking models, OCR, an approximate-nearest-neighbour
+  index, a server or API, and knowledge-graph retrieval. The claims and entities written by `extract` are stored and
+  can be listed with `inspect`, but **`ask` does not read them**.
+
+## How it works
+
+```
+question
+  → decompose   (1 LLM call: 1–3 sub-queries, each with the sources and dates the question names)
+  → retrieve    (per sub-query: cosine ranking over all chunks, chunks from matching sources/dates first)
+  → pack        (2,000-token budget shared evenly between sub-queries, filled with the question's own ranking)
+  → answer      (1 LLM call: numbered passages + question, "use only these passages, cite by number")
+  → cited answer ([n] → file:lines or file p. N)
+```
+
+Details and a diagram of every component, including the separate `extract` branch:
+[docs/architecture.md](docs/architecture.md).
+
+The name `redstring-kg` comes from the project's start as a claim/knowledge-graph extraction experiment
+([Phase 2](docs/phase2_results.md)). The question-answering path that shipped is decomposition plus metadata-aware
+vector retrieval; the knowledge-graph experiments are described under [Research and development](#research-and-development).
+
+## Engineering work and measured results
+
+Each number below names the package version, data and configuration that produced it. The real-corpus experiments
+(indexing stress test, retrieval and answer evaluation) were run in a separate experiment workspace that is not part
+of this repository; the write-up is in [docs/technical_case_study.md](docs/technical_case_study.md).
+
+### Public benchmark: MultiHop-RAG (v0.1 pipeline)
+
+On 200 fixed MultiHop-RAG dev questions (news questions across several articles; `--style label`, gpt-oss-120b on W&B,
+temperature 0) the decomposition + source/date-aware pipeline answers **84.0%** (168/200) correctly (95% CI 78–89) against
+68.5% (137/200) for plain vector search. The same 200 answers are reproduced through the public package
+([docs/phase4_package_design.md](docs/phase4_package_design.md)). One benchmark, one model, English news.
+
+### Indexing memory: v0.2.0 → v0.2.1
+
+Real PDF and DOCX chunks often reach the embedding model's 512-token limit. With 0.2.0's default of 256 texts per
+embedding call, indexing 97 real documents peaked at **9,719 MB** resident memory on a 16 GB laptop, and a first
+attempt at a larger run (by the timeline also at batch 256; not logged) was stopped by the memory watchdog when
+available RAM fell to 194 MB. 0.2.1 embeds 32 texts
+per call by default.
+
+Controlled before/after on the same 100-file corpus slice ("Stage A", same laptop, CPU only):
+
+| | 0.2.0 (default batch 256) | 0.2.1 (default batch 32) |
+|---|---:|---:|
+| Documents indexed / scanned PDFs skipped / ignored | 97 / 2 / 1 | 97 / 2 / 1 |
+| Chunks | 15,237 | 15,237 |
+| Peak RSS | 9,719 MB | **1,741 MB (−82%)** |
+| Wall time (one run each) | 34.0 min | 19.5 min |
+
+Equivalence check: all 97 documents had identical fingerprints, titles, sources, dates and chunk counts, and all
+**15,237 chunks** had identical text, character/line offsets and pages and **byte-identical embedding vectors**. The
+release also changed lone-surrogate handling, per-file error isolation and `extract` for PDF/DOCX, and the test
+environment had a pypdf patch bump; none of those changes the embedding batch, and the identical index shows the
+input to the embedder did not change. The memory and time difference is attributed to the batch size. One run per
+version; the wall-time gain was not investigated separately.
+
+### Real-corpus scale
+
+- **Collected:** 2,000 public documents (700 text PDFs, 300 complex PDFs, 50 scanned PDFs, 400 DOCX, 300 Markdown,
+  250 TXT; 133 source organisations), **2.69 GB**, **42,172 PDF pages** (sum of the collection manifest's page
+  counts, scanned PDFs included).
+- **Indexed:** a cumulative subset, **"Stage B": 487 documents**, 68,906 chunks, about **5.5 million words**
+  (5,502,986), 12 scanned PDFs skipped as having no text layer. Built with 0.2.0 and the embedding batch size set to
+  32 at run time (the value 0.2.1 later made the default): 98 minutes, peak RSS 2,345 MB, index 274 MB, SQLite
+  `integrity_check` ok, document and chunk counts matching the run log.
+- **Not indexed:** the remaining ~1,500 documents. Larger stages were dropped as adding little evidence for the cost on
+  this laptop; nothing here claims the full 2,000 were indexed.
+
+### Retrieval and answers on real documents (Test 3)
+
+40 frozen questions written against the Stage B corpus: 30 answerable, 7 that should be declined (true abstention)
+and 3 with a false premise. Default `ask()` of 0.2.1 (profile `v0.1`, 2,000-token context), Groq
+`openai/gpt-oss-120b`, temperature 0, one run.
+
+Retrieval (automatic, 30 answerable questions):
+
+| | Result |
+|---|---|
+| Gold document ranked first | 30/30 |
+| Exact evidence quote inside the 2,000-token context | 25/30 |
+
+Answers, **owner-adjudicated** (manual verdicts of each answer against its cited passages):
+
+| Category | Result |
+|---|---|
+| Answerable: correct and grounded | **28/30** |
+| True abstention: correctly declined | **7/7** |
+| False premise: fully corrected | **2/3**, 1/3 partial (Q037) |
+
+Answers, **automatic regex rubric** (written before any answer was read; labels unchanged, not merged with the above):
+
+| Category | Labels |
+|---|---|
+| Answerable (30) | 23 correct-grounded, 4 correct with weak citation, 2 partial, 1 unnecessary abstention |
+| True abstention (7) | 6 abstained, 1 review |
+| False premise (3) | 1 corrected, 1 refused only, 1 review |
+
+The two answer tables differ because the rubric missed correct paraphrases and once passed a wrong answer (Q014). Caveats: most answerable questions name or describe their
+source document, so finding the document is easier than in open-ended search, and the hard part is getting the exact
+passage into the context. The set is small (one question moves a category by 3–33 points), uses one model, one
+profile and one context budget, and has no confidence intervals.
+
+## Known limitations
+
+- **Context packing is the weak point.** In 5 of 30 answerable questions the right document was retrieved but the
+  passage holding the answer was not packed into the 2,000-token context. Two of these became answer failures:
+  **Q014** (the model gave a plausible but wrong "first step") and **Q024** (a table on another page was not packed,
+  so the model honestly declined). Long documents (a 23-page report, an 1,800-line design document) were the worst
+  cases.
+- **Generation can under-use good evidence.** In **Q037** the correcting passage was cited, yet the answer did not
+  state plainly that the question's premise was wrong.
+- **Similar documents.** Near-identical notices (for example several Federal Register or legislative notices of one
+  type) can fill the context. In Test 3 the model did not use the misleading ones, but the risk grows with corpora full
+  of templates, and the source/date priority depends on the decomposer naming the right source: in one case it chose a
+  similar but wrong source and the gold document dropped out of the context.
+- **Retrieval approach.** Dense vectors from one small English model; no lexical matching, so exact codes, section
+  numbers and rare identifiers depend on the embedding. Brute-force search loads all vectors: comfortable up to about
+  200,000 chunks.
+- **`extract` is not part of `ask`.** Claim/entity extraction is a separate, paid command; its output does not change
+  any answer.
+- **Evaluation.** Small question sets; one model per evaluation; the MultiHop-RAG number is for the short `label`
+  style, not free-form answers; Test 3 verdicts are partly manual.
+- **Inputs.** No OCR (scanned PDFs are skipped), no `.doc`, no HTML; tables and multi-column PDFs lose layout. Dates
+  come only from metadata, front matter or the file name (see below).
+- **Operation.** One local user per index; no server; an interrupted index run re-embeds its unfinished group.
+
+## Project status
+
+**Current version: 0.2.1** (2026-12-13), on PyPI as `redstring-kg`. Stable: indexing (text, PDF, DOCX), the default
+`ask` path (profile `v0.1`), citations, `inspect`. Opt-in: `--profile v0.2` and `--chunker sentences-v2` (measured,
+not better enough to be defaults). Experimental and off by default: `scope_check`, `conflict_check`,
+`grade_evidence` (each failed its own acceptance test; see [CHANGELOG.md](CHANGELOG.md)). `extract` works but is not
+used by `ask`. No further features are planned for this portfolio version; ideas are listed under Future scope.
+Further answer-stage fixes are being evaluated on a separate branch.
+
+---
 
 ## Dates, sources and titles
 
@@ -79,7 +287,8 @@ Each field is taken from the first of:
    case number such as `RS-20240301-7.pdf`) are read as one. A `metadata.jsonl` entry or front matter overrides it.
 
 PDF and DOCX files (with the extras below) follow the same order; they have no front matter, a DOCX title falls back
-to its first Title / Heading 1 paragraph (else its first paragraph if under 200 characters), and their embedded properties (creation date, title, author) are not used.
+to its first Title / Heading 1 paragraph (else its first paragraph if under 200 characters), and their embedded
+properties (creation date, title, author) are not used.
 
 A file's modification time is **never** used as its date: it changes on copy, sync and checkout. Without metadata
 everything still works; questions just cannot be narrowed by source or date. `redstring inspect` shows how many
@@ -113,22 +322,6 @@ With several keys set, the first in the table is used; `REDSTRING_PROVIDER` / `-
   committed. **If the folder is synced (Dropbox, OneDrive, iCloud, Google Drive), `.redstring/` is synced too**;
   use `--db` to keep the index elsewhere if that matters.
 
-## How it works, and how well
-
-1. **Index:** 100-word chunks (20 overlap) with file and line positions, embedded locally, stored in one SQLite file
-   (float32 vectors, brute-force cosine search).
-2. **Decompose:** one LLM call splits the question into 1–3 searches, each with the sources and dates the question
-   names, using only words from the question (no guessed answers).
-3. **Search:** per search, vector ranking with the chunks from matching sources and dates first; the 2,000-token
-   context is shared evenly between the searches.
-4. **Answer:** one LLM call, citing passages by number; citations map back to file and line ranges.
-
-On the MultiHop-RAG benchmark (news questions across several articles; 200 fixed dev questions, `--style label`,
-gpt-oss-120b on W&B, temperature 0) this pipeline answers **84.0%** correctly (95% CI 78–89) vs 68.5% for plain
-vector search, and the same 200 answers are reproduced through the public package
-([docs/phase4_package_design.md](docs/phase4_package_design.md), `results/phase4_repro.json`). Caveats: one
-benchmark, one model, English news; the free-form answer style has no accuracy number yet.
-
 ## PDF and DOCX (optional extras, from 0.2.0)
 
 ```bash
@@ -143,14 +336,13 @@ redstring ask "What did the Q3 review conclude?"
 ```
 
 Without the extra, such files are listed as skipped by `redstring index` with the install hint; nothing else
-changes. Citations for a PDF
-give its pages (`report.pdf p. 2–3`), using the PDF's own page labels when it defines them (`p. iv`), else page
-positions; `--json` says which (`page_numbering`) and keeps line ranges in the extracted text. DOCX is cited by line.
-Extracted text is cleaned: ligatures (`ﬁ`) become plain letters; in PDFs, page headers/footers repeated on 30% of
-pages (documents of 4+ pages) and contents dot-leader lines are dropped, and words hyphenated at a line end are
-rejoined (`representa-⏎tion` → `representation`; `comma-⏎separated` stays hyphenated). A PDF/DOCX fingerprint includes
-the extractor version, so files indexed by an older extractor are re-extracted on the next `index`.
-Limits:
+changes. Citations for a PDF give its pages (`report.pdf p. 2–3`), using the PDF's own page labels when it defines
+them (`p. iv`), else page positions; `--json` says which (`page_numbering`) and keeps line ranges in the extracted
+text. DOCX is cited by line. Extracted text is cleaned: ligatures (`ﬁ`) become plain letters; in PDFs, page
+headers/footers repeated on 30% of pages (documents of 4+ pages) and contents dot-leader lines are dropped, and words
+hyphenated at a line end are rejoined (`representa-⏎tion` → `representation`; `comma-⏎separated` stays hyphenated).
+Lone surrogate characters produced by pypdf for some fonts become U+FFFD. A PDF/DOCX fingerprint includes the
+extractor version, so files indexed by an older extractor are re-extracted on the next `index`. Limits:
 
 - **Scanned PDFs:** no OCR. A PDF without a text layer is skipped as `no text layer (scanned?)`.
 - **Password-protected PDFs** are skipped (`encrypted PDF`); PDFs with only an owner password open normally.
@@ -160,18 +352,17 @@ Limits:
 - **Images, charts, text boxes, DOCX headers/footers, comments, footnotes and tracked changes** are not read.
 - `.doc` (binary Word) is not supported.
 
-**Upgrading from 0.1.x.** Opening an existing index with 0.2.0 migrates it to index schema 2 (adds page columns;
+**Upgrading from 0.1.x.** Opening an existing index with 0.2.x migrates it to index schema 2 (adds page columns;
 your text files are not re-embedded). **0.1.x cannot read a migrated index**: it stops with "built with other
-settings"; to go back, delete `.redstring/` and index again with 0.1.x. PDF/DOCX files are re-extracted
-automatically when the extractor version changes in a later release; text files never are.
+settings"; to go back, delete `.redstring/` and index again with 0.1.x. Indexes built by 0.2.0 work unchanged in
+0.2.1.
 
 ## Indexing at scale
 
-**Tested scale (0.2.1 defaults, one 16 GB Windows laptop, CPU only):** 487 real documents (PDF, DOCX, Markdown, TXT;
-12 scanned PDFs skipped) / 68,906 chunks / 5.5 M words indexed in about 98 minutes (embedding ~90% of it), peak
-memory about 2.3 GB, index 274 MB. 0.2.0 embedded 256 chunks per call: on long real-document chunks that peaked at
-9.7 GB on 15,000 chunks, so 0.2.1 embeds 32 per call (same vectors). `--embed-batch-size` / `index(embed_batch_size=)`
-change it.
+The largest index built (Stage B above): 487 real documents / 68,906 chunks / 5.5 M words in about 98 minutes on one
+16 GB Windows laptop, CPU only (embedding 5,419 of 5,890 s, about 92%), peak memory about 2.3 GB, index 274 MB. Built with
+0.2.0 and the embedding batch size set to 32, which is the 0.2.1 default. `--embed-batch-size` /
+`index(embed_batch_size=)` change it; larger values need much more RAM on long chunks.
 
 - **A bad file doesn't stop the run.** A file that cannot be read or embedded is listed as `skipped` with the
   reason, the others are indexed; a file that was indexed before keeps its previous version
@@ -180,26 +371,14 @@ change it.
   interrupted run keeps the committed groups, and running `index` again re-checks every file and embeds the rest.
 - Every run re-reads every file (to compare fingerprints), and holds the text of all new chunks in memory before
   embedding (about 20 MB per 1,000 chunks).
+- Embedding on a CPU is the main cost: about 11–14 chunks a second on the test laptop.
 
-## v0.1 limits
-
-- `.md`, `.markdown` and `.txt` only, UTF-8 (PDF and DOCX from 0.2.0 with the extras above); no HTML.
-- English embedding model.
-- Brute-force search: comfortable up to about 200,000 chunks (≈ 16 million words). Embedding on a CPU is the
-  first limit: about 11 chunks a second on a laptop, so 13,000 chunks (600 news articles) take about 20 minutes;
-  re-indexing only processes changed files.
-- One local user per index; no server, no concurrent writers.
-- Free-form answers are not benchmarked; `--style label` is the benchmarked mode.
-- Date filtering is only as good as the dates you give (section above).
-- The claim graph (`extract`) is not used by `ask` in v0.1.
-- A different PyPI project is named `redstring`; installing both in one environment would clash on the import name.
-
-### The v0.2 answer profile (opt-in)
+## The v0.2 answer profile (opt-in)
 
 `redstring ask "..." --profile v0.2` turns on the Phase 5 answer fixes ([docs/phase5_design.md](docs/phase5_design.md));
 `--set KEY=VALUE` overrides one setting. v0.1 stays the default.
 
-**Held-out result (Round 3, 15 sealed questions, graded blind; [docs/phase5_round3_results.md](docs/phase5_round3_results.md)).**
+**Held-out result (Round 3, 15 held-out questions, graded blind; [docs/phase5_round3_results.md](docs/phase5_round3_results.md)).**
 
 | | v0.1 | v0.2 |
 |-|------|------|
@@ -207,7 +386,8 @@ change it.
 | pass (score ≥ 8) | 12/15 | 13/15 |
 | preferred | 5 | 5 (5 ties) |
 
-v0.2 did not meet the pre-set rule for becoming the default:
+On the frozen 200 MultiHop-RAG questions (label mode) v0.2 scores 85.0% (170/200) vs v0.1 84.0% (168/200), within noise (exact McNemar
+p = 0.77). v0.2 did not meet the pre-set rule for becoming the default:
 - It was not preferred on more questions.
 - On one question it scored 5 points lower: it called two figures from different periods "directly comparable".
 
@@ -239,9 +419,9 @@ Its limits:
 - The recency boost only applies when the decomposition flags a "latest / current" question.
 - Sentence-aware chunks (`redstring index <folder> --chunker sentences-v2`, a new index) put more of the needed
   facts in context on MultiHop-RAG (+9.6 points fact recall) but did not hold label-mode accuracy within the
-  non-regression bound (83.5% vs 84.0%, 95% CI down to −5 points), so they are an option, not the default.
+  non-regression bound (83.5% vs 84.0%, 167 vs 168 of 200; 95% CI down to −5 points), so they are an option, not the default.
 - The regression set (26 questions from user testing) was also the design set, graded by Claude Code; it shows no
-  more than that nothing obvious broke. The decisive test is a sealed Round 3, graded independently.
+  more than that nothing obvious broke. The decisive test was the held-out Round 3, graded independently.
 
 ---
 
@@ -249,14 +429,17 @@ Its limits:
 
 The package grew out of a research project; its phases and results are in `docs/`:
 
-- **Phase 1** baseline: vector search, 68.5% on the 200 MultiHop-RAG dev questions
+- **Phase 1** baseline: vector search, 68.5% (137/200) on the 200 MultiHop-RAG dev questions
   ([docs/phase1_baseline.md](docs/phase1_baseline.md)).
 - **Phase 2** claim extraction with gpt-oss-120b: Re-DocRED micro F1 0.238 end to end; 4,081 claims from 609 news
-  articles for $1.92, 72.5% correct ([docs/phase2_results.md](docs/phase2_results.md)).
-- **Phase 3** retrieval: decomposition + source/date-filtered search, 84.0%; the claim-graph entity index adds no
-  answer value on MultiHop-RAG, whose questions span named articles rather than chains of relations
-  ([docs/phase3_retrieval.md](docs/phase3_retrieval.md)).
+  articles for $1.92, 72.5% correct (29 of 40 sampled; [docs/phase2_results.md](docs/phase2_results.md)).
+- **Phase 3** retrieval: decomposition + source/date-aware search, 84.0% (168/200); the claim-graph entity index adds no
+  answer value on MultiHop-RAG, whose questions span named articles rather than chains of relations, so it was not
+  put into `ask` ([docs/phase3_retrieval.md](docs/phase3_retrieval.md)).
 - **Phase 4** this package ([docs/phase4_package_design.md](docs/phase4_package_design.md)).
+- **Phase 5** answer-quality profile v0.2 and three experimental checks ([docs/phase5_summary.md](docs/phase5_summary.md)).
+- **0.2.1** real-corpus stress test and memory fix ([docs/v0.2.1_design.md](docs/v0.2.1_design.md),
+  [docs/technical_case_study.md](docs/technical_case_study.md)).
 
 ### Layout
 
@@ -264,22 +447,28 @@ The package grew out of a research project; its phases and results are in `docs/
 src/redstring/   the published package (user-facing code only)
   api.py, cli.py Redstring class and the redstring command
   ingest.py      files, metadata, chunks with positions          store.py   the SQLite index
+  loaders.py     PDF / DOCX text extraction and cleaning         vector.py  chunk windows, local embeddings
   ask.py         ask pipeline and citations                      retrieval.py  source/date parsing, ranking
   decompose.py   question decomposition                          answer.py  answer prompts, context packing
+  profiles.py    answer settings (v0.1 default, v0.2 opt-in)      verify.py  word-level citation check (v0.2)
   llm.py         every LLM call: providers, cache, optional tracing
-  extract.py ... claim extraction (Phase 2); extract_folder.py runs it over an index
+  extract.py ... claim extraction (Phase 2); extract_folder.py runs it over an index (not used by ask)
 research/        benchmark code, not published; imports the package (python -m research.evaluate ...)
 data/splits/     frozen dev/test split, committed, never edited
 tests/           pytest, no network
+docs/            design notes, results, architecture, case study, demo script
 ```
 
 ### Dev setup
 
 ```bash
-pip install -e ".[dev]"   # editable install also puts research/ on the path
-cp .env.example .env      # keys for the research runs; never committed
+pip install -e ".[dev,pdf,docx]"   # editable install also puts research/ on the path
+cp .env.example .env               # keys for the research runs; never committed
 pytest -q
 ```
+
+CI (GitHub Actions) runs `deptry` and the test suite, then builds the wheel, installs it into a clean environment and
+indexes the example folder. `ask` and `extract` are not run in CI (no API keys).
 
 Datasets download on first use into `data/raw/` (git-ignored). MultiHop-RAG questions are split by type, seed 0:
 767 dev / 1,789 test; tuning only on dev, the test split is touched once for final numbers
@@ -288,6 +477,8 @@ Datasets download on first use into `data/raw/` (git-ignored). MultiHop-RAG ques
 
 ### Future scope (not built)
 
+- **Context packing:** select passages within a long document by more than rank order (the main Test 3 failure).
+- **Lexical or hybrid retrieval** for exact identifiers, section numbers and codes.
 - **Streaming ingest:** extract and embed file by file instead of holding every new chunk's text until embedding.
 - **Resumable indexing:** checkpoints within a run, so an interrupted group need not be embedded again.
 - **Query-time memory:** search loads the full vector matrix; very large indexes would need a memory-mapped or
@@ -299,3 +490,7 @@ Optional local proxy in front of Groq, in its own git-ignored venv:
 `py -3.13 -m venv .litellm-venv; .litellm-venv\Scripts\python -m pip install "litellm[proxy]==1.112.0"`, then
 `.\scripts\start_litellm.ps1` and `python -m research.evaluate --provider litellm --model redstring-main ...`.
 A LiteLLM run never falls back to a direct provider; its answers are cached separately.
+
+### Naming
+
+A different PyPI project is named `redstring`; installing both in one environment would clash on the import name.
