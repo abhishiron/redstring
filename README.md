@@ -193,7 +193,7 @@ version; the wall-time gain was not investigated separately.
   counts, scanned PDFs included).
 - **Indexed:** a cumulative subset, **"Stage B": 487 documents**, 68,906 chunks, about **5.5 million words**
   (5,502,986), 12 scanned PDFs skipped as having no text layer. Built with 0.2.0 and the embedding batch size set to
-  32 at run time (the value 0.2.1 later made the default): 98 minutes, peak RSS 2,345 MB, index 274 MB, SQLite
+  32 at run time (the value 0.2.1 later made the default): 98 minutes, peak RSS 2,345 MB, index about 273 MB (272.8 MB database file), SQLite
   `integrity_check` ok, document and chunk counts matching the run log.
 - **Not indexed:** the remaining ~1,500 documents. Larger stages were dropped as adding little evidence for the cost on
   this laptop; nothing here claims the full 2,000 were indexed.
@@ -360,7 +360,7 @@ settings"; to go back, delete `.redstring/` and index again with 0.1.x. Indexes 
 ## Indexing at scale
 
 The largest index built (Stage B above): 487 real documents / 68,906 chunks / 5.5 M words in about 98 minutes on one
-16 GB Windows laptop, CPU only (embedding 5,419 of 5,890 s, about 92%), peak memory about 2.3 GB, index 274 MB. Built with
+16 GB Windows laptop, CPU only (embedding 5,419 of 5,890 s, about 92%), peak memory about 2.3 GB, index about 273 MB (database file). Built with
 0.2.0 and the embedding batch size set to 32, which is the 0.2.1 default. `--embed-batch-size` /
 `index(embed_batch_size=)` change it; larger values need much more RAM on long chunks.
 

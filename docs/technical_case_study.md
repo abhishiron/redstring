@@ -135,7 +135,7 @@ not exercise the new catch-all branch for unexpected exception types.
 |---|---|
 | Documents collected | **2,000** public documents: 700 text PDFs, 300 complex PDFs (papers, statistical reports), 50 scanned PDFs, 400 DOCX, 300 Markdown, 250 TXT; 133 source organisations; licences and provenance recorded |
 | Size | **2.69 GB**; **42,172 PDF pages** (sum of the manifest's page counts, scanned PDFs included) |
-| Indexed | **Stage B: 487 documents** (cumulative, contains Stage A), **68,906 chunks**, **5,502,986 words**, 12 scanned PDFs skipped, index 274 MB, `integrity_check` ok |
+| Indexed | **Stage B: 487 documents** (cumulative, contains Stage A), **68,906 chunks**, **5,502,986 words**, 12 scanned PDFs skipped, index about 273 MB (272.8 MB database file; the 17.2 MB write-ahead log present during the run is temporary), `integrity_check` ok |
 | Not indexed | About 1,500 documents. Larger stages were dropped: the chunk counts for every document were already known from a pre-check, memory at batch 32 was flat, and more legislation chunks would not have tested anything new on this laptop |
 
 Stage B is the corpus the retrieval and answer evaluation below ran on. Nothing here claims all 2,000 documents were
