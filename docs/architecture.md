@@ -74,11 +74,18 @@ described in [phase5_design.md](phase5_design.md).
 - **Experimental, off in every profile:** `scope_check`, `conflict_check`, `grade_evidence`. Each failed its own
   acceptance test ([CHANGELOG.md](../CHANGELOG.md)).
 
+## MCP server (unreleased, Phase 6 Step A)
+
+`redstring mcp` (`mcp_server.py`, optional `[mcp]` extra) exposes `tools.py` over stdio: `search` (local vector
+ranking with an optional source/date priority, the same `meta_rank` as `ask`), `get_document` (indexed documents
+only, by line) and `ask` (the default `ask` path). The index is opened read-only (`Store(read_only=True)`, SQLite
+`query_only`). Design: [phase6_design.md](phase6_design.md).
+
 ## What is not in the architecture
 
 - No lexical (BM25) or hybrid retrieval, no re-ranker, no approximate-nearest-neighbour index.
 - No knowledge-graph traversal at question time. The claims/entities from `extract` are stored and listable, but no
   code on the ask path reads them. A claim-graph entity index was tried in research (Phase 3) and added no answer
   value on MultiHop-RAG ([phase3_retrieval.md](phase3_retrieval.md)).
-- No server, background worker, external vector database or hosted service. Everything is a local SQLite file plus
+- No HTTP server, background worker, external vector database or hosted service. Everything is a local SQLite file plus
   calls to the LLM endpoint you configure.

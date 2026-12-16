@@ -35,6 +35,17 @@ def cmd_index(a) -> int:
     return 0
 
 
+def cmd_mcp(a) -> int:
+    try:
+        from redstring import mcp_server
+    except ImportError as e:
+        if (e.name or "").split(".")[0] != "mcp":
+            raise
+        print('MCP support is not installed. Run: pip install "redstring-kg[mcp]"', file=sys.stderr)
+        return 2
+    return mcp_server.serve(db=a.db, folder=a.folder, provider=a.provider, model=a.model)
+
+
 def citation_line(c) -> str:
     """One source line: PDFs by page ("r.pdf p. 1–2"), other files by line ("a.md:3-7"); --json keeps both."""
     meta = " | ".join(x for x in (c.title, c.source, (c.date or "")[:10]) if x)
@@ -231,6 +242,13 @@ def main(argv=None) -> int:
     s.add_argument("--workers", type=int, default=4, help="parallel calls (default 4)")
     s.add_argument("--db", help=db_help)
     s.set_defaults(fn=cmd_extract)
+
+    s = sub.add_parser("mcp", help="MCP server (stdio) over an index: search, ask, get_document; needs the [mcp] extra")
+    s.add_argument("--db", help=db_help)
+    s.add_argument("--folder", help="the indexed folder, when --db is not <folder>/.redstring/redstring.db")
+    s.add_argument("--provider", choices=["wandb", "groq", "openrouter", "custom"], help="for the ask tool")
+    s.add_argument("--model", help="for the ask tool")
+    s.set_defaults(fn=cmd_mcp)
 
     s = sub.add_parser("inspect", help="documents, chunks and stats of the index")
     s.add_argument("what", nargs="?", default="stats", choices=["stats", "docs", "chunks", "entities", "claims"])

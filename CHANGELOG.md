@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (planned 0.3.0)
+
+Phase 6 Step A ([docs/phase6_design.md](docs/phase6_design.md)). Core install, ask path and index schema unchanged;
+v0.1 answers byte-identical (golden test); frozen 200 reproduces cache-only (v0.1 84.0%, v0.2 85.0%).
+
+- `redstring mcp`: read-only MCP server (stdio) with `search`, `get_document` and `ask`. Optional extra
+  `redstring-kg[mcp]` (`mcp>=1.10,<2`). Strict input bounds, unknown arguments rejected, structured output, results
+  marked as untrusted content, actionable errors. `get_document` serves indexed documents only (path-traversal tests).
+- `Redstring(..., read_only=True)` / `Store(..., read_only=True)`: opens an existing, current index with SQLite
+  `query_only`; no table creation or migration; `index()` / `extract()` refuse.
+
 ## 0.2.1 (2026-12-13)
 
 See `docs/releases/v0.2.1.md`. Fixes from a stress test on 487 real documents / 68,906 chunks. Index schema unchanged;

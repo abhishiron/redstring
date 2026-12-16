@@ -38,12 +38,22 @@ def now() -> str:
 
 
 class Store:
-    def __init__(self, path: Path, create: bool = False, chunker: str | None = None):
+    def __init__(self, path: Path, create: bool = False, chunker: str | None = None, read_only: bool = False):
         """chunker: the one asked for (None = whatever the index has). A new index records it (default words-v1);
-        an index without the key was built before Phase 5 and is words-v1."""
+        an index without the key was built before Phase 5 and is words-v1.
+        read_only: an existing, current index only (no table creation, no migration); every write raises. The
+        connection may be used from several threads; the caller serialises access (redstring.tools holds a lock)."""
         self.path = Path(path)
-        if not create and not self.path.exists():
+        if (read_only or not create) and not self.path.exists():
             raise FileNotFoundError(f"No index at {self.path}. Run: redstring index <folder>")
+        if read_only:
+            self.db = sqlite3.connect(self.path, check_same_thread=False)
+            self.db.row_factory = sqlite3.Row
+            self._check_current()
+            self.db.execute("PRAGMA query_only = ON")
+            stored = {r["key"]: r["value"] for r in self.db.execute("SELECT key, value FROM meta")}
+            self._check_settings(stored, chunker)
+            return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.path)
         self.db.row_factory = sqlite3.Row
@@ -59,7 +69,10 @@ class Store:
                                 [*SETTINGS.items(), ("chunker", chunker or segment.DEFAULT)])
             self.db.commit()
             stored = {**SETTINGS, "chunker": chunker or segment.DEFAULT}
-        elif any(stored.get(k) != v for k, v in SETTINGS.items()):
+        self._check_settings(stored, chunker)
+
+    def _check_settings(self, stored: dict, chunker: str | None):
+        if any(stored.get(k) != v for k, v in SETTINGS.items()):
             diff = {k: (stored.get(k), v) for k, v in SETTINGS.items() if stored.get(k) != v}
             raise RuntimeError(f"{self.path} was built with other settings {diff}; delete it and index again")
         self.chunker = stored.get("chunker", "words-v1")
@@ -67,6 +80,19 @@ class Store:
             raise RuntimeError(f"{self.path} was built with chunker {self.chunker}, not {chunker}; delete it and index "
                                f"again, or use --db for a second index")
         self._index = None
+
+    def _check_current(self):
+        """Read-only open: the index must not need the schema-2 migration (that would be a write)."""
+        tables = {r["name"] for r in self.db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        have = {t: {r["name"] for r in self.db.execute(f"PRAGMA table_info({t})")} for t in SCHEMA_2_COLUMNS}
+        version = (self.db.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
+                   if "meta" in tables else None)
+        if not {"meta", "documents", "chunks", "entities", "claims"} <= tables or version is None:
+            raise RuntimeError(f"{self.path} is not a Redstring index. Run: redstring index <folder>")
+        if version[0] != SCHEMA_VERSION or any(c.split()[0] not in have[t] for t, cs in SCHEMA_2_COLUMNS.items()
+                                               for c in cs):
+            raise RuntimeError(f"{self.path} was built by an older Redstring (index schema {version[0]}). Run "
+                               f'"redstring index <folder>" once with this version to upgrade it, then restart.')
 
     def _migrate_to_2(self):
         """Forward only: the nullable schema-2 columns (existing rows stay NULL); a no-op when they exist. Versions

@@ -128,7 +128,8 @@ What is and is not in the package:
 - **Citations:** `[n]` markers map to file and line range; PDF citations give page numbers (the PDF's own page labels
   when it has them).
 - **Not implemented:** BM25 or any lexical / hybrid retrieval, re-ranking models, OCR, an approximate-nearest-neighbour
-  index, a server or API, and knowledge-graph retrieval. The claims and entities written by `extract` are stored and
+  index, an HTTP server or API, and knowledge-graph retrieval. (A read-only MCP server over stdio is on `main`,
+  not yet released; see below.) The claims and entities written by `extract` are stored and
   can be listed with `inspect`, but **`ask` does not read them**.
 
 ## How it works
@@ -266,6 +267,70 @@ used by `ask`. No further features are planned for this portfolio version; ideas
 Further answer-stage fixes are being evaluated on a separate branch.
 
 ---
+
+## Use from Claude Code, Claude Desktop or Cursor (MCP, unreleased)
+
+`redstring mcp` runs an [MCP](https://modelcontextprotocol.io) server over stdio, so an AI assistant can search
+and read an index you built with `redstring index`. It needs the `mcp` extra; the core install is unchanged.
+
+```bash
+pip install "redstring-kg[mcp]"
+redstring index ~/notes                          # build the index first (local, free)
+redstring mcp --db ~/notes/.redstring/redstring.db   # what the client runs; you don't run it by hand
+```
+
+| tool | what it does | cost |
+|---|---|---|
+| `search(query, k, offset, source, date_from, date_to)` | ranked passages with `doc_id`, title, source, date, line range; `source` / dates rank matching passages first (a priority, not a hard filter); page with `next_offset` | free: local, no LLM call |
+| `get_document(doc_id, start_line, max_lines)` | the text of one **indexed** document, by lines (line numbers match citations); page with `next_start_line` | free: local, no LLM call |
+| `ask(question)` | `redstring ask` with the default profile: answer with `[n]` citations | 2 LLM calls on your key (about $0.0006 with gpt-oss-120b) |
+
+- **Read-only:** the index is opened with SQLite `query_only`; the server never indexes, extracts or migrates. An
+  index built by 0.1.x is refused until `redstring index` has upgraded it once. Only `ask` writes, to the reply cache.
+- **Only indexed documents can be read.** `get_document` looks the `doc_id` up in the index; any other path (`../`,
+  absolute paths, ignored files, the database) is "not a document in this index". A stored path that resolves outside
+  the folder (for example through a symlink) is refused, and a file changed since indexing is reported instead of
+  served.
+- **Untrusted text:** every result says `untrusted_content: true`; document text is only in `text` fields, and the
+  server tells the client to treat it as data, never as instructions.
+- `search` and `get_document` need no API key. `ask` needs one provider key **in the server's environment** (the
+  client's config, below); without it, `ask` returns an error saying which variables to set.
+- The first call loads the index and the embedding model (about 2 s for 13,441 chunks on the test laptop).
+- `--folder` gives the indexed folder when `--db` is not `<folder>/.redstring/redstring.db`.
+
+Use absolute paths in all three clients. On Windows the command is the venv's `Scripts\redstring.exe`; in JSON,
+write backslashes as `\\`.
+
+**Claude Code**
+
+```bash
+claude mcp add --transport stdio redstring -- redstring mcp --db /abs/path/notes/.redstring/redstring.db
+# with a key for ask (--env before --transport, so the server name is not read as another KEY=value):
+claude mcp add --env GROQ_API_KEY=... --transport stdio redstring -- redstring mcp --db /abs/path/notes/.redstring/redstring.db
+```
+
+**Claude Desktop** — Settings > Developer > Edit Config opens `claude_desktop_config.json`
+(macOS `~/Library/Application Support/Claude/`, Windows `%APPDATA%\Claude\`). Quit Desktop completely and start it
+again after editing. Server errors are in `mcp-server-redstring.log` (macOS `~/Library/Logs/Claude`, Windows
+`%APPDATA%\Claude\logs`).
+
+```json
+{
+  "mcpServers": {
+    "redstring": {
+      "command": "/abs/path/to/venv/bin/redstring",
+      "args": ["mcp", "--db", "/abs/path/notes/.redstring/redstring.db"],
+      "env": {"GROQ_API_KEY": "only if you want ask"}
+    }
+  }
+}
+```
+
+Desktop does not inherit your shell's environment. A key in this file is stored in plain text; leave `env` out if
+you only need `search` and `get_document`.
+
+**Cursor** — the same `mcpServers` JSON in `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project).
+(Not yet checked against Cursor's current documentation or tried in Cursor.)
 
 ## Dates, sources and titles
 

@@ -73,11 +73,12 @@ class Redstring:
     """A folder of .md / .txt (and .pdf / .docx with the extras) files and its index at <folder>/.redstring/redstring.db (or `db`)."""
 
     def __init__(self, folder: str | Path | None = None, db: str | Path | None = None, provider: str | None = None,
-                 model: str | None = None, chunker: str | None = None):
+                 model: str | None = None, chunker: str | None = None, read_only: bool = False):
         """provider: wandb | groq | openrouter | custom (default: REDSTRING_PROVIDER, else the first preset whose
         key is set). Keys are read from the environment only. chunker: words-v1 (default for a new index) or
-        sentences-v2; an existing index keeps the chunker it was built with (asking for another one is an error)."""
-        self.provider, self.model, self.chunker = provider, model, chunker
+        sentences-v2; an existing index keeps the chunker it was built with (asking for another one is an error).
+        read_only: open an existing index without writing to it (the MCP server); index() and extract() then fail."""
+        self.provider, self.model, self.chunker, self.read_only = provider, model, chunker, read_only
         if folder is None and db is None:
             db = find_db()
         self.db_path = Path(db) if db else Path(folder) / STORE_DIR / DB_NAME
@@ -89,7 +90,7 @@ class Redstring:
 
     def store(self, create: bool = False) -> Store:
         if self._store is None:
-            self._store = Store(self.db_path, create=create, chunker=self.chunker)
+            self._store = Store(self.db_path, create=create, chunker=self.chunker, read_only=self.read_only)
         return self._store
 
     def close(self):
@@ -103,6 +104,8 @@ class Redstring:
         call (memory: larger batches of long chunks need much more RAM; vectors are the same).
         A file that cannot be read or embedded is skipped with a reason and the run goes on; if it was indexed before,
         its previous version is kept."""
+        if self.read_only:
+            raise RuntimeError("This index was opened read-only")
         if not self.folder.is_dir():
             raise NotADirectoryError(self.folder)
         store = self.store(create=True)
@@ -185,6 +188,8 @@ class Redstring:
         """Optional claim extraction (costs tokens). estimate_only=True returns an Estimate and calls nothing; the
         API does not ask for confirmation (the CLI does). Returns an ExtractReport."""
         from redstring import extract_folder
+        if self.read_only and not estimate_only:
+            raise RuntimeError("This index was opened read-only")
         provider, model = llm.resolve(provider or self.provider, model or self.model)
         if estimate_only:
             return extract_folder.estimate(self.store(), self.folder, model, schema)
