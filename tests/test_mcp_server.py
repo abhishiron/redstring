@@ -1,6 +1,7 @@
 """The MCP server over the tools: schemas, structured results, errors, stdio hygiene. Skipped without the [mcp] extra."""
 import asyncio
 import json
+import os
 import subprocess
 import sys
 
@@ -115,8 +116,9 @@ def test_index_new_files_only_with_allow_index_and_takes_no_arguments(folder):
     assert not ok.isError and ok.structuredContent["state"] == "done"
 
 
-def test_startup_under_three_seconds(tmp_path):
-    """Process start to the initialize reply, empty folder with one file: median of 3 runs <= 3.0 s."""
+def test_startup_under_three_seconds(tmp_path, capsys):
+    """Process start to the initialize reply, empty folder with one file: median of 3 runs <= 3.0 s locally; CI
+    runners vary in speed, so there (CI set, as GitHub Actions does) only <= 10 s catches a real regression."""
     import statistics
     import time
     (tmp_path / "a.md").write_text("hello\n", encoding="utf-8")
@@ -133,4 +135,8 @@ def test_startup_under_three_seconds(tmp_path):
         times.append(time.perf_counter() - t0)
         p.kill()
         p.wait()
-    assert statistics.median(times) <= 3.0, times
+    limit = 10.0 if os.environ.get("CI") else 3.0
+    with capsys.disabled():  # the measured time is shown on every run, pass or fail
+        print(f"\nstartup to initialize reply: median {statistics.median(times):.2f} s "
+              f"(runs {', '.join(f'{x:.2f}' for x in times)}; limit {limit:.0f} s)")
+    assert statistics.median(times) <= limit, times
