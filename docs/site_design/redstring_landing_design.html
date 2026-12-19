@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Redstring: ask your documents, get the page it came from</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAFAF7}
+a{color:#171717}a:hover{color:#B3261E}
+code,pre{font-family:'JetBrains Mono',ui-monospace,monospace}
+details summary{list-style:none}details summary::-webkit-details-marker{display:none}
+.lift{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.lift:hover{transform:translateY(-3px);box-shadow:0 24px 48px -30px rgba(23,23,23,.35);border-color:#D9D5CC}
+.rv{animation:rv .45s ease-out}
+@keyframes rv{from{opacity:0;transform:translateY(8px)}}
+details[open] .fq{animation:rv .3s ease-out}
+.stepbtn{transition:background .15s ease,color .15s ease}
+@media (prefers-reduced-motion: reduce){.rv,details[open] .fq{animation:none}.lift,.lift:hover{transition:none;transform:none}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #171717; background: #FAFAF7">
+
+<div style="background-color: #FAFAF7; background-image: radial-gradient(#DDD9D0 1px, transparent 1px); background-size: 22px 22px; border-bottom: 1px solid #ECE9E2">
+<header style="max-width: 1200px; margin: 0 auto; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+  <a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 18px">
+    <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B3261E; box-shadow: 0 0 0 4px rgba(179,38,30,0.12)"></span>redstring
+  </a>
+  <nav style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; font-size: 15px">
+    <a href="#how" style="text-decoration: none; color: #4A4945">How it works</a>
+    <a href="#examples" style="text-decoration: none; color: #4A4945">Examples</a>
+    <a href="#faq" style="text-decoration: none; color: #4A4945">FAQ</a>
+    <a href="https://github.com/abhishiron/redstring" style="text-decoration: none; color: #4A4945">GitHub</a>
+    <a href="#install" style="text-decoration: none; background: #171717; color: #FAFAF7; padding: 10px 16px; border-radius: 8px; font-weight: 500">Install</a>
+  </nav>
+</header>
+
+<section id="top" style="max-width: 1200px; margin: 0 auto; padding: 48px 24px 80px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+  <div style="flex: 1 1 400px; min-width: 0">
+    <p style="margin: 0 0 22px; display: inline-flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid #E6E4DE; border-radius: 999px; padding: 6px 12px; font-size: 13px; color: #4A4945">
+      <span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: #B3261E"></span>v0.3.0 · MCP server for Claude, Cursor and the terminal
+    </p>
+    <h1 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(46px, 5.6vw, 74px); line-height: 1; letter-spacing: -0.02em">Ask across your documents. Get the <em style="color: #B3261E">page</em> it came from.</h1>
+    <p style="margin: 24px 0 0; font-size: 18px; line-height: 1.6; color: #3D3C39; max-width: 480px">Redstring breaks a hard question into focused searches, one per document and date, and answers with the exact file, page and line. When your files don't hold the answer, it says so.</p>
+    <div style="margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px">
+      <a href="#install" style="text-decoration: none; background: #B3261E; color: #FFFFFF; padding: 14px 22px; border-radius: 10px; font-weight: 500; font-size: 16px; box-shadow: 0 10px 24px -12px rgba(179,38,30,0.7)">Get started</a>
+      <a href="#how" style="text-decoration: none; background: #FFFFFF; color: #171717; padding: 14px 22px; border-radius: 10px; font-weight: 500; font-size: 16px; border: 1px solid #E2E0DA">How it works</a>
+    </div>
+    <p style="margin: 18px 0 0; font-size: 14px; color: #5F5E5A">Free and open source · runs on your machine · search needs no API key</p>
+  </div>
+
+  <div style="flex: 1.25 1 520px; min-width: 0">
+    <div style="background: #FFFFFF; border: 1px solid #E6E4DE; border-radius: 20px; box-shadow: 0 40px 80px -40px rgba(23,23,23,0.42); overflow: hidden">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #EEECE6; background: #FCFBF8">
+        <div role="tablist" aria-label="Walk through an answer" style="display: flex; flex-wrap: wrap; gap: 4px">
+          <sc-for list="{{ stages }}" as="s" hint-placeholder-count="4">
+            <button type="button" role="tab" class="stepbtn" aria-selected="{{ s.selected }}" onClick="{{ s.go }}" style="{{ s.style }}">{{ s.label }}</button>
+          </sc-for>
+        </div>
+        <button type="button" onClick="{{ next }}" style="background: #171717; color: #FAFAF7; border: 0; border-radius: 8px; padding: 8px 12px; font: 500 13px Inter, sans-serif; cursor: pointer; min-height: 36px">{{ nextLabel }}</button>
+      </div>
+
+      <div style="padding: 24px; display: flex; flex-direction: column; gap: 20px; min-height: 430px">
+        <div style="display: flex; justify-content: flex-end">
+          <div style="max-width: 90%; background: #171717; color: #FAFAF7; border-radius: 16px 16px 4px 16px; padding: 13px 16px; font-size: 15px; line-height: 1.5">How did the cache choice change between the design paper and the Dec 2 notes, and what stayed the same?</div>
+        </div>
+
+        <sc-if value="{{ showPlan }}" hint-placeholder-val="{{ true }}">
+          <div class="rv" style="padding-left: 16px; border-left: 2px solid #B3261E; display: flex; flex-direction: column; gap: 10px">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A3A33">PLAN · SPLIT INTO 2 SEARCHES</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <span style="background: #FBEDEC; color: #5B1A15; border-radius: 8px; padding: 7px 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px">cache technology <span style="color: #8A3A33">→ design paper</span></span>
+              <span style="background: #FBEDEC; color: #5B1A15; border-radius: 8px; padding: 7px 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px">cache decision <span style="color: #8A3A33">→ notes, 2 Dec</span></span>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hidePlan }}" hint-placeholder-val="{{ false }}">
+          <div style="border: 1px dashed #E2E0DA; border-radius: 12px; height: 64px; display: flex; align-items: center; padding: 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #76736C">PLAN · WAITING</div>
+        </sc-if>
+
+        <sc-if value="{{ showEvidence }}" hint-placeholder-val="{{ true }}">
+          <div class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px">
+            <div style="border: 1px solid #E6E4DE; border-radius: 12px; padding: 12px 14px; background: #FCFBF8">
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #171717">paper.md</div>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5F5E5A; margin-top: 2px">lines 40–44 · design</div>
+              <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px"><span style="background: #FFF3C4; border-radius: 4px; padding: 2px 6px; font-size: 12px">cache</span><span style="background: #FFF3C4; border-radius: 4px; padding: 2px 6px; font-size: 12px">Redis</span><span style="background: #FFF3C4; border-radius: 4px; padding: 2px 6px; font-size: 12px">RabbitMQ</span></div>
+            </div>
+            <div style="border: 1px solid #E6E4DE; border-radius: 12px; padding: 12px 14px; background: #FCFBF8">
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #171717">notes_2026-12-02.md</div>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5F5E5A; margin-top: 2px">lines 8–17 · later decision</div>
+              <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px"><span style="background: #FFF3C4; border-radius: 4px; padding: 2px 6px; font-size: 12px">Valkey 8.1</span><span style="background: #FFF3C4; border-radius: 4px; padding: 2px 6px; font-size: 12px">RabbitMQ retained</span></div>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hideEvidence }}" hint-placeholder-val="{{ false }}">
+          <div style="border: 1px dashed #E2E0DA; border-radius: 12px; height: 96px; display: flex; align-items: center; padding: 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #76736C">EVIDENCE · WAITING</div>
+        </sc-if>
+
+        <sc-if value="{{ showAnswer }}" hint-placeholder-val="{{ true }}">
+          <div class="rv" style="display: flex; flex-direction: column; gap: 14px">
+            <div style="font-size: 15.5px; line-height: 1.65">The design paper proposes <strong style="font-weight: 600">Redis</strong><sup style="color: #B3261E; font-size: 11px"> 1</sup>. The Dec 2 notes switch the cache to <strong style="font-weight: 600">Valkey 8.1</strong> and keep <strong style="font-weight: 600">RabbitMQ</strong> as the message broker<sup style="color: #B3261E; font-size: 11px"> 2</sup>.</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <span style="display: inline-flex; gap: 8px; border: 1px solid #E6E4DE; border-radius: 8px; padding: 6px 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #3D3C39"><span style="color: #B3261E">1</span>paper.md · lines 40–44</span>
+              <span style="display: inline-flex; gap: 8px; border: 1px solid #E6E4DE; border-radius: 8px; padding: 6px 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #3D3C39"><span style="color: #B3261E">2</span>notes_2026-12-02.md · lines 8–17</span>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hideAnswer }}" hint-placeholder-val="{{ false }}">
+          <div style="border: 1px dashed #E2E0DA; border-radius: 12px; height: 90px; display: flex; align-items: center; padding: 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #76736C">ANSWER · WAITING</div>
+        </sc-if>
+      </div>
+    </div>
+    <p style="margin: 12px 4px 0; font-size: 13px; color: #6B6A66">{{ caption }}</p>
+  </div>
+</section>
+</div>
+
+<section id="how" style="max-width: 1200px; margin: 0 auto; padding: 96px 24px 56px">
+  <p style="margin: 0 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #B3261E">HOW IT WORKS</p>
+  <h2 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(34px, 4vw, 50px); line-height: 1.08; max-width: 760px">Not one search and a guess. A plan, then evidence.</h2>
+  <p style="margin: 14px 0 0; color: #5F5E5A; font-size: 16px; max-width: 640px; line-height: 1.55">Five steps from a folder of files to a cited answer. Only the planning and answering steps call an LLM.</p>
+  <div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px">
+    <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+      <div class="lift" style="background: #FFFFFF; border: 1px solid #E6E4DE; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8A3A33">{{ s.n }}</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; color: {{ s.tagColor }}; border: 1px solid {{ s.tagColor }}; border-radius: 999px; padding: 2px 7px">{{ s.tag }}</span>
+        </div>
+        <h3 style="margin: 0; font-size: 17px; font-weight: 600">{{ s.title }}</h3>
+        <p style="margin: 0; color: #4A4945; font-size: 14px; line-height: 1.55">{{ s.body }}</p>
+        <div style="margin-top: auto; background: #1C1B1A; color: #E6E3DC; border-radius: 10px; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.6; white-space: pre-wrap">{{ s.mini }}</div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="examples" style="max-width: 1200px; margin: 0 auto; padding: 56px 24px">
+  <p style="margin: 0 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #B3261E">EXAMPLES</p>
+  <h2 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(34px, 4vw, 50px); line-height: 1.08; max-width: 760px">Questions that need more than a search box</h2>
+  <p style="margin: 14px 0 36px; color: #5F5E5A; font-size: 16px">Real answers from a sample project folder: a design paper, a five-page PDF plan and dated team notes.</p>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 18px">
+    <sc-for list="{{ examples }}" as="e" hint-placeholder-count="4">
+      <div class="lift" style="background: #FFFFFF; border: 1px solid #E6E4DE; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 9px; background: #FBEDEC; display: flex; align-items: center; justify-content: center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B3261E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><sc-if value="{{ e.i1 }}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></sc-if><sc-if value="{{ e.i2 }}" hint-placeholder-val="{{ false }}"><path d="M3 12h18 M7 8v8 M12 8v8 M17 8v8"></path></sc-if><sc-if value="{{ e.i3 }}" hint-placeholder-val="{{ false }}"><path d="M12 3l9 16H3z M12 10v4 M12 17h.01"></path></sc-if><sc-if value="{{ e.i4 }}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7 M12 17h.01"></path></sc-if></svg>
+          </span>
+          <span style="font-size: 13px; font-weight: 600; color: #5B1A15">{{ e.skill }}</span>
+        </div>
+        <p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-size: 25px; line-height: 1.2">“{{ e.ask }}”</p>
+        <div style="background: #FBF8F1; border-left: 3px solid #B3261E; border-radius: 4px 10px 10px 4px; padding: 14px 16px">
+          <p style="margin: 0; color: #171717; font-size: 15px; line-height: 1.55; font-weight: 500">{{ e.answer }}</p>
+        </div>
+        <details>
+          <summary style="cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #3D3C39; border: 1px solid #E6E4DE; border-radius: 8px; padding: 6px 10px">↳ {{ e.cite }} <span style="color: #B3261E">· show source</span></summary>
+          <div class="fq" style="margin-top: 10px; border: 1px dashed #D9D5CC; border-radius: 10px; padding: 12px 14px; font-size: 14px; color: #5F5E5A; line-height: 1.55">[Source passage from {{ e.cite }}, filled in from the index when the site is built]</div>
+        </details>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="install" style="max-width: 1200px; margin: 0 auto; padding: 56px 24px">
+  <div style="background: #FFFFFF; border: 1px solid #E6E4DE; border-radius: 22px; padding: 44px clamp(20px, 4vw, 52px); box-shadow: 0 30px 60px -48px rgba(23,23,23,0.35)">
+    <p style="margin: 0 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #B3261E">INSTALL</p>
+    <h2 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(34px, 4vw, 50px); line-height: 1.08">Set up in two commands</h2>
+    <p style="margin: 10px 0 28px; color: #5F5E5A; font-size: 16px">Python 3.11 or newer. No account. Searching needs no API key.</p>
+
+    <div role="tablist" aria-label="Choose where you'll use Redstring" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 10px; margin-bottom: 26px">
+      <sc-for list="{{ clients }}" as="c" hint-placeholder-count="4">
+        <button type="button" role="tab" aria-selected="{{ c.selected }}" onClick="{{ c.pick }}" style="{{ c.tabStyle }}">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><sc-if value="{{ c.i1 }}" hint-placeholder-val="{{ false }}"><path d="M3 5h18v12H3z M8 21h8 M12 17v4"></path></sc-if><sc-if value="{{ c.i2 }}" hint-placeholder-val="{{ false }}"><path d="M4 17l6-5-6-5 M12 19h8"></path></sc-if><sc-if value="{{ c.i3 }}" hint-placeholder-val="{{ false }}"><path d="M8 8l-4 4 4 4 M16 8l4 4-4 4 M13 5l-2 14"></path></sc-if><sc-if value="{{ c.i4 }}" hint-placeholder-val="{{ false }}"><path d="M3 4h18v16H3z M7 9l3 3-3 3 M12 15h5"></path></sc-if></svg>
+          <span>{{ c.label }}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 22px">
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <span style="flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #171717; color: #FAFAF7; display: flex; align-items: center; justify-content: center; font-size: 13px">1</span>
+        <div style="flex: 1 1 400px; min-width: 0">
+          <div style="font-weight: 500; margin-bottom: 8px">Install</div>
+          <div style="display: flex; align-items: center; gap: 12px; background: #1C1B1A; border-radius: 12px; padding: 15px 16px">
+            <code style="flex: 1 1 auto; min-width: 0; overflow-x: auto; white-space: nowrap; color: #EDEBE6; font-size: 14px"><span style="color: #8E8B84">$ </span>{{ installCmd }}</code>
+            <button type="button" onClick="{{ copyInstall }}" style="{{ installBtn }}">{{ installLabel }}</button>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <span style="flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #171717; color: #FAFAF7; display: flex; align-items: center; justify-content: center; font-size: 13px">2</span>
+        <div style="flex: 1 1 400px; min-width: 0">
+          <div style="font-weight: 500; margin-bottom: 8px">{{ step2Title }}</div>
+          <div style="display: flex; align-items: flex-start; gap: 12px; background: #1C1B1A; border-radius: 12px; padding: 15px 16px">
+            <code style="flex: 1 1 auto; min-width: 0; overflow-x: auto; white-space: pre; color: #EDEBE6; font-size: 14px; line-height: 1.7">{{ setupCmd }}</code>
+            <button type="button" onClick="{{ copySetup }}" style="{{ setupBtn }}">{{ setupLabel }}</button>
+          </div>
+          <p style="margin: 8px 0 0; font-size: 14px; color: #5F5E5A">{{ setupNote }}</p>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <span style="flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #171717; color: #FAFAF7; display: flex; align-items: center; justify-content: center; font-size: 13px">3</span>
+        <div style="flex: 1 1 400px; min-width: 0">
+          <div style="font-weight: 500; margin-bottom: 4px">Ask</div>
+          <p style="margin: 0; color: #3D3C39; font-size: 16px; line-height: 1.5">{{ askNote }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 56px 24px">
+  <div style="display: block">
+    <div>
+      <h2 style="margin: 0 0 18px; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 34px">Works with</h2>
+      <p style="margin: 0 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5F5E5A; letter-spacing: 0.06em">FILES</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px">
+        <sc-for list="{{ files }}" as="t" hint-placeholder-count="4"><span style="border: 1px solid #E2E0DA; border-radius: 999px; padding: 8px 14px; font-size: 14px; background: #FFFFFF">{{ t }}</span></sc-for>
+      </div>
+      <p style="margin: 0 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5F5E5A; letter-spacing: 0.06em">LLM PROVIDERS FOR ASK</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px">
+        <sc-for list="{{ providers }}" as="t" hint-placeholder-count="4"><span style="border: 1px solid #E2E0DA; border-radius: 999px; padding: 8px 14px; font-size: 14px; background: #FFFFFF">{{ t }}</span></sc-for>
+      </div>
+      <p style="margin: 0 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5F5E5A; letter-spacing: 0.06em">WHERE</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ where }}" as="t" hint-placeholder-count="6"><span style="border: 1px solid #E2E0DA; border-radius: 999px; padding: 8px 14px; font-size: 14px; background: #FFFFFF">{{ t }}</span></sc-for>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="max-width: 800px; margin: 0 auto; padding: 56px 24px 88px">
+  <p style="margin: 0 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #B3261E">FAQ</p>
+  <h2 style="margin: 0 0 24px; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(34px, 4vw, 50px)">Questions</h2>
+  <sc-for list="{{ faqs }}" as="f" hint-placeholder-count="8">
+    <details style="border-top: 1px solid #E6E4DE; padding: 18px 2px">
+      <summary style="cursor: pointer; font-weight: 500; font-size: 17px; display: flex; justify-content: space-between; align-items: center; gap: 16px">{{ f.q }}<span aria-hidden="true" style="flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #E2E0DA; display: flex; align-items: center; justify-content: center; color: #B3261E; font-size: 16px">+</span></summary>
+      <p class="fq" style="margin: 12px 0 0; color: #3D3C39; font-size: 16px; line-height: 1.65; max-width: 680px">{{ f.a }}</p>
+    </details>
+  </sc-for>
+  <div style="border-top: 1px solid #E6E4DE"></div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 0 24px 80px">
+  <div style="background-color: #1C1B1A; background-image: radial-gradient(#34322F 1px, transparent 1px); background-size: 22px 22px; border-radius: 24px; padding: 64px clamp(20px, 5vw, 72px); display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: space-between">
+    <div style="flex: 1 1 380px">
+      <h2 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(36px, 4.4vw, 54px); color: #FAFAF7; line-height: 1.05">Try it on your own <em style="color: #F2B8B5">folder</em>.</h2>
+      <p style="margin: 14px 0 0; color: #B8B5AE; font-size: 17px">Two commands, then ask. Free and open source.</p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px">
+      <a href="#install" style="text-decoration: none; background: #B3261E; color: #FFFFFF; padding: 15px 24px; border-radius: 10px; font-weight: 500; font-size: 16px">Install Redstring</a>
+      <a href="https://github.com/abhishiron/redstring" style="text-decoration: none; background: transparent; color: #FAFAF7; padding: 15px 24px; border-radius: 10px; font-weight: 500; font-size: 16px; border: 1px solid #4A4844">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer style="border-top: 1px solid #E6E4DE">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 14px; color: #5F5E5A">
+    <span>Built by Abhishek Kumar · v0.3.0</span>
+    <span style="display: flex; flex-wrap: wrap; gap: 20px">
+      <a href="https://github.com/abhishiron/redstring" style="color: #5F5E5A">GitHub</a>
+      <a href="https://pypi.org/project/redstring-kg/" style="color: #5F5E5A">PyPI</a>
+      <a href="https://github.com/abhishiron/redstring/tree/main/docs" style="color: #5F5E5A">Docs</a>
+      <a href="[YOUR LINKEDIN URL]" style="color: #5F5E5A">LinkedIn</a>
+    </span>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":4700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { client: 'claude-desktop', copied: '', stage: 3, auto: false };
+    this.timer = null;
+  }
+  componentDidMount() {
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) return;
+    var self = this;
+    this.setState({ stage: 0, auto: true });
+    this.timer = setInterval(function () {
+      if (!self.state.auto) return;
+      if (self.state.stage >= 3) { self.stopAuto(); return; }
+      self.setState({ stage: self.state.stage + 1 });
+    }, 1700);
+  }
+  componentWillUnmount() { this.stopAuto(); }
+  stopAuto() { if (this.timer) { clearInterval(this.timer); this.timer = null; } if (this.state.auto) this.setState({ auto: false }); }
+  copy(text, key) {
+    try { if (navigator.clipboard) { navigator.clipboard.writeText(text).catch(function () {}); } } catch (e) {}
+    this.setState({ copied: key });
+    var self = this;
+    setTimeout(function () { if (self.state.copied === key) self.setState({ copied: '' }); }, 1600);
+  }
+  renderVals() {
+    var self = this;
+    var stage = this.state.stage;
+    var stageDefs = ['1 · Question', '2 · Plan', '3 · Evidence', '4 · Answer'];
+    var captions = [
+      'Your question, in plain words.',
+      'One quick LLM call splits it into focused searches, one per document it names.',
+      'Each search runs locally and returns passages from the right file, with lines.',
+      'The answer cites every claim. Real answer from a sample folder; search labels shortened.'
+    ];
+    var sOn = 'background: #171717; color: #FAFAF7; border: 0; border-radius: 8px; padding: 8px 11px; font: 500 13px Inter, sans-serif; cursor: pointer; min-height: 36px';
+    var sOff = 'background: transparent; color: #4A4945; border: 0; border-radius: 8px; padding: 8px 11px; font: 500 13px Inter, sans-serif; cursor: pointer; min-height: 36px';
+
+    var icons = {
+      desktop: 'M3 5h18v12H3z M8 21h8 M12 17v4',
+      code: 'M4 17l6-5-6-5 M12 19h8',
+      editor: 'M8 8l-4 4 4 4 M16 8l4 4-4 4 M13 5l-2 14',
+      terminal: 'M3 4h18v16H3z M7 9l3 3-3 3 M12 15h5'
+    };
+    var defs = [
+      { id: 'claude-desktop', label: 'Claude Desktop', icon: icons.desktop, title: 'Connect a folder', cmd: 'redstring setup claude-desktop ~/Documents/papers', note: 'Adds Redstring to Claude Desktop and keeps a backup of your config. Quit and reopen Claude Desktop.', ask: 'In a new chat: "Search my documents and compare the design paper with the Dec 2 notes. Cite lines."' },
+      { id: 'claude-code', label: 'Claude Code', icon: icons.code, title: 'Connect a folder', cmd: 'redstring setup claude-code ~/Documents/papers', note: 'Available in all your projects. Start a new session to load the tools.', ask: 'Ask in any session, e.g. "Use redstring to find what the pilot plan says about recovery, with pages."' },
+      { id: 'cursor', label: 'Cursor', icon: icons.editor, title: 'Connect a folder', cmd: 'redstring setup cursor ~/Documents/papers', note: 'Adds Redstring to ~/.cursor/mcp.json and keeps a backup. Restart Cursor.', ask: 'Ask Cursor\u2019s agent to search your documents; it calls Redstring\u2019s tools.' },
+      { id: 'terminal', label: 'Terminal', icon: icons.terminal, title: 'Index a folder and ask', cmd: 'cd ~/Documents/papers\nredstring index .\nredstring ask "How did the cache choice change after the design paper?"', note: 'For ask, set a provider key first: GROQ_API_KEY, WANDB_API_KEY or OPENROUTER_API_KEY.', ask: 'Answers print with [n] citations mapped to file and line, or page for PDFs.' }
+    ];
+    var active = defs.find(function (d) { return d.id === self.state.client; }) || defs[0];
+    var tOn = 'display: flex; align-items: center; gap: 10px; background: #171717; color: #FAFAF7; border: 1px solid #171717; border-radius: 12px; padding: 14px 16px; font: 500 15px Inter, sans-serif; cursor: pointer; min-height: 52px; text-align: left';
+    var tOff = 'display: flex; align-items: center; gap: 10px; background: #FFFFFF; color: #2E2D2A; border: 1px solid #E2E0DA; border-radius: 12px; padding: 14px 16px; font: 500 15px Inter, sans-serif; cursor: pointer; min-height: 52px; text-align: left';
+    var btn = function (on) { return 'flex: 0 0 auto; background: ' + (on ? '#B3261E' : '#34332F') + '; color: #FFFFFF; border: 0; border-radius: 6px; padding: 8px 12px; font: 500 13px Inter, sans-serif; cursor: pointer; min-height: 36px; min-width: 70px'; };
+    var installCmd = 'pip install "redstring-kg[mcp,pdf,docx]"';
+    if (active.id === 'terminal') installCmd = 'pip install "redstring-kg[pdf,docx]"';
+
+    return {
+      stages: stageDefs.map(function (label, i) {
+        return { label: label, selected: i === stage ? 'true' : 'false', style: i === stage ? sOn : sOff, go: function () { self.stopAuto(); self.setState({ stage: i }); } };
+      }),
+      next: function () { self.stopAuto(); self.setState({ stage: stage >= 3 ? 0 : stage + 1 }); },
+      nextLabel: stage >= 3 ? 'Replay' : 'Next →',
+      showPlan: stage >= 1, showEvidence: stage >= 2, showAnswer: stage >= 3,
+      hidePlan: stage < 1, hideEvidence: stage < 2, hideAnswer: stage < 3,
+      caption: captions[stage],
+
+      steps: [
+        { n: '01', tag: 'LOCAL', tagColor: '#3D6B4A', title: 'Index your folder', body: 'Reads PDF, Word, Markdown and text, keeps title, source and date, and embeds the text on your machine.', mini: 'indexed 3 files\n28 chunks · 1 skipped\n(scanned, no text)' },
+        { n: '02', tag: 'LLM', tagColor: '#8A3A33', title: 'Plan the search', body: 'Splits your question into 1–3 focused searches, each tied to the document, source or date it names.', mini: '\u2192 cache technology\n   [design paper]\n\u2192 cache decision\n   [notes, 2 Dec]' },
+        { n: '03', tag: 'LOCAL', tagColor: '#3D6B4A', title: 'Search each part', body: 'Each search ranks passages from the matching document and date range first.', mini: 'paper.md      40\u201344\nnotes_\u2026.md   8\u201317' },
+        { n: '04', tag: 'LOCAL', tagColor: '#3D6B4A', title: 'Pack the evidence', body: 'The searches share one fixed budget of about 2,000 tokens, so no document crowds out the others.', mini: 'budget 2,000 tokens\nsearch 1 \u2588\u2588\u2588\u2588\u2588\nsearch 2 \u2588\u2588\u2588\u2588\u2588' },
+        { n: '05', tag: 'LLM', tagColor: '#8A3A33', title: 'Answer or abstain', body: 'Every claim cites its file and line or page. If the evidence isn\u2019t there, the answer says so.', mini: '\u2026Valkey 8.1 [2]\n[2] notes_\u2026.md:8\u201317' }
+      ],
+
+      examples: [
+        { i1: true, i2: false, i3: false, i4: false, skill: 'Target vs. result', icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8', ask: 'Has a restore test shown the system meets its RPO and RTO, or are those only targets?', answer: 'Only targets: RPO 30 minutes, RTO 4 hours. No completed restore test is recorded.', cite: 'CampusOS_synopsis.pdf · p. 4' },
+        { i1: false, i2: true, i3: false, i4: false, skill: 'Timeline across files', icon: 'M3 12h18 M7 8v8 M12 8v8 M17 8v8', ask: 'List the four pilot milestones in order, and the dependency that is still open.', answer: '8 Jan → 13 Jan → 18 Jan → 25 Jan 2027. Still open: the final SIS test-data refresh window.', cite: 'CampusOS_synopsis.pdf · p. 5 + notes_2026-12-02.md · 15–17' },
+        { i1: false, i2: false, i3: true, i4: false, skill: 'False premise', icon: 'M12 3l9 16H3z M12 10v4 M12 17h.01', ask: 'What p95 API latency did the production pilot measure?', answer: 'None was measured. The paper gives a design target of under 400 ms, not a result.', cite: 'paper.md · lines 56–62' },
+        { i1: false, i2: false, i3: false, i4: true, skill: 'Not decided yet', icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7 M12 17h.01', ask: 'Which cloud provider and region were chosen for production?', answer: 'Neither is chosen; the design explicitly leaves both open.', cite: 'paper.md · lines 62–72' }
+      ],
+
+      clients: defs.map(function (d) {
+        var sel = d.id === active.id;
+        var k = defs.indexOf(d) + 1;
+        return { i1: k === 1, i2: k === 2, i3: k === 3, i4: k === 4, label: d.label, selected: sel ? 'true' : 'false', tabStyle: sel ? tOn : tOff, pick: function () { self.setState({ client: d.id }); } };
+      }),
+      installCmd: installCmd,
+      step2Title: active.title,
+      setupCmd: active.cmd,
+      setupNote: active.note,
+      askNote: active.ask,
+      installLabel: this.state.copied === 'install' ? 'Copied \u2713' : 'Copy',
+      setupLabel: this.state.copied === 'setup' ? 'Copied \u2713' : 'Copy',
+      installBtn: btn(this.state.copied === 'install'),
+      setupBtn: btn(this.state.copied === 'setup'),
+      copyInstall: function () { self.copy(installCmd, 'install'); },
+      copySetup: function () { self.copy(active.cmd, 'setup'); },
+
+      files: ['PDF', 'Word (.docx)', 'Markdown', 'Plain text'],
+      providers: ['Groq', 'W&B Inference', 'OpenRouter', 'Any OpenAI-compatible endpoint'],
+      where: ['Claude Desktop', 'Claude Code', 'Cursor', 'Any MCP client', 'Terminal', 'Python'],
+      faqs: [
+        { q: 'How is this different from a chatbot over my files?', a: 'A plain similarity search looks for passages that resemble your whole question, once. Redstring plans the search first, runs one per document and date your question names, and cites every claim, so comparisons and timelines across files work, and missing facts are reported instead of invented.' },
+        { q: 'Can it answer questions that span several documents?', a: 'Yes, that is what the planning step is for. A question that names two documents or two dates becomes two searches, each with its own share of the evidence budget, and the answer cites both sources.' },
+        { q: 'Which LLM providers does it support?', a: 'Any OpenAI-compatible endpoint: Groq, W&B Inference and OpenRouter work out of the box through an environment variable, or set REDSTRING_BASE_URL for your own. Only planning and answering use the LLM; indexing and search don\u2019t.' },
+        { q: 'Do I need an API key?', a: 'Not to search. Indexing and search run on your machine. Only ask calls an LLM, with your own key.' },
+        { q: 'Where do my documents go?', a: 'Nowhere. Redstring keeps one index file in a .redstring folder next to your documents. With ask, only the relevant passages go to the LLM provider you chose.' },
+        { q: 'What if two documents disagree?', a: 'Redstring doesn\u2019t detect contradictions automatically yet. Every answer cites the passages it used, so check the citations on anything that matters.' },
+        { q: 'Which files does it read?', a: 'PDF with a text layer, Word .docx, Markdown and plain text. Scanned PDFs are skipped and listed, since there is no OCR yet. A .redstringignore file leaves files out.' },
+        { q: 'Can I use it from Python?', a: 'Yes: from redstring import Redstring, then Redstring(folder).ask("\u2026"). See the README on GitHub.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+{
+  "about": "Live Redstring 0.3.0 runs behind every answer on site/index.html. Command: redstring ask --json \"<question>\" in a copy of the redstring_demo folder (paper.md, notes_2026-12-02.md, CampusOS_synopsis.pdf, optional_scanned_request.pdf), fresh venv with redstring-kg[pdf,docx]==0.3.0 from PyPI. The page trims answers with '…' only; the hero shows citations renumbered 1 and 2.",
+  "redstring_version": "0.3.0",
+  "runs": [
+    {
+      "used_on_page": "hero",
+      "date": "2026-12-19T16:27:32+05:30",
+      "question": "How did the cache choice change between the design paper and the Dec 2 notes?",
+      "answer": "The design paper recommends using **Redis** for short‑lived session metadata and read‑through caching [3].  \nIn the December 2 project notes the team decided to replace that recommendation with **Valkey 8.1** for the cache [8].",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "profile": "v0.1",
+      "cost_usd": 0.000589,
+      "sub_queries": [
+        "cache choice design paper",
+        "cache choice Dec 2 notes"
+      ],
+      "citations": [
+        {
+          "n": 3,
+          "path": "paper.md",
+          "line_start": 40,
+          "line_end": 44,
+          "page_start": null,
+          "page_end": null,
+          "text": "Facilities Helpdesk. The Student Records module is the source of truth for student profile identifiers during the pilot. Enrollment manages add/drop requests but does not calculate academic grades. Timetabling publishes room and section allocations. Fees and Receipts displays balances returned by the finance adapter; it does not store card details. The browser client communicates with the application through a versioned REST API. The proposed core record store is PostgreSQL. Redis is recommended for short-lived session metadata and read-through caching, with a time-to-live on cached data and an explicit invalidation event after profile or timetable changes. ## 3. Integration and event"
+        },
+        {
+          "n": 8,
+          "path": "notes_2026-12-02.md",
+          "line_start": 8,
+          "line_end": 17,
+          "page_start": null,
+          "page_end": null,
+          "text": "# CampusOS - project notes (2 December 2026) - Team: Asha (backend), Rohan (frontend), Meera (campus operations), and Dev (QA). - Pilot owner: Meera; engineering coordination: Asha. - Decision: keep the first release as a modular monolith; defer service extraction until after the pilot review. - Cache decision: use **Valkey 8.1** instead of the paper's Redis recommendation after the infrastructure review. - Event broker: retain RabbitMQ for asynchronous domain events. - Pilot cohort: two departments, with access limited to enrolled students and assigned coordinators. - Current plan: begin controlled pilot on **18 January 2027**, subject to identity-provider test sign-off. -"
+        }
+      ]
+    },
+    {
+      "used_on_page": "examples[1] Target vs. result",
+      "date": "2026-12-19T16:01:05+05:30",
+      "question": "Has a restore test shown the system meets its RPO and RTO, or are those only targets?",
+      "answer": "The documents state that the 30‑minute RPO and 4‑hour RTO are only pilot objectives and are not evidence that a restore exercise has already met them; no restore test results are reported. [1][3]",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "profile": "v0.1",
+      "cost_usd": 0.0005,
+      "sub_queries": [
+        "restore test system meets RPO and RTO or only targets"
+      ],
+      "citations": [
+        {
+          "n": 1,
+          "path": "CampusOS_synopsis.pdf",
+          "line_start": 78,
+          "line_end": 88,
+          "page_start": 4,
+          "page_end": 4,
+          "text": "details. Backup and recovery objectives For the pilot environment, the agreed recovery point objective (RPO) is 30 minutes and the recovery time objective (RTO) is 4 hours. Backups are scheduled every 30 minutes, with a daily encrypted snapshot retained separately. A quarterly restore exercise should record the actual recovery point and elapsed recovery time. Continuity expectations If an integrated source is unavailable, CampusOS should preserve locally submitted workflow requests and mark imported values with their last-refresh time. Recovery procedures must include identity-provider availability, database restoration, and reprocessing of queued events. The RPO and RTO above are pilot objectives, not evidence"
+        },
+        {
+          "n": 3,
+          "path": "CampusOS_synopsis.pdf",
+          "line_start": 86,
+          "line_end": 96,
+          "page_start": 4,
+          "page_end": 5,
+          "text": "include identity-provider availability, database restoration, and reprocessing of queued events. The RPO and RTO above are pilot objectives, not evidence that a restore exercise has already met them. Access review Department coordinators are reviewed by the campus operations owner before pilot access is granted. Access should be removed when a coordinator leaves the assigned role. Emergency administrative access must be time-bounded and reviewed after use. 6. Pilot plan and acceptance measures The controlled pilot is planned to begin on **18 January 2027**, after identity-provider test sign-off. The initial cohort comprises two departments. The pilot owner is the Campus Operations Working"
+        }
+      ]
+    },
+    {
+      "used_on_page": "examples[2] Timeline across files",
+      "date": "2026-12-19T16:01:10+05:30",
+      "question": "List the four pilot milestones in order, and the dependency that is still open.",
+      "answer": "- **Milestones (in chronological order)**  \n  1. Identity‑provider and SIS test sign‑off – target 8 January 2027[1]  \n  2. Coordinator orientation – target 13 January 2027[1]  \n  3. Controlled pilot start – target 18 January 2027[1][8]  \n  4. First pilot review – target 25 January 2027[1]\n\n- **Open dependency** – The final SIS test‑data refresh window remains unresolved, so the pilot cannot yet be fully cleared to start[4].",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "profile": "v0.1",
+      "cost_usd": 0.000585,
+      "sub_queries": [
+        "four pilot milestones and the dependency that is still open"
+      ],
+      "citations": [
+        {
+          "n": 1,
+          "path": "CampusOS_synopsis.pdf",
+          "line_start": 95,
+          "line_end": 105,
+          "page_start": 5,
+          "page_end": 5,
+          "text": "January 2027**, after identity-provider test sign-off. The initial cohort comprises two departments. The pilot owner is the Campus Operations Working Group; the department operations lead coordinates weekly feedback. Milestones Milestone Target date Exit condition Identity and SIS test sign-off 8 January 2027 Test accounts and test-data refresh verified. Coordinator orientation 13 January 2027 Assigned coordinators complete walkthrough. Controlled pilot start 18 January 2027 Two departments enabled for approved cohort. First pilot review 25 January 2027 Usage, failures, and feedback reviewed. Acceptance measures The team will compare task completion time against a baseline captured before pilot access. It will report the"
+        },
+        {
+          "n": 8,
+          "path": "CampusOS_synopsis.pdf",
+          "line_start": 86,
+          "line_end": 96,
+          "page_start": 4,
+          "page_end": 5,
+          "text": "include identity-provider availability, database restoration, and reprocessing of queued events. The RPO and RTO above are pilot objectives, not evidence that a restore exercise has already met them. Access review Department coordinators are reviewed by the campus operations owner before pilot access is granted. Access should be removed when a coordinator leaves the assigned role. Emergency administrative access must be time-bounded and reviewed after use. 6. Pilot plan and acceptance measures The controlled pilot is planned to begin on **18 January 2027**, after identity-provider test sign-off. The initial cohort comprises two departments. The pilot owner is the Campus Operations Working"
+        },
+        {
+          "n": 4,
+          "path": "notes_2026-12-02.md",
+          "line_start": 15,
+          "line_end": 17,
+          "page_start": null,
+          "page_end": null,
+          "text": "students and assigned coordinators. - Current plan: begin controlled pilot on **18 January 2027**, subject to identity-provider test sign-off. - Next review: **8 January 2027**; unresolved item is the final SIS test-data refresh window."
+        }
+      ],
+      "display_notes": [
+        "Answer trimmed on the page with '…': \"so the pilot cannot yet be fully cleared to start\" omitted.",
+        "Citation [8] (CampusOS_synopsis.pdf, pp. 4–5) quote on the page: the PDF text layer's literal ** around \"18 January 2027\" (page 5) shown without them: formatting marks removed for display."
+      ]
+    },
+    {
+      "used_on_page": "examples[3] False premise",
+      "date": "2026-12-19T16:01:14+05:30",
+      "question": "What p95 API latency did the production pilot measure?",
+      "answer": "The documents do not give a measured production p95 API latency. They only state design targets (e.g., a p95 latency below 400 ms) and note that no production pilot results have been reported [1][4][3].",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "profile": "v0.1",
+      "cost_usd": 0.0005,
+      "sub_queries": [
+        "p95 API latency production pilot measure"
+      ],
+      "citations": [
+        {
+          "n": 1,
+          "path": "paper.md",
+          "line_start": 56,
+          "line_end": 62,
+          "page_start": null,
+          "page_end": null,
+          "text": "to an append-only audit trail. The proposal's audit-retention target is 365 days. The initial load target is 2,000 concurrent sessions with a p95 API response time below 400 milliseconds for ordinary read requests. These are design targets, not measured pilot results. The paper does not claim that the targets have been achieved. ## 5. Evaluation approach The pilot should measure task completion time, request hand-off count, API latency, integration failures, and support-ticket reopen rate. Each metric should be reported with its measurement window and denominator. A dashboard should distinguish targets from observed values so that a design objective is not"
+        },
+        {
+          "n": 4,
+          "path": "paper.md",
+          "line_start": 68,
+          "line_end": 72,
+          "page_start": null,
+          "page_end": null,
+          "text": "select a commercial identity provider, payment processor, cloud vendor, or final production region. It does not provide a legal name for a partner institution. It also does not report an observed p95 latency from a production pilot. Those details must not be inferred from the design targets or from the architecture recommendations. ## Conclusion CampusOS is presented as a small, auditable starting point for joining common campus workflows. A modular application, replaceable adapters, and asynchronous events provide a path to expand the platform while keeping early operational complexity bounded. The design remains a proposal until implementation and pilot evidence are"
+        },
+        {
+          "n": 3,
+          "path": "CampusOS_synopsis.pdf",
+          "line_start": 111,
+          "line_end": 115,
+          "page_start": 5,
+          "page_end": 5,
+          "text": "off on the operational support process. A missed target triggers a documented remediation item; it must not be hidden by changing the reporting window. Open items The final SIS test-data refresh window remains to be confirmed. This synopsis specifies no measured production p95 latency and makes no claim that the pilot has already started."
+        }
+      ]
+    },
+    {
+      "used_on_page": "examples[4] Not decided yet",
+      "date": "2026-12-19T16:01:29+05:30",
+      "question": "Which cloud provider and region were chosen for production?",
+      "answer": "The documents do not answer this. Both the design paper and its limitations explicitly state that the proposal does **not** select a commercial cloud vendor or a final production region[1][2].",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "profile": "v0.1",
+      "cost_usd": 0.000481,
+      "sub_queries": [
+        "cloud provider and region chosen for production"
+      ],
+      "citations": [
+        {
+          "n": 1,
+          "path": "paper.md",
+          "line_start": 68,
+          "line_end": 72,
+          "page_start": null,
+          "page_end": null,
+          "text": "select a commercial identity provider, payment processor, cloud vendor, or final production region. It does not provide a legal name for a partner institution. It also does not report an observed p95 latency from a production pilot. Those details must not be inferred from the design targets or from the architecture recommendations. ## Conclusion CampusOS is presented as a small, auditable starting point for joining common campus workflows. A modular application, replaceable adapters, and asynchronous events provide a path to expand the platform while keeping early operational complexity bounded. The design remains a proposal until implementation and pilot evidence are"
+        },
+        {
+          "n": 2,
+          "path": "paper.md",
+          "line_start": 62,
+          "line_end": 68,
+          "page_start": null,
+          "page_end": null,
+          "text": "its measurement window and denominator. A dashboard should distinguish targets from observed values so that a design objective is not mistaken for a measured result. The proposal recommends beginning with a limited group of departments, reviewing operational feedback weekly, and widening access only after the campus operations owner signs off on the pilot report. The pilot schedule and numerical acceptance thresholds are defined in the separate CampusOS synopsis PDF in this demo corpus. ## 6. Limitations This proposal does not select a commercial identity provider, payment processor, cloud vendor, or final production region. It does not provide a legal name"
+        }
+      ]
+    }
+  ]
+}

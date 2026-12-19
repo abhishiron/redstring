@@ -128,8 +128,8 @@ What is and is not in the package:
 - **Citations:** `[n]` markers map to file and line range; PDF citations give page numbers (the PDF's own page labels
   when it has them).
 - **Not implemented:** BM25 or any lexical / hybrid retrieval, re-ranking models, OCR, an approximate-nearest-neighbour
-  index, an HTTP server or API, and knowledge-graph retrieval. (A read-only MCP server over stdio is on `main`,
-  not yet released; see below.) The claims and entities written by `extract` are stored and
+  index, an HTTP server or API, and knowledge-graph retrieval. (A read-only MCP server over stdio ships from 0.3.0;
+  see below.) The claims and entities written by `extract` are stored and
   can be listed with `inspect`, but **`ask` does not read them**.
 
 ## How it works
