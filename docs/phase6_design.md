@@ -174,7 +174,12 @@ All tests pass in CI; the three client setups were tried by hand (Claude Code by
 "not tried" in the README); golden test and cache-only frozen 200 unchanged; CHANGELOG entry. Version bump and
 release only on your word (proposed 0.3.0, decision D1).
 
-### A.9 Weak results: the `weak_match` hint (added 2026-12-19, before release)
+### A.9 Weak results: the `weak_match` hint (added 2026-12-19, before release; **removed 2026-12-19, not in 0.3.0**)
+
+**Removed before release.** The threshold did not carry over beyond MultiHop-RAG: in the new-user test the passage
+holding the answer scored 0.516 and was flagged, and on the demo corpus the flag did not separate relevant passages.
+A hint that misleads agents on users' own documents is worse than none. 0.3.0 keeps change 1 (description) and the
+`score`; per-corpus calibration is docs/backlog.md #9. The record below is kept as written.
 
 Found in a hand check of the server: `search` always returns k passages, so a filtered query with no relevant
 document (`source: The Verge` for the Altman firing, which no Verge article in the MultiHop index covers) returned

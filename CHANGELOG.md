@@ -9,8 +9,9 @@ path and index schema unchanged; v0.1 answers byte-identical (golden test); froz
 - `redstring mcp`: read-only MCP server (stdio) with `search`, `get_document` and `ask`. Optional extra
   `redstring-kg[mcp]` (`mcp>=1.10,<2`). Strict input bounds, unknown arguments rejected, structured output, results
   marked as untrusted content, actionable errors. `get_document` serves indexed documents only (path-traversal tests).
-- `search` always returns k passages; each carries `weak_match` (score below 0.62), a hint that it is likely not
-  relevant, not a filter. The threshold was measured on MultiHop-RAG and may not carry over to other corpora.
+- `search` always returns k passages ranked by similarity, each with its `score`; the description tells the client
+  to check relevance. No relevance flag: a `weak_match` hint (score below 0.62, measured on MultiHop-RAG) was built
+  and removed before release because it flagged correct answers on other documents (docs/backlog.md #9).
 - `Redstring(..., read_only=True)` / `Store(..., read_only=True)`: opens an existing, current index with SQLite
   `query_only`; no table creation or migration; `index()` / `extract()` refuse.
 - `redstring setup <claude-desktop|cursor|claude-code> <folder>`: writes the client's MCP config (backup, atomic

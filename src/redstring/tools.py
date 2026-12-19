@@ -24,10 +24,6 @@ NO_KEY = ("No LLM provider key in the server's environment. Set one of GROQ_API_
 TEXT_CACHE = 32  # documents whose extracted text is kept per process
 RELOAD_EVERY = 30.0  # seconds between checks of the index's change marker
 INDEX_WAIT = 50.0  # index_new_files waits this long (below common client call timeouts), then reports progress
-# below this score a passage is marked weak_match: flags 52.5% of null-question top-1 passages and 4.2% of gold-evidence
-# chunks on the 567 MultiHop tuning questions (research/weak_match.py, docs/phase6_design.md); shortcut: one corpus
-# and one embedding model, re-measure if either changes
-WEAK_SCORE = 0.62
 
 Query = Annotated[str, Field(min_length=1, max_length=1000, description="what to search for, in words")]
 K = Annotated[int, Field(ge=1, le=50, description="passages to return (1-50)")]
@@ -66,7 +62,6 @@ class Passage(BaseModel):
     page_start: int | str | None
     page_end: int | str | None
     score: float
-    weak_match: bool = Field(description=f"score below {WEAK_SCORE}: likely not relevant (a hint, not a filter)")
     text: str
 
 
@@ -201,8 +196,7 @@ class Tools:
                 ps, pe, _ = _pages(c)
                 out.append(Passage(rank=r, chunk_id=c["id"], doc_id=c["path"], title=c["title"], source=c["source"],
                                    date=c["date"], line_start=c["line_start"], line_end=c["line_end"], page_start=ps,
-                                   page_end=pe, score=round(float(sims[ci]), 4),
-                                   weak_match=bool(sims[ci] < WEAK_SCORE), text=c["text"]))
+                                   page_end=pe, score=round(float(sims[ci]), 4), text=c["text"]))
             nxt = offset + k
             return self._status(SearchResult(
                 passages=out, next_offset=nxt if nxt < len(order) and nxt <= MAX_OFFSET else None,

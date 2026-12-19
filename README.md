@@ -302,7 +302,7 @@ What `setup` does:
 
 | tool | what it does | cost |
 |---|---|---|
-| `search(query, k, offset, source, date_from, date_to)` | always k passages ranked by similarity, even when none is relevant, with `doc_id`, title, source, date, line range, `score` and `weak_match` (score below 0.62: likely not relevant, a hint); `source` / dates rank matching passages first, and when at least k match all results come from them; page with `next_offset` | free: local, no LLM call |
+| `search(query, k, offset, source, date_from, date_to)` | always k passages ranked by similarity, even when none is relevant, with `doc_id`, title, source, date, line range and `score` (no fixed score means relevant: read the passages); `source` / dates rank matching passages first, and when at least k match all results come from them; page with `next_offset` | free: local, no LLM call |
 | `get_document(doc_id, start_line, max_lines)` | the text of one **indexed** document, by lines (line numbers match citations); page with `next_start_line` | free: local, no LLM call |
 | `ask(question)` | `redstring ask` with the default profile: answer with `[n]` citations | 2 LLM calls on your key (about $0.0006 with gpt-oss-120b) |
 
@@ -322,9 +322,6 @@ What `setup` does:
   error saying which variables to set.
 - The server answers `initialize` in about 2.2 s on the test laptop; the first search then loads the index and the
   embedding model (about 2 s for 13,441 chunks).
-- **`weak_match` is a hint, not a filter.** Its threshold (0.62) was measured on MultiHop-RAG (news articles) and may
-  not carry over to other corpora: on your documents relevant passages can score lower, or irrelevant ones higher.
-  Read the passages rather than trusting the flag.
 
 **Partly tried in the real apps:** the server runs in Claude Desktop (Microsoft Store install, Windows), and the
 Store install's config and log locations were checked on that machine. `setup` itself is tested against temporary
