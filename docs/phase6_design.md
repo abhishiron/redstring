@@ -174,6 +174,37 @@ All tests pass in CI; the three client setups were tried by hand (Claude Code by
 "not tried" in the README); golden test and cache-only frozen 200 unchanged; CHANGELOG entry. Version bump and
 release only on your word (proposed 0.3.0, decision D1).
 
+### A.9 Weak results: the `weak_match` hint (added 2026-12-19, before release)
+
+Found in a hand check of the server: `search` always returns k passages, so a filtered query with no relevant
+document (`source: The Verge` for the Altman firing, which no Verge article in the MultiHop index covers) returned
+off-topic passages and an agent could cite them. Ranking is not changed. Two changes:
+
+1. **Description.** `search` now says it always returns k passages ranked by similarity even when none is relevant,
+   so the caller must check relevance; and for `source` / dates: "matching passages are ranked first; when at least k
+   passages match, all results come from that source" (the old "a priority, not a hard filter" undersold it).
+2. **`weak_match` per passage**: `score < 0.62` (`tools.WEAK_SCORE`). A hint, not a filter.
+
+**How the threshold was chosen** (`python -m research.weak_match` → `results/weak_match.json`; retrieval only, no LLM
+calls). Set: the 567 tuning questions (527 answerable + 40 null dev questions outside the frozen 200); the frozen 200
+and the test split were not read. Index: the MultiHop package index the server serves; score = the tool's own cosine
+of the raw question. Compared: each answerable question's best gold-evidence chunk (a chunk containing a gold fact,
+spaces removed; 524 matched, 3 had every fact across chunk boundaries) against each null question's top-1 chunk.
+Criterion, fixed in the script before the first run: some T flags at least 50% of null top-1 passages and at most 5%
+of gold-evidence chunks.
+
+| | p5 | p25 | p50 | p75 | p95 |
+|---|---|---|---|---|---|
+| best gold-evidence chunk (524) | 0.623 | 0.678 | 0.721 | 0.760 | 0.822 |
+| null top-1 (40) | 0.574 | 0.605 | 0.619 | 0.657 | 0.691 |
+
+AUC 0.905. Only **T = 0.62** meets the criterion: 4.2% of gold-evidence chunks and 52.5% (21/40) of null top-1
+passages flagged (0.61: 2.5% / 37.5%; 0.65: 11.8% / 72.5%). It passes narrowly, on one grid point and 40 null
+questions, so it is a hint only. Limits: one corpus (news) and one embedding model; a different embedding model needs
+a new measurement. Spot checks: the Verge/Altman passages score 0.47–0.51 (all flagged), the Google/Apple hits
+0.73–0.79 (none flagged); on the Stage B real-document index an off-topic query ("chocolate chip cookies") tops out at
+0.61 (flagged) while relevant PDF and DOCX hits score 0.69–0.90.
+
 ## Step B: graph tools (designed now, built after Step A is approved as done)
 
 Available only on an index with claims. Each graph tool first checks `SELECT COUNT(*) FROM claims`; 0 →

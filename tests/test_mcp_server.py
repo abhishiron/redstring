@@ -36,6 +36,7 @@ def test_tools_listed_with_strict_schemas(folder):
     assert tools["search"].inputSchema["properties"]["query"]["maxLength"] == 1000
     assert tools["get_document"].inputSchema["properties"]["doc_id"]["maxLength"] == 1024
     assert "Free" in tools["search"].description and "Free" in tools["get_document"].description
+    assert "even when none is relevant" in tools["search"].description
     assert "2 LLM calls" in tools["ask"].description and "$0.0006" in tools["ask"].description
 
 

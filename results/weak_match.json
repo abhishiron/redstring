@@ -1,0 +1,233 @@
+{
+ "set": "567 tuning (527 answerable + 40 null, dev, not the frozen 200)",
+ "index": "data/multihop_md words-v1",
+ "n_gold": 524,
+ "n_gold_unmatched": 3,
+ "n_null": 40,
+ "gold_best_chunk_percentiles": {
+  "5": 0.6231,
+  "25": 0.6779,
+  "50": 0.7211,
+  "75": 0.7602,
+  "95": 0.8223
+ },
+ "null_top1_percentiles": {
+  "5": 0.5744,
+  "25": 0.6048,
+  "50": 0.6191,
+  "75": 0.6571,
+  "95": 0.6905
+ },
+ "auc": 0.905,
+ "criterion": "some T with gold_flagged <= 0.05 and null_flagged >= 0.5",
+ "passing_thresholds": [
+  {
+   "threshold": 0.62,
+   "gold_flagged": 0.04198473282442748,
+   "null_flagged": 0.525
+  }
+ ],
+ "verdict": "ship weak_match",
+ "grid": [
+  {
+   "threshold": 0.4,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.41,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.42,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.43,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.44,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.45,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.46,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.47,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.48,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.49,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.51,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.52,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.53,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.54,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.0
+  },
+  {
+   "threshold": 0.55,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.025
+  },
+  {
+   "threshold": 0.56,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.025
+  },
+  {
+   "threshold": 0.57,
+   "gold_flagged": 0.0,
+   "null_flagged": 0.05
+  },
+  {
+   "threshold": 0.58,
+   "gold_flagged": 0.003816793893129771,
+   "null_flagged": 0.1
+  },
+  {
+   "threshold": 0.59,
+   "gold_flagged": 0.011450381679389313,
+   "null_flagged": 0.175
+  },
+  {
+   "threshold": 0.6,
+   "gold_flagged": 0.013358778625954198,
+   "null_flagged": 0.225
+  },
+  {
+   "threshold": 0.61,
+   "gold_flagged": 0.030534351145038167,
+   "null_flagged": 0.3
+  },
+  {
+   "threshold": 0.62,
+   "gold_flagged": 0.04198473282442748,
+   "null_flagged": 0.525
+  },
+  {
+   "threshold": 0.63,
+   "gold_flagged": 0.0648854961832061,
+   "null_flagged": 0.575
+  },
+  {
+   "threshold": 0.64,
+   "gold_flagged": 0.08396946564885496,
+   "null_flagged": 0.625
+  },
+  {
+   "threshold": 0.65,
+   "gold_flagged": 0.1183206106870229,
+   "null_flagged": 0.725
+  },
+  {
+   "threshold": 0.66,
+   "gold_flagged": 0.15839694656488548,
+   "null_flagged": 0.8
+  },
+  {
+   "threshold": 0.67,
+   "gold_flagged": 0.21183206106870228,
+   "null_flagged": 0.9
+  },
+  {
+   "threshold": 0.68,
+   "gold_flagged": 0.2633587786259542,
+   "null_flagged": 0.9
+  },
+  {
+   "threshold": 0.69,
+   "gold_flagged": 0.31297709923664124,
+   "null_flagged": 0.95
+  },
+  {
+   "threshold": 0.7,
+   "gold_flagged": 0.3702290076335878,
+   "null_flagged": 0.95
+  },
+  {
+   "threshold": 0.71,
+   "gold_flagged": 0.44083969465648853,
+   "null_flagged": 0.975
+  },
+  {
+   "threshold": 0.72,
+   "gold_flagged": 0.49427480916030536,
+   "null_flagged": 0.975
+  },
+  {
+   "threshold": 0.73,
+   "gold_flagged": 0.549618320610687,
+   "null_flagged": 1.0
+  },
+  {
+   "threshold": 0.74,
+   "gold_flagged": 0.6202290076335878,
+   "null_flagged": 1.0
+  },
+  {
+   "threshold": 0.75,
+   "gold_flagged": 0.6851145038167938,
+   "null_flagged": 1.0
+  },
+  {
+   "threshold": 0.76,
+   "gold_flagged": 0.7480916030534351,
+   "null_flagged": 1.0
+  },
+  {
+   "threshold": 0.77,
+   "gold_flagged": 0.8015267175572519,
+   "null_flagged": 1.0
+  },
+  {
+   "threshold": 0.78,
+   "gold_flagged": 0.8320610687022901,
+   "null_flagged": 1.0
+  },
+  {
+   "threshold": 0.79,
+   "gold_flagged": 0.8721374045801527,
+   "null_flagged": 1.0
+  }
+ ]
+}

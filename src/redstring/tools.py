@@ -21,11 +21,16 @@ NO_KEY = ("No LLM provider key in the server's environment. Set one of GROQ_API_
           "OPENROUTER_API_KEY or REDSTRING_BASE_URL in the MCP client's config for this server, then restart it. "
           "search and get_document work without a key.")
 TEXT_CACHE = 32  # documents whose extracted text is kept per process
+# below this score a passage is marked weak_match: flags 52.5% of null-question top-1 passages and 4.2% of gold-evidence
+# chunks on the 567 MultiHop tuning questions (research/weak_match.py, docs/phase6_design.md); shortcut: one corpus
+# and one embedding model, re-measure if either changes
+WEAK_SCORE = 0.62
 
 Query = Annotated[str, Field(min_length=1, max_length=1000, description="what to search for, in words")]
 K = Annotated[int, Field(ge=1, le=50, description="passages to return (1-50)")]
 Offset = Annotated[int, Field(ge=0, le=MAX_OFFSET, description="rank to start from, for the next page (next_offset)")]
-Source = Annotated[str | None, Field(max_length=200, description="rank passages from this source first")]
+Source = Annotated[str | None, Field(max_length=200, description="rank passages from this source first; when at least "
+                                                                     "k match, all results come from it")]
 Day = Annotated[str | None, Field(pattern=r"^\d{4}-\d{2}-\d{2}$", description="YYYY-MM-DD")]
 Question = Annotated[str, Field(min_length=1, max_length=2000, description="the question, in words")]
 DocId = Annotated[str, Field(min_length=1, max_length=1024, description="a doc_id returned by search or ask")]
@@ -54,6 +59,7 @@ class Passage(BaseModel):
     page_start: int | str | None
     page_end: int | str | None
     score: float
+    weak_match: bool = Field(description=f"score below {WEAK_SCORE}: likely not relevant (a hint, not a filter)")
     text: str
 
 
@@ -149,7 +155,8 @@ class Tools:
                 ps, pe, _ = _pages(c)
                 out.append(Passage(rank=r, chunk_id=c["id"], doc_id=c["path"], title=c["title"], source=c["source"],
                                    date=c["date"], line_start=c["line_start"], line_end=c["line_end"], page_start=ps,
-                                   page_end=pe, score=round(float(sims[ci]), 4), text=c["text"]))
+                                   page_end=pe, score=round(float(sims[ci]), 4),
+                                   weak_match=bool(sims[ci] < WEAK_SCORE), text=c["text"]))
             nxt = offset + k
             return SearchResult(passages=out, next_offset=nxt if nxt < len(order) and nxt <= MAX_OFFSET else None,
                                 filter_matched=matched)

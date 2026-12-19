@@ -76,6 +76,12 @@ def test_search_ranks_like_by_vec_and_pages_without_gaps(folder):
     assert got == [s.chunks[i]["id"] for i in expect]
 
 
+def test_weak_match_marks_scores_below_the_threshold(folder):
+    from redstring.tools import WEAK_SCORE
+    ps = tools(folder).search("vendor contract", k=50).passages
+    assert all(p.weak_match == (p.score < WEAK_SCORE) for p in ps)
+
+
 @pytest.mark.parametrize("kw", [{"query": ""}, {"query": "x" * 1001}, {"query": "a", "k": 0}, {"query": "a", "k": 51},
                                 {"query": "a", "offset": -1}, {"query": "a", "offset": 1001},
                                 {"query": "a", "date_from": "2024-3-1"}, {"query": "a", "nonsense": 1}])
