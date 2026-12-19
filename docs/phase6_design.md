@@ -398,7 +398,7 @@ the one fix pass covers all of them (C.4); tool descriptions state cost (A.4); `
 process by `(size, mtime)` with the fingerprint verified on first read (A.4); the results doc records the tool-call
 probe and native vs JSON fallback (C.4).
 
-## Step A.2: setup UX (draft for approval, 2026-12-19)
+## Step A.2: setup UX (approved 2026-12-19, decisions and additions in A2.7)
 
 Goal before 0.3.0: from `pipx install` to a working server in one command, with no JSON written by hand. Builds on
 Step A as committed (`11cd23c`, `ad4062e`). Nothing here touches the `ask` path, profiles or the index schema.
@@ -534,3 +534,26 @@ manual JSON stays as a "Manual setup" fallback section.
 - **E3** the scan guard for file symlinks pointing outside the folder applies to `redstring index` too (proposed: yes;
   it changes what `index` reads only for such symlinks).
 - **E4** if startup exceeds 3 s: lazy `openai` import in `llm.py` (proposed) as the single fix.
+
+### A2.7 Decisions and additions (2026-12-19)
+
+- **E1** claude-code: `--scope user`. **E2** Cursor: global `~/.cursor/mcp.json` only. **E4** lazy `openai` import if
+  startup exceeds 3 s.
+- **E3** the symlink guard applies to `redstring index` too. A file that was indexed before and now sits behind a link
+  pointing outside the folder is reported in that run as `skipped: link points outside the folder` (and removed from
+  the index, since it can no longer be read safely). Noted in the CHANGELOG as a behaviour change.
+- **Single writer.** `Redstring.index` takes an exclusive, non-blocking OS lock on `.redstring/redstring.db.lock`
+  (`msvcrt.locking` on Windows, `fcntl.flock` elsewhere; the OS releases it when the process dies, so no stale locks).
+  A second writer gets `IndexLocked` ("another Redstring process is indexing this folder"). In the server this means:
+  only read, report `indexing: {state: "other process"}`, and clear that state once the lock is free. Tested with two
+  servers on one folder (a second process holding the lock).
+- **Indexer failure never stops the server.** Any exception in the indexer thread → `indexing: {state: "failed",
+  reason}` in results, traceback to stderr; the tools keep answering from the existing index. Tested.
+- **Reload only on change.** `index` writes `meta.last_indexed_at` (microseconds) when it commits a change. The tools
+  compare the change marker `(document count, last_indexed_at)` at most every 30 s (and right after their own indexer
+  finishes) and drop the cached searcher only when it moved. This also picks up a `redstring index` run by another
+  process, in every server mode.
+- **`setup --config PATH`.** Without it, `setup` looks at the client's candidate config paths (a candidate = the file
+  or its client folder exists). Exactly one → used. None, or several (e.g. a normal and a Windows Store install of
+  Claude Desktop) → nothing is written; the paths checked are listed with a request to pass `--config`. With
+  `--config`, the file is created if missing (its folder must exist). Not valid with claude-code.

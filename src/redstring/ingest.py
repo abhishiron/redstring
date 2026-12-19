@@ -66,10 +66,14 @@ def is_ignored(rel: str, patterns: list[tuple[bool, str, bool]]) -> bool:
     return out
 
 
-def scan(folder: Path, ignored: list | None = None) -> list[Path]:
+OUTSIDE = "link points outside the folder"
+
+
+def scan(folder: Path, ignored: list | None = None, outside: list | None = None) -> list[Path]:
     """Indexable files under `folder`, sorted by relative path; hidden files and folders (.redstring, .git) skipped,
-    and files matching .redstringignore (their relative paths are appended to `ignored`)."""
-    patterns, out = load_ignore(folder), []
+    and files matching .redstringignore (their relative paths are appended to `ignored`). A file whose real path is
+    outside the folder (a link out) is skipped; its relative path is appended to `outside`."""
+    patterns, out, root_real = load_ignore(folder), [], Path(folder).resolve()
     for root, dirs, files in os.walk(folder):
         dirs[:] = [d for d in dirs if not d.startswith(".")]
         for f in files:
@@ -79,6 +83,10 @@ def scan(folder: Path, ignored: list | None = None) -> list[Path]:
             if patterns and is_ignored(rel_path(p, folder), patterns):
                 if ignored is not None:
                     ignored.append(rel_path(p, folder))
+                continue
+            if not p.resolve().is_relative_to(root_real):
+                if outside is not None:
+                    outside.append(rel_path(p, folder))
                 continue
             out.append(p)
     if ignored is not None:

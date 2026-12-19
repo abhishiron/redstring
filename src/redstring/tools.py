@@ -2,6 +2,7 @@
 (redstring.mcp_server) and the Phase 6 agent harness call the same functions. Inputs are validated here (pydantic);
 document text is returned only in fields named `text` and every result is marked as untrusted content."""
 import threading
+import time
 from datetime import date
 from typing import Annotated, Any
 
@@ -21,6 +22,8 @@ NO_KEY = ("No LLM provider key in the server's environment. Set one of GROQ_API_
           "OPENROUTER_API_KEY or REDSTRING_BASE_URL in the MCP client's config for this server, then restart it. "
           "search and get_document work without a key.")
 TEXT_CACHE = 32  # documents whose extracted text is kept per process
+RELOAD_EVERY = 30.0  # seconds between checks of the index's change marker
+INDEX_WAIT = 50.0  # index_new_files waits this long (below common client call timeouts), then reports progress
 # below this score a passage is marked weak_match: flags 52.5% of null-question top-1 passages and 4.2% of gold-evidence
 # chunks on the 567 MultiHop tuning questions (research/weak_match.py, docs/phase6_design.md); shortcut: one corpus
 # and one embedding model, re-measure if either changes
@@ -45,6 +48,10 @@ class ToolError(Exception):
 class Untrusted(BaseModel):
     untrusted_content: bool = True
     notice: str = NOTICE
+    indexing: dict[str, Any] | None = Field(default=None, description=(
+        "present while the folder is being indexed ({state: scanning|embedding, done, total} in chunks: results come "
+        "from what is indexed so far), when indexing failed ({state: failed, reason}) or when another process is "
+        "indexing ({state: other process})"))
 
 
 class Passage(BaseModel):
@@ -105,6 +112,20 @@ class DocumentText(Untrusted):
     text: str
 
 
+class IndexRun(Untrusted):
+    state: str = Field(description="done | scanning | embedding (still running: call again later) | failed | "
+                                   "other process")
+    done: int | None = None
+    total: int | None = None
+    reason: str | None = None
+    added: list[str] = []
+    updated: list[str] = []
+    removed: list[str] = []
+    unchanged: int | None = None
+    skipped: list[dict[str, str]] = []
+    chunks: int | None = None
+
+
 def _day(v: str | None, name: str) -> date | None:
     if v is None:
         return None
@@ -118,10 +139,34 @@ class Tools:
     """The tools over one Redstring (open it with read_only=True for a server). One lock serialises calls: the
     SQLite connection and the searcher are shared."""
 
-    def __init__(self, rs: Redstring):
-        self.rs = rs
+    def __init__(self, rs: Redstring, indexer=None):
+        """indexer: a redstring.indexer.Indexer keeping rs's folder indexed (status shown in results), or None."""
+        self.rs, self.indexer = rs, indexer
         self.lock = threading.Lock()
         self._texts: dict[tuple, str] = {}
+        self._marker, self._checked, self._unreported = None, float("-inf"), False
+
+    def request_reload(self):
+        """Check the change marker on the next call (the indexer calls this when it finishes)."""
+        self._checked = float("-inf")
+
+    def _refresh(self):
+        """Drop the cached searcher when the index changed (marker moved); checked at most every RELOAD_EVERY s.
+        Call with self.lock held."""
+        now = time.monotonic()
+        if now - self._checked < RELOAD_EVERY:
+            return
+        self._checked = now
+        marker = self.rs.store().marker()
+        if marker != self._marker:
+            if self._marker is not None:
+                self.rs._searcher = None
+                self.rs.store()._index = None
+            self._marker = marker
+
+    def _status(self, result):
+        result.indexing = self.indexer.status() if self.indexer else None
+        return result
 
     @validate_call
     def search(self, query: Query, k: K = 10, offset: Offset = 0, source: Source = None, date_from: Day = None,
@@ -130,9 +175,10 @@ class Tools:
         if lo and hi and lo > hi:
             raise ToolError(f"date_from {date_from} is after date_to {date_to}")
         with self.lock:
+            self._refresh()
             s = self.rs.searcher()
             if not s.chunks:
-                return SearchResult(passages=[], next_offset=None, filter_matched=None)
+                return self._status(SearchResult(passages=[], next_offset=None, filter_matched=None))
             sims = s.vecs @ vector.embed_query(query)
             order = [int(i) for i in np.argsort(-sims)]  # = Searcher.by_vec
             sources: set[str] = set()
@@ -158,8 +204,9 @@ class Tools:
                                    page_end=pe, score=round(float(sims[ci]), 4),
                                    weak_match=bool(sims[ci] < WEAK_SCORE), text=c["text"]))
             nxt = offset + k
-            return SearchResult(passages=out, next_offset=nxt if nxt < len(order) and nxt <= MAX_OFFSET else None,
-                                filter_matched=matched)
+            return self._status(SearchResult(
+                passages=out, next_offset=nxt if nxt < len(order) and nxt <= MAX_OFFSET else None,
+                filter_matched=matched))
 
     @validate_call
     def ask(self, question: Question) -> AskResult:
@@ -168,6 +215,7 @@ class Tools:
         except RuntimeError:
             raise ToolError(NO_KEY) from None
         with self.lock:
+            self._refresh()
             try:
                 a = self.rs.ask(question, provider=provider, model=model)
             except llm.CacheMiss as e:
@@ -176,16 +224,17 @@ class Tools:
                 status = getattr(e, "status_code", None)
                 raise ToolError(f"The LLM provider {provider} returned an error: {type(e).__name__}"
                                 + (f" (HTTP {status})" if status else "") + ". Retry later or check the key.") from None
-        return AskResult(
+        return self._status(AskResult(
             answer=a.text, invalid_citations=a.invalid_citations, sub_queries=a.sub_queries, provider=a.provider,
             model=a.model, cost_usd=a.cost_usd, cached=a.cached,
             citations=[Cited(n=c.n, doc_id=c.path, line_start=c.line_start, line_end=c.line_end,
                              page_start=c.page_start, page_end=c.page_end, title=c.title, source=c.source,
-                             date=c.date, text=c.text) for c in a.citations])
+                             date=c.date, text=c.text) for c in a.citations]))
 
     @validate_call
     def get_document(self, doc_id: DocId, start_line: StartLine = 1, max_lines: MaxLines = 400) -> DocumentText:
         with self.lock:
+            self._refresh()
             # the only lookup: the exact string against the index; nothing from the input touches the file system
             row = self.rs.store().db.execute(
                 "SELECT path, sha256, title, source, date FROM documents WHERE path = ?", (doc_id,)).fetchone()
@@ -196,10 +245,31 @@ class Tools:
         if start_line > len(lines):
             raise ToolError(f"start_line {start_line} is past the end: {doc_id!r} has {len(lines)} lines")
         end = min(start_line + max_lines - 1, len(lines))
-        return DocumentText(doc_id=row["path"], title=row["title"], source=row["source"], date=row["date"],
-                            total_lines=len(lines), start_line=start_line, end_line=end,
-                            next_start_line=end + 1 if end < len(lines) else None,
-                            text="\n".join(lines[start_line - 1:end]))
+        return self._status(DocumentText(
+            doc_id=row["path"], title=row["title"], source=row["source"], date=row["date"], total_lines=len(lines),
+            start_line=start_line, end_line=end, next_start_line=end + 1 if end < len(lines) else None,
+            text="\n".join(lines[start_line - 1:end])))
+
+    def index_new_files(self) -> IndexRun:
+        """The configured folder's incremental index run (the server's single indexer, never two at once): waits up
+        to INDEX_WAIT s; a run still going on is reported by state and progress, and its report by the next call."""
+        if self.indexer is None:
+            raise ToolError("Indexing is not enabled: start the server with --folder <folder> --allow-index.")
+        if self._unreported and self.indexer.wait(0):
+            self._unreported = False
+            return self._report()
+        if not self.indexer.start() or not self.indexer.wait(INDEX_WAIT):
+            self._unreported = True
+            return IndexRun(**(self.indexer.status() or {"state": "embedding"}))
+        return self._report()
+
+    def _report(self) -> IndexRun:
+        state = self.indexer.status()
+        if state:  # failed / other process
+            return IndexRun(**state)
+        r = self.indexer.report
+        return IndexRun(state="done", added=r.added, updated=r.updated, removed=r.removed, unchanged=r.unchanged,
+                        skipped=[{"path": p, "reason": w} for p, w in r.skipped], chunks=r.chunks)
 
     def _text(self, row) -> str:
         """The indexed text of a stored document, after checking it is inside the folder and unchanged. Cached per

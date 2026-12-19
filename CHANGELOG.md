@@ -10,6 +10,18 @@ v0.1 answers byte-identical (golden test); frozen 200 reproduces cache-only (v0.
   marked as untrusted content, actionable errors. `get_document` serves indexed documents only (path-traversal tests).
 - `Redstring(..., read_only=True)` / `Store(..., read_only=True)`: opens an existing, current index with SQLite
   `query_only`; no table creation or migration; `index()` / `extract()` refuse.
+- `redstring setup <claude-desktop|cursor|claude-code> <folder>`: writes the client's MCP config (backup, atomic
+  write, other entries kept; `--config`, `--name`, `--force`, `--allow-index`, `--env` with a plain-text warning,
+  `--uvx`); for Claude Code runs or prints `claude mcp add --scope user`.
+- `redstring mcp --folder <folder>`: creates the index if missing and indexes new and changed files in the background
+  after the server is up; results carry `indexing: {state, done, total}`. `--allow-index` adds `index_new_files`.
+- One writer per index: `redstring index` takes an OS lock on `.redstring/redstring.db.lock`; a second writer stops
+  with "Another Redstring process is indexing this folder".
+- **Behaviour change:** `redstring index` skips a file whose real path is outside the folder (a symlink pointing
+  out), reported as `skipped: link points outside the folder`. A file indexed before that is now such a link is
+  removed from the index in the same run.
+- `index` records `meta.last_indexed_at` when it changes the index; readers reload only when it (or the document
+  count) moves.
 
 ## 0.2.1 (2026-12-13)
 

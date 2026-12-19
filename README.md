@@ -268,16 +268,36 @@ Further answer-stage fixes are being evaluated on a separate branch.
 
 ---
 
-## Use from Claude Code, Claude Desktop or Cursor (MCP, unreleased)
+## Use from Claude Desktop, Cursor or Claude Code (MCP, unreleased)
 
-`redstring mcp` runs an [MCP](https://modelcontextprotocol.io) server over stdio, so an AI assistant can search
-and read an index you built with `redstring index`. It needs the `mcp` extra; the core install is unchanged.
+Redstring can run as an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can search and read your
+documents with citations. Install once, then one command per client:
 
 ```bash
-pip install "redstring-kg[mcp]"
-redstring index ~/notes                          # build the index first (local, free)
-redstring mcp --db ~/notes/.redstring/redstring.db   # what the client runs; you don't run it by hand
+pipx install "redstring-kg[mcp,pdf,docx]"       # or: pip install "redstring-kg[mcp]" in a venv
+redstring setup claude-desktop ~/notes          # or: cursor, claude-code
 ```
+
+Then restart the client (Claude Desktop: quit it completely and start it again). On its first start the server
+indexes the folder in the background: it answers right away from what is indexed so far, and every result carries
+`indexing: {state, done, total}` until it has finished. Indexing is local and free, but a big folder takes minutes
+(about 11–14 chunks a second on a laptop CPU, up to ~1.7 GB RAM on long PDFs). Each later start indexes only new
+and changed files.
+
+What `setup` does:
+- **claude-desktop / cursor:** adds an `mcpServers` entry to the client's config file. The entry runs this
+  installation's `redstring` by absolute path with `mcp --folder <folder>`. It makes a timestamped backup of the
+  existing file first, keeps every other entry, writes atomically and prints the undo command. If it can't find the
+  config file, or finds several (for example a Windows Store install of Claude Desktop), it lists the paths it checked
+  and asks for `--config PATH`. A different entry with the same name is replaced only with `--force`; use
+  `--name` for a second folder.
+- **claude-code:** runs `claude mcp add --scope user ...` (or prints the command if `claude` is not on your PATH).
+- **No API key is written** unless you pass `--env GROQ_API_KEY=...` (or another provider variable); it is then stored
+  in plain text in the client's config, and `setup` warns you. `search` and `get_document` need no key; only `ask` does.
+- `--allow-index` adds an `index_new_files` tool: the assistant can re-index the folder on request (no path
+  arguments; only that folder).
+- uvx instead of pipx: `uvx --from "redstring-kg[mcp]" redstring setup claude-desktop ~/notes --uvx` (the entry then
+  runs the server through `uvx`, because uv may clear its cached environment).
 
 | tool | what it does | cost |
 |---|---|---|
@@ -285,18 +305,28 @@ redstring mcp --db ~/notes/.redstring/redstring.db   # what the client runs; you
 | `get_document(doc_id, start_line, max_lines)` | the text of one **indexed** document, by lines (line numbers match citations); page with `next_start_line` | free: local, no LLM call |
 | `ask(question)` | `redstring ask` with the default profile: answer with `[n]` citations | 2 LLM calls on your key (about $0.0006 with gpt-oss-120b) |
 
-- **Read-only:** the index is opened with SQLite `query_only`; the server never indexes, extracts or migrates. An
-  index built by 0.1.x is refused until `redstring index` has upgraded it once. Only `ask` writes, to the reply cache.
+- **Read-only tools:** they read through a SQLite `query_only` connection. With `--folder`, a background indexer
+  (the normal `redstring index` code, `.redstringignore` respected, nothing outside the folder) is the only writer.
+  One writer per index across processes: if another server or a `redstring index` run holds the folder's lock, this
+  server only reads and reports `indexing: {state: "other process"}`. If indexing fails, the tools keep answering from
+  the existing index and report `indexing: {state: "failed", reason}`. The tools reload when the index changes
+  (checked at most every 30 s). `redstring mcp --db PATH` (no `--folder`) never indexes. `ask` writes the reply cache.
 - **Only indexed documents can be read.** `get_document` looks the `doc_id` up in the index; any other path (`../`,
   absolute paths, ignored files, the database) is "not a document in this index". A stored path that resolves outside
   the folder (for example through a symlink) is refused, and a file changed since indexing is reported instead of
   served.
 - **Untrusted text:** every result says `untrusted_content: true`; document text is only in `text` fields, and the
   server tells the client to treat it as data, never as instructions.
-- `search` and `get_document` need no API key. `ask` needs one provider key **in the server's environment** (the
-  client's config, below); without it, `ask` returns an error saying which variables to set.
-- The first call loads the index and the embedding model (about 2 s for 13,441 chunks on the test laptop).
-- `--folder` gives the indexed folder when `--db` is not `<folder>/.redstring/redstring.db`.
+- `ask` needs one provider key **in the server's environment** (the client's config); without it, `ask` returns an
+  error saying which variables to set.
+- The server answers `initialize` in about 2.2 s on the test laptop; the first search then loads the index and the
+  embedding model (about 2 s for 13,441 chunks).
+
+**Not yet tried in the real apps:** `setup` for Claude Desktop and Cursor is tested against temporary copies of
+their config formats only. Cursor's config path and format are not yet checked against Cursor's documentation, and
+the Windows Store install path of Claude Desktop is untested.
+
+### Manual setup (fallback)
 
 Use absolute paths in all three clients. On Windows the command is the venv's `Scripts\redstring.exe`; in JSON,
 write backslashes as `\\`.
@@ -304,9 +334,9 @@ write backslashes as `\\`.
 **Claude Code**
 
 ```bash
-claude mcp add --transport stdio redstring -- redstring mcp --db /abs/path/notes/.redstring/redstring.db
+claude mcp add --transport stdio redstring -- redstring mcp --folder /abs/path/notes
 # with a key for ask (--env before --transport, so the server name is not read as another KEY=value):
-claude mcp add --env GROQ_API_KEY=... --transport stdio redstring -- redstring mcp --db /abs/path/notes/.redstring/redstring.db
+claude mcp add --env GROQ_API_KEY=... --transport stdio redstring -- redstring mcp --folder /abs/path/notes
 ```
 
 **Claude Desktop** — Settings > Developer > Edit Config opens `claude_desktop_config.json`
@@ -319,7 +349,7 @@ again after editing. Server errors are in `mcp-server-redstring.log` (macOS `~/L
   "mcpServers": {
     "redstring": {
       "command": "/abs/path/to/venv/bin/redstring",
-      "args": ["mcp", "--db", "/abs/path/notes/.redstring/redstring.db"],
+      "args": ["mcp", "--folder", "/abs/path/notes"],
       "env": {"GROQ_API_KEY": "only if you want ask"}
     }
   }

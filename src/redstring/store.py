@@ -133,8 +133,17 @@ class Store:
         self.db.executemany("DELETE FROM documents WHERE path = ?", [(p,) for p in paths])
         self._index = None
 
-    def commit(self):
+    def commit(self, changed: bool = False):
+        """changed: documents or chunks changed; moves the change marker readers poll (Store.marker)."""
+        if changed:
+            stamp = datetime.now(timezone.utc).isoformat(timespec="microseconds")
+            self.db.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('last_indexed_at', ?)", (stamp,))
         self.db.commit()
+
+    def marker(self) -> tuple:
+        """(document count, last_indexed_at): moves whenever index commits a change, also from another process."""
+        return tuple(self.db.execute("SELECT (SELECT COUNT(*) FROM documents),"
+                                     " (SELECT value FROM meta WHERE key = 'last_indexed_at')").fetchone())
 
     def documents(self) -> list[dict]:
         return [dict(r) | {"chunks": r["n_chunks"]} for r in self.db.execute(

@@ -1,5 +1,6 @@
 """Public Python API: Redstring(folder).index() / .ask() / .extract() / .stats(). The CLI is a thin layer over this."""
 import os
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import numpy as np
 from redstring import llm, loaders, vector
 from redstring.answer import CONTEXT_TOKENS
 from redstring.ask import Answer, Searcher, ask
-from redstring.ingest import IGNORE_FILE, load_sidecar, read_document, rel_path, scan
+from redstring.ingest import IGNORE_FILE, OUTSIDE, load_sidecar, read_document, rel_path, scan
 from redstring.store import Store
 
 STORE_DIR = ".redstring"
@@ -56,6 +57,36 @@ def _embed_group(docs: list[dict], batch_size: int) -> list[tuple[dict, np.ndarr
         out.append((d, vecs[pos:pos + len(ts)]))
         pos += len(ts)
     return out
+
+
+class IndexLocked(RuntimeError):
+    """Another process holds the index's write lock."""
+
+
+@contextmanager
+def write_lock(path: Path):
+    """Exclusive, non-blocking OS lock on `path` (one writer per index across processes); released by the OS if the
+    process dies, so a crash leaves no stale lock. Raises IndexLocked if held."""
+    f = open(path, "a+b")
+    try:
+        if os.name == "nt":
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        raise IndexLocked(f"Another Redstring process is indexing this folder ({path.parent}); try again when it "
+                          "has finished") from None
+    try:
+        yield
+    finally:
+        if os.name == "nt":
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        f.close()
 
 
 def find_db(start: Path | None = None) -> Path:
@@ -108,14 +139,25 @@ class Redstring:
             raise RuntimeError("This index was opened read-only")
         if not self.folder.is_dir():
             raise NotADirectoryError(self.folder)
+        store = self.init_store()
+        with write_lock(self.db_path.with_name(self.db_path.name + ".lock")):
+            return self._index(store, progress, embed_batch_size)
+
+    def init_store(self) -> Store:
+        """The writable store, created (empty) if missing, with .redstring/.gitignore."""
         store = self.store(create=True)
         if self.db_path.parent.name == STORE_DIR:  # never write a catch-all .gitignore into a folder the user chose
             gi = self.db_path.parent / ".gitignore"
             if not gi.exists():
                 gi.write_text("*\n", encoding="utf-8")
-        report, old, seen, todo = IndexReport(), store.fingerprints(), set(), []
+        return store
+
+    def _index(self, store: Store, progress, embed_batch_size: int) -> IndexReport:
+        report, old, seen, todo, outside = IndexReport(), store.fingerprints(), set(), [], []
         sidecar = load_sidecar(self.folder)
-        for f in scan(self.folder, report.ignored):
+        files = scan(self.folder, report.ignored, outside)
+        report.skipped += [(path, OUTSIDE) for path in outside]  # if indexed before, also in report.removed
+        for f in files:
             path = rel_path(f, self.folder)
             try:
                 doc = read_document(f, self.folder, sidecar, store.chunker)
@@ -143,8 +185,10 @@ class Redstring:
             todo.append(doc)
         report.removed = sorted(set(old) - seen)
         store.delete_documents(report.removed)
-        store.commit()
+        store.commit(changed=bool(report.removed))
         total, done, batch = sum(len(d["chunks"]) for d in todo), 0, []
+        if progress and total:
+            progress(0, total)
         for i, doc in enumerate(todo):
             batch.append(doc)
             if sum(len(d["chunks"]) for d in batch) >= EMBED_BATCH or i == len(todo) - 1:
@@ -156,7 +200,7 @@ class Redstring:
                                                if d["path"] in old else why))
                     else:
                         store.put_document(d, vecs)
-                store.commit()
+                store.commit(changed=True)
                 done += sum(len(d["chunks"]) for d in batch)
                 batch = []
                 if progress:

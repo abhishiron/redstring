@@ -43,7 +43,17 @@ def cmd_mcp(a) -> int:
             raise
         print('MCP support is not installed. Run: pip install "redstring-kg[mcp]"', file=sys.stderr)
         return 2
-    return mcp_server.serve(db=a.db, folder=a.folder, provider=a.provider, model=a.model)
+    return mcp_server.serve(db=a.db, folder=a.folder, provider=a.provider, model=a.model, allow_index=a.allow_index)
+
+
+def cmd_setup(a) -> int:
+    from redstring.setup_client import SetupError, setup
+    try:
+        return setup(a.client, a.folder, name=a.name, allow_index=a.allow_index, env_pairs=a.env, force=a.force,
+                     uvx=a.uvx, config=a.config)
+    except SetupError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
 
 
 def citation_line(c) -> str:
@@ -245,10 +255,25 @@ def main(argv=None) -> int:
 
     s = sub.add_parser("mcp", help="MCP server (stdio) over an index: search, ask, get_document; needs the [mcp] extra")
     s.add_argument("--db", help=db_help)
-    s.add_argument("--folder", help="the indexed folder, when --db is not <folder>/.redstring/redstring.db")
+    s.add_argument("--folder", help="the folder: without --db, its index is created or updated in the background; with "
+                                    "--db, only says where the indexed files are")
+    s.add_argument("--allow-index", action="store_true",
+                   help="add the index_new_files tool (re-index the --folder on request)")
     s.add_argument("--provider", choices=["wandb", "groq", "openrouter", "custom"], help="for the ask tool")
     s.add_argument("--model", help="for the ask tool")
     s.set_defaults(fn=cmd_mcp)
+
+    s = sub.add_parser("setup", help="add a Redstring MCP server for <folder> to Claude Desktop, Cursor or Claude Code")
+    s.add_argument("client", choices=["claude-desktop", "cursor", "claude-code"])
+    s.add_argument("folder", help="the folder of documents (indexed by the server on first start)")
+    s.add_argument("--name", default="redstring", help="server name in the client (default redstring)")
+    s.add_argument("--allow-index", action="store_true", help="also give the client the index_new_files tool")
+    s.add_argument("--env", action="append", metavar="KEY=VALUE",
+                   help="provider key for the ask tool, e.g. GROQ_API_KEY=...; stored in plain text in the config")
+    s.add_argument("--force", action="store_true", help="replace a different server with the same name")
+    s.add_argument("--uvx", action="store_true", help="run the server through uvx instead of this installation")
+    s.add_argument("--config", help="the client config file to edit (when it is not found, or several are)")
+    s.set_defaults(fn=cmd_setup)
 
     s = sub.add_parser("inspect", help="documents, chunks and stats of the index")
     s.add_argument("what", nargs="?", default="stats", choices=["stats", "docs", "chunks", "entities", "claims"])

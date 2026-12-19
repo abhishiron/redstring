@@ -79,7 +79,10 @@ described in [phase5_design.md](phase5_design.md).
 `redstring mcp` (`mcp_server.py`, optional `[mcp]` extra) exposes `tools.py` over stdio: `search` (local vector
 ranking with an optional source/date priority, the same `meta_rank` as `ask`), `get_document` (indexed documents
 only, by line) and `ask` (the default `ask` path). The index is opened read-only (`Store(read_only=True)`, SQLite
-`query_only`). Design: [phase6_design.md](phase6_design.md).
+`query_only`). With `--folder`, `indexer.py` runs the normal `Redstring.index` in a background thread (its own
+connection; one writer per index across processes via an OS lock on `.redstring/redstring.db.lock`); the tools reload
+when the change marker (document count, `meta.last_indexed_at`) moves. `redstring setup` (`setup_client.py`) writes
+the client config. Design: [phase6_design.md](phase6_design.md) (Step A, A.2).
 
 ## What is not in the architecture
 

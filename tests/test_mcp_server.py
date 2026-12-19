@@ -95,3 +95,42 @@ def test_cli_without_the_extra_says_how_to_install(monkeypatch, capsys):
     monkeypatch.delattr(redstring, "mcp_server", raising=False)
     assert cli.main(["mcp"]) == 2
     assert 'pip install "redstring-kg[mcp]"' in capsys.readouterr().err
+
+
+def test_index_new_files_only_with_allow_index_and_takes_no_arguments(folder):
+    from redstring.indexer import open_tools
+
+    async def go():
+        server = build_server(open_tools(folder=str(folder), allow_index=True), allow_index=True)
+        async with create_connected_server_and_client_session(server._mcp_server) as s:
+            listed = {t.name: t for t in (await s.list_tools()).tools}
+            bad = await s.call_tool("index_new_files", {"path": "../elsewhere"})
+            ok = await s.call_tool("index_new_files", {})
+            return listed, bad, ok
+    listed, bad, ok = asyncio.run(go())
+    t = listed["index_new_files"]
+    assert t.inputSchema.get("properties", {}) == {} and t.inputSchema["additionalProperties"] is False
+    assert t.annotations.readOnlyHint is False and t.annotations.destructiveHint is False
+    assert bad.isError
+    assert not ok.isError and ok.structuredContent["state"] == "done"
+
+
+def test_startup_under_three_seconds(tmp_path):
+    """Process start to the initialize reply, empty folder with one file: median of 3 runs <= 3.0 s."""
+    import statistics
+    import time
+    (tmp_path / "a.md").write_text("hello\n", encoding="utf-8")
+    init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+        "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}}
+    times = []
+    for _ in range(3):
+        t0 = time.perf_counter()
+        p = subprocess.Popen([sys.executable, "-m", "redstring.cli", "mcp", "--folder", str(tmp_path)],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        p.stdin.write(json.dumps(init) + "\n")
+        p.stdin.flush()
+        assert json.loads(p.stdout.readline())["id"] == 1
+        times.append(time.perf_counter() - t0)
+        p.kill()
+        p.wait()
+    assert statistics.median(times) <= 3.0, times
