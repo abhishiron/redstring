@@ -397,3 +397,140 @@ Additions made at approval (in the sections above): Step C tuning changes apply 
 the one fix pass covers all of them (C.4); tool descriptions state cost (A.4); `get_document` caches extracted text per
 process by `(size, mtime)` with the fingerprint verified on first read (A.4); the results doc records the tool-call
 probe and native vs JSON fallback (C.4).
+
+## Step A.2: setup UX (draft for approval, 2026-12-19)
+
+Goal before 0.3.0: from `pipx install` to a working server in one command, with no JSON written by hand. Builds on
+Step A as committed (`11cd23c`, `ad4062e`). Nothing here touches the `ask` path, profiles or the index schema.
+
+### A2.1 `redstring setup <client> <folder> [--name N] [--allow-index] [--env KEY=VALUE ...] [--force] [--uvx]`
+
+`client` ∈ `claude-desktop`, `cursor`, `claude-code`. `folder` must exist; it is stored as an absolute, resolved
+path. `--name` (default `redstring`) must match `[A-Za-z0-9_-]{1,64}`, so several folders can get several entries.
+
+**What the entry runs.** `command` = the absolute path of the `redstring` console script in the environment
+`setup` runs from (`sysconfig.get_path("scripts")` + `redstring` / `redstring.exe`, checked to exist; if it does not,
+`sys.executable` with `["-m", "redstring.cli", ...]`). `args` = `["mcp", "--folder", <abs folder>]`, plus
+`"--allow-index"` when given. With pipx this is the pipx venv's script and stays valid. `--uvx` writes
+`command` = absolute path of `uvx`, `args` = `["--from", "redstring-kg[mcp]", "redstring", "mcp", "--folder", ...]`
+instead, because a uvx run's own environment is a cache uv may delete.
+
+**Config files.**
+
+| client | file | how written |
+|---|---|---|
+| claude-desktop | macOS `~/Library/Application Support/Claude/claude_desktop_config.json`; Windows `%APPDATA%\Claude\claude_desktop_config.json`; Linux `~/.config/Claude/claude_desktop_config.json` (paths from the MCP user quickstart, checked 2026-12-16) | JSON merge below |
+| cursor | `~/.cursor/mcp.json` (global; no project option) | JSON merge below. **Path and format not verified against Cursor's docs** (their docs URL redirected off-site on 2026-12-16): verified by the owner in Cursor before release, and the README says so until then |
+| claude-code | Claude Code's own config | if `claude` is on PATH: run `claude mcp add --scope user [--env K=V ...] --transport stdio <name> -- <command> <args...>` (user scope: the folder is not tied to the shell's current project) and show its output; otherwise print that command to copy. Never edits `~/.claude.json` directly |
+
+Windows Store (MSIX) installs of Claude Desktop may keep the config under
+`%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude\`. If such a folder exists, `setup` writes there instead
+and says so. Unverified on a real MSIX install; the owner's Desktop test checks the normal path, and the README
+lists this case as untested.
+
+**JSON merge, safely.**
+1. Missing file: create it (and its folder) with `{"mcpServers": {<name>: entry}}`; nothing to back up.
+2. Existing file: parse it. Invalid JSON, or a non-object `mcpServers` → stop, write nothing, print the parse error
+   and the file path.
+3. Same name already present: identical entry → "already set up", no write. Different → stop unless `--force`.
+4. Otherwise: copy the file byte-for-byte to `<file>.bak-YYYYMMDD-HHMMSS` (local time; a second suffix `-2` if it
+   exists), set `mcpServers[name]`, keep every other key and entry unchanged and in order, write to a temp file in the
+   same folder, then `os.replace` (atomic: a crash leaves the old file or the new one, never half of one). Indent 2,
+   UTF-8, trailing newline.
+5. Print: the file changed, the entry written (keys masked as `***`), the backup path, and how to undo it: "restore
+   with: copy <backup> <file>" (the shell's own syntax) or "delete the `<name>` entry". For claude-desktop: "Quit
+   Claude Desktop completely and start it again." For claude-code: `claude mcp remove --scope user <name>`.
+
+**Keys.** None by default (`search` and `get_document` need none). `--env KEY=VALUE` (repeatable) is the only way to
+write one; KEY must be one of the provider variables `llm` knows (`GROQ_API_KEY`, `WANDB_API_KEY`, `WANDB_PROJECT`,
+`OPENROUTER_API_KEY`, `REDSTRING_BASE_URL`, `REDSTRING_API_KEY`, `REDSTRING_MODEL`, `REDSTRING_PROVIDER`). Each
+write of a key prints: "Warning: <KEY> is stored in plain text in <file>. Anyone who can read that file can use the
+key." Keys are never echoed. `setup` makes no network call and does not index (the server does, A2.2).
+
+### A2.2 `redstring mcp --folder <folder>`: index in the background
+
+When the server is started with `--folder` (what `setup` writes), it brings the index up to date itself:
+
+1. **Startup (main thread):** if `<folder>/.redstring/redstring.db` does not exist, create an empty index
+   (`Store(create=True)`: tables and meta only, milliseconds; also writes `.redstring/.gitignore` as `index` does),
+   then open it read-only as in Step A. Start the indexer thread, then `run("stdio")`. No file is scanned, read or
+   embedded before the server answers.
+2. **Indexer thread:** its own `Redstring(folder)` (writable, its own SQLite connection) calls the normal
+   `Redstring.index(progress=...)`: same scan, `.redstringignore`, fingerprints, per-file isolation, embedding
+   groups and commits as `redstring index`. One extra guard in `ingest.scan`: a file whose resolved real path is
+   outside the folder (a symlink out) is skipped and listed as skipped with reason `outside the indexed folder`. This
+   applies to `redstring index` too; today `os.walk` does not follow directory symlinks, but a file symlink is read.
+3. **Readers see new data:** SQLite WAL lets the read-only connection read while the indexer writes. After each
+   committed group (the `progress` callback) the tools drop their cached searcher, at most once per 30 s and always
+   at the end, so the next call reloads chunks and vectors (about 2 s for 68,906 chunks; small folders milliseconds).
+   The swap takes the tools lock; embedding does not.
+4. **Status in results:** while the indexer runs, every tool result carries
+   `indexing: {state: "scanning" | "embedding", done, total}` (`done`/`total` in chunks, from `progress`; `total` is
+   null while scanning). After it finishes: no `indexing` field. If it fails: `indexing: {state: "failed", error}`
+   until restart (the error also goes to stderr). Skipped files are logged to stderr, not added to every result.
+5. **Write scope:** only this indexer thread writes the index; the tools' connection stays `query_only`. Paths come
+   only from `scan(folder)`; no tool argument reaches the indexer. `--db` without `--folder` behaves as in Step A (no
+   indexing), so the frozen MultiHop setup and any strictly read-only use stay as they are.
+6. **Startup budget ≤ ~3 s** from process start to the `initialize` reply. Measured now: importing the server modules
+   takes 2.4–2.6 s on the test laptop (openai ~1.0 s, mcp ~0.6 s). Test: median of 3 runs of a fresh process with an
+   empty folder, `initialize` reply ≤ 3.0 s. If it fails, the one fix is to import `openai` lazily in `llm.py`
+   (needed only when a call is made); `ask` behaviour and cache keys unchanged (golden test, frozen 200).
+7. Shared embedder: query embedding (tools) and passage embedding (indexer) may run at once on the same fastembed
+   model. ONNX Runtime sessions allow concurrent `run` calls; the background-indexing test searches while embedding
+   to check it.
+
+Not included: watching the folder for later changes (`index_new_files` or a restart picks them up); a
+`--no-auto-index` switch (`--db` already gives the strict read-only mode).
+
+### A2.3 `index_new_files()` (only with `--allow-index`)
+
+Registered only when the server runs with `--folder ... --allow-index`. No arguments. Runs the same incremental
+`Redstring.index` on the configured folder through the same single indexer (never two at once):
+- indexer idle → start a run, wait up to 50 s (below common client call timeouts); finished → return
+  `{state: "done", added, updated, removed, unchanged, skipped: [{path, reason}], chunks}`; not finished → return
+  `{state: "running", done, total}`, and the next call reports the finished run.
+- indexer already running (startup run or an earlier call) → return its `{state, done, total}`; no second run.
+Annotations: `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`.
+Description: "Index new and changed files in the configured folder (local, free, no LLM call; embedding can take
+minutes for large folders). No path arguments: only the configured folder, .redstringignore respected." Without
+`--allow-index` the tool is absent from `tools/list`.
+
+### A2.4 README
+
+Top of the MCP section becomes:
+
+```bash
+pipx install "redstring-kg[mcp,pdf,docx]"
+redstring setup claude-desktop ~/notes      # or: cursor, claude-code
+```
+
+then "restart Claude Desktop", what the server does on first start (indexes the folder in the background; first
+run on a big folder takes minutes, about 11–14 chunks/s on a laptop CPU, and up to ~1.7 GB RAM on long PDFs; tools
+answer from what is indexed so far and say how far it is), `--allow-index`, `--env` with the plain-text warning, how
+to undo. uvx variant: `uvx --from "redstring-kg[mcp]" redstring setup claude-desktop ~/notes --uvx`. The current
+manual JSON stays as a "Manual setup" fallback section.
+
+### A2.5 Tests (no network)
+
+- **Config merge, per client format** (temp `HOME` / `APPDATA`, client chosen by argument; no real config touched):
+  new file created; existing file with other servers and other top-level keys keeps them byte-identical in content
+  and order; backup equals the old file byte for byte; same name identical → no write, no backup; same name different
+  → refused without `--force`, replaced with it; invalid JSON → nothing written; key only with `--env`, warning
+  printed, key not printed; written `command` exists and is absolute; `--uvx` form; claude-code with a fake `claude`
+  on PATH (records argv) and without one (command printed).
+- **Background indexing:** server over a temp folder with no index answers `search` (empty, `indexing` present)
+  while a slowed fake embedder runs; after the run, `search` finds the new files and `indexing` is gone; a file added
+  later plus `index_new_files` → `added` lists it; a symlink to a file outside the folder is skipped with the reason.
+- **Index tool scope:** absent without `--allow-index`; takes no arguments (an argument is rejected); a second call
+  during a run starts no second run.
+- **Startup time:** A2.2 step 6.
+- Existing suite, golden test, cache-only frozen 200 (v0.1 84.0%, v0.2 85.0%): unchanged.
+
+### A2.6 Decisions for you
+
+- **E1** claude-code: `--scope user` (proposed) rather than Claude Code's default `local` (tied to the current
+  directory).
+- **E2** Cursor: global `~/.cursor/mcp.json` only (proposed); no project-level option.
+- **E3** the scan guard for file symlinks pointing outside the folder applies to `redstring index` too (proposed: yes;
+  it changes what `index` reads only for such symlinks).
+- **E4** if startup exceeds 3 s: lazy `openai` import in `llm.py` (proposed) as the single fix.
