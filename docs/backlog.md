@@ -17,3 +17,8 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
    owner) before evaluation; merge only if it wins under rules fixed before the run. `real_v1` was used to diagnose
    these fixes and cannot evaluate them.
 8. **Housekeeping (owner):** `.env` line 6; rotate the Groq key; delete old PyPI / TestPyPI tokens.
+9. **Per-corpus relevance threshold.** `search`'s `weak_match` uses a fixed 0.62, measured on MultiHop-RAG; it may not
+   carry over to other corpora. Candidate: calibrate per index (for example from score distributions), or drop the
+   flag if it misleads.
+10. **Opt-in index tool / folder watching.** `--allow-index` adds `index_new_files` (re-index on request); the server
+    otherwise indexes only at start. Candidate: watch the folder and re-index changed files while running, opt-in.

@@ -259,8 +259,9 @@ profile and one context budget, and has no confidence intervals.
 
 ## Project status
 
-**Current version: 0.2.1** (2026-12-13), on PyPI as `redstring-kg`. Stable: indexing (text, PDF, DOCX), the default
-`ask` path (profile `v0.1`), citations, `inspect`. Opt-in: `--profile v0.2` and `--chunker sentences-v2` (measured,
+**Current version: 0.3.0** (2026-12-19), on PyPI as `redstring-kg`. Stable: indexing (text, PDF, DOCX), the default
+`ask` path (profile `v0.1`), citations, `inspect`. New in 0.3.0: an MCP server (`search`, `get_document`, `ask`)
+with one-command setup (below). Opt-in: `--profile v0.2` and `--chunker sentences-v2` (measured,
 not better enough to be defaults). Experimental and off by default: `scope_check`, `conflict_check`,
 `grade_evidence` (each failed its own acceptance test; see [CHANGELOG.md](CHANGELOG.md)). `extract` works but is not
 used by `ask`. No further features are planned for this portfolio version; ideas are listed under Future scope.
@@ -268,7 +269,7 @@ Further answer-stage fixes are being evaluated on a separate branch.
 
 ---
 
-## Use from Claude Desktop, Cursor or Claude Code (MCP, unreleased)
+## Use from Claude Desktop, Cursor or Claude Code (MCP)
 
 Redstring can run as an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can search and read your
 documents with citations. Install once, then one command per client:
@@ -288,8 +289,8 @@ What `setup` does:
 - **claude-desktop / cursor:** adds an `mcpServers` entry to the client's config file. The entry runs this
   installation's `redstring` by absolute path with `mcp --folder <folder>`. It makes a timestamped backup of the
   existing file first, keeps every other entry, writes atomically and prints the undo command. If it can't find the
-  config file, or finds several (for example a Windows Store install of Claude Desktop), it lists the paths it checked
-  and asks for `--config PATH`. A different entry with the same name is replaced only with `--force`; use
+  config file, or finds several, it lists the paths it checked and asks for `--config PATH`. On Windows it checks
+  both the standard location and the Microsoft Store one (see Manual setup below). A different entry with the same name is replaced only with `--force`; use
   `--name` for a second folder.
 - **claude-code:** runs `claude mcp add --scope user ...` (or prints the command if `claude` is not on your PATH).
 - **No API key is written** unless you pass `--env GROQ_API_KEY=...` (or another provider variable); it is then stored
@@ -321,10 +322,14 @@ What `setup` does:
   error saying which variables to set.
 - The server answers `initialize` in about 2.2 s on the test laptop; the first search then loads the index and the
   embedding model (about 2 s for 13,441 chunks).
+- **`weak_match` is a hint, not a filter.** Its threshold (0.62) was measured on MultiHop-RAG (news articles) and may
+  not carry over to other corpora: on your documents relevant passages can score lower, or irrelevant ones higher.
+  Read the passages rather than trusting the flag.
 
-**Not yet tried in the real apps:** `setup` for Claude Desktop and Cursor is tested against temporary copies of
-their config formats only. Cursor's config path and format are not yet checked against Cursor's documentation, and
-the Windows Store install path of Claude Desktop is untested.
+**Partly tried in the real apps:** the server runs in Claude Desktop (Microsoft Store install, Windows), and the
+Store install's config and log locations were checked on that machine. `setup` itself is tested against temporary
+copies of the config formats only. Cursor's config path and format are not yet checked against Cursor's
+documentation.
 
 ### Manual setup (fallback)
 
@@ -339,10 +344,20 @@ claude mcp add --transport stdio redstring -- redstring mcp --folder /abs/path/n
 claude mcp add --env GROQ_API_KEY=... --transport stdio redstring -- redstring mcp --folder /abs/path/notes
 ```
 
-**Claude Desktop** — Settings > Developer > Edit Config opens `claude_desktop_config.json`
-(macOS `~/Library/Application Support/Claude/`, Windows `%APPDATA%\Claude\`). Quit Desktop completely and start it
-again after editing. Server errors are in `mcp-server-redstring.log` (macOS `~/Library/Logs/Claude`, Windows
-`%APPDATA%\Claude\logs`).
+**Claude Desktop** — Settings > Developer > Edit Config opens `claude_desktop_config.json`. Quit Desktop completely
+and start it again after editing. Server output is in `mcp-server-<name>.log` (`mcp-server-redstring.log` for the
+default name).
+
+| | config folder | log folder |
+|---|---|---|
+| macOS | `~/Library/Application Support/Claude/` | `~/Library/Logs/Claude/` |
+| Windows, standard install | `%APPDATA%\Claude\` | `%APPDATA%\Claude\logs\` |
+| Windows, Microsoft Store install | `%APPDATA%\Claude\` | `%LOCALAPPDATA%\Claude\logs\` |
+| Windows, Store install with virtualised storage | `%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude\` | `%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Local\Claude\logs\` |
+
+The Store row was checked on one machine. The last row is where Windows redirects a Store app's files when it does
+not write to the real folders; it was not seen on that machine. If in doubt, Edit Config in the app opens the right
+file.
 
 ```json
 {

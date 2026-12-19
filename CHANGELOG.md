@@ -1,18 +1,23 @@
 # Changelog
 
-## Unreleased (planned 0.3.0)
+## 0.3.0 (2026-12-19)
 
-Phase 6 Step A ([docs/phase6_design.md](docs/phase6_design.md)). Core install, ask path and index schema unchanged;
-v0.1 answers byte-identical (golden test); frozen 200 reproduces cache-only (v0.1 84.0%, v0.2 85.0%).
+See `docs/releases/v0.3.0.md`. Phase 6 Step A ([docs/phase6_design.md](docs/phase6_design.md)). Core install, ask
+path and index schema unchanged; v0.1 answers byte-identical (golden test); frozen 200 reproduces cache-only (v0.1
+84.0%, v0.2 85.0%).
 
 - `redstring mcp`: read-only MCP server (stdio) with `search`, `get_document` and `ask`. Optional extra
   `redstring-kg[mcp]` (`mcp>=1.10,<2`). Strict input bounds, unknown arguments rejected, structured output, results
   marked as untrusted content, actionable errors. `get_document` serves indexed documents only (path-traversal tests).
+- `search` always returns k passages; each carries `weak_match` (score below 0.62), a hint that it is likely not
+  relevant, not a filter. The threshold was measured on MultiHop-RAG and may not carry over to other corpora.
 - `Redstring(..., read_only=True)` / `Store(..., read_only=True)`: opens an existing, current index with SQLite
   `query_only`; no table creation or migration; `index()` / `extract()` refuse.
 - `redstring setup <claude-desktop|cursor|claude-code> <folder>`: writes the client's MCP config (backup, atomic
   write, other entries kept; `--config`, `--name`, `--force`, `--allow-index`, `--env` with a plain-text warning,
-  `--uvx`); for Claude Code runs or prints `claude mcp add --scope user`.
+  `--uvx`); for Claude Code runs or prints `claude mcp add --scope user`. On Windows it checks both the standard and
+  the Microsoft Store config locations; the README lists both, with the Store install's log folder
+  (`%LOCALAPPDATA%\Claude\logs`).
 - `redstring mcp --folder <folder>`: creates the index if missing and indexes new and changed files in the background
   after the server is up; results carry `indexing: {state, done, total}`. `--allow-index` adds `index_new_files`.
 - One writer per index: `redstring index` takes an OS lock on `.redstring/redstring.db.lock`; a second writer stops

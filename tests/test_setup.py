@@ -113,6 +113,13 @@ def test_windows_store_install_is_a_candidate(home):
     pkg.mkdir(parents=True)
     got = sc.candidates("claude-desktop", platform="win32")
     assert got[1] == pkg / "LocalCache" / "Roaming" / "Claude" / "claude_desktop_config.json"
+    # Store app writing to the real %APPDATA%\Claude (seen on a real install): package folder alone is not a match
+    (home / "AppData" / "Roaming" / "Claude").mkdir(parents=True)
+    assert sc.find_config("claude-desktop", platform="win32") == got[0]
+    # Store app virtualised: only the package's LocalCache copy exists
+    (home / "AppData" / "Roaming" / "Claude").rmdir()
+    got[1].parent.mkdir(parents=True)
+    assert sc.find_config("claude-desktop", platform="win32") == got[1]
 
 
 def test_keys_only_when_passed_masked_and_warned(home, notes, capsys):
