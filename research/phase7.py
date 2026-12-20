@@ -43,7 +43,7 @@ TRANSIENT_WAITS, TRANSIENT_SLEEP = 20, 30
 # dev-based list-price cost per question (design section 11), for the projection of the secondary rows
 EST_PER_Q = {"cb": 0.00007, "vec": 0.00035, "ask": 0.00056, "v02": 0.00057, "c1": 0.00088, "orc": 0.00012}
 
-_lock = threading.Lock()
+_lock = threading.RLock()  # save_spend is called while the progress print holds it
 
 
 class BudgetExceeded(RuntimeError):
