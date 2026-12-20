@@ -43,8 +43,8 @@ the design's "W&B for any evaluation".
 
 Groq's rate limits gave about 9 calls a minute (tuning alone ~7 hours); the Groq run was stopped at about 100 calls and
 is not used. On the owner's word, **the fix-pass tuning run and the frozen 200 run fully through the Hugging Face
-router** (`https://router.huggingface.co/v1`, the `custom` provider), model **`openai/gpt-oss-120b:cerebras`**: the
-same model, with the host pinned to Cerebras so every call of a run goes to one host (the router would otherwise
+router** (`https://router.huggingface.co/v1`, the `custom` provider), model **`openai/gpt-oss-120b:amazon-bedrock`** (first planned: `:cerebras`, see below): the
+same model, with the host pinned to Amazon Bedrock so every call of a run goes to one host (the router would otherwise
 pick a host per call). Same parameters, prompts, descriptions, cap and code as above.
 
 **Spend cap: $5 in total for the Hugging Face calls (owner's hard cap).** The harness counts every new (uncached)
@@ -53,3 +53,9 @@ the run once the counted spend reaches the run's `--budget`. Budgets: probe (cen
 `--budget` = $5 minus everything counted before it. If the cap stops a run, the run is reported as incomplete and
 nothing is extrapolated. Costs in the results tables are at the W&B list price ($0.15 / $0.60), so they stay
 comparable; the counted cap spend is reported beside them.
+
+**Host check before any evaluation call.** Cerebras returned tool calls, but with `tool_choice: "none"` (the call
+after the cap) it wrote gpt-oss's built-in browser calls into the reply as text (`{"query": ..., "topn": 5}...`), which
+the label parser cannot read. W&B and Groq answered that call cleanly. Tested the same call on nebius, amazon-bedrock
+and deepinfra: all three answered cleanly. **Pinned host: amazon-bedrock** (listed $0.15 / $0.60, the W&B price;
+probe: native tool call, `results/phase6_probe_custom.json`). Spend on probes and host checks: under $0.01.
