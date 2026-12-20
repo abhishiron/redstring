@@ -12,6 +12,13 @@ schema unchanged; golden test passes; frozen 200 reproduces cache-only (v0.1 84.
   not a probability, and every result says so.
 - Registered when the index has claims at server start, or always with `redstring mcp --graph-tools`; after
   `redstring extract`, restart the server for them to appear.
+- Phase 6 Step C ([docs/phase6_results.md](docs/phase6_results.md)): three-way agent test on the frozen 200 (no tools
+  52.0%, search 68.0%, search + graph tools 71.5%, p = 0.32); decision "otherwise": graph tools ship as exploration
+  tools, no measured answer benefit on MultiHop-RAG. The agent never called a graph tool on the frozen 200.
+- `search` description: `source` is a publisher name as passages show it, not a category such as "news" (agents
+  sent `source="news"` 336 times in the first tuning run).
+- `llm.complete`: with `tools` in the parameters, tool calls are returned and cached; other calls keep their cache
+  keys (golden test, frozen 200 cache-only 84.0% / 85.0%).
 - `extract_folder.insert_claim`: the one claim INSERT, shared by `extract` and `research/phase6_load_claims.py`
   (imports the 4,081 Phase 2 claims into a copy of the MultiHop index, `data/phase6/multihop_claims.db`).
 

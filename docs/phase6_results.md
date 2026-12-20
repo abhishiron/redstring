@@ -1,7 +1,36 @@
 # Phase 6 Step C results: three-way agent test
 
 Design: [docs/phase6_design.md](phase6_design.md) C.1–C.6 (criteria and decision rules fixed there, unchanged).
-Status: in progress. This file is completed after the frozen-200 run.
+Status: **done 2026-12-20.** Frozen 200 run once at commit `fe31129`; C.6 outcome **"otherwise"**: graph tools ship as
+exploration tools; no measured answer benefit on MultiHop-RAG.
+
+## Summary
+
+| frozen 200 (50 per type), gpt-oss-120b via HF / amazon-bedrock | C0 no tools | C1 search | C2 search + graph |
+|---|---|---|---|
+| accuracy (95% bootstrap CI) | 52.0% (45.0–59.0) | 68.0% (61.5–74.5) | 71.5% (65.5–77.5) |
+| comparison / inference / temporal / null | 24 / 86 / 38 / 60 | 60 / 94 / 66 / 52 | 70 / 96 / 78 / 42 |
+| false refusals (of 150 answerable) | 65 (43.3%) | 12 (8.0%) | 7 (4.7%) |
+| tokens per question, mean / median | 277 / 266 | 5,370 / 5,096 | 7,693 / 6,726 |
+| tool calls per question; share at the 6-call cap | – | 1.72; 0% | 1.68; 2.5% |
+| tool choice | – | search 100% | search 100%; **graph tools on 0 of 200 questions** |
+| malformed tool calls / tool errors / label parse failures | 0 / 0 / 0 | 2 / 42 / 0 | 8 / 31 / 2 |
+| cost at list price ($0.15 / $0.60 per M) | $0.014 | $0.176 | $0.247 |
+
+Reference rows (W&B, not conditions): the `ask` pipeline (v0.1, cached) 84.0%; Phase 1 closed-book 50.5% (22 / 90 /
+30 / 60).
+
+- **C2 vs C1:** +3.5 points; McNemar exact p = 0.32 (C1-only correct 22, C2-only correct 15); false refusals −3.3
+  points. **C1 vs C0:** +16.0 points, p = 6e-5.
+- **C.6 decision: "otherwise"** (the "help" rule needs p < 0.05; the "hurt" rule needs C1 ahead). Graph tools stay in
+  the server as exploration tools (facts with evidence spans); README: "no measured answer benefit on MultiHop-RAG".
+- **Power caveat (fixed in C.6):** with 200 paired questions only differences of roughly 8+ points are reliably
+  detectable; this is "no difference shown", not equivalence.
+- **The +3.5 points cannot come from graph-tool results: the C2 agent never called a graph tool on the frozen 200**
+  (1 call in 567 tuning questions on this host). C2 differs from C1 in its prompt (one extra system line, three more
+  tool definitions, +43% prompt tokens), and that alone moves temperature-0 answers. So this test measured "graph
+  tools offered", not "graph tools used".
+
 
 ## Fix pass (written 2026-12-20, before the rerun)
 
@@ -59,3 +88,53 @@ after the cap) it wrote gpt-oss's built-in browser calls into the reply as text 
 the label parser cannot read. W&B and Groq answered that call cleanly. Tested the same call on nebius, amazon-bedrock
 and deepinfra: all three answered cleanly. **Pinned host: amazon-bedrock** (listed $0.15 / $0.60, the W&B price;
 probe: native tool call, `results/phase6_probe_custom.json`). Spend on probes and host checks: under $0.01.
+
+## Runs
+
+| run | provider / host | commit | prompt version | C0 | C1 | C2 | cost |
+|---|---|---|---|---|---|---|---|
+| tuning v1 (567) | W&B | `85e5e2b` | v1 | 40.7% | 74.3% | 77.3% | $1.30 list |
+| fix-pass tuning (W&B) | W&B | `a4a9786` | v2 | stopped at ~83% by `402 quota`; not used | | | |
+| fix-pass tuning (Groq) | Groq | `a099a7e` | v2 | stopped at ~100 calls (rate limits); not used | | | |
+| **fix-pass tuning (567)** | HF / amazon-bedrock | `c03545a` | v2 | 45.7% | 70.4% | 73.2% | $1.07 real |
+| **frozen 200, once** | HF / amazon-bedrock | `fe31129` | v2 | 52.0% | 68.0% | 71.5% | $0.44 real |
+
+Hugging Face spend in total: about $1.52 real (router-reported per call), $3.79 counted against the owner's $5 cap
+(counted at $0.40 / $0.80 per M, high on purpose). The cap never stopped a run.
+
+Fix-pass tuning detail (HF): false refusals C0 230/527 (43.6%), C1 54 (10.2%), C2 42 (8.0%); null accuracy 57.5 /
+27.5 / 32.5%; tool errors C1 41 + 6 malformed, C2 32 + 13 malformed (the `source="news"` errors: 336 in v1 → 0);
+graph-tool use 1 of 567 C2 questions; tokens per question 279 / 4,821 / 6,358. McNemar C2 vs C1 p = 0.13.
+
+Files: `results/phase6_agent_tuning.json` (v1, W&B), `results/phase6_agent_tuning_fix_hf.json`,
+`results/phase6_agent_frozen200.json` (with the C.6 decision), `results/phase6_probe*.json` (W&B, Groq, HF probes),
+`results/phase6_agent_tuning_projection.json` (40-question cost projection). Harness: `research/phase6_agent.py`.
+
+## Tool-call probe (C.4)
+
+W&B `openai/gpt-oss-120b`: native tool calling works (`finish_reason: tool_calls`, valid JSON arguments). Native
+tool calling was used throughout; the JSON-action fallback was not needed. Groq and HF / amazon-bedrock: same.
+HF / Cerebras: tool calls work, but `tool_choice: "none"` leaks the model's built-in browser calls into the reply
+(host not used).
+
+## Against the expected outcome (C.5, written before any run)
+
+| expected | observed (frozen 200) | |
+|---|---|---|
+| C0 ≈ closed-book ~50%; inference high (~90%), comparison/temporal low (20–30%); many false refusals | 52%; inference 86%, comparison 24%, temporal 38%; 43% false refusals | as expected (temporal a little higher) |
+| C1 well above C0 (+20 or more), 75–85%, a little below `ask` | +16 points, 68%; 16 points below `ask` (84%, W&B) | **lower than expected**; the agent's own searches (1.7 per question) do worse than the tuned decomposition |
+| C2 vs C1 within ±3 points, not significant | +3.5, p = 0.32 | not significant, as expected; just outside the ±3 band |
+| graph tools on a minority (< 30%) of questions, mostly comparison/inference | **0%** | **far below expected**: with search available the agent never chose them |
+| more tokens (+10–30%) and more tool calls in C2 | +43% tokens; tool calls 1.68 vs 1.72 | more tokens than expected (the tool definitions); no extra calls |
+| possible small temporal loss in C2 | temporal 78% vs 66% (C1) | not seen |
+| (not predicted) null accuracy | C0 60%, C1 52%, C2 42% | agents with search answer more unanswerable questions |
+
+## Limits
+
+- One benchmark (news, 609 articles), one model, one host for the tuning and frozen runs. The design's W&B provider
+  was replaced by Hugging Face / amazon-bedrock after the W&B quota ran out (owner's decision, recorded above before
+  any call); W&B reference rows are not the same setup.
+- n = 200 paired questions: only differences of about 8+ points are reliably detectable.
+- Graph tools were offered but not used, so their content was not tested by this experiment. Whether a prompt that
+  pushes the agent to use them helps is a different experiment (a C2-only prompt change, which C.4 did not allow).
+- Test split and Round 4: not touched.

@@ -1,7 +1,7 @@
 # Phase 6 design: MCP server and agent tools
 
 Status: **approved 2026-12-16** with the decisions and additions in the last section. Design covers Steps A, B and
-C; Step A released as 0.3.0; Step B built 2026-12-20 (see "Step B as built" at the end); Step C not started.
+C; Step A released as 0.3.0; Step B built 2026-12-20 (see "Step B as built" at the end); Step C done 2026-12-20 ([phase6_results.md](phase6_results.md); provider changed to Hugging Face / amazon-bedrock, recorded there).
 Rules carried over: criteria fixed before results; at most one fix pass; Round 4 sealed and never accessed; W&B
 `openai/gpt-oss-120b`, temperature 0, every reply cached, for any evaluation; the test split is never touched; the
 golden test (`tests/test_profiles.py`) and the cache-only frozen 200 (v0.1 84.0%, v0.2 85.0%) stay unchanged; no
