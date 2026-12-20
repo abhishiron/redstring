@@ -150,6 +150,34 @@ The name `redstring-kg` comes from the project's start as a claim/knowledge-grap
 ([Phase 2](docs/phase2_results.md)). The question-answering path that shipped is decomposition plus metadata-aware
 vector retrieval; the knowledge-graph experiments are described under [Research and development](#research-and-development).
 
+## Main results (MultiHop-RAG test split)
+
+**Test-split results:** the 1,789 held-out MultiHop-RAG test questions, never used for tuning, run once at frozen
+commit `0513cf8`. Model `openai/gpt-oss-120b` via Hugging Face / Amazon Bedrock, temperature 0, label mode (exact
+match). The main rows show the mean of 3 independent runs; the other rows ran once. Brackets give 95% bootstrap CIs.
+**Overall** uses the test set's natural mix of question types (34% comparison, 32% inference, 23% temporal, 12% null).
+**Type average** is the mean of the four type accuracies. Details: [docs/phase7_results.md](docs/phase7_results.md).
+
+| system | overall | type average | comparison | inference | temporal | null | false refusals | $ / question |
+|---|---|---|---|---|---|---|---|---|
+| closed-book (no documents) | 49.4% (47.3–51.5) | 48.3% (46.1–50.5) | 29.7% | 79.2% | 38.6% | 45.8% | 34.6% | $0.00007 |
+| plain vector RAG (2,000 tokens) | 68.0% (65.9–70.1) | 69.6% (67.6–71.6) | 48.5% | 91.9% | 55.7% | 82.5% | 21.1% | $0.00035 |
+| **Redstring `ask` (v0.1 default)** | **82.2% (80.5–83.8)** | **81.8% (80.1–83.5)** | **77.1%** | **93.1%** | **73.9%** | **83.3%** | **3.5%** | $0.00056 |
+| `ask --profile v0.2` (1 run) | 83.0% (81.2–84.7) | 83.0% (81.1–84.8) | 77.3% | 93.5% | 74.8% | 86.3% | 3.3% | $0.00056 |
+| search-tool agent, same model (1 run) | 70.5% (68.4–72.7) | 65.2% (62.8–67.5) | 65.6% | 93.0% | 62.3% | 39.8% | 10.3% | $0.00077 |
+| *reference: gold evidence given directly (answerable questions, 1 run)* | *87.1% (85.4–88.8)* | – | *86.3%* | *96.3%* | *75.5%* | – | *2.3%* | *$0.00010* |
+
+- **`ask` beats vector RAG** by +14.2 points overall (CI +12.3 to +16.1; paired McNemar p < 1e-34 in each of the 3 run
+  pairs). It is ahead by +28.7 on comparison and +18.2 on temporal; inference and null are equal. All four hypotheses
+  fixed before the run were confirmed.
+- **The gain is not memorisation.** On the 901 questions the model gets wrong without documents, `ask` leads vector RAG
+  by +19.0 points (+16.0 to +22.1).
+- **Little room left in retrieval.** Given the gold evidence directly, the model answers 87.1% of answerable questions,
+  5.1 points above `ask`. On temporal questions the oracle is no better than `ask`.
+- **Cost:** `ask` spends about $0.0014 extra per extra correct answer compared with vector RAG (2 LLM calls, about
+  2,900 tokens per question).
+- **Caveats:** one benchmark (English news), one model, one host; scores are exact-match labels, not free-form answers.
+
 ## Engineering work and measured results
 
 Each number below names the package version, data and configuration that produced it. The real-corpus experiments
@@ -158,7 +186,7 @@ of this repository; the write-up is in [docs/technical_case_study.md](docs/techn
 
 ### Public benchmark: MultiHop-RAG (v0.1 pipeline)
 
-On 200 fixed MultiHop-RAG dev questions (news questions across several articles; `--style label`, gpt-oss-120b on W&B,
+Development numbers (the test-split results are under Main results above). On 200 fixed MultiHop-RAG dev questions (news questions across several articles; `--style label`, gpt-oss-120b on W&B,
 temperature 0) the decomposition + source/date-aware pipeline answers **84.0%** (168/200) correctly (95% CI 78–89) against
 68.5% (137/200) for plain vector search. The same 200 answers are reproduced through the public package
 ([docs/phase4_package_design.md](docs/phase4_package_design.md)). One benchmark, one model, English news.
@@ -565,6 +593,8 @@ The package grew out of a research project; its phases and results are in `docs/
   put into `ask` ([docs/phase3_retrieval.md](docs/phase3_retrieval.md)).
 - **Phase 4** this package ([docs/phase4_package_design.md](docs/phase4_package_design.md)).
 - **Phase 5** answer-quality profile v0.2 and three experimental checks ([docs/phase5_summary.md](docs/phase5_summary.md)).
+- **Phase 7** final evaluation on the held-out test split (1,789 questions): `ask` 82.2% vs vector RAG 68.0%,
+  closed-book 49.4% ([docs/phase7_results.md](docs/phase7_results.md)).
 - **0.2.1** real-corpus stress test and memory fix ([docs/v0.2.1_design.md](docs/v0.2.1_design.md),
   [docs/technical_case_study.md](docs/technical_case_study.md)).
 

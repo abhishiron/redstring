@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-20 17:33",
+ "counted_so_far": 2.6182,
+ "r1_main_counted": 2.3391,
+ "r1_main_dev_estimate_counted": 2.3376,
+ "actual_over_estimate": 1.001,
+ "secondary_estimate_counted": 3.7135,
+ "projected_total_counted": 11.0099,
+ "cap": 12.0,
+ "continue": true,
+ "r1_spend_before": 0.2792
+}
