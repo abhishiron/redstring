@@ -28,7 +28,8 @@ from redstring.tools import ToolError, Tools
 
 PROVIDER, MODEL = "wandb", "openai/gpt-oss-120b"
 PARAMS = {"temperature": 0, "reasoning_effort": "low"}
-PROMPT_VERSION = "phase6-agent-v1"  # part of every cache key; bump with any prompt / description / cap change
+PROMPT_VERSION = "phase6-agent-v2"  # part of every cache key; bump with any prompt / description / cap change
+# v1: tuning run at 85e5e2b. v2: fix pass, search `source` described as a publisher name, not a category
 CAP = 6
 WORKERS = 8
 DB, FOLDER = Path("data/phase6/multihop_claims.db"), Path("data/multihop_md")

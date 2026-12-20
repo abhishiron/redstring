@@ -43,8 +43,10 @@ INDEX_WAIT = 50.0  # index_new_files waits this long (below common client call t
 Query = Annotated[str, Field(min_length=1, max_length=1000, description="what to search for, in words")]
 K = Annotated[int, Field(ge=1, le=50, description="passages to return (1-50)")]
 Offset = Annotated[int, Field(ge=0, le=MAX_OFFSET, description="rank to start from, for the next page (next_offset)")]
-Source = Annotated[str | None, Field(max_length=200, description="rank passages from this source first; when at least "
-                                                                     "k match, all results come from it")]
+Source = Annotated[str | None, Field(max_length=200, description=(
+    "a publisher name exactly as passages show it (e.g. TechCrunch); leave it out unless the question names one, and "
+    "never a category such as 'news'. Passages from it are ranked first; when at least k match, all results come "
+    "from it"))]
 Day = Annotated[str | None, Field(pattern=r"^\d{4}-\d{2}-\d{2}$", description="YYYY-MM-DD")]
 Question = Annotated[str, Field(min_length=1, max_length=2000, description="the question, in words")]
 DocId = Annotated[str, Field(min_length=1, max_length=1024, description="a doc_id returned by search or ask")]
