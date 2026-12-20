@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-20",
+ "provider": "wandb",
+ "model": "openai/gpt-oss-120b",
+ "params": {
+  "temperature": 0,
+  "reasoning_effort": "low"
+ },
+ "native_tool_calling": true,
+ "tool_calls": [
+  {
+   "id": "call-bc6bd813-5b7b-418d-9308-455acf13e045",
+   "name": "search",
+   "arguments": "{\n  \"query\": \"TechCrunch reported fired Sam Altman November 2023\",\n  \"k\": 10,\n  \"source\": \"news\"\n}"
+  }
+ ],
+ "finish_reason": "tool_calls",
+ "text": null,
+ "usage": {
+  "completion_tokens": 64,
+  "prompt_tokens": 466,
+  "total_tokens": 530,
+  "completion_tokens_details": {
+   "accepted_prediction_tokens": null,
+   "audio_tokens": null,
+   "reasoning_tokens": 27,
+   "rejected_prediction_tokens": null,
+   "text_tokens": null
+  },
+  "prompt_tokens_details": {
+   "audio_tokens": null,
+   "cache_write_tokens": null,
+   "cached_tokens": 64,
+   "image_tokens": null,
+   "text_tokens": null
+  }
+ },
+ "cached": false
+}

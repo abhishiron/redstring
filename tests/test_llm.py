@@ -122,3 +122,27 @@ def test_wandb_client_needs_project(monkeypatch):
         llm._client("wandb")
     monkeypatch.setenv("WANDB_PROJECT", "team/redstring")
     assert llm._client("wandb").project == "team/redstring"
+
+
+def test_tool_calls_are_returned_and_cached(calls, monkeypatch, tmp_path):
+    def create(model, messages, **kw):
+        calls.append(kw)
+        fn = SimpleNamespace(name="search", arguments='{"query": "x"}')
+        msg = SimpleNamespace(content=None, tool_calls=[SimpleNamespace(id="call_1", function=fn)])
+        return SimpleNamespace(choices=[SimpleNamespace(message=msg, finish_reason="tool_calls")], usage=None)
+    monkeypatch.setattr(llm, "_client", lambda p: SimpleNamespace(chat=SimpleNamespace(
+        completions=SimpleNamespace(create=create))))
+    tools = [{"type": "function", "function": {"name": "search", "parameters": {"type": "object"}}}]
+    a = llm.complete("answer", MSGS, prompt_version="v1", provider="groq", model="m", tools=tools)
+    b = llm.complete("answer", MSGS, prompt_version="v1", provider="groq", model="m", tools=tools)
+    assert a["tool_calls"] == b["tool_calls"] == [{"id": "call_1", "name": "search", "arguments": '{"query": "x"}'}]
+    assert (a["cached"], b["cached"], a["finish_reason"], len(calls)) == (False, True, "tool_calls", 1)
+    assert calls[0]["tools"] == tools
+
+
+def test_calls_without_tools_keep_the_cache_key_and_reply_shape(calls, tmp_path):
+    out = llm.complete("answer", MSGS, prompt_version="v1", provider="groq", model="m", temperature=0)
+    key = llm.sha256(llm.json.dumps(["v1", "groq", "m", llm.sha256(llm.json.dumps(MSGS, sort_keys=True)),
+                                     {"temperature": 0}], sort_keys=True))
+    assert (tmp_path / f"{key}.json").exists()
+    assert "tool_calls" not in out and "finish_reason" not in out

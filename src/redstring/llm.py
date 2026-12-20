@@ -196,6 +196,11 @@ def complete(task, messages, prompt_version, chunk_hash=None, evaluation=None, p
                "served_by": getattr(resp, "provider", None),  # OpenRouter: the upstream provider that answered
                "latency_ms": round((time.perf_counter() - start) * 1000),  # incl. SDK retries
                "usage": resp.usage.model_dump() if resp.usage else None}
+        if "tools" in params:  # tool calling: the calls are part of the reply (cached); calls without tools unchanged
+            msg = resp.choices[0].message
+            out["tool_calls"] = [{"id": c.id, "name": c.function.name, "arguments": c.function.arguments}
+                                 for c in msg.tool_calls or []]
+            out["finish_reason"] = resp.choices[0].finish_reason
         return _store(path, out)
 
 
