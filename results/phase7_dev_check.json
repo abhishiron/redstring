@@ -1,0 +1,79 @@
+{
+ "date": "2026-12-20",
+ "code_commit": "edbf92d099928b5c9c0bd1b1c19e0a662a3c7d8b",
+ "split": "dev",
+ "set": "frozen 200",
+ "replay_ask": {
+  "n": 200,
+  "cache_hits": 200,
+  "misses": [],
+  "same_labels": 200,
+  "accuracy": 0.85,
+  "passed": true
+ },
+ "replay_c1": {
+  "n": 200,
+  "cache_hits": 200,
+  "misses": [],
+  "same_labels": 200,
+  "accuracy": 0.68,
+  "passed": true
+ },
+ "replay_passed": true,
+ "live_cb": {
+  "n": 200,
+  "errors": 0,
+  "accuracy": 0.51,
+  "type_average": 0.51,
+  "per_type": {
+   "comparison": 0.28,
+   "inference": 0.88,
+   "temporal": 0.32,
+   "null": 0.56
+  },
+  "prompt_tokens": 44579,
+  "completion_tokens": 12358
+ },
+ "live_vec": {
+  "n": 200,
+  "errors": 0,
+  "accuracy": 0.665,
+  "type_average": 0.665,
+  "per_type": {
+   "comparison": 0.48,
+   "inference": 0.96,
+   "temporal": 0.42,
+   "null": 0.8
+  },
+  "prompt_tokens": 425525,
+  "completion_tokens": 10133
+ },
+ "live_v02": {
+  "n": 200,
+  "errors": 0,
+  "accuracy": 0.885,
+  "type_average": 0.885,
+  "per_type": {
+   "comparison": 0.82,
+   "inference": 0.96,
+   "temporal": 0.86,
+   "null": 0.9
+  },
+  "prompt_tokens": 527911,
+  "completion_tokens": 52989
+ },
+ "live_orc": {
+  "n": 150,
+  "errors": 0,
+  "accuracy": 0.8533,
+  "type_average": 0.8533,
+  "per_type": {
+   "comparison": 0.88,
+   "inference": 0.94,
+   "temporal": 0.74
+  },
+  "prompt_tokens": 64283,
+  "completion_tokens": 7895
+ },
+ "spend_counted_usd": 0.2792
+}
