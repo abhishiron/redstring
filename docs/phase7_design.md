@@ -1,7 +1,7 @@
 # Phase 7 design: final evaluation on the held-out MultiHop-RAG test split
 
-Status: **draft for approval, 2026-12-20.** Nothing in this document has been run. No test-split question has been
-loaded, read or run, and none will be until this design is approved and the code is frozen (section 11).
+Status: **approved 2026-12-20, with the owner's answers and three changes (section 14), applied here before the freeze.**
+No test-split question has been loaded, read or run before the freeze (section 11).
 Round 4 (sealed set) is not used in Phase 7 and is never accessed.
 
 Read before writing: README.md, [phase1_baseline.md](phase1_baseline.md), [phase3_retrieval.md](phase3_retrieval.md),
@@ -32,8 +32,10 @@ Answerable (non-null) test questions: 1,578. The runner asserts these four count
 a mismatch stops the run before any call.
 
 **The mix is not balanced.** The dev 200 had 50 per type, so its "all" is an equal-weight mean. The test "all" uses the
-natural mix above (more comparison, fewer null). Phase 7 reports both: **overall** (natural mix, the headline) and
-**macro** (mean of the four type accuracies, comparable with the dev 200 numbers).
+natural mix above (more comparison, fewer null). Phase 7 reports both: **overall** (natural mix, the test headline) and
+**type average** (mean of the four type accuracies). **Every comparison with dev results uses the type average only.**
+The natural-mix overall number stands on its own as the test headline and is never shown side by side with a dev
+number (such as the dev 84.0%) as if it were the same measure.
 
 ## 1. Systems
 
@@ -92,8 +94,9 @@ Why this one:
 
 ## 3. Run-to-run spread
 
-**3 independent runs per system** (r1, r2, r3), each with its own cache directory:
-`.redstring/cache_phase7/test_r{1,2,3}/` (passed as `REDSTRING_CACHE` / `cache_dir`; git-ignored).
+**3 independent runs for each main row (CB, VEC, ASK)** (r1, r2, r3), each with its own cache directory:
+`.redstring/cache_phase7/test_r{1,2,3}/` (passed as `REDSTRING_CACHE` / `cache_dir`; git-ignored). **The secondary
+rows (V02, C1) and ORC run once** (r1 only, cost; change 1 in section 14); their run-to-run spread is not measured.
 
 What differs between runs, exactly:
 
@@ -105,11 +108,12 @@ What differs between runs, exactly:
   label changes between providers at temperature 0) and from **propagation** in multi-call systems: in ASK and V02 a
   different decomposition changes the retrieved context and then the answer; in C1 a different first reply changes the
   whole tool trajectory. CB, VEC and ORC are one call each, with retrieval (local embeddings) identical across runs.
-- Runs are executed in the order r1 (all systems), r2, r3, so a stop leaves complete run sets.
+- Order: r1 of the main rows (CB, VEC, ASK), then the cost projection (section 11), then r2 and r3 of the main rows,
+  then V02, C1 and ORC once (in r1's cache directory), so a stop leaves complete run sets.
 
 If the host turns out to be deterministic, runs will be identical; that is reported as a spread of 0, not fixed.
 
-Reported per system: the mean of the 3 run accuracies, the min–max range and the standard deviation, per type and
+Reported per main-row system: the mean of the 3 run accuracies, the min–max range and the standard deviation, per type and
 overall, plus the number of questions whose label changed between any two runs. The 3 runs measure host noise only;
 question-sampling uncertainty is the bootstrap CI (section 4).
 
@@ -118,16 +122,17 @@ question-sampling uncertainty is the bootstrap CI (section 4).
 Scoring is unchanged from Phases 1–6: normalised exact match on canonical labels (`redstring.answer.normalize`,
 `parse_answer`); an unparseable reply is wrong. No LLM judge (Phase 5: none validated).
 
-Per system (mean of 3 runs, plus each run in the JSON):
+Per system (main rows: mean of 3 runs, plus each run in the JSON; V02, C1, ORC: their single run):
 
-- **Accuracy** overall (natural mix), macro, and per type (comparison, inference, temporal, null), each with a 95%
-  bootstrap CI. Unit of resampling: the question; each question's score is its mean correctness over the 3 runs
-  (0, 1/3, 2/3, 1). 10,000 resamples, seed 0.
+- **Accuracy** overall (natural mix), type average, and per type (comparison, inference, temporal, null), each with a 95%
+  bootstrap CI. Unit of resampling: the question; each question's score is its mean correctness over the runs
+  (main rows: 0, 1/3, 2/3, 1; single-run rows: 0 or 1). 10,000 resamples, seed 0.
 - **Paired bootstrap CIs of differences** (same resampling of questions for both systems): ASK − VEC, ASK − CB,
   ASK − C1, ASK − V02, overall and per type.
 - **Paired exact McNemar** (two-sided binomial on discordant pairs, `mcnemar_p` as in `research.phase5_bench`) for
-  ASK vs VEC, ASK vs CB, ASK vs C1: overall and per type, **for each run pair (r1–r1, r2–r2, r3–r3)**, with the
-  discordant counts. Three p-values per comparison, never pooled.
+  ASK vs VEC, ASK vs CB: overall and per type, **for each run pair (r1–r1, r2–r2, r3–r3)**, with the discordant
+  counts. ASK vs C1: **each of ASK's 3 runs against C1's single run** (r1–C1, r2–C1, r3–C1). Three p-values per
+  comparison, never pooled.
 - **False refusals:** share of the 1,578 answerable questions answered "Insufficient information." (`is_refusal`).
 - **Null accuracy:** share of the 211 null questions answered with the refusal label.
 - **Majority baseline** per type (always answering the type's most common gold label), for reference.
@@ -147,7 +152,7 @@ The answer model gets the gold evidence directly, with no retrieval and no decom
 - **Context:** one entry per item of `evidence_list`, in the dataset's order, in the same label-mode format VEC uses:
   `[n] Source: {source} | Published: {published_at} | Title: {title}` (from the gold article in the corpus, matched by
   URL) followed by the item's `fact` text. No budget cut (gold evidence is a few hundred tokens).
-- **Call:** the same `baseline-v2` vector answer prompt, model, host and parameters as VEC; 3 runs like every system.
+- **Call:** the same `baseline-v2` vector answer prompt, model, host and parameters as VEC; one run (section 3).
 
 **Retrieval-vs-reasoning gap** (answerable questions, per type and overall):
 
@@ -179,7 +184,7 @@ Each wrong answer gets exactly one category, checked in this order:
 | 3 | **wrong abstention** | answerable, `G ⊆ C`, and `refused` |
 | 4 | **reasoning / answer error** | answerable, `G ⊆ C`, not `refused`, and `pred ≠ gold` |
 
-Reported per run and as the mean over runs: counts and shares by category and by type. Secondary cross-tab: for
+Reported per run and as the mean over ASK's 3 runs: counts and shares by category and by type. Secondary cross-tab: for
 categories 3 and 4, how many had every gold fact present (F all true) vs only the documents (a document in context
 does not mean its evidence sentence was packed; Test 3 found exactly this failure). Correct answers with `G ⊄ C` are
 also counted (right despite a retrieval miss: memorised or inferable).
@@ -189,7 +194,7 @@ search calls returned), as secondary tables.
 
 ## 7. Contamination control
 
-- **CB accuracy per type** (3 runs): how much is answerable from the model's training data. Phase 1 dev: inference
+- **CB accuracy per type** (mean of 3 runs): how much is answerable from the model's training data. Phase 1 dev: inference
   82–90% closed-book, so inference is a weak signal for any retrieval system.
 - **ASK's gain over VEC on the questions CB gets wrong.** CB-wrong = wrong in at least 2 of the 3 CB runs (fixed
   now). On that subset and on its complement (CB-right): ASK and VEC accuracy (run means), ASK − VEC with a paired
@@ -200,19 +205,20 @@ search calls returned), as secondary tables.
 
 ## 8. Hypotheses (written before the run)
 
-Predictions from the dev results (frozen dev 200: ASK 85.0% HF / 84.0% W&B, VEC 68.5% W&B, CB 50.5% W&B and C0 52.0%
-HF, C1 68.0% HF, V02 85.0% W&B). The test mix re-weights the dev per-type rates: e.g. VEC dev rates at test weights give
-66.4%, ASK 84.9%, CB 50.0%, C1 71.3%.
+Predictions from the dev results (frozen dev 200, 50 per type, so these are type averages: ASK 85.0% HF / 84.0% W&B,
+VEC 68.5% W&B, CB 50.5% W&B and C0 52.0% HF, C1 68.0% HF, V02 85.0% W&B). The predicted overall ranges below are for
+the natural test mix (dev per-type rates re-weighted by the test shares, e.g. VEC 66.4%, ASK 84.9%, CB 50.0%,
+C1 71.3%); they are predictions for the test headline, not dev numbers.
 
-**Tested hypotheses** (each marked **confirmed** or **refuted** in the results doc; refuted is split into "no
-significant difference" and "significant in the opposite direction"):
+**Tested hypotheses** (each marked **confirmed** or **not shown** in the results doc; a hypothesis that does not meet
+its criterion is reported as "not shown", never as refuted; the results doc gives the direction and size observed):
 
 | id | hypothesis | confirmed when (all must hold) |
 |---|---|---|
 | H1 | ASK beats VEC overall | McNemar p < 0.05 in all 3 run pairs, ASK ahead in each; paired bootstrap CI of ASK − VEC above 0 |
 | H2 | ASK beats VEC on comparison | as H1 on the 599 comparison questions, at α = 0.025 (Bonferroni over H2, H3) |
 | H3 | ASK beats VEC on temporal | as H1 on the 408 temporal questions, at α = 0.025 |
-| H4 | ASK's null accuracy is above C1's | as H1 on the 211 null questions, α = 0.05 |
+| H4 | ASK's null accuracy is above C1's | on the 211 null questions, α = 0.05: McNemar p < 0.05 with ASK ahead for **each of ASK's 3 runs against C1's single run**, and the paired bootstrap CI of ASK (3-run mean) − C1 above 0 |
 
 **Predicted ranges** (test, mean of 3 runs; each marked inside or outside in the results doc; no decision attached):
 
@@ -253,7 +259,7 @@ Indexing is local and free (embeddings on the laptop); its one-off time is quote
 
 ## 11. Protocol
 
-1. **Approval** of this document (with any changes).
+1. **Approval** of this document (given 2026-12-20; section 14).
 2. **Build** `research/phase7.py` (runner and analysis), reusing `research.evaluate.answer`, `VectorIndex`,
    `Redstring.ask`, `research.phase6_agent` (C1), `mcnemar_p`, `paired_bootstrap` (`research.phase4_tuning`), `research.recall._squash`. Unit tests, no network:
    attribution rules (every category on hand-made rows), the bootstrap and McNemar helpers, the oracle context builder
@@ -262,7 +268,7 @@ Indexing is local and free (embeddings on the laptop); its one-off time is quote
    - ASK and C1 in **cache-only mode against the existing caches**: must give 200 / 200 cache hits and the same labels
      as `results/phase5/label_ask_v0.1_hf_bedrock.json` and the C1 rows of `results/phase6_agent_frozen200.json`
      (proves the runner sends byte-identical requests). Cost $0.
-   - CB, VEC, V02, ORC live on the dev 200, one run (~$0.25): checks the pipeline end to end and gives same-host dev
+   - CB, VEC, V02, ORC live on the dev 200, one run (~$0.22 list): checks the pipeline end to end and gives same-host dev
      numbers. **They do not change section 8**, which is fixed at approval.
    - Written to `results/phase7_dev_check.json`. If a check fails: fix the runner, rerun the check; no change to any
      system, prompt or rule.
@@ -270,55 +276,63 @@ Indexing is local and free (embeddings on the laptop); its one-off time is quote
    `results/phase7_freeze.json` and in this document (a docs-only commit).
 5. **Test run, once:** `python -m research.phase7 run --split test`. The runner refuses unless `src/`, `research/` and
    `scripts/` equal the freeze commit (`git diff --quiet <freeze> -- src research scripts`) and the split's four type
-   counts match section 0. It loads the test split once and runs r1 (CB, VEC, ASK, C1, V02, ORC), then r2, then r3.
-   Resume after an interruption = the same command (section 2).
+   counts match section 0. It loads the test split once and runs r1 of CB, VEC, ASK; projects the cost (below); then
+   r2 and r3 of CB, VEC, ASK; then V02, C1 and ORC once. Resume after an interruption = the same command (section 2).
 6. **Analysis:** `python -m research.phase7 analyze` (frozen code) writes the results JSON; the results doc and README
    table are written from it.
 7. **No changes afterwards, whatever the result.** No system, prompt, rule, metric or hypothesis is changed and nothing
-   is rerun. If a counting bug in the analysis code is found after the run (no LLM call involved), the fix is reported
-   as an erratum showing both the original and the corrected number.
+   is rerun. Corrections are allowed only for scoring or counting code (no model call re-run, prompts and code paths
+   that call the model frozen), published with both numbers and a dated note explaining the bug.
 
 **Every reply cached** (per-run cache directories, section 3), so every number can be recomputed offline in
 cache-only mode.
 
-**Spend cap: $25 for all Phase 7 calls (dev check + test runs), proposed.** Estimate from the dev 200 token counts,
-scaled to the test mix, at list price ($0.15 / $0.60):
+**Spend cap: $12 for all Phase 7 calls (dev check + test runs), counted a third above list price** (owner, change 2).
+Estimate from the dev 200 token counts, scaled to the test mix, at list price ($0.15 / $0.60):
 
-| system | per question | per run | 3 runs |
-|---|---:|---:|---:|
-| CB | $0.00007 | $0.13 | $0.38 |
-| VEC | $0.00035 | $0.63 | $1.88 |
-| ASK | $0.00056 | $1.00 | $3.00 |
-| V02 | $0.00057 | $1.01 | $3.04 |
-| C1 | $0.00088 | $1.57 | $4.72 |
-| ORC (1,578 q) | ~$0.00012 | $0.19 | $0.57 |
-| **total** | | **$4.53** | **$13.6** |
+| system | runs | per question | per run | total |
+|---|---:|---:|---:|---:|
+| CB | 3 | $0.00007 | $0.13 | $0.38 |
+| VEC | 3 | $0.00035 | $0.63 | $1.88 |
+| ASK | 3 | $0.00056 | $1.00 | $3.00 |
+| V02 | 1 | $0.00057 | $1.01 | $1.01 |
+| C1 | 1 | $0.00088 | $1.57 | $1.57 |
+| ORC (1,578 q) | 1 | ~$0.00012 | $0.19 | $0.19 |
+| **test total** | | | | **$8.03** |
 
-Plus the dev check (~$0.25): **≈ $13.9 at list price**, about 50,000 calls, ~3 hours at 8 workers. The harness counts
-every uncached call at $0.20 / $0.80 per M (a third above the host's list price, on purpose) and stops at $25
-counted. **Stop and ask:** after r1 completes for all systems, the runner projects the total (counted r1 spend × 3
-plus spend so far); if the projection is above $25 it stops before r2 and asks the owner. If the cap stops a run, the
-results are reported as incomplete and nothing is extrapolated.
+Plus the dev check (~$0.22): **≈ $8.25 at list price, ≈ $11.0 counted** (every uncached call counted at $0.20 / $0.80
+per M), about 31,000 calls. The harness stops at $12 counted. **Stop and ask:** after r1 of the main rows (CB, VEC,
+ASK), the runner projects the total = counted spend so far + 2 × counted r1 main-row spend + the secondary rows'
+dev-based estimate scaled by r1's actual / estimated ratio. It continues automatically only if the projection is under
+$12; otherwise it stops before r2 and asks the owner. If the cap stops a run, the results are reported as incomplete
+and nothing is extrapolated.
 
 ## 12. Outputs
 
 - `docs/phase7_results.md`: every table above, the hypotheses marked confirmed / refuted, predicted ranges marked
   inside / outside, failure attribution, oracle gap, contamination control, cost and latency, spend, deviations.
 - `results/phase7_dev_check.json` (step 3), `results/phase7_freeze.json` (step 4),
-  `results/phase7_test_{cb,vec,ask,v02,c1,orc}_r{1,2,3}.json` (one row per question: id, type, gold, pred, correct,
+  `results/phase7_test_{cb,vec,ask}_r{1,2,3}.json`, `results/phase7_test_{v02,c1,orc}_r1.json` (one row per question: id, type, gold, pred, correct,
   context documents, fact presence, tokens, latency, cached, provider, backend model),
   `results/phase7_summary.json` (all metrics, tests, attribution, hypotheses, spend).
 - A **"Main results"** table for README.md, labelled *MultiHop-RAG test split (1,789 held-out questions, run once at
-  commit `<freeze>`), gpt-oss-120b via Hugging Face / amazon-bedrock, temperature 0, mean of 3 runs, 95% bootstrap
-  CIs*: rows CB, VEC, ASK (then V02, C1 in a smaller block, ORC as a reference line); columns overall (CI), macro,
+  commit `<freeze>`), gpt-oss-120b via Hugging Face / amazon-bedrock, temperature 0, mean of 3 runs (main rows), 95% bootstrap
+  CIs*: rows CB, VEC, ASK (then V02, C1 in a smaller block, single run, ORC as a reference line); columns overall (CI), type average,
   comparison, inference, temporal, null, false refusals, $ per question. The existing dev numbers stay, labelled dev.
 
-## 13. Decisions for you
+## 13. Decisions (owner, 2026-12-20)
 
-1. Host: HF router / amazon-bedrock for every row (section 2), or another single host.
-2. Spend cap $25 counted at $0.20 / $0.80 per M, with the stop-and-ask projection after r1 (section 11).
-3. Hypothesis criteria: all 3 run pairs significant plus the bootstrap CI (section 8), Bonferroni over H2–H3.
-4. Oracle context = gold `fact` sentences with source / date / title headers (section 5), null questions excluded.
-5. Attribution at document level as the primary rule, fact level as the secondary cross-tab (section 6).
-6. Optional items: skip LLMGraphTransformer, skip 2Wiki in Phase 7 (section 10).
-7. The erratum rule for a post-run counting bug (section 11, step 7), or strictly no change at all.
+1. Host: Hugging Face / Amazon Bedrock (`openai/gpt-oss-120b:amazon-bedrock`), temperature 0, no fallback.
+2. Hypothesis criteria as written (section 8); not meeting them = "not shown", not refuted.
+3. Oracle with gold evidence sentences only, null questions excluded.
+4. Failure attribution by documents first, sentences second.
+5. Both optional items skipped (LangChain baseline, 2WikiMultiHopQA slice).
+6. Post-run corrections only for scoring / counting code, with both numbers and a dated note (section 11, step 7).
+
+## 14. Changes at approval (2026-12-20, applied before the freeze)
+
+1. **Cost:** CB, VEC and ASK run 3 times; V02, C1 and ORC once each. H4 compares each of ASK's 3 runs with C1's single
+   run (sections 3, 4, 8).
+2. **Spend cap $12**, counted a third above list ($0.20 / $0.80 per M); estimate ≈ $11.0 counted (section 11).
+3. **Dev comparisons use the type average only**; the natural-mix overall number is the test headline on its own
+   (section 0).
