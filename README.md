@@ -259,12 +259,13 @@ profile and one context budget, and has no confidence intervals.
 
 ## Project status
 
-**Current version: 0.3.0** (2026-12-19), on PyPI as `redstring-kg`. Stable: indexing (text, PDF, DOCX), the default
-`ask` path (profile `v0.1`), citations, `inspect`. New in 0.3.0: an MCP server (`search`, `get_document`, `ask`)
-with one-command setup (below). Opt-in: `--profile v0.2` and `--chunker sentences-v2` (measured,
+**Current version: 0.4.0** (2026-12-20), on PyPI as `redstring-kg`. Stable: indexing (text, PDF, DOCX), the default
+`ask` path (profile `v0.1`), citations, `inspect`. MCP server (`search`, `get_document`, `ask`) with one-command
+setup (below), since 0.3.0. New in 0.4.0: graph tools on indexes built with `redstring extract` (no measured answer
+benefit on MultiHop-RAG). Opt-in: `--profile v0.2` and `--chunker sentences-v2` (measured,
 not better enough to be defaults). Experimental and off by default: `scope_check`, `conflict_check`,
-`grade_evidence` (each failed its own acceptance test; see [CHANGELOG.md](CHANGELOG.md)). `extract` works but is not
-used by `ask`. No further features are planned for this portfolio version; ideas are listed under Future scope.
+`grade_evidence` (each failed its own acceptance test; see [CHANGELOG.md](CHANGELOG.md)). `extract` works; `ask` does not
+use its claims (the graph tools do). No further features are planned for this portfolio version; ideas are listed under Future scope.
 Further answer-stage fixes are being evaluated on a separate branch.
 
 ---

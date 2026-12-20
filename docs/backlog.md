@@ -39,5 +39,5 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
 13. **Agents do not pick the graph tools.** Phase 6 Step C: offered search + graph tools, gpt-oss-120b called a graph
     tool on 0 of 200 frozen and 1 of 567 tuning questions. Candidate experiment (new, with its own fixed rules): a
     prompt or task where entity relations matter, on a fresh question set.
-14. **Agent search answers fewer questions right than `ask`.** Step C: search agent 68.0% vs the `ask` pipeline 84.0%
-    (different providers: HF / amazon-bedrock vs W&B) and lower null accuracy (52% vs closed-book 60%).
+14. **Agent search answers fewer questions right than `ask`.** Step C, same host (HF / amazon-bedrock): search agent
+    68.0% vs the `ask` pipeline 85.0% (McNemar p = 1.2e-6); null accuracy 52% vs 86%.

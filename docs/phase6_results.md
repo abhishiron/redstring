@@ -6,19 +6,26 @@ exploration tools; no measured answer benefit on MultiHop-RAG.
 
 ## Summary
 
-| frozen 200 (50 per type), gpt-oss-120b via HF / amazon-bedrock | C0 no tools | C1 search | C2 search + graph |
-|---|---|---|---|
-| accuracy (95% bootstrap CI) | 52.0% (45.0–59.0) | 68.0% (61.5–74.5) | 71.5% (65.5–77.5) |
-| comparison / inference / temporal / null | 24 / 86 / 38 / 60 | 60 / 94 / 66 / 52 | 70 / 96 / 78 / 42 |
-| false refusals (of 150 answerable) | 65 (43.3%) | 12 (8.0%) | 7 (4.7%) |
-| tokens per question, mean / median | 277 / 266 | 5,370 / 5,096 | 7,693 / 6,726 |
-| tool calls per question; share at the 6-call cap | – | 1.72; 0% | 1.68; 2.5% |
-| tool choice | – | search 100% | search 100%; **graph tools on 0 of 200 questions** |
-| malformed tool calls / tool errors / label parse failures | 0 / 0 / 0 | 2 / 42 / 0 | 8 / 31 / 2 |
-| cost at list price ($0.15 / $0.60 per M) | $0.014 | $0.176 | $0.247 |
+| frozen 200 (50 per type), gpt-oss-120b via HF / amazon-bedrock | C0 no tools | C1 search | C2 search + graph | *reference: `ask` v0.1* |
+|---|---|---|---|---|
+| accuracy (95% bootstrap CI) | 52.0% (45.0–59.0) | 68.0% (61.5–74.5) | 71.5% (65.5–77.5) | *85.0%* |
+| comparison / inference / temporal / null | 24 / 86 / 38 / 60 | 60 / 94 / 66 / 52 | 70 / 96 / 78 / 42 | *74 / 98 / 82 / 86* |
+| false refusals (of 150 answerable) | 65 (43.3%) | 12 (8.0%) | 7 (4.7%) | *3 (2.0%)* |
+| tokens per question, mean / median | 277 / 266 | 5,370 / 5,096 | 7,693 / 6,726 | *2 LLM calls* |
+| tool calls per question; share at the 6-call cap | – | 1.72; 0% | 1.68; 2.5% | *–* |
+| tool choice | – | search 100% | search 100%; **graph tools on 0 of 200 questions** | *–* |
+| malformed tool calls / tool errors / label parse failures | 0 / 0 / 0 | 2 / 42 / 0 | 8 / 31 / 2 | *– / – / 0* |
+| cost at list price ($0.15 / $0.60 per M) | $0.014 | $0.176 | $0.247 | *$0.111* |
 
-Reference rows (W&B, not conditions): the `ask` pipeline (v0.1, cached) 84.0%; Phase 1 closed-book 50.5% (22 / 90 /
-30 / 60).
+**Same-provider reference run, outside the C.6 rule (report only, no decision attached):** the `ask` pipeline
+(profile v0.1, label mode, frozen decompose prompt v2, words-v1 index of `data/multihop_md`), run on the frozen 200
+after the C.6 decision with the same provider and host as C0–C2: Hugging Face router, `custom` provider,
+`openai/gpt-oss-120b:amazon-bedrock`, temperature 0 (`results/phase5/label_ask_v0.1_hf_bedrock.json`, run at commit
+`149c5cb` + the `--provider/--model` option of `research.phase5_bench label`; $0.12 real). **85.0%** (W&B, cached:
+84.0%). Paired with C1 on the same 200 questions: `ask` only correct 42, C1 only correct 8, exact McNemar
+p = 1.2e-6.
+
+Other reference (W&B, not the same setup): Phase 1 closed-book 50.5% (22 / 90 / 30 / 60).
 
 - **C2 vs C1:** +3.5 points; McNemar exact p = 0.32 (C1-only correct 22, C2-only correct 15); false refusals −3.3
   points. **C1 vs C0:** +16.0 points, p = 6e-5.
@@ -99,8 +106,9 @@ probe: native tool call, `results/phase6_probe_custom.json`). Spend on probes an
 | **fix-pass tuning (567)** | HF / amazon-bedrock | `c03545a` | v2 | 45.7% | 70.4% | 73.2% | $1.07 real |
 | **frozen 200, once** | HF / amazon-bedrock | `fe31129` | v2 | 52.0% | 68.0% | 71.5% | $0.44 real |
 
-Hugging Face spend in total: about $1.52 real (router-reported per call), $3.79 counted against the owner's $5 cap
-(counted at $0.40 / $0.80 per M, high on purpose). The cap never stopped a run.
+Hugging Face spend: about $1.52 real for Step C (router-reported per call), $3.79 counted against the owner's $5 cap
+(counted at $0.40 / $0.80 per M, high on purpose); the cap never stopped a run. Plus $0.12 for the `ask` reference
+run: about $1.64 in all.
 
 Fix-pass tuning detail (HF): false refusals C0 230/527 (43.6%), C1 54 (10.2%), C2 42 (8.0%); null accuracy 57.5 /
 27.5 / 32.5%; tool errors C1 41 + 6 malformed, C2 32 + 13 malformed (the `source="news"` errors: 336 in v1 → 0);
@@ -122,12 +130,21 @@ HF / Cerebras: tool calls work, but `tool_choice: "none"` leaks the model's buil
 | expected | observed (frozen 200) | |
 |---|---|---|
 | C0 ≈ closed-book ~50%; inference high (~90%), comparison/temporal low (20–30%); many false refusals | 52%; inference 86%, comparison 24%, temporal 38%; 43% false refusals | as expected (temporal a little higher) |
-| C1 well above C0 (+20 or more), 75–85%, a little below `ask` | +16 points, 68%; 16 points below `ask` (84%, W&B) | **lower than expected**; the agent's own searches (1.7 per question) do worse than the tuned decomposition |
+| C1 well above C0 (+20 or more), 75–85%, a little below `ask` | +16 points, 68%; 17 points below `ask` on the same host (85.0%, p = 1.2e-6) | **lower than expected**; the agent's own searches (1.7 per question) do worse than the tuned decomposition |
 | C2 vs C1 within ±3 points, not significant | +3.5, p = 0.32 | not significant, as expected; just outside the ±3 band |
 | graph tools on a minority (< 30%) of questions, mostly comparison/inference | **0%** | **far below expected**: with search available the agent never chose them |
 | more tokens (+10–30%) and more tool calls in C2 | +43% tokens; tool calls 1.68 vs 1.72 | more tokens than expected (the tool definitions); no extra calls |
 | possible small temporal loss in C2 | temporal 78% vs 66% (C1) | not seen |
-| (not predicted) null accuracy | C0 60%, C1 52%, C2 42% | agents with search answer more unanswerable questions |
+| (not predicted) null accuracy | C0 60%, C1 52%, C2 42% | see "Observed: tools reduce null accuracy" |
+
+## Observed: tools reduce null accuracy (a result, not a decision)
+
+On the 50 null questions of the frozen 200 (gold "Insufficient information."), accuracy falls as tools are added:
+**C0 60% → C1 52% → C2 42%**. With passages in hand the agent answers instead of refusing; C2 also has the fewest
+false refusals on answerable questions (4.7%), so the same shift shows on both sides. The `ask` pipeline on the same
+host refuses correctly on 86% of them. n = 50 per condition (one point = 2 questions); not tested for
+significance, and no decision depends on it. On the tuning set the order was different (C0 57.5%, C1 27.5%, C2
+32.5%, 40 null questions): both agents with search stay well below C0, the order of C1 and C2 is not stable.
 
 ## Limits
 

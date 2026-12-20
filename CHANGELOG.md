@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-20)
 
-Phase 6 Step B ([docs/phase6_design.md](docs/phase6_design.md), "Step B as built"). Ask path, profiles and index
-schema unchanged; golden test passes; frozen 200 reproduces cache-only (v0.1 84.0%, v0.2 85.0%).
+See `docs/releases/v0.4.0.md`. Phase 6 Steps B and C ([docs/phase6_design.md](docs/phase6_design.md), "Step B as
+built"; [docs/phase6_results.md](docs/phase6_results.md)). Ask path, profiles and index schema unchanged; golden test
+passes; frozen 200 reproduces cache-only (v0.1 84.0%, v0.2 85.0%).
 
 - MCP graph tools on indexes built with `redstring extract`: `resolve_entity` (names only, no aliases), `facts_about`
   (claims with evidence span, line range as in `get_document`, status, coverage) and `path_between` (asserted claims,
@@ -12,6 +13,8 @@ schema unchanged; golden test passes; frozen 200 reproduces cache-only (v0.1 84.
   not a probability, and every result says so.
 - Registered when the index has claims at server start, or always with `redstring mcp --graph-tools`; after
   `redstring extract`, restart the server for them to appear.
+- `path_between` chains claims: a path is a sequence of separately extracted claims, not a relation stated between
+  its two ends.
 - Phase 6 Step C ([docs/phase6_results.md](docs/phase6_results.md)): three-way agent test on the frozen 200 (no tools
   52.0%, search 68.0%, search + graph tools 71.5%, p = 0.32); decision "otherwise": graph tools ship as exploration
   tools, no measured answer benefit on MultiHop-RAG. The agent never called a graph tool on the frozen 200.

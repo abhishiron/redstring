@@ -105,7 +105,8 @@ def cmd_recall():
                                  "summary": summary, "rows": per})
 
 
-def cmd_label(name: str, profile: str, chunker: str, overrides: dict):
+def cmd_label(name: str, profile: str, chunker: str, overrides: dict, provider: str = "wandb",
+              model: str | None = None):
     from redstring.answer import normalize, parse_answer
     from research.data import load_multihop_questions
     questions = load_multihop_questions()
@@ -114,8 +115,8 @@ def cmd_label(name: str, profile: str, chunker: str, overrides: dict):
     ids = sample_dev(questions, 50)  # the frozen 200 (dev)
 
     def one(i):
-        a = rs.ask(questions[i]["query"], style="label", provider="wandb", decompose_prompt="v2", profile=profile,
-                   **overrides)
+        a = rs.ask(questions[i]["query"], style="label", provider=provider, model=model, decompose_prompt="v2",
+                   profile=profile, **overrides)
         pred = parse_answer(a.text)
         return {"id": i, "type": questions[i]["question_type"], "gold": questions[i]["answer"], "pred": pred,
                 "correct": pred is not None and normalize(pred) == normalize(questions[i]["answer"]),
@@ -132,6 +133,8 @@ def cmd_label(name: str, profile: str, chunker: str, overrides: dict):
     s0 = rows[0]["settings"]
     out = {"date": datetime.date.today().isoformat(), "code_commit": code_commit(), "split": "dev",
            "set": "frozen 200", "name": name, "profile": profile, "chunker": chunker, "overrides": overrides,
+           "provider": provider, "model": model,
+           "base_url": os.environ.get("REDSTRING_BASE_URL") if provider == "custom" else None,
            "label_mode_settings": {"chunker": chunker, **{k: s0[k] for k in LABEL_KEYS},
                                    "decompose_prompt_used": "v2 (frozen benchmark prompt; overrides the profile's)",
                                    "recency_fired": sum(bool(r["settings"]["recency_applied"]) for r in rows),
@@ -222,6 +225,8 @@ def main():
         p.add_argument("--profile", default="v0.2")
         p.add_argument("--chunker", default="words-v1")
         p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    sub.choices["label"].add_argument("--provider", default="wandb", help="custom = REDSTRING_BASE_URL (HF router)")
+    sub.choices["label"].add_argument("--model", help="e.g. openai/gpt-oss-120b:amazon-bedrock")
     a = ap.parse_args()
     if a.cmd == "index":
         cmd_index()
@@ -230,7 +235,7 @@ def main():
     else:
         from redstring.profiles import parse_value
         ov = {k: parse_value(v) for k, _, v in (kv.partition("=") for kv in a.set)}
-        (cmd_label(a.name, a.profile, a.chunker, ov) if a.cmd == "label"
+        (cmd_label(a.name, a.profile, a.chunker, ov, a.provider, a.model) if a.cmd == "label"
          else cmd_answers(a.profile, a.chunker, ov, a.name))
 
 
