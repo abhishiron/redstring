@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-20 17:20",
+ "commit": "0513cf8619a3283fd46345f6c65add23f7335f05",
+ "provider": "custom",
+ "base_url": "https://router.huggingface.co/v1",
+ "model": "openai/gpt-oss-120b:amazon-bedrock",
+ "prompts_sha256": {
+  "label_answer (baseline-v2-vector)": "8da2b962437598a529ca5d9de01619c5a8e090cd202f07729f6266031988ab50",
+  "closed_book (baseline-v2-closed_book)": "d48cc5651c189fb021e61f4b4e064d4b92aca781871d41304e47fe673ce89251",
+  "decompose-v2": "84d6a2b0c5cabe9d5529b60b0ac9041aeb806ace0e704963d3c8e10d1e4e1772",
+  "agent C1 (phase6-agent-v2)": "adf81da69758150472cc32cff0ab7bf0b1b19996ec2801a0f07f792b80bf086c"
+ },
+ "agent_prompt_version": "phase6-agent-v2",
+ "agent_cap": 6
+}

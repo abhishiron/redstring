@@ -336,3 +336,13 @@ and nothing is extrapolated.
 2. **Spend cap $12**, counted a third above list ($0.20 / $0.80 per M); estimate ≈ $11.0 counted (section 11).
 3. **Dev comparisons use the type average only**; the natural-mix overall number is the test headline on its own
    (section 0).
+
+## 15. Freeze record (2026-12-20)
+
+- Dev check passed (`results/phase7_dev_check.json`, code `edbf92d`): ASK and C1 replayed cache-only on the dev 200,
+  200 / 200 cache hits and 200 / 200 identical labels each (85.0%, 68.0%); CB, VEC, V02, ORC ran live on the dev 200
+  without errors ($0.28 counted). One runner fix before the check: a re-entrant lock (the first attempt deadlocked in
+  the progress print; no model output involved).
+- **Frozen commit: `0513cf8619a3283fd46345f6c65add23f7335f05`** (code, prompts, tool descriptions, analysis).
+  Prompt hashes in `results/phase7_freeze.json`. The test run refuses if `src/`, `research/` or `scripts/` differ
+  from it.
