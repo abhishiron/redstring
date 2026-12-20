@@ -309,7 +309,7 @@ and nothing is extrapolated.
 
 ## 12. Outputs
 
-- `docs/phase7_results.md`: every table above, the hypotheses marked confirmed / refuted, predicted ranges marked
+- `docs/phase7_results.md`: every table above, the hypotheses marked confirmed / not shown, predicted ranges marked
   inside / outside, failure attribution, oracle gap, contamination control, cost and latency, spend, deviations.
 - `results/phase7_dev_check.json` (step 3), `results/phase7_freeze.json` (step 4),
   `results/phase7_test_{cb,vec,ask}_r{1,2,3}.json`, `results/phase7_test_{v02,c1,orc}_r1.json` (one row per question: id, type, gold, pred, correct,
