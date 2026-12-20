@@ -1,0 +1,37 @@
+# Known limitations and future scope
+
+This page covers what Redstring does badly or not at all, with the evidence behind each point, and the ideas that
+were not built. Back to the [README](../README.md).
+
+## Known limitations
+
+- **Context packing is the weak point.** In 5 of 30 answerable questions the right document was retrieved but the
+  passage holding the answer was not packed into the 2,000-token context. Two of these became answer failures:
+  **Q014** (the model gave a plausible but wrong "first step") and **Q024** (a table on another page was not packed,
+  so the model honestly declined). Long documents (a 23-page report, an 1,800-line design document) were the worst
+  cases. (Test 3; see [real_corpus.md](real_corpus.md).)
+- **Generation can under-use good evidence.** In **Q037** the correcting passage was cited, yet the answer did not
+  state plainly that the question's premise was wrong.
+- **Similar documents.** Near-identical notices (for example several Federal Register or legislative notices of one
+  type) can fill the context. In Test 3 the model did not use the misleading ones, but the risk grows with corpora full
+  of templates, and the source/date priority depends on the decomposer naming the right source: in one case it chose a
+  similar but wrong source and the gold document dropped out of the context.
+- **Retrieval approach.** Dense vectors from one small English model; no lexical matching, so exact codes, section
+  numbers and rare identifiers depend on the embedding. Brute-force search loads all vectors: comfortable up to about
+  200,000 chunks.
+- **`extract` is not part of `ask`.** Claim/entity extraction is a separate, paid command; its output does not change
+  any answer.
+- **Evaluation.** Small question sets; one model per evaluation; the MultiHop-RAG number is for the short `label`
+  style, not free-form answers; Test 3 verdicts are partly manual.
+- **Inputs.** No OCR (scanned PDFs are skipped), no `.doc`, no HTML; tables and multi-column PDFs lose layout. Dates
+  come only from metadata, front matter or the file name (see [metadata.md](metadata.md)).
+- **Operation.** One local user per index; no server; an interrupted index run re-embeds its unfinished group.
+
+## Future scope (not built)
+
+- **Context packing:** select passages within a long document by more than rank order (the main Test 3 failure).
+- **Lexical or hybrid retrieval** for exact identifiers, section numbers and codes.
+- **Streaming ingest:** extract and embed file by file instead of holding every new chunk's text until embedding.
+- **Resumable indexing:** checkpoints within a run, so an interrupted group need not be embedded again.
+- **Query-time memory:** search loads the full vector matrix; very large indexes would need a memory-mapped or
+  approximate index.
