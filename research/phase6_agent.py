@@ -11,8 +11,10 @@ At most CAP tool calls, then one last call with tool_choice="none". Same label r
 """
 import argparse
 import json
+import os
 import statistics
 import sys
+import threading
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -31,6 +33,15 @@ PARAMS = {"temperature": 0, "reasoning_effort": "low"}
 PROMPT_VERSION = "phase6-agent-v2"  # part of every cache key; bump with any prompt / description / cap change
 # v1: tuning run at 85e5e2b. v2: fix pass, search `source` described as a publisher name, not a category
 CAP = 6
+# Spend cap (owner: hard cap $5 on the Hugging Face run). New calls are counted at BUDGET_PRICE (USD per M input /
+# output), set above the listed prices of every host of this model, so the counted spend errs high.
+BUDGET_PRICE = (0.40, 0.80)
+_spend = {"usd": 0.0, "cap": None}
+_spend_lock = threading.Lock()
+
+
+class BudgetExceeded(RuntimeError):
+    pass
 WORKERS = 8
 DB, FOLDER = Path("data/phase6/multihop_claims.db"), Path("data/multihop_md")
 CONDITIONS = {"C0": [], "C1": ["search"], "C2": ["search", "resolve_entity", "facts_about", "path_between"]}
@@ -86,8 +97,17 @@ def run_tool(tools: Tools, name: str, arguments: str, allowed: list[str]) -> tup
 
 
 def call(messages: list[dict], **params) -> dict:
-    return _with_429_wait(llm.complete, "answer", messages, prompt_version=PROMPT_VERSION, provider=PROVIDER,
-                          model=MODEL, evaluation=True, **PARAMS, **params)
+    with _spend_lock:
+        if _spend["cap"] is not None and _spend["usd"] >= _spend["cap"]:
+            raise BudgetExceeded(f"spend cap ${_spend['cap']:.2f} reached (counted ${_spend['usd']:.4f}); stopped")
+    r = _with_429_wait(llm.complete, "answer", messages, prompt_version=PROMPT_VERSION, provider=PROVIDER,
+                       model=MODEL, evaluation=True, **PARAMS, **params)
+    if not r["cached"]:
+        u = r.get("usage") or {}
+        with _spend_lock:
+            _spend["usd"] += ((u.get("prompt_tokens") or 0) * BUDGET_PRICE[0]
+                              + (u.get("completion_tokens") or 0) * BUDGET_PRICE[1]) / 1e6
+    return r
 
 
 def agent(tools: Tools, specs: list[dict], cond: str, question: str) -> dict:
@@ -127,7 +147,7 @@ def grade(q: dict, out: dict) -> dict:
     pred = parse_answer(out["text"])
     answerable = q["question_type"] != "null_query"
     refusal = pred is not None and normalize(pred) == "insufficient"
-    p, c = PRICE[MODEL]
+    p, c = PRICE[MODEL.split(":")[0]]  # list price of the model (W&B), whatever the host
     return {**out, "pred": pred, "parse_failure": pred is None, "refusal": refusal,
             "false_refusal": answerable and refusal,
             "correct": pred is not None and normalize(pred) == normalize(q["answer"]),
@@ -241,7 +261,8 @@ def run(which: str, limit: int | None, name: str | None, conditions: list[str]) 
               "system_prompts": {c: system_prompt(c) for c in conditions},
               "tool_descriptions": {s["function"]["name"]: s["function"]["description"] for s in specs.get("C2", [])},
               "cost_usd_list_price": round(sum(r["cost_usd"] for r in rows), 4),
-              "cost_usd_new_calls": round(new_cost, 4), "summary": summary, "rows": rows}
+              "cost_usd_new_calls": round(new_cost, 4), "spend_counted_usd": round(_spend["usd"], 4),
+              "spend_cap_usd": _spend["cap"], "budget_price_per_m": BUDGET_PRICE, "summary": summary, "rows": rows}
     if which == "frozen":
         result["decision"] = decide(summary)
     out = Path(f"results/phase6_agent_{name or which}.json")
@@ -263,27 +284,32 @@ def probe() -> int:
     ok = bool(calls) and calls[0]["name"] == "search" and isinstance(json.loads(calls[0]["arguments"]), dict)
     out = {"date": time.strftime("%Y-%m-%d"), "provider": PROVIDER, "model": MODEL, "params": PARAMS,
            "native_tool_calling": ok, "tool_calls": calls, "finish_reason": r.get("finish_reason"), "text": r["text"],
-           "usage": r.get("usage"), "cached": r["cached"]}
+           "usage": r.get("usage"), "cached": r["cached"], "spend_counted_usd": round(_spend["usd"], 6)}
     name = "phase6_probe.json" if PROVIDER == "wandb" else f"phase6_probe_{PROVIDER}.json"
+    out["base_url"] = os.environ.get("REDSTRING_BASE_URL") if PROVIDER == "custom" else None
     Path("results", name).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=1))
     return 0 if ok else 1
 
 
 def main(argv=None) -> int:
+    global PROVIDER, MODEL
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     pr = sub.add_parser("probe")
-    pr.add_argument("--provider", choices=["wandb", "groq"], default="wandb")
     r = sub.add_parser("run")
-    r.add_argument("--provider", choices=["wandb", "groq"], default="wandb")
+    for x in (pr, r):
+        x.add_argument("--provider", choices=["wandb", "groq", "custom"], default="wandb",
+                       help="custom = REDSTRING_BASE_URL (Hugging Face router)")
+        x.add_argument("--model", default=MODEL, help="e.g. openai/gpt-oss-120b:cerebras (router: pin one host)")
+        x.add_argument("--budget", type=float, help="stop when new calls reach this many USD (at BUDGET_PRICE)")
     r.add_argument("--set", choices=["tuning", "frozen"], required=True)
     r.add_argument("--limit", type=int, help="first N questions of each type (cost projection)")
     r.add_argument("--name")
     r.add_argument("--conditions", default="C0,C1,C2")
     a = ap.parse_args(argv)
-    global PROVIDER
-    PROVIDER = a.provider  # one provider for the whole run, no fallback
+    PROVIDER, MODEL = a.provider, a.model  # one provider (and host) for the whole run, no fallback
+    _spend["cap"] = a.budget
     if a.cmd == "probe":
         return probe()
     return run(a.set, a.limit, a.name, a.conditions.split(","))

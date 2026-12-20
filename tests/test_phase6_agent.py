@@ -78,3 +78,16 @@ def test_decision_rules():
     assert pa.decide(s(0.80, 0.85, 0.05, 0.08, 0.01))["outcome"] == "otherwise"  # refusals up 3 points
     assert pa.decide(s(0.85, 0.80, 0.05, 0.05, 0.01))["outcome"] == "graph tools hurt"
     assert pa.decide(s(0.80, 0.84, 0.05, 0.05, 0.2))["outcome"] == "otherwise"
+
+
+def test_spend_cap_counts_new_calls_and_stops(monkeypatch):
+    replies = iter([{"cached": False, "usage": {"prompt_tokens": 1_000_000, "completion_tokens": 0}},
+                    {"cached": True, "usage": {"prompt_tokens": 1_000_000, "completion_tokens": 0}}])
+    monkeypatch.setattr(pa.llm, "complete", lambda *a, **k: next(replies))
+    monkeypatch.setattr(pa, "_spend", {"usd": 0.0, "cap": pa.BUDGET_PRICE[0] + 0.01})
+    pa.call([])  # new call: counted
+    pa.call([])  # cached: free
+    assert pa._spend["usd"] == pytest.approx(pa.BUDGET_PRICE[0])
+    pa._spend["usd"] = pa._spend["cap"]
+    with pytest.raises(pa.BudgetExceeded):
+        pa.call([])

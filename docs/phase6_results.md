@@ -38,3 +38,18 @@ the design's "W&B for any evaluation".
 - Cost at $0.15 / $0.60 per million input / output tokens: Groq's newest docs list that price (the same as W&B's);
   not confirmed against Groq's live pricing page.
 - Probe first: one Groq call with the `search` tool (`results/phase6_probe_groq.json`).
+
+## Provider change 2: Groq → Hugging Face router, host pinned (owner's decision, 2026-12-20, before any HF call)
+
+Groq's rate limits gave about 9 calls a minute (tuning alone ~7 hours); the Groq run was stopped at about 100 calls and
+is not used. On the owner's word, **the fix-pass tuning run and the frozen 200 run fully through the Hugging Face
+router** (`https://router.huggingface.co/v1`, the `custom` provider), model **`openai/gpt-oss-120b:cerebras`**: the
+same model, with the host pinned to Cerebras so every call of a run goes to one host (the router would otherwise
+pick a host per call). Same parameters, prompts, descriptions, cap and code as above.
+
+**Spend cap: $5 in total for the Hugging Face calls (owner's hard cap).** The harness counts every new (uncached)
+call at $0.40 / $0.80 per million input / output tokens, above the listed price of any host of this model, and stops
+the run once the counted spend reaches the run's `--budget`. Budgets: probe (cents), tuning `--budget 3.4`, frozen
+`--budget` = $5 minus everything counted before it. If the cap stops a run, the run is reported as incomplete and
+nothing is extrapolated. Costs in the results tables are at the W&B list price ($0.15 / $0.60), so they stay
+comparable; the counted cap spend is reported beside them.
