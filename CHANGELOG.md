@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+Phase 6 Step B ([docs/phase6_design.md](docs/phase6_design.md), "Step B as built"). Ask path, profiles and index
+schema unchanged; golden test passes; frozen 200 reproduces cache-only (v0.1 84.0%, v0.2 85.0%).
+
+- MCP graph tools on indexes built with `redstring extract`: `resolve_entity` (names only, no aliases), `facts_about`
+  (claims with evidence span, line range as in `get_document`, status, coverage) and `path_between` (asserted claims,
+  1-3 hops, no date/money/quantity intermediates, 100,000-edge cap). Read-only, free, strict schemas, pagination.
+- Per-claim `confidence`: `high` / `medium` / `low` from grounding distance and supporting documents; uncalibrated,
+  not a probability, and every result says so.
+- Registered when the index has claims at server start, or always with `redstring mcp --graph-tools`; after
+  `redstring extract`, restart the server for them to appear.
+- `extract_folder.insert_claim`: the one claim INSERT, shared by `extract` and `research/phase6_load_claims.py`
+  (imports the 4,081 Phase 2 claims into a copy of the MultiHop index, `data/phase6/multihop_claims.db`).
+
 ## 0.3.0 (2026-12-19)
 
 See `docs/releases/v0.3.0.md`. Phase 6 Step A ([docs/phase6_design.md](docs/phase6_design.md)). Core install, ask

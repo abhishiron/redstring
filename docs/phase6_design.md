@@ -1,7 +1,7 @@
 # Phase 6 design: MCP server and agent tools
 
 Status: **approved 2026-12-16** with the decisions and additions in the last section. Design covers Steps A, B and
-C; Step A is being built.
+C; Step A released as 0.3.0; Step B built 2026-12-20 (see "Step B as built" at the end); Step C not started.
 Rules carried over: criteria fixed before results; at most one fix pass; Round 4 sealed and never accessed; W&B
 `openai/gpt-oss-120b`, temperature 0, every reply cached, for any evaluation; the test split is never touched; the
 golden test (`tests/test_profiles.py`) and the cache-only frozen 200 (v0.1 84.0%, v0.2 85.0%) stay unchanged; no
@@ -562,3 +562,57 @@ manual JSON stays as a "Manual setup" fallback section.
   or its client folder exists). Exactly one → used. None, or several (e.g. a normal and a Windows Store install of
   Claude Desktop) → nothing is written; the paths checked are listed with a request to pass `--config`. With
   `--config`, the file is created if missing (its folder must exist). Not valid with claude-code.
+
+## Step B as built (2026-12-20)
+
+Built from B.1–B.5 and D4–D6. No LLM calls, no Step C run, Round 4 not accessed.
+
+**Differences from the design, decided before any result:**
+
+| design | as built | why |
+|---|---|---|
+| tools always registered | registered when the index has claims at server start, or always with `--graph-tools` (owner's proposal); not re-checked while running | FastMCP 1.x advertises `tools.listChanged: false` with no public way to change it; a list-changed notification needs an async request context and clients differ in honouring it; `extract` commits without moving the change marker the reload check polls. Restart after `extract` (backlog #11) |
+| evidence line numbers from chunk rows | counted in the file text `get_document` serves (same reader: in-folder and fingerprint checks, same cache); `null` if the file changed since indexing | words-v1 chunk text is whitespace-normalised, so newlines cannot be counted in it |
+| supporting documents per `(subject, relation, object)` | per `(subject, relation, object, status)` | a `denied` claim must not support an `asserted` one |
+| hop fields `from` / `to` | `from_entity` / `to_entity` | `from` is a Python keyword |
+| B.5 "same INSERT as `extract_folder.run`" | `extract_folder.insert_claim`, called by `run` and by the import | one code path, not a copy |
+
+Serving the import: `redstring mcp --db data/phase6/multihop_claims.db --folder data/multihop_md` (with `--db` alone
+the folder would resolve to `data/`). `--db` + `--folder` never indexes.
+
+**B.5 import** (`python -m research.phase6_load_claims load` → `results/phase6_load_claims.json`): the original index
+read through a `mode=ro` connection and the SQLite backup API (sha256 unchanged before/after). Hard check before any
+insert: **4,081/4,081** evidence spans equal the file text at `body_offset + start` (text and sha256); after insert,
+4,081/4,081 stored spans equal the file text at the stored offsets. 4,568 entities, 609/609 documents extracted.
+
+**B.3 check, descriptive only** (`python -m research.phase6_load_claims describe` → `results/phase6_confidence.json`).
+No decision attached. The 40 precision labels were seen in Phase 2; n = 40 cannot validate anything.
+
+| level | claims | same_sentence | adjacent | document |
+|---|---|---|---|---|
+| high | 136 | 136 | 0 | 0 |
+| medium | 2,793 | 2,766 | 27 | 0 |
+| low | 1,152 | 0 | 624 | 528 |
+
+Supporting documents: 1 for 3,903 claims, 2 for 132, 3+ for 46; so `high` is rare and mostly says "same sentence,
+repeated elsewhere" (syndication included).
+
+| Phase 2 label (40, all matched) | correct | borderline | wrong |
+|---|---|---|---|
+| high | 2 | 0 | 0 |
+| medium | 20 | 6 | 1 |
+| low | 7 | 4 | 0 |
+
+**Manual check over stdio** on the import (`resolve_entity` → `facts_about` → `path_between`, Nvidia → Microsoft):
+both resolve exactly (Nvidia 5 claims, Microsoft 36); top Microsoft facts are `Microsoft invested_in OpenAI`, high
+(6 supporting documents), with evidence lines matching `get_document`. Shortest paths are 2 hops, e.g.
+`Nvidia invested_in Inflection AI` ← `Microsoft invested_in Inflection AI`, both hops from one sentence of
+`0161.md:44` listing co-investors, and one via `located_in Israel` (an "operations in Israel" sentence). These show
+the known limit: a path joins claims, not a stated relation between the endpoints.
+
+**Tests:** `tests/test_graph_tools.py` (ranking, pagination, relation filter, evidence lines equal `get_document`'s,
+changed file → null lines, path found / not found / truncated, date intermediates excluded, planned claims not
+edges, no-claims error, unknown ids, bounds, read-only); `tests/test_mcp_server.py` (registration with/without
+claims and `--graph-tools`, strict schemas and descriptions, calls through the in-memory client). Suite 433 passed;
+golden test passed; frozen 200 cache-only: v0.1 84.0% (200/200 same labels), v0.2 85.0%, no new answers
+(`results/phase5/label_stepb_v0.*_words.json`).

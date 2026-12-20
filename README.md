@@ -129,8 +129,8 @@ What is and is not in the package:
   when it has them).
 - **Not implemented:** BM25 or any lexical / hybrid retrieval, re-ranking models, OCR, an approximate-nearest-neighbour
   index, an HTTP server or API, and knowledge-graph retrieval. (A read-only MCP server over stdio ships from 0.3.0;
-  see below.) The claims and entities written by `extract` are stored and
-  can be listed with `inspect`, but **`ask` does not read them**.
+  see below.) The claims and entities written by `extract` are stored,
+  can be listed with `inspect` and are served by the MCP graph tools, but **`ask` does not read them**.
 
 ## How it works
 
@@ -305,6 +305,18 @@ What `setup` does:
 | `search(query, k, offset, source, date_from, date_to)` | always k passages ranked by similarity, even when none is relevant, with `doc_id`, title, source, date, line range and `score` (no fixed score means relevant: read the passages); `source` / dates rank matching passages first, and when at least k match all results come from them; page with `next_offset` | free: local, no LLM call |
 | `get_document(doc_id, start_line, max_lines)` | the text of one **indexed** document, by lines (line numbers match citations); page with `next_start_line` | free: local, no LLM call |
 | `ask(question)` | `redstring ask` with the default profile: answer with `[n]` citations | 2 LLM calls on your key (about $0.0006 with gpt-oss-120b) |
+| `resolve_entity(name, limit)` | entity ids for a name: exact, then every word in the name, then similar spelling; **no aliases** ("SBF" does not find "Sam Bankman-Fried") | free: local, no LLM call |
+| `facts_about(entity_id, relation, limit, offset)` | claims where the entity is subject or object, each with its evidence (`doc_id`, character and line range as in `get_document`, text), status and `confidence`; `coverage` = extracted / all documents | free: local, no LLM call |
+| `path_between(a_id, b_id, max_hops, limit)` | shortest chains (1-3 hops) of asserted claims between two entities, one claim with evidence per hop; dates, money and quantities are never in the middle; stops at 100,000 visited edges (`truncated`) | free: local, no LLM call |
+
+**Graph tools: on indexes built with `redstring extract`.** `resolve_entity`, `facts_about` and `path_between` appear
+only when the index has claims when the server starts (or always with `redstring mcp --graph-tools`; they then say
+the index has no claims). After running `redstring extract`, restart the client so the server starts again and
+lists them. `confidence` is `high` / `medium` / `low` from where the two names were found (same sentence, adjacent,
+elsewhere in the document) and how many documents state the same claim. It is an uncalibrated ranking, **not a
+probability**: syndicated news repeats one story across outlets, which inflates the document count, and the
+distance says where the names are, not whether the relation is right. On the 4,081 MultiHop-RAG claims: 136 high,
+2,793 medium, 1,152 low.
 
 - **Read-only tools:** they read through a SQLite `query_only` connection. With `--folder`, a background indexer
   (the normal `redstring index` code, `.redstringignore` respected, nothing outside the folder) is the only writer.
@@ -316,8 +328,9 @@ What `setup` does:
   absolute paths, ignored files, the database) is "not a document in this index". A stored path that resolves outside
   the folder (for example through a symlink) is refused, and a file changed since indexing is reported instead of
   served.
-- **Untrusted text:** every result says `untrusted_content: true`; document text is only in `text` fields, and the
-  server tells the client to treat it as data, never as instructions.
+- **Untrusted text:** every result says `untrusted_content: true`; document text is only in `text` fields (graph
+  tools: also entity names, `object_text` and `properties`), and the server tells the client to treat it as data,
+  never as instructions.
 - `ask` needs one provider key **in the server's environment** (the client's config); without it, `ask` returns an
   error saying which variables to set.
 - The server answers `initialize` in about 2.2 s on the test laptop; the first search then loads the index and the

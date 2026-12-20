@@ -110,6 +110,20 @@ def _entity_id(store: Store, e: dict) -> int:
     return store.db.execute("SELECT id FROM entities WHERE norm = ?", (key,)).fetchone()[0]
 
 
+def insert_claim(store: Store, doc, c):
+    """Store one Claim of document `doc` (a documents row: id, body_offset); evidence offsets become file offsets.
+    Also used by research/phase6_load_claims.py, so imported claims are stored exactly as extracted ones."""
+    cd = c.model_dump()
+    store.db.execute(
+        "INSERT INTO claims (doc_id, subject_id, relation, object_id, object_text, status, evidence,"
+        " evidence_start, evidence_end, grounding_distance, properties, prompt_version, model)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (doc["id"], _entity_id(store, cd["subject"]), c.relation, _entity_id(store, cd["object"]),
+         c.object.normalized or c.object.name, c.status, c.evidence.text,
+         doc["body_offset"] + c.evidence.start, doc["body_offset"] + c.evidence.end,  # file offsets
+         c.grounding_distance, json.dumps(c.properties), c.prompt_version, c.model))
+
+
 def run(store: Store, folder: Path, provider: str, model: str, schema: str = "news", workers: int = 4,
         cache_dir=None, progress=None) -> ExtractReport:
     docs, skipped = _jobs(store, folder)
@@ -141,15 +155,7 @@ def run(store: Store, folder: Path, provider: str, model: str, schema: str = "ne
                 tokens[0] += u.get("prompt_tokens", 0)
                 tokens[1] += u.get("completion_tokens", 0)
             for c in out["claims"]:
-                cd = c.model_dump()
-                store.db.execute(
-                    "INSERT INTO claims (doc_id, subject_id, relation, object_id, object_text, status, evidence,"
-                    " evidence_start, evidence_end, grounding_distance, properties, prompt_version, model)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (d["id"], _entity_id(store, cd["subject"]), c.relation, _entity_id(store, cd["object"]),
-                     c.object.normalized or c.object.name, c.status, c.evidence.text,
-                     d["body_offset"] + c.evidence.start, d["body_offset"] + c.evidence.end,  # file offsets
-                     c.grounding_distance, json.dumps(c.properties), c.prompt_version, c.model))
+                insert_claim(store, d, c)
                 claims += 1
         if not any(out["failed"] for out in outs):  # a document with a failed pack stays pending; rerun resumes from cache
             store.db.execute("UPDATE documents SET extracted_at = ? WHERE id = ?", (now(), d["id"]))

@@ -43,7 +43,8 @@ def cmd_mcp(a) -> int:
             raise
         print('MCP support is not installed. Run: pip install "redstring-kg[mcp]"', file=sys.stderr)
         return 2
-    return mcp_server.serve(db=a.db, folder=a.folder, provider=a.provider, model=a.model, allow_index=a.allow_index)
+    return mcp_server.serve(db=a.db, folder=a.folder, provider=a.provider, model=a.model, allow_index=a.allow_index,
+                            graph_tools=a.graph_tools)
 
 
 def cmd_setup(a) -> int:
@@ -253,12 +254,16 @@ def main(argv=None) -> int:
     s.add_argument("--db", help=db_help)
     s.set_defaults(fn=cmd_extract)
 
-    s = sub.add_parser("mcp", help="MCP server (stdio) over an index: search, ask, get_document; needs the [mcp] extra")
+    s = sub.add_parser("mcp", help="MCP server (stdio) over an index: search, ask, get_document (+ graph tools with "
+                                         "claims); needs the [mcp] extra")
     s.add_argument("--db", help=db_help)
     s.add_argument("--folder", help="the folder: without --db, its index is created or updated in the background; with "
                                     "--db, only says where the indexed files are")
     s.add_argument("--allow-index", action="store_true",
                    help="add the index_new_files tool (re-index the --folder on request)")
+    s.add_argument("--graph-tools", action="store_true",
+                   help="always add resolve_entity, facts_about, path_between (default: only when the index has "
+                        "claims at startup)")
     s.add_argument("--provider", choices=["wandb", "groq", "openrouter", "custom"], help="for the ask tool")
     s.add_argument("--model", help="for the ask tool")
     s.set_defaults(fn=cmd_mcp)

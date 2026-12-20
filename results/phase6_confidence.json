@@ -1,0 +1,50 @@
+{
+ "note": "descriptive only; confidence is an uncalibrated ordinal label, not a probability. The 40 labels were seen before (Phase 2) and n = 40 cannot validate anything.",
+ "claims": 4081,
+ "levels": {
+  "high": 136,
+  "medium": 2793,
+  "low": 1152
+ },
+ "levels_by_grounding_distance": {
+  "same_sentence": {
+   "high": 136,
+   "medium": 2766,
+   "low": 0
+  },
+  "adjacent": {
+   "high": 0,
+   "medium": 27,
+   "low": 624
+  },
+  "document": {
+   "high": 0,
+   "medium": 0,
+   "low": 528
+  }
+ },
+ "supporting_documents": {
+  "1": 3903,
+  "2": 132,
+  "3+": 46
+ },
+ "precision40_cross_tab": {
+  "high": {
+   "correct": 2,
+   "borderline": 0,
+   "wrong": 0
+  },
+  "medium": {
+   "correct": 20,
+   "borderline": 6,
+   "wrong": 1
+  },
+  "low": {
+   "correct": 7,
+   "borderline": 4,
+   "wrong": 0
+  }
+ },
+ "precision40_matched": 40,
+ "precision40_unmatched": []
+}

@@ -14,12 +14,15 @@ from mcp.shared.memory import create_connected_server_and_client_session  # noqa
 from redstring.api import Redstring  # noqa: E402
 from redstring.mcp_server import build_server  # noqa: E402
 from redstring.tools import Tools  # noqa: E402
+from test_graph_tools import graph  # noqa: E402,F401  (fixture)
 from test_tools import fakes, folder  # noqa: E402,F401  (fixtures)
 
+GRAPH = {"resolve_entity", "facts_about", "path_between"}
 
-def run(folder, fn):
+
+def run(folder, fn, **kw):
     async def go():
-        server = build_server(Tools(Redstring(folder, read_only=True)))
+        server = build_server(Tools(Redstring(folder, read_only=True)), **kw)
         async with create_connected_server_and_client_session(server._mcp_server) as s:
             return await fn(s)
     return asyncio.run(go())
@@ -140,3 +143,53 @@ def test_startup_under_three_seconds(tmp_path, capsys):
         print(f"\nstartup to initialize reply: median {statistics.median(times):.2f} s "
               f"(runs {', '.join(f'{x:.2f}' for x in times)}; limit {limit:.0f} s)")
     assert statistics.median(times) <= limit, times
+
+
+def test_graph_tools_registered_only_with_claims_or_the_flag(folder, graph):
+    names = lambda f, **kw: {t.name for t in run(f, lambda s: s.list_tools(), **kw).tools}  # noqa: E731
+    assert not names(folder) & GRAPH
+    assert GRAPH <= names(graph)
+    assert not names(graph, graph_tools=False) & GRAPH
+    assert GRAPH <= names(folder, graph_tools=True)
+    err = run(folder, lambda s: s.call_tool("resolve_entity", {"name": "budget"}), graph_tools=True)
+    assert err.isError and "This index has no claims" in err.content[0].text
+
+
+def test_graph_tool_schemas_are_strict_and_describe_the_limits(graph):
+    tools = {t.name: t for t in run(graph, lambda s: s.list_tools()).tools}
+    for name in GRAPH:
+        tl = tools[name]
+        assert tl.inputSchema["additionalProperties"] is False and tl.annotations.readOnlyHint
+        assert tl.outputSchema and {"untrusted_content", "coverage"} <= set(tl.outputSchema["properties"])
+        assert "Free" in tl.description
+    props = lambda n: tools[n].inputSchema["properties"]  # noqa: E731
+    assert (props("path_between")["max_hops"]["minimum"], props("path_between")["max_hops"]["maximum"]) == (1, 3)
+    assert props("path_between")["limit"]["maximum"] == 20 and props("facts_about")["limit"]["maximum"] == 50
+    assert props("resolve_entity")["name"]["maxLength"] == 200
+    assert "No alias matching" in tools["resolve_entity"].description
+    for name in ("facts_about", "path_between"):
+        d = tools[name].description
+        assert "not a probability" in d and "Syndicated" in d and "uncalibrated" in d
+
+
+def test_graph_tools_through_the_client(graph):
+    async def calls(s):
+        found = (await s.call_tool("resolve_entity", {"name": "Beta"})).structuredContent["entities"]
+        beta = found[0]["entity_id"]
+        acme = (await s.call_tool("resolve_entity", {"name": "Acme"})).structuredContent["entities"][0]["entity_id"]
+        facts = await s.call_tool("facts_about", {"entity_id": beta, "limit": 2})
+        ev = facts.structuredContent["facts"][0]["evidence"]
+        doc = await s.call_tool("get_document", {"doc_id": ev["doc_id"], "start_line": ev["line_start"],
+                                                 "max_lines": ev["line_end"] - ev["line_start"] + 1})
+        path = await s.call_tool("path_between", {"a_id": acme, "b_id": beta, "max_hops": 1})
+        extra = await s.call_tool("facts_about", {"entity_id": beta, "extra": 1})
+        unknown = await s.call_tool("facts_about", {"entity_id": 999})
+        return facts, ev, doc, path, extra, unknown
+    facts, ev, doc, path, extra, unknown = run(graph, calls)
+    fc = facts.structuredContent
+    assert not facts.isError and fc["untrusted_content"] is True and fc["next_offset"] == 2
+    assert fc["facts"][0]["confidence"]["level"] == "high" and "not a probability" in fc["confidence_note"]
+    assert ev["text"] in doc.structuredContent["text"]
+    assert path.structuredContent["found"] and path.structuredContent["paths"][0][0]["relation"] == "acquired"
+    assert extra.isError and "extra" in extra.content[0].text.lower()
+    assert unknown.isError and "resolve_entity" in unknown.content[0].text

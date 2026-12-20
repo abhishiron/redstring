@@ -1,0 +1,23 @@
+{
+ "source_claims": "results\\phase2_claims_all_wandb_extract-v4.json",
+ "source_index": "data\\multihop_md\\.redstring\\redstring.db",
+ "index": "data\\phase6\\multihop_claims.db",
+ "claims_in_file": 4081,
+ "claims_stored": 4081,
+ "stored_spans_matching_file_offsets": 4081,
+ "entities": 4568,
+ "documents": 609,
+ "extracted_documents": 609,
+ "status": {
+  "asserted": 3971,
+  "planned": 49,
+  "reported_by_other": 55,
+  "denied": 2,
+  "in_talks": 4
+ },
+ "grounding_distance": {
+  "same_sentence": 2902,
+  "document": 528,
+  "adjacent": 651
+ }
+}

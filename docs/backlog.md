@@ -8,7 +8,7 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
    the old wording (owner edits it in the UI).**
 2. **Future scope:** streaming ingest; resume within an embedding group; query-time memory (`Store.index` loads all
    vectors and chunk dicts).
-3. **`ask` never uses claims or entities.** Phase 6 exposes them through MCP tools.
+3. **`ask` never uses claims or entities.** Phase 6 Step B exposes them through the MCP graph tools; whether they help an agent is Step C.
 4. **No BM25 or hybrid retrieval.** Candidate experiment; measure a baseline first.
 5. **The decomposition prompt lists sources only when there are 50 or fewer.** Confound for larger folders (the
    prompt changes with corpus size).
@@ -27,3 +27,12 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
    passes a check on corpora other than the one it was tuned on.
 10. **Opt-in index tool / folder watching.** `--allow-index` adds `index_new_files` (re-index on request); the server
     otherwise indexes only at start. Candidate: watch the folder and re-index changed files while running, opt-in.
+11. **Graph tools appear only at server start.** Registered when the index has claims at startup (or with
+    `--graph-tools`). Not re-checked while running: FastMCP 1.x advertises `tools.listChanged: false` with no public
+    way to change it, a `tools/list_changed` notification needs an async request context, clients differ in honouring
+    it, and `extract` commits without moving the change marker readers poll. Candidate: re-check on a claims marker
+    and notify, if clients handle it.
+12. **Graph confidence is uncalibrated.** `high` / `medium` / `low` from grounding distance and supporting documents;
+    3,903 of 4,081 MultiHop claims have one supporting document. Calibration needs a fresh labelled sample (>= 200
+    claims). Entity names are merged only by `retrieval.norm` (no aliases, D4), and a path can join two claims from one
+    list sentence (co-investors), which reads as a link it is not.

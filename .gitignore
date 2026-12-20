@@ -7,3 +7,5 @@ data/raw/
 .litellm-venv/
 data/multihop_md/
 dist/
+
+data/phase6/
