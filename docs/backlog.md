@@ -41,3 +41,5 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
     prompt or task where entity relations matter, on a fresh question set.
 14. **Agent search answers fewer questions right than `ask`.** Step C, same host (HF / amazon-bedrock): search agent
     68.0% vs the `ask` pipeline 85.0% (McNemar p = 1.2e-6); null accuracy 52% vs 86%.
+15. **README relative links on PyPI.** README relative links (docs/, LICENSE) don't resolve on PyPI; fix before the
+    next release (absolute links in the PyPI description or a build-time rewrite).
