@@ -1,0 +1,37 @@
+{
+ "date": "2026-12-20",
+ "provider": "groq",
+ "model": "openai/gpt-oss-120b",
+ "params": {
+  "temperature": 0,
+  "reasoning_effort": "low"
+ },
+ "native_tool_calling": true,
+ "tool_calls": [
+  {
+   "id": "fc_f15f1553-e450-48cd-9dbb-f6f9ee6ce222",
+   "name": "search",
+   "arguments": "{\"date_from\":\"2023-11-01\",\"date_to\":\"2023-11-30\",\"k\":5,\"query\":\"TechCrunch fired Sam Altman November 2023\",\"source\":\"TechCrunch\"}"
+  }
+ ],
+ "finish_reason": "tool_calls",
+ "text": null,
+ "usage": {
+  "completion_tokens": 80,
+  "prompt_tokens": 547,
+  "total_tokens": 627,
+  "completion_tokens_details": {
+   "accepted_prediction_tokens": null,
+   "audio_tokens": null,
+   "reasoning_tokens": 4,
+   "rejected_prediction_tokens": null,
+   "text_tokens": null
+  },
+  "prompt_tokens_details": null,
+  "queue_time": 0.286441447,
+  "prompt_time": 0.021502491,
+  "completion_time": 0.0958597,
+  "total_time": 0.117362191
+ },
+ "cached": false
+}

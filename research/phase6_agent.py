@@ -26,7 +26,7 @@ from redstring.api import Redstring
 from redstring.extract_folder import _with_429_wait
 from redstring.tools import ToolError, Tools
 
-PROVIDER, MODEL = "wandb", "openai/gpt-oss-120b"
+PROVIDER, MODEL = "wandb", "openai/gpt-oss-120b"  # --provider groq: owner's decision after the W&B quota ran out
 PARAMS = {"temperature": 0, "reasoning_effort": "low"}
 PROMPT_VERSION = "phase6-agent-v2"  # part of every cache key; bump with any prompt / description / cap change
 # v1: tuning run at 85e5e2b. v2: fix pass, search `source` described as a publisher name, not a category
@@ -264,7 +264,8 @@ def probe() -> int:
     out = {"date": time.strftime("%Y-%m-%d"), "provider": PROVIDER, "model": MODEL, "params": PARAMS,
            "native_tool_calling": ok, "tool_calls": calls, "finish_reason": r.get("finish_reason"), "text": r["text"],
            "usage": r.get("usage"), "cached": r["cached"]}
-    Path("results/phase6_probe.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    name = "phase6_probe.json" if PROVIDER == "wandb" else f"phase6_probe_{PROVIDER}.json"
+    Path("results", name).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=1))
     return 0 if ok else 1
 
@@ -272,13 +273,17 @@ def probe() -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("probe")
+    pr = sub.add_parser("probe")
+    pr.add_argument("--provider", choices=["wandb", "groq"], default="wandb")
     r = sub.add_parser("run")
+    r.add_argument("--provider", choices=["wandb", "groq"], default="wandb")
     r.add_argument("--set", choices=["tuning", "frozen"], required=True)
     r.add_argument("--limit", type=int, help="first N questions of each type (cost projection)")
     r.add_argument("--name")
     r.add_argument("--conditions", default="C0,C1,C2")
     a = ap.parse_args(argv)
+    global PROVIDER
+    PROVIDER = a.provider  # one provider for the whole run, no fallback
     if a.cmd == "probe":
         return probe()
     return run(a.set, a.limit, a.name, a.conditions.split(","))

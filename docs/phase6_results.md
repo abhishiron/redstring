@@ -20,3 +20,21 @@ and graph-tool use (0.7% of C2 questions). Changing either needs a condition-spe
 null questions, and the design does not allow that.
 
 The description change is also a product fix: any MCP client could make the same mistake.
+
+## Provider change: W&B → Groq (owner's decision, 2026-12-20, written before any Groq call)
+
+The fix-pass rerun on W&B stopped at about 3,280 of ~3,970 calls with `402 You exceeded your current quota`. On
+the owner's word, **the fix-pass tuning run and the frozen 200 run fully on Groq**, same model `openai/gpt-oss-120b`,
+same parameters (temperature 0, `reasoning_effort` low), same prompts, descriptions, cap and code. This deviates from
+the design's "W&B for any evaluation".
+
+- One provider per run still holds: every call of the fix-pass run and of the frozen run goes to Groq, no fallback.
+  The partial W&B fix-pass calls are not used (the cache key includes the provider).
+- Tuning run v1 (W&B) stays as the diagnosis record that motivated the fix; its numbers are not compared with the Groq
+  runs as if they were the same setup.
+- Same weights, different serving stack: Groq answers at temperature 0 will differ from W&B. Cross-provider
+  references (the `ask` pipeline's 84.0% and the W&B closed-book baseline in C.5) are shown as W&B numbers, not as
+  conditions.
+- Cost at $0.15 / $0.60 per million input / output tokens: Groq's newest docs list that price (the same as W&B's);
+  not confirmed against Groq's live pricing page.
+- Probe first: one Groq call with the `search` tool (`results/phase6_probe_groq.json`).
