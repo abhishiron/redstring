@@ -1,6 +1,6 @@
 # Project site
 
-The one-page site at https://abhishiron.github.io/redstring/, deployed from this folder by
+The one-page site at https://redstring.quest/, deployed from this folder by
 `.github/workflows/pages.yml` on pushes to `main` that touch `site/`.
 
 - `index.html`, `style.css`, `app.js`: plain HTML, CSS and vanilla JS, no build step. Built from the approved design

@@ -4,7 +4,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/redstring-kg)](https://pypi.org/project/redstring-kg/) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://pypi.org/project/redstring-kg/) [![CI](https://github.com/abhishiron/redstring/actions/workflows/ci.yml/badge.svg)](https://github.com/abhishiron/redstring/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Website](https://abhishiron.github.io/redstring/) · [PyPI](https://pypi.org/project/redstring-kg/) · [Results](docs/phase7_results.md) · [Architecture](docs/architecture.md)
+[Website](https://redstring.quest) · [PyPI](https://pypi.org/project/redstring-kg/) · [Results](docs/phase7_results.md) · [Architecture](docs/architecture.md)
 
 Redstring is a small Python package and command-line tool for asking questions across a folder of your own documents
 (`.md`, `.txt`, and PDF / DOCX with optional extras). Every answer cites the exact file and line range, or PDF page, that it comes from. Indexing runs locally and
