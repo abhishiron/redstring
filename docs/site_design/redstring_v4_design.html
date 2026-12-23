@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Redstring landing page, version 4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#111418}a:hover{color:#C21F26}
+.rs{--ink:#111418;--mid:#59606B;--line:#E3E6EA;--wash:#F4F5F7;--red:#D3222A;--hi:#FFF0A3;font-family:'Schibsted Grotesk',system-ui,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.rs *{box-sizing:border-box}
+.rs p,.rs h1,.rs h2,.rs h3,.rs ol,.rs figure{margin:0}
+.rs :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+.nav{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding-top:22px;padding-bottom:22px;font-size:16px}
+.nav a{text-decoration:none}
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.01em;margin-right:auto}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.nav .l{color:var(--mid);padding:10px 0}.nav .l:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none}
+.btn:hover{background:#2C323A;color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px 72px;align-items:end;padding-top:64px;padding-bottom:56px}
+.hero h1{font-weight:600;font-size:clamp(42px,5.7vw,72px);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+.hero p{font-size:19px;line-height:1.5;color:var(--mid)}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.pip{display:inline-flex;align-items:center;gap:14px;min-height:44px;padding:0 6px 0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font:500 14px 'IBM Plex Mono',monospace;color:var(--ink);cursor:pointer}
+.pip span{font:600 13px 'Schibsted Grotesk',sans-serif;background:var(--wash);border-radius:5px;padding:6px 9px}
+.pip:hover{border-color:#B9BFC8}
+.board{background:var(--wash);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.qs{display:flex;flex-wrap:wrap;gap:0 28px;border-bottom:1px solid var(--line)}
+.qs button{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:18px 0 16px;font:500 16px 'Schibsted Grotesk',sans-serif;color:var(--mid);cursor:pointer}
+.qs button:hover{color:var(--ink)}
+.qs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.stage{position:relative;padding:44px 0 24px}
+.case{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gap:40px 104px;min-height:470px;align-items:start}
+.q{font-weight:600;font-size:25px;line-height:1.25;letter-spacing:-.018em;text-wrap:balance}
+.a{margin-top:22px;font-size:18px;line-height:1.62;color:#2A3038;display:flex;flex-direction:column;gap:14px}
+.a ol{padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.a li::marker{font-variant-numeric:normal;color:var(--mid)}
+.cite{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:var(--red);color:#fff;font-size:12.5px;font-weight:700;line-height:1;vertical-align:2px}
+.sheets{display:flex;flex-direction:column;gap:22px}
+.sheet{background:#fff;border:1px solid #DADEE3;border-radius:3px;box-shadow:0 1px 2px rgba(17,20,24,.05),0 10px 24px -18px rgba(17,20,24,.3)}
+.sheet.in{margin-left:36px;margin-right:-36px}
+.sheet figcaption{display:flex;align-items:center;gap:9px;padding:11px 18px;border-bottom:1px solid #ECEEF1;font-size:14px}
+.sn{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:700}
+.fn{font-weight:600;overflow-wrap:anywhere}.loc{margin-left:auto;color:var(--mid);white-space:nowrap}
+.doc{padding:16px 22px 18px 18px;font:400 15.5px/1.6 'Source Serif 4',Georgia,serif;color:#3A414B;display:flex;flex-direction:column;gap:9px}
+.ln{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px}
+.ln.nonum{grid-template-columns:minmax(0,1fr);padding-left:4px}
+.no{font:500 12.5px/25px 'Schibsted Grotesk',sans-serif;color:#6C7480;text-align:right}
+.doc mark{background:var(--hi);color:var(--ink);padding:2px 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.doc table{border-collapse:collapse;width:100%}.doc th{text-align:left;font-weight:600;padding:0 0 6px 4px}.doc td{padding:5px 0 5px 4px;border-top:1px solid #ECEEF1}
+.string{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.string path{fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round}
+.string circle{fill:var(--red);stroke:#fff;stroke-width:2}
+.note{padding:0 0 26px;font-size:14.5px;color:var(--mid)}
+.sec{padding-top:112px}
+.sec>h2,.split h2{font-weight:600;font-size:clamp(30px,3.5vw,42px);line-height:1.1;letter-spacing:-.028em;text-wrap:balance}
+.lead{margin-top:14px!important;color:var(--mid);max-width:600px;font-size:18px}
+.split{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:40px 64px;align-items:start}
+.clients{display:flex;flex-direction:column;gap:6px;margin-top:28px;max-width:300px}
+.client{appearance:none;display:flex;align-items:center;gap:13px;padding:9px 12px 9px 9px;border:1px solid transparent;border-radius:10px;background:none;font:600 16.5px 'Schibsted Grotesk',sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.client:hover{background:var(--wash)}
+.client[aria-selected=true]{background:var(--t);border-color:var(--c)}
+.ico{flex:none;width:34px;height:34px;border-radius:8px;background:var(--c);color:#fff;display:grid;place-items:center}.ico svg{width:19px;height:19px}
+.term{background:#15181D;color:#DDE1E7;border-radius:12px;overflow:hidden;box-shadow:0 30px 60px -40px rgba(17,20,24,.7)}
+.bar{display:flex;align-items:center;gap:8px;padding:13px 16px;background:#1E2228}
+.bar i{width:12px;height:12px;border-radius:50%}
+.bar b{font:500 13px 'Schibsted Grotesk',sans-serif;color:#A3ABB7;margin:0 auto;transform:translateX(-26px)}
+.scr{padding:18px 20px 24px;font:400 14px/1.65 'IBM Plex Mono',monospace}
+.cmd{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:4px 0}
+.cmd>span{overflow-wrap:anywhere;padding-left:1.7ch;text-indent:-1.7ch}
+.ps{color:#5FD38D}
+.cmd button{flex:none;text-indent:0;border:0;border-radius:5px;background:#2B3038;color:#DDE1E7;font:600 12.5px 'Schibsted Grotesk',sans-serif;padding:5px 10px;cursor:pointer}
+.cmd button:hover{background:#3A414B}
+.out{margin-top:10px;display:flex;flex-direction:column;gap:12px;color:#B6BDC8}.out b{color:#fff;font-weight:600}.out i{font-style:normal;color:#FF8A8A}
+.pane{min-height:430px}
+.cur{display:inline-block;width:8px;height:17px;background:#DDE1E7;vertical-align:-3px}
+.then{margin-top:26px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;color:var(--mid);font-size:16.5px}
+.say{background:var(--wash);color:var(--ink);border-radius:14px 14px 14px 4px;padding:13px 17px;max-width:470px}
+.steps{list-style:none;padding:0;margin-top:52px!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+.steps:before{content:"";position:absolute;left:6px;right:calc(25% - 6px);top:6px;height:2px;background:var(--red)}
+.steps li{padding-right:32px}
+.steps li:before{content:"";display:block;position:relative;width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px #fff;margin-bottom:22px}
+.steps h3,.faq h3{font-size:18px;font-weight:600;line-height:1.35}
+.steps p,.faq p{margin-top:7px;font-size:16px;color:var(--mid)}
+.where{margin-top:12px!important;font-size:14.5px!important;color:var(--ink)!important;font-weight:500}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.kinds button{min-height:40px;padding:0 15px;border-radius:20px;border:1px solid var(--line);background:#fff;font:500 15px 'Schibsted Grotesk',sans-serif;color:var(--ink);cursor:pointer}
+.kinds button:hover{border-color:#B9BFC8}.kinds button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chart{display:flex;flex-direction:column;gap:20px;padding-top:6px}
+.r{display:grid;grid-template-columns:170px minmax(0,1fr) 74px;gap:18px;align-items:center}
+.r .nm{font-size:16px;color:var(--mid)}.r .v{font-size:21px;font-weight:600;text-align:right;color:var(--mid)}
+.r .t{height:34px;background:var(--wash);border-radius:3px}.r .t div{height:100%;border-radius:3px;background:#BCC3CC;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.r.me .nm{color:var(--ink);font-weight:600}.r.me .v{color:var(--ink)}.r.me .t div{background:var(--ink)}
+.fine{margin-top:26px!important;font-size:14.5px;color:var(--mid)}
+.faq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 48px;margin-top:44px}
+.foot{margin-top:120px;border-top:1px solid var(--line)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;padding-top:30px;padding-bottom:40px;font-size:15.5px;color:var(--mid)}
+.foot a{text-decoration:none;color:var(--mid);padding:8px 0}.foot a:hover{color:var(--ink)}.foot span{margin-right:auto}
+@media (max-width:1200px){.sheet.in{margin-right:0}}
+@media (max-width:900px){.hero,.case,.split{grid-template-columns:minmax(0,1fr)}.hero{padding-top:36px;align-items:start}.case{gap:32px}.sheet.in{margin-left:0}.string{display:none}.steps{grid-template-columns:minmax(0,1fr);gap:30px}.steps:before{left:6px;right:auto;top:6px;bottom:118px;width:2px;height:auto}.steps li{padding:0 0 0 34px}.steps li:before{float:left;margin-left:-34px;margin-top:5px}.faq{grid-template-columns:minmax(0,1fr);gap:28px}.sec{padding-top:80px}.clients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}.qs{flex-wrap:nowrap;overflow-x:auto}.qs button{white-space:nowrap}.pane{min-height:0}}
+@media (max-width:560px){.wrap{padding-left:20px;padding-right:20px}.r{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.r .t{grid-column:1/-1;grid-row:2;height:22px}.nav .l{display:none}.client{font-size:15px;gap:9px}.cmd{flex-wrap:nowrap}}
+@media (prefers-reduced-motion:reduce){.r .t div{transition:none}}
+</style>
+</helmet>
+<div class="rs" id="top">
+<header class="wrap nav">
+<a class="logo" href="#top"><span class="dot" aria-hidden="true"></span>redstring</a>
+<a class="l" href="#how">How it works</a><a class="l" href="#results">Results</a><a class="l" href="https://github.com/abhishiron/redstring/tree/main/docs">Docs</a><a class="l" href="https://github.com/abhishiron/redstring">GitHub</a>
+<a class="btn" href="#install">Install</a>
+</header>
+<section class="wrap hero">
+<h1>Ask across your documents. Get the page it came from.</h1>
+<div><p>Redstring answers questions from a folder of PDFs, Word files and notes, and ties every claim to the line that supports it. If the answer isn’t there, it says so.</p>
+<div class="act"><a class="btn" href="#install">Install</a><button type="button" class="pip" onClick="{{ h0 }}" aria-label="Copy pip install redstring-kg">pip install redstring-kg <span>{{ h0L }}</span></button></div></div>
+</section>
+<section class="board" aria-label="Example answers with their sources"><div class="wrap">
+<div class="qs" role="tablist" aria-label="Example questions"><button type="button" role="tab" aria-selected="{{ q0s }}" onClick="{{ q0p }}">What changed between two files</button><button type="button" role="tab" aria-selected="{{ q1s }}" onClick="{{ q1p }}">Target or result</button><button type="button" role="tab" aria-selected="{{ q2s }}" onClick="{{ q2p }}">A timeline across files</button><button type="button" role="tab" aria-selected="{{ q3s }}" onClick="{{ q3p }}">A question with a false premise</button></div>
+<div class="stage" ref="{{ stageRef }}">
+<sc-if value="{{ ex0 }}" hint-placeholder-val="{{ true }}">
+<div class="case">
+<div class="said"><h2 class="q">How did the cache choice change between the design paper and the Dec 2 notes?</h2><div class="a"><p>The design paper recommends using <b>Redis</b> for short-lived session metadata and read-through caching. <span class="cite" data-pin="1">1</span></p><p>In the December 2 project notes the team decided to replace that recommendation with <b>Valkey 8.1</b> for the cache. <span class="cite" data-pin="2">2</span></p></div></div>
+<div class="sheets"><figure class="sheet ">
+<figcaption><span class="sn">1</span><span class="fn">paper.md</span><span class="loc">lines 40–44</span></figcaption>
+<div class="doc"><div class="ln"><span class="no">42</span><p>The browser client communicates with the application through a versioned REST API. The proposed core record store is PostgreSQL. <mark data-src="1">Redis is recommended for short-lived session metadata and read-through caching</mark>, with a time-to-live on cached data and an explicit invalidation event after profile or timetable changes.</p></div><div class="ln"><span class="no">44</span><p><strong>3. Integration and event model</strong></p></div></div>
+</figure><figure class="sheet in">
+<figcaption><span class="sn">2</span><span class="fn">notes_2026-12-02.md</span><span class="loc">lines 8–17</span></figcaption>
+<div class="doc"><div class="ln"><span class="no">12</span><p>Decision: keep the first release as a modular monolith; defer service extraction until after the pilot review.</p></div><div class="ln"><span class="no">13</span><p><mark data-src="2">Cache decision: use <strong>Valkey 8.1</strong> instead of the paper’s Redis recommendation</mark> after the infrastructure review.</p></div><div class="ln"><span class="no">14</span><p>Event broker: retain RabbitMQ for asynchronous domain events.</p></div></div>
+</figure></div>
+</div>
+</sc-if>
+<sc-if value="{{ ex1 }}" hint-placeholder-val="{{ false }}">
+<div class="case">
+<div class="said"><h2 class="q">Has a restore test shown the system meets its RPO and RTO, or are those only targets?</h2><div class="a"><p>The documents state that the 30‑minute RPO and 4‑hour RTO are only pilot objectives and are not evidence that a restore exercise has already met them; no restore test results are reported. <span class="cite" data-pin="1">1</span> <span class="cite" data-pin="3">3</span></p></div></div>
+<div class="sheets"><figure class="sheet ">
+<figcaption><span class="sn">1</span><span class="fn">CampusOS_synopsis.pdf</span><span class="loc">page 4</span></figcaption>
+<div class="doc"><div class="ln nonum"><p><strong>Backup and recovery objectives</strong></p></div><div class="ln nonum"><p>For the pilot environment, <mark data-src="1">the agreed recovery point objective (RPO) is 30 minutes and the recovery time objective (RTO) is 4 hours.</mark> Backups are scheduled every 30 minutes, with a daily encrypted snapshot retained separately.</p></div></div>
+</figure><figure class="sheet in">
+<figcaption><span class="sn">3</span><span class="fn">CampusOS_synopsis.pdf</span><span class="loc">pages 4–5</span></figcaption>
+<div class="doc"><div class="ln nonum"><p>Recovery procedures must include identity-provider availability, database restoration, and reprocessing of queued events.</p></div><div class="ln nonum"><p><mark data-src="3">The RPO and RTO above are pilot objectives, not evidence that a restore exercise has already met them.</mark></p></div><div class="ln nonum"><p><strong>Access review</strong></p></div></div>
+</figure></div>
+</div>
+</sc-if>
+<sc-if value="{{ ex2 }}" hint-placeholder-val="{{ false }}">
+<div class="case">
+<div class="said"><h2 class="q">List the four pilot milestones in order, and the dependency that is still open.</h2><div class="a"><ol><li>Identity-provider and SIS test sign-off, target 8 January 2027 <span class="cite" data-pin="1">1</span></li><li>Coordinator orientation, target 13 January 2027 <span class="cite">1</span></li><li>Controlled pilot start, target 18 January 2027 <span class="cite">1</span> <span class="cite">8</span></li><li>First pilot review, target 25 January 2027 <span class="cite">1</span></li></ol><p><b>Open dependency:</b> the final SIS test-data refresh window remains unresolved. <span class="cite" data-pin="4">4</span></p></div></div>
+<div class="sheets"><figure class="sheet"><figcaption><span class="sn">1</span><span class="fn">CampusOS_synopsis.pdf</span><span class="loc">page 5</span></figcaption>
+<div class="doc"><table><thead><tr><th>Milestone</th><th>Target date</th></tr></thead><tbody>
+<tr><td><mark data-src="1">Identity and SIS test sign-off</mark></td><td><mark>8 January 2027</mark></td></tr>
+<tr><td><mark>Coordinator orientation</mark></td><td><mark>13 January 2027</mark></td></tr>
+<tr><td><mark>Controlled pilot start</mark></td><td><mark>18 January 2027</mark></td></tr>
+<tr><td><mark>First pilot review</mark></td><td><mark>25 January 2027</mark></td></tr></tbody></table></div></figure><figure class="sheet in">
+<figcaption><span class="sn">4</span><span class="fn">notes_2026-12-02.md</span><span class="loc">lines 15–17</span></figcaption>
+<div class="doc"><div class="ln"><span class="no">16</span><p>Current plan: begin controlled pilot on <strong>18 January 2027</strong>, subject to identity-provider test sign-off.</p></div><div class="ln"><span class="no">17</span><p>Next review: <strong>8 January 2027</strong>; <mark data-src="4">unresolved item is the final SIS test-data refresh window.</mark></p></div></div>
+</figure></div>
+</div>
+</sc-if>
+<sc-if value="{{ ex3 }}" hint-placeholder-val="{{ false }}">
+<div class="case">
+<div class="said"><h2 class="q">What p95 API latency did the production pilot measure?</h2><div class="a"><p>The documents do not give a measured production p95 API latency.</p><p>They only state design targets (e.g., a p95 latency below 400 ms) and note that no production pilot results have been reported. <span class="cite" data-pin="1">1</span> <span class="cite" data-pin="4">4</span> <span class="cite">3</span></p></div></div>
+<div class="sheets"><figure class="sheet ">
+<figcaption><span class="sn">1</span><span class="fn">paper.md</span><span class="loc">lines 56–62</span></figcaption>
+<div class="doc"><div class="ln"><span class="no">58</span><p>The initial load target is 2,000 concurrent sessions with a p95 API response time below 400 milliseconds for ordinary read requests. <mark data-src="1">These are design targets, not measured pilot results.</mark> The paper does not claim that the targets have been achieved.</p></div></div>
+</figure><figure class="sheet in">
+<figcaption><span class="sn">4</span><span class="fn">paper.md</span><span class="loc">lines 68–72</span></figcaption>
+<div class="doc"><div class="ln"><span class="no">68</span><p>It does not provide a legal name for a partner institution. <mark data-src="4">It also does not report an observed p95 latency from a production pilot.</mark> Those details must not be inferred from the design targets or from the architecture recommendations.</p></div><div class="ln"><span class="no">70</span><p><strong>Conclusion</strong></p></div></div>
+</figure></div>
+</div>
+</sc-if>
+<svg class="string" aria-hidden="true"><path data-t="0"></path><path data-t="1"></path><circle data-e="0" r="5" cx="-20" cy="-20"></circle><circle data-e="1" r="5" cx="-20" cy="-20"></circle></svg>
+</div>
+<p class="note">Real answers from Redstring 0.3.0 on a three-file sample project, trimmed for length.</p>
+</div></section>
+<section class="wrap sec" id="install"><div class="split">
+<div><h2>Use it where you already work</h2><p class="lead">Python 3.11 or newer. No account, and searching needs no API key.</p>
+<div class="clients" role="tablist" aria-label="Where you’ll use Redstring"><button type="button" role="tab" class="client" aria-selected="{{ c0s }}" onClick="{{ c0p }}" style="--c: #0E8A4A; --t: #E9F6EF"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 5 5-5 5M13 17h6"></path></svg></span>Terminal</button><button type="button" role="tab" class="client" aria-selected="{{ c1s }}" onClick="{{ c1p }}" style="--c: #C8623F; --t: #FBEFEA"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v16M4 12h16M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"></path></svg></span>Claude Desktop</button><button type="button" role="tab" class="client" aria-selected="{{ c2s }}" onClick="{{ c2p }}" style="--c: #C8623F; --t: #FBEFEA"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"></path></svg></span>Claude Code</button><button type="button" role="tab" class="client" aria-selected="{{ c3s }}" onClick="{{ c3p }}" style="--c: #111418; --t: #F0F1F3"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l14 7.5-6.2 1.6L9.6 19z"></path></svg></span>Cursor</button></div></div>
+<div class="pane"><div class="term"><div class="bar"><i style="background: #FF5F57"></i><i style="background: #FEBC2E"></i><i style="background: #28C840"></i><b>{{ termTitle }}</b></div><div class="scr"><sc-if value="{{ c0 }}" hint-placeholder-val="{{ true }}"><div><div class="cmd"><span><span class="ps">$</span> pip install "redstring-kg[pdf,docx]"</span><button type="button" onClick="{{ k0 }}">{{ k0L }}</button></div><div class="cmd"><span><span class="ps">$</span> export GROQ_API_KEY=your-key</span><button type="button" onClick="{{ k4 }}">{{ k4L }}</button></div><div class="cmd"><span><span class="ps">$</span> redstring index examples/notes</span><button type="button" onClick="{{ k1 }}">{{ k1L }}</button></div><div class="cmd"><span><span class="ps">$</span> cd examples/notes</span><button type="button" onClick="{{ k2 }}">{{ k2L }}</button></div><div class="cmd"><span><span class="ps">$</span> redstring ask "What did we decide about the Acme contract, and did Acme owe us anything later?"</span><button type="button" onClick="{{ k3 }}">{{ k3L }}</button></div><div class="out"><p>We agreed to renew the Acme Logistics contract for <b>two years</b> at a <b>5 % discount</b> off the current rate, rather than the three-year renewal Acme originally requested<i>[1]</i>. The renewal was confirmed and signed on March 12<i>[2]</i>.</p><p>Later, because Acme delivered three shipments in April that were each more than two days late, the service-credit clause was triggered and Acme owed us a <b>€1,200 service credit</b> for that month<i>[3]</i>.</p><p>Sources:<br><i>[1]</i> meetings/vendor-call.md:6-15<br><i>[2]</i> 2024-04-02 budget review.md:1-6<br><i>[3]</i> ops-log.txt:1-5</p></div></div></sc-if><sc-if value="{{ c1 }}" hint-placeholder-val="{{ false }}"><div><div class="cmd"><span><span class="ps">$</span> pip install "redstring-kg[mcp,pdf,docx]"</span><button type="button" onClick="{{ m0 }}">{{ m0L }}</button></div><div class="cmd"><span><span class="ps">$</span> redstring setup claude-desktop ~/Documents/papers</span><button type="button" onClick="{{ m1 }}">{{ m1L }}</button></div><div class="cmd"><span><span class="ps">$</span> <span class="cur" aria-hidden="true"></span></span></div></div></sc-if><sc-if value="{{ c2 }}" hint-placeholder-val="{{ false }}"><div><div class="cmd"><span><span class="ps">$</span> pip install "redstring-kg[mcp,pdf,docx]"</span><button type="button" onClick="{{ m0 }}">{{ m0L }}</button></div><div class="cmd"><span><span class="ps">$</span> redstring setup claude-code ~/Documents/papers</span><button type="button" onClick="{{ m2 }}">{{ m2L }}</button></div><div class="cmd"><span><span class="ps">$</span> <span class="cur" aria-hidden="true"></span></span></div></div></sc-if><sc-if value="{{ c3 }}" hint-placeholder-val="{{ false }}"><div><div class="cmd"><span><span class="ps">$</span> pip install "redstring-kg[mcp,pdf,docx]"</span><button type="button" onClick="{{ m0 }}">{{ m0L }}</button></div><div class="cmd"><span><span class="ps">$</span> redstring setup cursor ~/Documents/papers</span><button type="button" onClick="{{ m3 }}">{{ m3L }}</button></div><div class="cmd"><span><span class="ps">$</span> <span class="cur" aria-hidden="true"></span></span></div></div></sc-if></div></div><sc-if value="{{ c0 }}" hint-placeholder-val="{{ true }}"><div class="then"><p>A real run on the example folder in the <a href="https://github.com/abhishiron/redstring/tree/main/examples/notes">GitHub repo</a>. Use your own folder’s path instead. Groq is one option; other providers have their own key variable.</p></div></sc-if><sc-if value="{{ c1 }}" hint-placeholder-val="{{ false }}"><div class="then"><p>Quit Claude Desktop, open it again, and ask in a new chat. Your old config is backed up first.</p><p class="say">Search my documents and compare the design paper with the Dec 2 notes. Cite lines.</p></div></sc-if><sc-if value="{{ c2 }}" hint-placeholder-val="{{ false }}"><div class="then"><p>This adds Redstring to Claude Code for all your projects. Then ask:</p><p class="say">Search my documents and list every decision we made in December. Cite lines.</p></div></sc-if><sc-if value="{{ c3 }}" hint-placeholder-val="{{ false }}"><div class="then"><p>Restart Cursor and ask the agent. Your old config is backed up first.</p><p class="say">Search my documents for the open items in the pilot plan. Cite lines.</p></div></sc-if></div>
+</div></section>
+<section class="wrap sec" id="how">
+<h2>One question, a few focused searches</h2>
+<p class="lead">A plain search looks once for text that resembles your whole question. Redstring works out what to look for first.</p>
+<ol class="steps">
+<li><h3>Split the question</h3><p>Up to three searches, each tied to the document or date it names.</p><p class="where">Your chosen model</p></li>
+<li><h3>Search your files</h3><p>Passages from the named document or date come first.</p><p class="where">Your machine</p></li>
+<li><h3>Gather the evidence</h3><p>Each search gets an equal share, so one long file can’t crowd out the rest.</p><p class="where">Your machine</p></li>
+<li><h3>Answer and cite</h3><p>Only from those passages, with the file and line or page for each claim.</p><p class="where">Your chosen model</p></li>
+</ol></section>
+<section class="wrap sec" id="results"><div class="split">
+<div><h2>82% right on questions it had never seen</h2><p class="lead">1,789 test questions from MultiHop-RAG, a public benchmark of news questions. Every system used the same model.</p>
+<div class="kinds" role="tablist" aria-label="Question type"><button type="button" role="tab" aria-selected="{{ k0sel }}" onClick="{{ k0pick }}">All questions</button><button type="button" role="tab" aria-selected="{{ k1sel }}" onClick="{{ k1pick }}">Comparisons</button><button type="button" role="tab" aria-selected="{{ k2sel }}" onClick="{{ k2pick }}">Time</button><button type="button" role="tab" aria-selected="{{ k3sel }}" onClick="{{ k3pick }}">Inference</button><button type="button" role="tab" aria-selected="{{ k4sel }}" onClick="{{ k4pick }}">No answer exists</button></div></div>
+<div><div class="chart"><div class="r me"><span class="nm">Redstring</span><div class="t"><div style="width: {{ b0 }}"></div></div><span class="v">{{ b0 }}</span></div><div class="r"><span class="nm">Search agent</span><div class="t"><div style="width: {{ b1 }}"></div></div><span class="v">{{ b1 }}</span></div><div class="r"><span class="nm">Vector search</span><div class="t"><div style="width: {{ b2 }}"></div></div><span class="v">{{ b2 }}</span></div><div class="r"><span class="nm">No documents</span><div class="t"><div style="width: {{ b3 }}"></div></div><span class="v">{{ b3 }}</span></div></div>
+<p class="fine">{{ kindNote }} Exact-match scoring with gpt-oss-120b. Mean of three runs; the search agent ran once. <a href="https://github.com/abhishiron/redstring/blob/main/docs/phase7_results.md">Read the full results</a></p></div>
+</div></section>
+<section class="wrap sec" id="faq"><h2>Good to know</h2>
+<div class="faq">
+<div><h3>Where do my documents go?</h3><p>The index stays in a folder next to them. When you ask, only the question and about 2,000 tokens of passages go to the model you chose.</p></div>
+<div><h3>Which models work?</h3><p>Groq, OpenRouter, W&amp;B Inference, or any OpenAI-compatible endpoint, including one you run yourself.</p></div>
+<div><h3>What does it cost?</h3><p>Redstring is free and open source. An answer costs about $0.0006 with gpt-oss-120b on your own key.</p></div>
+<div><h3>Which files can it read?</h3><p>PDF, Word (.docx), Markdown and plain text. Scanned PDFs are skipped and listed, because there is no OCR yet.</p></div>
+<div><h3>What if two documents disagree?</h3><p>It doesn’t flag contradictions by itself yet. Check the cited passages on anything that matters.</p></div>
+<div><h3>Can I use it from Python?</h3><p>Yes. Import Redstring, point it at a folder and call ask. The <a href="https://github.com/abhishiron/redstring#readme">README</a> has a short example.</p></div>
+</div></section>
+<footer class="foot"><div class="wrap"><span>Redstring 0.4.0, MIT licensed. Built by Abhishek Kumar.</span><a href="https://github.com/abhishiron/redstring">GitHub</a><a href="https://pypi.org/project/redstring-kg/">PyPI</a><a href="https://github.com/abhishiron/redstring/tree/main/docs">Docs</a><a href="https://www.linkedin.com/in/abhishek-kumar-4b535322b/">LinkedIn</a></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3530}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: 0, c: 0, k: 0, copied: '' };
+    var self = this;
+    this.stageRef = function (el) { self.stage = el; };
+    this.redraw = function () { self.draw(false); };
+  }
+  componentDidMount() {
+    var self = this;
+    this.draw(true);
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(this.redraw); }
+    if (window.ResizeObserver && this.stage) { this.ro = new ResizeObserver(this.redraw); this.ro.observe(this.stage); }
+    setTimeout(this.redraw, 900);
+  }
+  componentWillUnmount() { if (this.ro) { this.ro.disconnect(); } }
+  draw(animate) {
+    var st = this.stage;
+    if (!st || !st.offsetWidth) { return; }
+    var box = st.getBoundingClientRect();
+    var z = box.width / st.offsetWidth || 1;
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var pins = st.querySelectorAll('[data-pin]');
+    for (var i = 0; i < 2; i++) {
+      var path = st.querySelector('[data-t="' + i + '"]');
+      var end = st.querySelector('[data-e="' + i + '"]');
+      var pin = pins[i];
+      var src = pin && st.querySelector('[data-src="' + pin.getAttribute('data-pin') + '"]');
+      if (!path || !end || !src) { continue; }
+      var a = pin.getBoundingClientRect(), b = src.getClientRects()[0];
+      var block = src.closest('.doc').getBoundingClientRect();
+      var mates = [].filter.call(pin.closest('p,li').querySelectorAll('.cite'), function (m) { return Math.abs(m.getBoundingClientRect().top - a.top) < 4; }).length;
+      var low = mates > 1;
+      var x1 = ((low ? a.left + a.width / 2 : a.right) - box.left) / z, y1 = ((low ? a.bottom : a.top + a.height / 2) - box.top) / z;
+      var col = (pin.closest('.said').getBoundingClientRect().right - box.left) / z;
+      var x2 = (block.left - box.left) / z, y2 = (b.top + b.height / 2 - box.top) / z;
+      var dx = x2 - x1, sag = 18 + Math.abs(dx) * 0.06;
+      var c = [x1 + dx * 0.4, y1 + sag, x1 + dx * 0.62, y2 + sag];
+      if (low) { c = [x1 + 14, y1 + 52, x1 + dx * 0.55, y2 + 34]; }
+      if (low && y2 < y1) { c = [col + 62, y1 + 58, col + 22, y2 + 4]; }
+      path.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C' + c.join(' ') + ' ' + x2 + ' ' + y2);
+      end.setAttribute('cx', x2); end.setAttribute('cy', y2);
+      if (animate && !still && path.animate) {
+        var len = path.getTotalLength();
+        path.animate([{ strokeDasharray: len + ' ' + len, strokeDashoffset: len }, { strokeDasharray: len + ' ' + len, strokeDashoffset: 0 }], { duration: 520, delay: i * 140, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'backwards' });
+        end.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: 480 + i * 140, fill: 'backwards' });
+      }
+    }
+  }
+  renderVals() {
+    var self = this, s = this.state, v = { stageRef: this.stageRef };
+    [0, 1, 2, 3].forEach(function (i) {
+      v['ex' + i] = s.q === i; v['q' + i + 's'] = s.q === i ? 'true' : 'false'; v['q' + i + 'p'] = function () { self.setState({ q: i }); setTimeout(function () { self.draw(true); }, 40); };
+      v['c' + i] = s.c === i; v['c' + i + 's'] = s.c === i ? 'true' : 'false'; v['c' + i + 'p'] = function () { self.setState({ c: i }); };
+    });
+    v.termTitle = 'Terminal';
+    var cmds = { h0: 'pip install redstring-kg', k0: 'pip install "redstring-kg[pdf,docx]"', k4: 'export GROQ_API_KEY=your-key', k1: 'redstring index examples/notes', k2: 'cd examples/notes', k3: 'redstring ask "What did we decide about the Acme contract, and did Acme owe us anything later?"', m0: 'pip install "redstring-kg[mcp,pdf,docx]"', m1: 'redstring setup claude-desktop ~/Documents/papers', m2: 'redstring setup claude-code ~/Documents/papers', m3: 'redstring setup cursor ~/Documents/papers' };
+    Object.keys(cmds).forEach(function (key) {
+      v[key + 'L'] = s.copied === key ? 'Copied' : 'Copy';
+      v[key] = function () {
+        try { if (navigator.clipboard) { navigator.clipboard.writeText(cmds[key]).catch(function () {}); } } catch (e) {}
+        self.setState({ copied: key });
+        setTimeout(function () { if (self.state.copied === key) { self.setState({ copied: '' }); } }, 1600);
+      };
+    });
+    var data = [[82.2, 70.5, 68.0, 49.4], [77.1, 65.6, 48.5, 29.7], [73.9, 62.3, 55.7, 38.6], [93.1, 93.0, 91.9, 79.2], [83.3, 39.8, 82.5, 45.8]];
+    var notes = ['All question types, in the test set’s own mix.', 'Comparing what two or more articles say.', 'What came first, and what changed between dates.', 'Working out which person or company several articles describe. Every system does well here.', 'The right response is to decline; the score is how often each one did.'];
+    data.forEach(function (d, i) { v['k' + i + 'sel'] = s.k === i ? 'true' : 'false'; v['k' + i + 'pick'] = function () { self.setState({ k: i }); }; });
+    data[s.k].forEach(function (n, i) { v['b' + i] = n.toFixed(1) + '%'; });
+    v.kindNote = notes[s.k];
+    return v;
+  }
+}
+</script>
+</body>
+</html>

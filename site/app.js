@@ -1,13 +1,25 @@
-// Redstring site behaviour: hero walkthrough, install tabs, copy buttons. No dependencies.
+// Redstring site: example, install and chart tabs, copy buttons, red strings. No dependencies.
+// All content is in index.html; this file only switches it. draw() is ported from the design file.
 (function () {
   "use strict";
 
-  var reduce = false;
-  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var still = false;
+  try { still = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
-  // Roving tabindex + arrow keys for a tablist; `select(i)` activates tab i.
-  function tablistKeys(tabs, select) {
+  // Tablist: click and arrow/Home/End keys (automatic activation), roving tabindex.
+  function tablist(list, onSelect) {
+    var tabs = [].slice.call(list.querySelectorAll('[role="tab"]'));
+    function select(j, focus) {
+      tabs.forEach(function (t, i) {
+        var on = i === j;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+      });
+      if (focus) tabs[j].focus();
+      onSelect(j);
+    }
     tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { if (tab.getAttribute("aria-selected") !== "true") select(i, false); });
       tab.addEventListener("keydown", function (ev) {
         var n = tabs.length, j = null;
         if (ev.key === "ArrowRight" || ev.key === "ArrowDown") j = (i + 1) % n;
@@ -16,95 +28,134 @@
         else if (ev.key === "End") j = n - 1;
         if (j === null) return;
         ev.preventDefault();
-        select(j);
-        tabs[j].focus();
+        select(j, true);
       });
     });
   }
 
-  function setTabs(tabs, active) {
-    tabs.forEach(function (t, i) {
-      t.setAttribute("aria-selected", i === active ? "true" : "false");
-      t.tabIndex = i === active ? 0 : -1;
+  function showPanel(ids, j) {
+    ids.forEach(function (id, i) { document.getElementById(id).hidden = i !== j; });
+  }
+
+  // True if the path passes through a line of text in `said` (citation pins excepted).
+  function crossesText(path, said, box) {
+    var rects = [], tw = document.createTreeWalker(said, NodeFilter.SHOW_TEXT), n, r = document.createRange();
+    while ((n = tw.nextNode())) {
+      if (!n.textContent.trim() || n.parentNode.closest(".cite")) continue;
+      r.selectNodeContents(n);
+      [].push.apply(rects, [].slice.call(r.getClientRects()));
+    }
+    var len = path.getTotalLength();
+    for (var s = 0; s <= len; s += 3) {
+      var z = box.width / stage.offsetWidth || 1, pt = path.getPointAtLength(s), x = pt.x * z + box.left, y = pt.y * z + box.top;
+      for (var k = 0; k < rects.length; k++) {
+        var q = rects[k];
+        if (x > q.left + 1 && x < q.right - 1 && y > q.top + 1 && y < q.bottom - 1) return true;
+      }
+    }
+    return false;
+  }
+
+  // Red strings: from the first two citation pins of the visible example to their highlighted lines.
+  var stage = document.querySelector(".stage");
+  function draw(animate) {
+    var st = stage;
+    if (!st || !st.offsetWidth) return;
+    var cs = st.querySelector(".case:not([hidden])");
+    if (!cs) return;
+    var box = st.getBoundingClientRect();
+    var z = box.width / st.offsetWidth || 1;
+    var pins = cs.querySelectorAll("[data-pin]");
+    for (var i = 0; i < 2; i++) {
+      var path = st.querySelector('[data-t="' + i + '"]');
+      var end = st.querySelector('[data-e="' + i + '"]');
+      var pin = pins[i];
+      var src = pin && cs.querySelector('[data-src="' + pin.getAttribute("data-pin") + '"]');
+      if (!path || !end) continue;
+      if (!src) { path.removeAttribute("d"); end.setAttribute("cx", -20); end.setAttribute("cy", -20); continue; }
+      var a = pin.getBoundingClientRect(), b = src.getClientRects()[0];
+      var block = src.closest(".doc").getBoundingClientRect();
+      // Citations on the same line as this pin: start the string under the pin, not beside it.
+      var mates = [].filter.call(pin.closest("p,li").querySelectorAll(".cite"), function (m) { return Math.abs(m.getBoundingClientRect().top - a.top) < 4; }).length;
+      var low = mates > 1;
+      var x1 = ((low ? a.left + a.width / 2 : a.right) - box.left) / z, y1 = ((low ? a.bottom : a.top + a.height / 2) - box.top) / z;
+      var col = (pin.closest(".said").getBoundingClientRect().right - box.left) / z;
+      var x2 = (block.left - box.left) / z, y2 = (b.top + b.height / 2 - box.top) / z;
+      var dx = x2 - x1, sag = 18 + Math.abs(dx) * 0.06;
+      var c = [x1 + dx * 0.4, y1 + sag, x1 + dx * 0.62, y2 + sag];
+      if (low) { c = [x1 + 14, y1 + 52, x1 + dx * 0.55, y2 + 34]; }
+      if (low && y2 < y1) { c = [col + 62, y1 + 58, col + 22, y2 + 4]; }
+      path.setAttribute("d", "M" + x1 + " " + y1 + " C" + c.join(" ") + " " + x2 + " " + y2);
+      // Not in the design: if the design's curve runs through the answer text (a lone pin well below its target,
+      // seen at 1024px), climb in the gutter right of the answer column instead.
+      if (!low && y2 < y1 && crossesText(path, pin.closest(".said"), box)) {
+        c = [col + 62, y1 + 30, col + 40, y2 + 4];
+        path.setAttribute("d", "M" + x1 + " " + y1 + " C" + c.join(" ") + " " + x2 + " " + y2);
+      }
+      end.setAttribute("cx", x2); end.setAttribute("cy", y2);
+      if (animate && !still && path.animate) {
+        var len = path.getTotalLength();
+        path.animate([{ strokeDasharray: len + " " + len, strokeDashoffset: len }, { strokeDasharray: len + " " + len, strokeDashoffset: 0 }], { duration: 520, delay: i * 140, easing: "cubic-bezier(.3,.6,.2,1)", fill: "backwards" });
+        end.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: 480 + i * 140, fill: "backwards" });
+      }
+    }
+  }
+  var ready = false; // no strings until the first, animated draw
+  function redraw() { if (ready) draw(false); }
+
+  // Examples.
+  var qs = document.querySelector(".qs");
+  if (qs) tablist(qs, function (j) {
+    showPanel(["ex0", "ex1", "ex2", "ex3"], j);
+    setTimeout(function () { draw(true); }, 40);
+  });
+
+  // Install tabs.
+  var clients = document.querySelector(".clients");
+  if (clients) tablist(clients, function (j) { showPanel(["c0", "c1", "c2", "c3"], j); });
+
+  // Chart: Redstring, search agent, vector search, no documents (docs/phase7_results.md).
+  var data = [[82.2, 70.5, 68.0, 49.4], [77.1, 65.6, 48.5, 29.7], [73.9, 62.3, 55.7, 38.6], [93.1, 93.0, 91.9, 79.2], [83.3, 39.8, 82.5, 45.8]];
+  var notes = ["All question types, in the test set’s own mix.", "Comparing what two or more articles say.", "What came first, and what changed between dates.", "Working out which person or company several articles describe. Every system does well here.", "The right response is to decline; the score is how often each one did."];
+  var kinds = document.querySelector(".kinds");
+  if (kinds) tablist(kinds, function (k) {
+    var rows = document.querySelectorAll(".chart .r");
+    data[k].forEach(function (n, i) {
+      var v = n.toFixed(1) + "%";
+      rows[i].querySelector(".t div").style.width = v;
+      rows[i].querySelector(".v").textContent = v;
     });
-  }
+    document.getElementById("kind-note").textContent = notes[k];
+    document.getElementById("chart").setAttribute("aria-labelledby", "tab-k" + k);
+  });
 
-  /* ---------- Hero walkthrough ---------- */
-  var stageTabs = Array.prototype.slice.call(document.querySelectorAll(".stagebtn"));
-  var panel = document.getElementById("demo-panel");
-  var nextBtn = document.getElementById("demo-next");
-  var caption = document.getElementById("demo-caption");
-  var captions = [
-    "Your question, in plain words.",
-    "One quick LLM call splits it into focused searches, one per document it names.",
-    "Each search runs locally and returns passages from the right file, with lines.",
-    "Real Redstring 0.3.0 answer from a sample folder; trimmed, citation numbers simplified."
-  ];
-  var stage = 3, timer = null;
-
-  function renderStage() {
-    setTabs(stageTabs, stage);
-    panel.setAttribute("aria-labelledby", stageTabs[stage].id);
-    panel.querySelectorAll("[data-show]").forEach(function (el) { el.hidden = stage < +el.dataset.show; });
-    panel.querySelectorAll("[data-wait]").forEach(function (el) { el.hidden = stage >= +el.dataset.wait; });
-    nextBtn.textContent = stage >= 3 ? "Replay" : "Next \u2192";
-    caption.textContent = captions[stage];
-    // Keep the active tab visible when the bar scrolls sideways (phones); never scroll the page.
-    var t = stageTabs[stage], bar = t.parentNode, x = t.offsetLeft - bar.offsetLeft;
-    if (x < bar.scrollLeft) bar.scrollLeft = x;
-    else if (x + t.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = x + t.offsetWidth - bar.clientWidth;
-  }
-  function stopAuto() { if (timer) { clearInterval(timer); timer = null; } }
-  function goStage(i) { stopAuto(); stage = i; renderStage(); }
-
-  stageTabs.forEach(function (tab, i) { tab.addEventListener("click", function () { goStage(i); }); });
-  tablistKeys(stageTabs, goStage);
-  nextBtn.addEventListener("click", function () { goStage(stage >= 3 ? 0 : stage + 1); });
-
-  if (!reduce) {
-    stage = 0;
-    timer = setInterval(function () {
-      if (stage >= 3) { stopAuto(); return; }
-      stage += 1;
-      renderStage();
-    }, 1700);
-  }
-  renderStage();
-
-  /* ---------- Install tabs ---------- */
-  var clients = {
-    "claude-desktop": { title: "Connect a folder", cmd: "redstring setup claude-desktop ~/Documents/papers", note: "Adds Redstring to Claude Desktop and keeps a backup of your config. Quit and reopen Claude Desktop.", ask: "In a new chat: \"Search my documents and compare the design paper with the Dec 2 notes. Cite lines.\"" },
-    "claude-code": { title: "Connect a folder", cmd: "redstring setup claude-code ~/Documents/papers", note: "Available in all your projects. Start a new session to load the tools.", ask: "Ask in any session, e.g. \"Use redstring to find what the pilot plan says about recovery, with pages.\"" },
-    "cursor": { title: "Connect a folder", cmd: "redstring setup cursor ~/Documents/papers", note: "Adds Redstring to ~/.cursor/mcp.json and keeps a backup. Restart Cursor.", ask: "Ask Cursor\u2019s agent to search your documents; it calls Redstring\u2019s tools." },
-    "terminal": { title: "Index a folder and ask", cmd: "cd ~/Documents/papers\nredstring index .\nredstring ask \"How did the cache choice change after the design paper?\"", note: "For ask, set a provider key first: GROQ_API_KEY, WANDB_API_KEY or OPENROUTER_API_KEY.", ask: "Answers print with [n] citations mapped to file and line, or page for PDFs." }
-  };
-  var clientTabs = Array.prototype.slice.call(document.querySelectorAll(".client"));
-  var byId = function (id) { return document.getElementById(id); };
-
-  function selectClient(i) {
-    var tab = clientTabs[i], id = tab.dataset.client, c = clients[id];
-    setTabs(clientTabs, i);
-    byId("install-panel").setAttribute("aria-labelledby", tab.id);
-    byId("install-cmd").textContent = id === "terminal" ? "pip install \"redstring-kg[pdf,docx]\"" : "pip install \"redstring-kg[mcp,pdf,docx]\"";
-    byId("step2-title").textContent = c.title;
-    byId("setup-cmd").textContent = c.cmd;
-    byId("setup-note").textContent = c.note;
-    byId("ask-note").textContent = c.ask;
-    byId("win-note").hidden = id === "terminal";
-  }
-  clientTabs.forEach(function (tab, i) { tab.addEventListener("click", function () { selectClient(i); }); });
-  tablistKeys(clientTabs, selectClient);
-
-  /* ---------- Copy buttons ---------- */
-  document.querySelectorAll(".copybtn").forEach(function (btn) {
-    var reset = null;
+  // Copy buttons: "Copied" on the button and for screen readers; nothing happens if the clipboard is blocked.
+  var live = document.getElementById("live");
+  [].forEach.call(document.querySelectorAll("[data-copy]"), function (btn) {
+    var label = btn.querySelector("[data-label]") || btn;
+    var timer = null;
     btn.addEventListener("click", function () {
-      var text = byId(btn.dataset.copyTarget).textContent;
-      try { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {}); } catch (e) {}  // fail silently
-      btn.textContent = "Copied \u2713";
-      btn.classList.add("copied");
-      clearTimeout(reset);
-      reset = setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1600);
+      var text = btn.getAttribute("data-copy");
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+        navigator.clipboard.writeText(text).then(function () {
+          label.textContent = "Copied";
+          if (live) { live.textContent = ""; setTimeout(function () { live.textContent = "Copied"; }, 30); }
+          clearTimeout(timer);
+          timer = setTimeout(function () { label.textContent = "Copy"; }, 1600);
+        }, function () {});
+      } catch (e) {}
     });
   });
+
+  // Strings: animate once fonts are in (or after 1 s), redraw on resize and late font swaps.
+  if (stage) {
+    var first = false;
+    var go = function () { if (!first) { first = true; ready = true; draw(true); } else { redraw(); } };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+    setTimeout(go, 1000);
+    if (window.ResizeObserver) new ResizeObserver(redraw).observe(stage);
+    else window.addEventListener("resize", redraw);
+    window.addEventListener("load", redraw);
+  }
 })();

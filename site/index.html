@@ -8,7 +8,7 @@
 <title>Redstring: ask your documents, get the page it came from</title>
 <meta name="description" content="Redstring breaks a hard question into focused searches, one per document and date, and answers with the exact file, page and line. When your files don't hold the answer, it says so.">
 <link rel="canonical" href="https://redstring.quest/">
-<meta name="theme-color" content="#FAFAF7">
+<meta name="theme-color" content="#FFFFFF">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Redstring">
 <meta property="og:url" content="https://redstring.quest/">
@@ -24,360 +24,114 @@
 <meta name="twitter:image" content="https://redstring.quest/og.png">
 <meta name="twitter:image:alt" content="redstring: Ask across your documents. Get the page it came from.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%23B3261E'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/instrument-serif-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/schibsted-grotesk-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/schibsted-grotesk-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-
-<div class="band band-hdr">
-<header class="hdr wrap">
-  <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>redstring</a>
-  <nav class="nav" aria-label="Main">
-    <a href="#how">How it works</a>
-    <a href="#examples">Examples</a>
-    <a href="#faq">FAQ</a>
-    <a href="https://github.com/abhishiron/redstring">GitHub</a>
-    <a class="nav-install" href="#install">Install</a>
-  </nav>
+<div class="rs" id="top">
+<header class="wrap nav">
+<a class="logo" href="#top"><span class="dot" aria-hidden="true"></span>redstring</a>
+<a class="l" href="#how">How it works</a><a class="l" href="#results">Results</a><a class="l" href="https://github.com/abhishiron/redstring/tree/main/docs">Docs</a><a class="l" href="https://github.com/abhishiron/redstring">GitHub</a>
+<a class="btn" href="#install">Install</a>
 </header>
+<main>
+<section class="wrap hero">
+<h1>Ask across your documents. Get the page it came from.</h1>
+<div><p>Redstring answers questions from a folder of PDFs, Word files and notes, and ties every claim to the line that supports it. If the answer isn’t there, it says so.</p>
+<div class="act"><a class="btn" href="#install">Install</a><button type="button" class="pip" data-copy="pip install redstring-kg" aria-label="Copy pip install redstring-kg">pip install redstring-kg <span data-label>Copy</span></button></div></div>
+</section>
+<section class="board" aria-label="Example answers with their sources"><div class="wrap">
+<div class="qs" role="tablist" aria-label="Example questions"><button type="button" role="tab" id="tab-q0" aria-controls="ex0" aria-selected="true">What changed between two files</button><button type="button" role="tab" id="tab-q1" aria-controls="ex1" aria-selected="false" tabindex="-1">Target or result</button><button type="button" role="tab" id="tab-q2" aria-controls="ex2" aria-selected="false" tabindex="-1">A timeline across files</button><button type="button" role="tab" id="tab-q3" aria-controls="ex3" aria-selected="false" tabindex="-1">A question with a false premise</button></div>
+<div class="stage">
+<div class="case" role="tabpanel" id="ex0" aria-labelledby="tab-q0">
+<div class="said"><h2 class="q">How did the cache choice change between the design paper and the Dec 2 notes?</h2><div class="a"><p>The design paper recommends using <b>Redis</b> for short-lived session metadata and read-through caching. <span class="cite" data-pin="1">1</span></p><p>In the December 2 project notes the team decided to replace that recommendation with <b>Valkey 8.1</b> for the cache. <span class="cite" data-pin="2">2</span></p></div></div>
+<div class="sheets"><figure class="sheet">
+<figcaption><span class="sn">1</span><span class="fn">paper.md</span><span class="loc">lines 40–44</span></figcaption>
+<div class="doc"><div class="ln"><span class="no">42</span><p>The browser client communicates with the application through a versioned REST API. The proposed core record store is PostgreSQL. <mark data-src="1">Redis is recommended for short-lived session metadata and read-through caching</mark>, with a time-to-live on cached data and an explicit invalidation event after profile or timetable changes.</p></div><div class="ln"><span class="no">44</span><p><strong>3. Integration and event model</strong></p></div></div>
+</figure><figure class="sheet in">
+<figcaption><span class="sn">2</span><span class="fn">notes_2026-12-02.md</span><span class="loc">lines 8–17</span></figcaption>
+<div class="doc"><div class="ln"><span class="no">12</span><p>Decision: keep the first release as a modular monolith; defer service extraction until after the pilot review.</p></div><div class="ln"><span class="no">13</span><p><mark data-src="2">Cache decision: use <strong>Valkey 8.1</strong> instead of the paper’s Redis recommendation</mark> after the infrastructure review.</p></div><div class="ln"><span class="no">14</span><p>Event broker: retain RabbitMQ for asynchronous domain events.</p></div></div>
+</figure></div>
 </div>
-
-<main id="main">
-<div class="band band-hero">
-<section id="top" class="hero wrap">
-  <div class="hero-text">
-    <p class="pill"><span class="pill-dot" aria-hidden="true"></span>v0.4.0 · MCP server for Claude, Cursor and the terminal</p>
-    <h1>Ask across your documents. Get the <em>page</em> it came from.</h1>
-    <p class="hero-sub">Redstring breaks a hard question into focused searches, one per document and date, and answers with the exact file, page and line. When your files don't hold the answer, it says so.</p>
-    <div class="hero-btns">
-      <a class="btn btn-red" href="#install">Get started</a>
-      <a class="btn btn-white" href="#how">How it works</a>
-    </div>
-    <p class="hero-fine">Free and open source · runs on your machine · search needs no API key</p>
-  </div>
-
-  <div class="hero-demo">
-    <div class="demo">
-      <div class="demo-bar">
-        <div class="stagetabs" role="tablist" aria-label="Walk through an answer">
-          <button type="button" role="tab" class="stagebtn" id="stage-0" aria-selected="false" aria-controls="demo-panel" tabindex="-1">1 · Question</button>
-          <button type="button" role="tab" class="stagebtn" id="stage-1" aria-selected="false" aria-controls="demo-panel" tabindex="-1">2 · Plan</button>
-          <button type="button" role="tab" class="stagebtn" id="stage-2" aria-selected="false" aria-controls="demo-panel" tabindex="-1">3 · Evidence</button>
-          <button type="button" role="tab" class="stagebtn" id="stage-3" aria-selected="true" aria-controls="demo-panel" tabindex="0">4 · Answer</button>
-        </div>
-        <button type="button" class="nextbtn" id="demo-next">Replay</button>
-      </div>
-
-      <div class="demo-body" id="demo-panel" role="tabpanel" aria-labelledby="stage-3">
-        <div class="q-row">
-          <div class="q-bubble">How did the cache choice change between the design paper and the Dec 2 notes?</div>
-        </div>
-
-        <div class="plan rv" data-show="1">
-          <div class="plan-label">PLAN · SPLIT INTO 2 SEARCHES</div>
-          <div class="plan-chips">
-            <span class="plan-chip">cache choice <span class="plan-to">→ design paper</span></span>
-            <span class="plan-chip">cache choice <span class="plan-to">→ Dec 2 notes</span></span>
-          </div>
-        </div>
-        <div class="wait wait-plan" data-wait="1" hidden>PLAN · WAITING</div>
-
-        <div class="ev-grid rv" data-show="2">
-          <div class="ev">
-            <div class="ev-file">paper.md</div>
-            <div class="ev-loc">lines 40–44 · design</div>
-            <div class="kws"><span class="kw">Redis</span><span class="kw">read-through caching</span></div>
-          </div>
-          <div class="ev">
-            <div class="ev-file">notes_2026-12-02.md</div>
-            <div class="ev-loc">lines 8–17 · later decision</div>
-            <div class="kws"><span class="kw">Cache decision</span><span class="kw">Valkey 8.1</span></div>
-          </div>
-        </div>
-        <div class="wait wait-ev" data-wait="2" hidden>EVIDENCE · WAITING</div>
-
-        <div class="answer rv" data-show="3">
-          <div class="ans-text">The design paper recommends using <strong>Redis</strong> for short‑lived session metadata and read‑through caching<sup class="ref"> 1</sup>. In the December 2 project notes the team decided to replace that recommendation with <strong>Valkey 8.1</strong> for the cache<sup class="ref"> 2</sup>.</div>
-          <div class="cites">
-            <span class="cite"><span class="cite-n">1</span>paper.md · lines 40–44</span>
-            <span class="cite"><span class="cite-n">2</span>notes_2026-12-02.md · lines 8–17</span>
-          </div>
-        </div>
-        <div class="wait wait-ans" data-wait="3" hidden>ANSWER · WAITING</div>
-      </div>
-    </div>
-    <p class="caption" id="demo-caption" aria-live="polite">Real Redstring 0.3.0 answer from a sample folder; trimmed, citation numbers simplified.</p>
-  </div>
-</section>
+<div class="case" role="tabpanel" id="ex1" aria-labelledby="tab-q1" hidden>
+<div class="said"><h2 class="q">Has a restore test shown the system meets its RPO and RTO, or are those only targets?</h2><div class="a"><p>The documents state that the 30‑minute RPO and 4‑hour RTO are only pilot objectives and are not evidence that a restore exercise has already met them; no restore test results are reported. <span class="cite" data-pin="1">1</span> <span class="cite" data-pin="3">3</span></p></div></div>
+<div class="sheets"><figure class="sheet">
+<figcaption><span class="sn">1</span><span class="fn">CampusOS_synopsis.pdf</span><span class="loc">page 4</span></figcaption>
+<div class="doc"><div class="ln nonum"><p><strong>Backup and recovery objectives</strong></p></div><div class="ln nonum"><p>For the pilot environment, <mark data-src="1">the agreed recovery point objective (RPO) is 30 minutes and the recovery time objective (RTO) is 4 hours.</mark> Backups are scheduled every 30 minutes, with a daily encrypted snapshot retained separately.</p></div></div>
+</figure><figure class="sheet in">
+<figcaption><span class="sn">3</span><span class="fn">CampusOS_synopsis.pdf</span><span class="loc">pages 4–5</span></figcaption>
+<div class="doc"><div class="ln nonum"><p>Recovery procedures must include identity-provider availability, database restoration, and reprocessing of queued events.</p></div><div class="ln nonum"><p><mark data-src="3">The RPO and RTO above are pilot objectives, not evidence that a restore exercise has already met them.</mark></p></div><div class="ln nonum"><p><strong>Access review</strong></p></div></div>
+</figure></div>
 </div>
-
-<section id="how" class="sec sec-how wrap">
-  <p class="eyebrow">HOW IT WORKS</p>
-  <h2 class="h2 h2-max">Not one search and a guess. A plan, then evidence.</h2>
-  <p class="lead lead-how">Five steps from a folder of files to a cited answer. Only the planning and answering steps call an LLM.</p>
-  <div class="steps">
-    <div class="step lift">
-      <div class="step-head"><span class="step-n">01</span><span class="tag tag-local">LOCAL</span></div>
-      <h3>Index your folder</h3>
-      <p>Reads PDF, Word, Markdown and text, keeps title, source and date, and embeds the text on your machine.</p>
-      <div class="mini">indexed 3 files
-28 chunks · 1 skipped
-(scanned, no text)</div>
-    </div>
-    <div class="step lift">
-      <div class="step-head"><span class="step-n">02</span><span class="tag tag-llm">LLM</span></div>
-      <h3>Plan the search</h3>
-      <p>Splits your question into 1–3 focused searches, each tied to the document, source or date it names.</p>
-      <div class="mini">→ cache technology
-   [design paper]
-→ cache decision
-   [notes, 2 Dec]</div>
-    </div>
-    <div class="step lift">
-      <div class="step-head"><span class="step-n">03</span><span class="tag tag-local">LOCAL</span></div>
-      <h3>Search each part</h3>
-      <p>Each search ranks passages from the matching document and date range first.</p>
-      <div class="mini">paper.md      40–44
-notes_….md   8–17</div>
-    </div>
-    <div class="step lift">
-      <div class="step-head"><span class="step-n">04</span><span class="tag tag-local">LOCAL</span></div>
-      <h3>Pack the evidence</h3>
-      <p>The searches share one fixed budget of about 2,000 tokens, so no document crowds out the others.</p>
-      <div class="mini">budget 2,000 tokens
-search 1 █████
-search 2 █████</div>
-    </div>
-    <div class="step lift">
-      <div class="step-head"><span class="step-n">05</span><span class="tag tag-llm">LLM</span></div>
-      <h3>Answer or abstain</h3>
-      <p>Every claim cites its file and line or page. If the evidence isn’t there, the answer says so.</p>
-      <div class="mini">…Valkey 8.1 [2]
-[2] notes_….md:8–17</div>
-    </div>
-  </div>
-</section>
-
-<section id="examples" class="sec wrap">
-  <p class="eyebrow">EXAMPLES</p>
-  <h2 class="h2 h2-max">Questions that need more than a search box</h2>
-  <p class="lead lead-ex">Real Redstring 0.3.0 answers from a sample project folder: a design paper, a five-page PDF plan and dated team notes. Trimmed for length.</p>
-  <div class="ex-grid">
-
-    <div class="ex lift">
-      <div class="ex-head">
-        <span class="ex-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B3261E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg></span>
-        <span class="ex-skill">Target vs. result</span>
-      </div>
-      <p class="ex-ask">“Has a restore test shown the system meets its RPO and RTO, or are those only targets?”</p>
-      <div class="ex-ans"><p>The documents state that the 30‑minute RPO and 4‑hour RTO are only pilot objectives and are not evidence that a restore exercise has already met them; no restore test results are reported. [1][3]</p></div>
-      <details>
-        <summary class="src-sum">↳ <span class="src-cite">[1] CampusOS_synopsis.pdf · p. 4</span> <span class="src-cite">[3] CampusOS_synopsis.pdf · pp. 4–5</span> <span class="src-show">· show source</span></summary>
-        <div class="src fq">
-          <p class="src-label">[1] CampusOS_synopsis.pdf · p. 4</p>
-          <p>For the pilot environment, the agreed recovery point objective (RPO) is 30 minutes and the recovery time objective (RTO) is 4 hours. … A quarterly restore exercise should record the actual recovery point and elapsed recovery time. …</p>
-          <p class="src-label">[3] CampusOS_synopsis.pdf · pp. 4–5</p>
-          <p>… The RPO and RTO above are pilot objectives, not evidence that a restore exercise has already met them. …</p>
-        </div>
-      </details>
-    </div>
-
-    <div class="ex lift">
-      <div class="ex-head">
-        <span class="ex-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B3261E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18 M7 8v8 M12 8v8 M17 8v8"></path></svg></span>
-        <span class="ex-skill">Timeline across files</span>
-      </div>
-      <p class="ex-ask">“List the four pilot milestones in order, and the dependency that is still open.”</p>
-      <div class="ex-ans"><p><strong>Milestones (in chronological order)</strong></p><ol><li>Identity‑provider and SIS test sign‑off – target 8 January 2027[1]</li><li>Coordinator orientation – target 13 January 2027[1]</li><li>Controlled pilot start – target 18 January 2027[1][8]</li><li>First pilot review – target 25 January 2027[1]</li></ol><p><strong>Open dependency</strong> – The final SIS test‑data refresh window remains unresolved, …[4].</p></div>
-      <details>
-        <summary class="src-sum">↳ <span class="src-cite">[1] CampusOS_synopsis.pdf · p. 5</span> <span class="src-cite">[8] CampusOS_synopsis.pdf · pp. 4–5</span> <span class="src-cite">[4] notes_2026-12-02.md · lines 15–17</span> <span class="src-show">· show source</span></summary>
-        <div class="src fq">
-          <p class="src-label">[1] CampusOS_synopsis.pdf · p. 5</p>
-          <p>… Milestones … Identity and SIS test sign-off 8 January 2027 … Coordinator orientation 13 January 2027 … Controlled pilot start 18 January 2027 … First pilot review 25 January 2027 …</p>
-          <p class="src-label">[8] CampusOS_synopsis.pdf · pp. 4–5</p>
-          <p>… The controlled pilot is planned to begin on 18 January 2027, after identity-provider test sign-off. …</p>
-          <p class="src-label">[4] notes_2026-12-02.md · lines 15–17</p>
-          <p>… Next review: <strong>8 January 2027</strong>; unresolved item is the final SIS test-data refresh window.</p>
-        </div>
-      </details>
-    </div>
-
-    <div class="ex lift">
-      <div class="ex-head">
-        <span class="ex-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B3261E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z M12 10v4 M12 17h.01"></path></svg></span>
-        <span class="ex-skill">False premise</span>
-      </div>
-      <p class="ex-ask">“What p95 API latency did the production pilot measure?”</p>
-      <div class="ex-ans"><p>The documents do not give a measured production p95 API latency. They only state design targets (e.g., a p95 latency below 400 ms) and note that no production pilot results have been reported [1][4][3].</p></div>
-      <details>
-        <summary class="src-sum">↳ <span class="src-cite">[1] paper.md · lines 56–62</span> <span class="src-cite">[4] paper.md · lines 68–72</span> <span class="src-cite">[3] CampusOS_synopsis.pdf · p. 5</span> <span class="src-show">· show source</span></summary>
-        <div class="src fq">
-          <p class="src-label">[1] paper.md · lines 56–62</p>
-          <p>… The initial load target is 2,000 concurrent sessions with a p95 API response time below 400 milliseconds for ordinary read requests. These are design targets, not measured pilot results. …</p>
-          <p class="src-label">[4] paper.md · lines 68–72</p>
-          <p>… It also does not report an observed p95 latency from a production pilot. …</p>
-          <p class="src-label">[3] CampusOS_synopsis.pdf · p. 5</p>
-          <p>… This synopsis specifies no measured production p95 latency and makes no claim that the pilot has already started.</p>
-        </div>
-      </details>
-    </div>
-
-    <div class="ex lift">
-      <div class="ex-head">
-        <span class="ex-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B3261E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7 M12 17h.01"></path></svg></span>
-        <span class="ex-skill">Not decided yet</span>
-      </div>
-      <p class="ex-ask">“Which cloud provider and region were chosen for production?”</p>
-      <div class="ex-ans"><p>The documents do not answer this. Both the design paper and its limitations explicitly state that the proposal does <strong>not</strong> select a commercial cloud vendor or a final production region[1][2].</p></div>
-      <details>
-        <summary class="src-sum">↳ <span class="src-cite">[2] paper.md · lines 62–68</span> <span class="src-cite">[1] paper.md · lines 68–72</span> <span class="src-show">· show source</span></summary>
-        <div class="src fq">
-          <p class="src-label">[2] paper.md · lines 62–68</p>
-          <p>… ## 6. Limitations This proposal does not select a commercial identity provider, payment processor, cloud vendor, or final production region. …</p>
-          <p class="src-label">[1] paper.md · lines 68–72</p>
-          <p>… It also does not report an observed p95 latency from a production pilot. Those details must not be inferred from the design targets or from the architecture recommendations. …</p>
-        </div>
-      </details>
-    </div>
-
-  </div>
-</section>
-
-<section id="install" class="sec wrap">
-  <div class="install-card">
-    <p class="eyebrow">INSTALL</p>
-    <h2 class="h2">Set up in two commands</h2>
-    <p class="lead lead-install">Python 3.11 or newer. No account. Searching needs no API key.</p>
-
-    <div class="clients" role="tablist" aria-label="Choose where you'll use Redstring">
-      <button type="button" role="tab" class="client" id="client-claude-desktop" data-client="claude-desktop" aria-selected="true" aria-controls="install-panel" tabindex="0">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3z M8 21h8 M12 17v4"></path></svg>
-        <span>Claude Desktop</span>
-      </button>
-      <button type="button" role="tab" class="client" id="client-claude-code" data-client="claude-code" aria-selected="false" aria-controls="install-panel" tabindex="-1">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-5-6-5 M12 19h8"></path></svg>
-        <span>Claude Code</span>
-      </button>
-      <button type="button" role="tab" class="client" id="client-cursor" data-client="cursor" aria-selected="false" aria-controls="install-panel" tabindex="-1">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4 M16 8l4 4-4 4 M13 5l-2 14"></path></svg>
-        <span>Cursor</span>
-      </button>
-      <button type="button" role="tab" class="client" id="client-terminal" data-client="terminal" aria-selected="false" aria-controls="install-panel" tabindex="-1">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z M7 9l3 3-3 3 M12 15h5"></path></svg>
-        <span>Terminal</span>
-      </button>
-    </div>
-
-    <div class="isteps" id="install-panel" role="tabpanel" aria-labelledby="client-claude-desktop">
-      <div class="istep">
-        <span class="num" aria-hidden="true">1</span>
-        <div class="istep-body">
-          <div class="istep-title">Install</div>
-          <div class="cmd">
-            <code class="cmd-one"><span class="prompt">$ </span><span id="install-cmd">pip install "redstring-kg[mcp,pdf,docx]"</span></code>
-            <button type="button" class="copybtn" data-copy-target="install-cmd">Copy</button>
-          </div>
-        </div>
-      </div>
-      <div class="istep">
-        <span class="num" aria-hidden="true">2</span>
-        <div class="istep-body">
-          <div class="istep-title" id="step2-title">Connect a folder</div>
-          <div class="cmd cmd-top">
-            <code class="cmd-multi" id="setup-cmd">redstring setup claude-desktop ~/Documents/papers</code>
-            <button type="button" class="copybtn" data-copy-target="setup-cmd">Copy</button>
-          </div>
-          <p class="win-note" id="win-note">On Windows, use a full path, e.g. C:\Users\you\Documents\papers.</p>
-          <p class="note" id="setup-note">Adds Redstring to Claude Desktop and keeps a backup of your config. Quit and reopen Claude Desktop.</p>
-        </div>
-      </div>
-      <div class="istep">
-        <span class="num" aria-hidden="true">3</span>
-        <div class="istep-body">
-          <div class="istep-title istep-title-ask">Ask</div>
-          <p class="ask-note" id="ask-note">In a new chat: "Search my documents and compare the design paper with the Dec 2 notes. Cite lines."</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="sec wrap" aria-labelledby="works-with">
-  <h2 class="h2-small" id="works-with">Works with</h2>
-  <p class="label-mono">FILES</p>
-  <div class="tags"><span class="tagpill">PDF</span><span class="tagpill">Word (.docx)</span><span class="tagpill">Markdown</span><span class="tagpill">Plain text</span></div>
-  <p class="label-mono">LLM PROVIDERS FOR ASK</p>
-  <div class="tags"><span class="tagpill">Groq</span><span class="tagpill">W&amp;B Inference</span><span class="tagpill">OpenRouter</span><span class="tagpill">Any OpenAI-compatible endpoint</span></div>
-  <p class="label-mono">WHERE</p>
-  <div class="tags tags-last"><span class="tagpill">Claude Desktop</span><span class="tagpill">Claude Code</span><span class="tagpill">Cursor</span><span class="tagpill">Any MCP client</span><span class="tagpill">Terminal</span><span class="tagpill">Python</span></div>
-</section>
-
-<section id="faq" class="faq wrap-narrow">
-  <p class="eyebrow">FAQ</p>
-  <h2 class="h2 h2-faq">Questions</h2>
-  <details class="faq-item">
-    <summary>How is this different from a chatbot over my files?<span class="plus" aria-hidden="true">+</span></summary>
-    <p class="fq">A plain similarity search looks for passages that resemble your whole question, once. Redstring plans the search first, runs one per document and date your question names, and cites every claim, so comparisons and timelines across files work, and missing facts are reported instead of invented.</p>
-  </details>
-  <details class="faq-item">
-    <summary>Can it answer questions that span several documents?<span class="plus" aria-hidden="true">+</span></summary>
-    <p class="fq">Yes, that is what the planning step is for. A question that names two documents or two dates becomes two searches, each with its own share of the evidence budget, and the answer cites both sources.</p>
-  </details>
-  <details class="faq-item">
-    <summary>Which LLM providers does it support?<span class="plus" aria-hidden="true">+</span></summary>
-    <p class="fq">Any OpenAI-compatible endpoint: Groq, W&amp;B Inference and OpenRouter work out of the box through an environment variable, or set REDSTRING_BASE_URL for your own. Only planning and answering use the LLM; indexing and search don’t.</p>
-  </details>
-  <details class="faq-item">
-    <summary>Do I need an API key?<span class="plus" aria-hidden="true">+</span></summary>
-    <p class="fq">Not to search. Indexing and search run on your machine. Only ask calls an LLM, with your own key.</p>
-  </details>
-  <details class="faq-item">
-    <summary>Where do my documents go?<span class="plus" aria-hidden="true">+</span></summary>
-    <p class="fq">Nowhere. Redstring keeps one index file in a .redstring folder next to your documents. With ask, only the relevant passages go to the LLM provider you chose.</p>
-  </details>
-  <details class="faq-item">
-    <summary>What if two documents disagree?<span class="plus" aria-hidden="true">+</span></summary>
-    <p class="fq">Redstring doesn’t detect contradictions automatically yet. Every answer cites the passages it used, so check the citations on anything that matters.</p>
-  </details>
-  <details class="faq-item">
-    <summary>Which files does it read?<span class="plus" aria-hidden="true">+</span></summary>
-    <p class="fq">PDF with a text layer, Word .docx, Markdown and plain text. Scanned PDFs are skipped and listed, since there is no OCR yet. A .redstringignore file leaves files out.</p>
-  </details>
-  <details class="faq-item">
-    <summary>Can I use it from Python?<span class="plus" aria-hidden="true">+</span></summary>
-    <p class="fq">Yes: from redstring import Redstring, then Redstring(folder).ask("…"). See the README on GitHub.</p>
-  </details>
-  <div class="faq-end"></div>
-</section>
-
-<section class="cta-wrap wrap">
-  <div class="cta">
-    <div class="cta-text">
-      <h2>Try it on your own <em>folder</em>.</h2>
-      <p>Two commands, then ask. Free and open source.</p>
-    </div>
-    <div class="cta-btns">
-      <a class="btn btn-red btn-cta" href="#install">Install Redstring</a>
-      <a class="btn btn-ghost" href="https://github.com/abhishiron/redstring">GitHub</a>
-    </div>
-  </div>
-</section>
+<div class="case" role="tabpanel" id="ex2" aria-labelledby="tab-q2" hidden>
+<div class="said"><h2 class="q">List the four pilot milestones in order, and the dependency that is still open.</h2><div class="a"><ol><li>Identity-provider and SIS test sign-off, target 8 January 2027 <span class="cite" data-pin="1">1</span></li><li>Coordinator orientation, target 13 January 2027 <span class="cite">1</span></li><li>Controlled pilot start, target 18 January 2027 <span class="cite">1</span> <span class="cite">8</span></li><li>First pilot review, target 25 January 2027 <span class="cite">1</span></li></ol><p><b>Open dependency:</b> the final SIS test-data refresh window remains unresolved. <span class="cite" data-pin="4">4</span></p></div></div>
+<div class="sheets"><figure class="sheet"><figcaption><span class="sn">1</span><span class="fn">CampusOS_synopsis.pdf</span><span class="loc">page 5</span></figcaption>
+<div class="doc"><table><thead><tr><th>Milestone</th><th>Target date</th></tr></thead><tbody>
+<tr><td><mark data-src="1">Identity and SIS test sign-off</mark></td><td><mark>8 January 2027</mark></td></tr>
+<tr><td><mark>Coordinator orientation</mark></td><td><mark>13 January 2027</mark></td></tr>
+<tr><td><mark>Controlled pilot start</mark></td><td><mark>18 January 2027</mark></td></tr>
+<tr><td><mark>First pilot review</mark></td><td><mark>25 January 2027</mark></td></tr></tbody></table></div></figure><figure class="sheet in">
+<figcaption><span class="sn">4</span><span class="fn">notes_2026-12-02.md</span><span class="loc">lines 15–17</span></figcaption>
+<div class="doc"><div class="ln"><span class="no">16</span><p>Current plan: begin controlled pilot on <strong>18 January 2027</strong>, subject to identity-provider test sign-off.</p></div><div class="ln"><span class="no">17</span><p>Next review: <strong>8 January 2027</strong>; <mark data-src="4">unresolved item is the final SIS test-data refresh window.</mark></p></div></div>
+</figure></div>
+</div>
+<div class="case" role="tabpanel" id="ex3" aria-labelledby="tab-q3" hidden>
+<div class="said"><h2 class="q">What p95 API latency did the production pilot measure?</h2><div class="a"><p>The documents do not give a measured production p95 API latency.</p><p>They only state design targets (e.g., a p95 latency below 400 ms) and note that no production pilot results have been reported. <span class="cite" data-pin="1">1</span> <span class="cite" data-pin="4">4</span> <span class="cite">3</span></p></div></div>
+<div class="sheets"><figure class="sheet">
+<figcaption><span class="sn">1</span><span class="fn">paper.md</span><span class="loc">lines 56–62</span></figcaption>
+<div class="doc"><div class="ln"><span class="no">58</span><p>The initial load target is 2,000 concurrent sessions with a p95 API response time below 400 milliseconds for ordinary read requests. <mark data-src="1">These are design targets, not measured pilot results.</mark> The paper does not claim that the targets have been achieved.</p></div></div>
+</figure><figure class="sheet in">
+<figcaption><span class="sn">4</span><span class="fn">paper.md</span><span class="loc">lines 68–72</span></figcaption>
+<div class="doc"><div class="ln"><span class="no">68</span><p>It does not provide a legal name for a partner institution. <mark data-src="4">It also does not report an observed p95 latency from a production pilot.</mark> Those details must not be inferred from the design targets or from the architecture recommendations.</p></div><div class="ln"><span class="no">70</span><p><strong>Conclusion</strong></p></div></div>
+</figure></div>
+</div>
+<svg class="string" aria-hidden="true"><path data-t="0"></path><path data-t="1"></path><circle data-e="0" r="5" cx="-20" cy="-20"></circle><circle data-e="1" r="5" cx="-20" cy="-20"></circle></svg>
+</div>
+<p class="note">Real answers from Redstring 0.3.0 on a three-file sample project, trimmed for length.</p>
+</div></section>
+<section class="wrap sec" id="install"><div class="split">
+<div><h2>Use it where you already work</h2><p class="lead">Python 3.11 or newer. No account, and searching needs no API key.</p>
+<div class="clients" role="tablist" aria-label="Where you’ll use Redstring"><button type="button" role="tab" class="client c-term" id="tab-c0" aria-controls="c0" aria-selected="true"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 5 5-5 5M13 17h6"></path></svg></span>Terminal</button><button type="button" role="tab" class="client c-claude" id="tab-c1" aria-controls="c1" aria-selected="false" tabindex="-1"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v16M4 12h16M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"></path></svg></span>Claude Desktop</button><button type="button" role="tab" class="client c-claude" id="tab-c2" aria-controls="c2" aria-selected="false" tabindex="-1"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"></path></svg></span>Claude Code</button><button type="button" role="tab" class="client c-cursor" id="tab-c3" aria-controls="c3" aria-selected="false" tabindex="-1"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l14 7.5-6.2 1.6L9.6 19z"></path></svg></span>Cursor</button></div></div>
+<div class="pane">
+<div role="tabpanel" id="c0" aria-labelledby="tab-c0"><div class="term"><div class="bar"><i class="r1"></i><i class="r2"></i><i class="r3"></i><b>Terminal</b></div><div class="scr"><div class="cmd"><span><span class="ps">$</span> pip install "redstring-kg[pdf,docx]"</span><button type="button" data-copy='pip install "redstring-kg[pdf,docx]"' aria-label="Copy: pip install redstring-kg[pdf,docx]">Copy</button></div><div class="cmd"><span><span class="ps">$</span> export GROQ_API_KEY=your-key</span><button type="button" data-copy="export GROQ_API_KEY=your-key" aria-label="Copy: export GROQ_API_KEY=your-key">Copy</button></div><div class="cmd"><span><span class="ps">$</span> redstring index examples/notes</span><button type="button" data-copy="redstring index examples/notes" aria-label="Copy: redstring index examples/notes">Copy</button></div><div class="cmd"><span><span class="ps">$</span> cd examples/notes</span><button type="button" data-copy="cd examples/notes" aria-label="Copy: cd examples/notes">Copy</button></div><div class="cmd"><span><span class="ps">$</span> redstring ask "What did we decide about the Acme contract, and did Acme owe us anything later?"</span><button type="button" data-copy='redstring ask "What did we decide about the Acme contract, and did Acme owe us anything later?"' aria-label="Copy: redstring ask">Copy</button></div><div class="out"><p>We agreed to renew the Acme Logistics contract for <b>two years</b> at a <b>5 % discount</b> off the current rate, rather than the three-year renewal Acme originally requested<i>[1]</i>. The renewal was confirmed and signed on March 12<i>[2]</i>.</p><p>Later, because Acme delivered three shipments in April that were each more than two days late, the service-credit clause was triggered and Acme owed us a <b>€1,200 service credit</b> for that month<i>[3]</i>.</p><p>Sources:<br><i>[1]</i> meetings/vendor-call.md:6-15<br><i>[2]</i> 2024-04-02 budget review.md:1-6<br><i>[3]</i> ops-log.txt:1-5</p></div></div></div>
+<div class="then"><p>A real run on the example folder in the <a href="https://github.com/abhishiron/redstring/tree/main/examples/notes">GitHub repo</a>. Use your own folder’s path instead. Groq is one option; other providers have their own key variable.</p><p>In Windows PowerShell, use <code>$env:GROQ_API_KEY="your-key"</code> instead of export.</p></div></div>
+<div role="tabpanel" id="c1" aria-labelledby="tab-c1" hidden><div class="term"><div class="bar"><i class="r1"></i><i class="r2"></i><i class="r3"></i><b>Terminal</b></div><div class="scr"><div class="cmd"><span><span class="ps">$</span> pip install "redstring-kg[mcp,pdf,docx]"</span><button type="button" data-copy='pip install "redstring-kg[mcp,pdf,docx]"' aria-label="Copy: pip install redstring-kg[mcp,pdf,docx]">Copy</button></div><div class="cmd"><span><span class="ps">$</span> redstring setup claude-desktop ~/Documents/papers</span><button type="button" data-copy="redstring setup claude-desktop ~/Documents/papers" aria-label="Copy: redstring setup claude-desktop">Copy</button></div><div class="cmd"><span><span class="ps">$</span> <span class="cur" aria-hidden="true"></span></span></div></div></div>
+<div class="then"><p>Quit Claude Desktop, open it again, and ask in a new chat. Your old config is backed up first.</p><p>On Windows, use the folder’s full path.</p><p class="say">Search my documents and compare the design paper with the Dec 2 notes. Cite lines.</p></div></div>
+<div role="tabpanel" id="c2" aria-labelledby="tab-c2" hidden><div class="term"><div class="bar"><i class="r1"></i><i class="r2"></i><i class="r3"></i><b>Terminal</b></div><div class="scr"><div class="cmd"><span><span class="ps">$</span> pip install "redstring-kg[mcp,pdf,docx]"</span><button type="button" data-copy='pip install "redstring-kg[mcp,pdf,docx]"' aria-label="Copy: pip install redstring-kg[mcp,pdf,docx]">Copy</button></div><div class="cmd"><span><span class="ps">$</span> redstring setup claude-code ~/Documents/papers</span><button type="button" data-copy="redstring setup claude-code ~/Documents/papers" aria-label="Copy: redstring setup claude-code">Copy</button></div><div class="cmd"><span><span class="ps">$</span> <span class="cur" aria-hidden="true"></span></span></div></div></div>
+<div class="then"><p>This adds Redstring to Claude Code for all your projects. Then ask:</p><p>On Windows, use the folder’s full path.</p><p class="say">Search my documents and list every decision we made in December. Cite lines.</p></div></div>
+<div role="tabpanel" id="c3" aria-labelledby="tab-c3" hidden><div class="term"><div class="bar"><i class="r1"></i><i class="r2"></i><i class="r3"></i><b>Terminal</b></div><div class="scr"><div class="cmd"><span><span class="ps">$</span> pip install "redstring-kg[mcp,pdf,docx]"</span><button type="button" data-copy='pip install "redstring-kg[mcp,pdf,docx]"' aria-label="Copy: pip install redstring-kg[mcp,pdf,docx]">Copy</button></div><div class="cmd"><span><span class="ps">$</span> redstring setup cursor ~/Documents/papers</span><button type="button" data-copy="redstring setup cursor ~/Documents/papers" aria-label="Copy: redstring setup cursor">Copy</button></div><div class="cmd"><span><span class="ps">$</span> <span class="cur" aria-hidden="true"></span></span></div></div></div>
+<div class="then"><p>Restart Cursor and ask the agent. Your old config is backed up first.</p><p>On Windows, use the folder’s full path.</p><p class="say">Search my documents for the open items in the pilot plan. Cite lines.</p></div></div>
+</div>
+</div></section>
+<section class="wrap sec" id="how">
+<h2>One question, a few focused searches</h2>
+<p class="lead">A plain search looks once for text that resembles your whole question. Redstring works out what to look for first.</p>
+<ol class="steps">
+<li><h3>Split the question</h3><p>Up to three searches, each tied to the document or date it names.</p><p class="where">Your chosen model</p></li>
+<li><h3>Search your files</h3><p>Passages from the named document or date come first.</p><p class="where">Your machine</p></li>
+<li><h3>Gather the evidence</h3><p>Each search gets an equal share, so one long file can’t crowd out the rest.</p><p class="where">Your machine</p></li>
+<li><h3>Answer and cite</h3><p>Only from those passages, with the file and line or page for each claim.</p><p class="where">Your chosen model</p></li>
+</ol></section>
+<section class="wrap sec" id="results"><div class="split">
+<div><h2>82% right on questions it had never seen</h2><p class="lead">1,789 test questions from MultiHop-RAG, a public benchmark of news questions. Every system used the same model.</p>
+<div class="kinds" role="tablist" aria-label="Question type"><button type="button" role="tab" id="tab-k0" aria-controls="chart" aria-selected="true">All questions</button><button type="button" role="tab" id="tab-k1" aria-controls="chart" aria-selected="false" tabindex="-1">Comparisons</button><button type="button" role="tab" id="tab-k2" aria-controls="chart" aria-selected="false" tabindex="-1">Time</button><button type="button" role="tab" id="tab-k3" aria-controls="chart" aria-selected="false" tabindex="-1">Inference</button><button type="button" role="tab" id="tab-k4" aria-controls="chart" aria-selected="false" tabindex="-1">No answer exists</button></div></div>
+<div role="tabpanel" id="chart" aria-labelledby="tab-k0"><div class="chart"><div class="r me"><span class="nm">Redstring</span><div class="t"><div class="b0"></div></div><span class="v">82.2%</span></div><div class="r"><span class="nm">Search agent</span><div class="t"><div class="b1"></div></div><span class="v">70.5%</span></div><div class="r"><span class="nm">Vector search</span><div class="t"><div class="b2"></div></div><span class="v">68.0%</span></div><div class="r"><span class="nm">No documents</span><div class="t"><div class="b3"></div></div><span class="v">49.4%</span></div></div>
+<p class="fine"><span id="kind-note">All question types, in the test set’s own mix.</span> Exact-match scoring with gpt-oss-120b. Mean of three runs; the search agent ran once. <a href="https://github.com/abhishiron/redstring/blob/main/docs/phase7_results.md">Read the full results</a></p></div>
+</div></section>
+<section class="wrap sec" id="faq"><h2>Good to know</h2>
+<div class="faq">
+<div><h3>Where do my documents go?</h3><p>The index stays in a folder next to them. When you ask, only the question and about 2,000 tokens of passages go to the model you chose.</p></div>
+<div><h3>Which models work?</h3><p>Groq, OpenRouter, W&amp;B Inference, or any OpenAI-compatible endpoint, including one you run yourself.</p></div>
+<div><h3>What does it cost?</h3><p>Redstring is free and open source. An answer costs about $0.0006 with gpt-oss-120b on your own key.</p></div>
+<div><h3>Which files can it read?</h3><p>PDF, Word (.docx), Markdown and plain text. Scanned PDFs are skipped and listed, because there is no OCR yet.</p></div>
+<div><h3>What if two documents disagree?</h3><p>It doesn’t flag contradictions by itself yet. Check the cited passages on anything that matters.</p></div>
+<div><h3>Can I use it from Python?</h3><p>Yes. Import Redstring, point it at a folder and call ask. The <a href="https://github.com/abhishiron/redstring#readme">README</a> has a short example.</p></div>
+</div></section>
 </main>
-
-<footer class="foot">
-  <div class="wrap foot-inner">
-    <span>Built by Abhishek Kumar · v0.4.0</span>
-    <span class="foot-links">
-      <a href="https://github.com/abhishiron/redstring">GitHub</a>
-      <a href="https://pypi.org/project/redstring-kg/">PyPI</a>
-      <a href="https://github.com/abhishiron/redstring/tree/main/docs">Docs</a>
-      <a href="https://www.linkedin.com/in/abhishek-kumar-4b535322b/">LinkedIn</a>
-    </span>
-  </div>
-</footer>
-
+<footer class="foot"><div class="wrap"><span>Redstring 0.4.0, MIT licensed. Built by Abhishek Kumar.</span><a href="https://github.com/abhishiron/redstring">GitHub</a><a href="https://pypi.org/project/redstring-kg/">PyPI</a><a href="https://github.com/abhishiron/redstring/tree/main/docs">Docs</a><a href="https://www.linkedin.com/in/abhishek-kumar-4b535322b/">LinkedIn</a></div></footer>
+<p class="sr-only" role="status" aria-live="polite" id="live"></p>
+</div>
 </body>
 </html>

@@ -1,23 +1,44 @@
 <!DOCTYPE html>
-<!-- Source for site/og.png (1200x630). Render: msedge --headless --allow-file-access-from-files
-     --hide-scrollbars --window-size=1200,630 --screenshot=site/og.png docs/site_design/og.html -->
+<!-- Source for site/og.png (1200x630), in the v4 style. Render:
+     chrome --headless=new --allow-file-access-from-files --hide-scrollbars --force-device-scale-factor=1
+       --window-size=1200,630 --screenshot=site/og.png docs/site_design/og.html -->
 <html lang="en"><head><meta charset="utf-8">
 <style>
-@font-face { font-family: "Instrument Serif"; src: url("../../site/fonts/instrument-serif-400-normal.woff2"); }
-@font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../../site/fonts/instrument-serif-400-italic.woff2"); }
-@font-face { font-family: "Inter"; font-weight: 600; src: url("../../site/fonts/inter-600-normal.woff2"); }
-@font-face { font-family: "Inter"; font-weight: 400; src: url("../../site/fonts/inter-400-normal.woff2"); }
+@font-face { font-family: "Schibsted Grotesk"; font-weight: 600; src: url("../../site/fonts/schibsted-grotesk-600-normal.woff2"); }
+@font-face { font-family: "Schibsted Grotesk"; font-weight: 700; src: url("../../site/fonts/schibsted-grotesk-700-normal.woff2"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 400 600; src: url("../../site/fonts/source-serif-4-opsz-wght.woff2"); }
 html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
-body { background: #FAFAF7 radial-gradient(#DDD9D0 1.2px, transparent 1.2px) 0 0 / 22px 22px; color: #171717;
-       font-family: Inter, sans-serif; display: flex; flex-direction: column; justify-content: space-between; padding: 72px 84px; box-sizing: border-box; }
-.mark { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 34px; letter-spacing: -0.01em; }
-.dot { width: 18px; height: 18px; border-radius: 50%; background: #B3261E; box-shadow: 0 0 0 6px rgba(179,38,30,.14); }
-h1 { margin: 0; font-family: "Instrument Serif", serif; font-weight: 400; font-size: 104px; line-height: 1.0; letter-spacing: -0.02em; max-width: 1000px; }
-h1 em { color: #B3261E; }
-.foot { font-size: 24px; color: #5F5E5A; }
+body { position: relative; background: #fff; color: #111418; font-family: "Schibsted Grotesk", sans-serif; box-sizing: border-box; }
+.logo { position: absolute; left: 72px; top: 62px; display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 34px; letter-spacing: -.01em; }
+.dot { width: 17px; height: 17px; border-radius: 50%; background: #D3222A; }
+h1 { position: absolute; left: 72px; top: 150px; width: 540px; margin: 0; font-weight: 600; font-size: 64px; line-height: 1.02; letter-spacing: -.035em; }
+.cite { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: #D3222A; color: #fff; font-size: 23px; font-weight: 700; vertical-align: 6px; letter-spacing: 0; }
+.board { position: absolute; left: 676px; top: 0; right: 0; bottom: 0; background: #F4F5F7; border-left: 1px solid #E3E6EA; }
+.sheet { position: absolute; left: 726px; top: 168px; width: 410px; background: #fff; border: 1px solid #DADEE3; border-radius: 4px; box-shadow: 0 1px 2px rgba(17,20,24,.05), 0 18px 36px -24px rgba(17,20,24,.35); }
+.cap { display: flex; align-items: center; gap: 12px; padding: 16px 22px; border-bottom: 1px solid #ECEEF1; font-size: 21px; }
+.sn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #D3222A; color: #fff; font-size: 17px; font-weight: 700; }
+.fn { font-weight: 600; } .loc { margin-left: auto; color: #59606B; font-weight: 600; }
+.doc { padding: 20px 24px 24px; font: 400 22px/1.55 "Source Serif 4", serif; color: #3A414B; }
+mark { background: #FFF0A3; color: #111418; padding: 2px 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+svg { position: absolute; inset: 0; width: 1200px; height: 630px; }
+path { fill: none; stroke: #D3222A; stroke-width: 3; stroke-linecap: round; }
+circle { fill: #D3222A; stroke: #fff; stroke-width: 3; }
 </style></head>
 <body>
-  <div class="mark"><span class="dot"></span>redstring</div>
-  <h1>Ask across your documents. Get the <em>page</em> it came from.</h1>
-  <div class="foot">v0.3.0 · MCP server for Claude, Cursor and the terminal</div>
+  <div class="board"></div>
+  <div class="logo"><span class="dot"></span>redstring</div>
+  <h1>Ask across your documents. Get the page it came from.<span class="cite" id="pin">1</span></h1>
+  <div class="sheet">
+    <div class="cap"><span class="sn">1</span><span class="fn">notes_2026-12-02.md</span><span class="loc">lines 8–17</span></div>
+    <div class="doc"><mark id="src">Cache decision: use <strong>Valkey 8.1</strong> instead of the paper’s Redis recommendation</mark> after the infrastructure review.</div>
+  </div>
+  <svg><path id="p"></path><circle id="e" r="7"></circle></svg>
+  <script>
+    document.fonts.ready.then(function () {
+      var a = document.getElementById("pin").getBoundingClientRect(), b = document.getElementById("src").getClientRects()[0];
+      var x1 = a.right, y1 = a.top + a.height / 2, x2 = 726, y2 = b.top + b.height / 2, dx = x2 - x1;
+      document.getElementById("p").setAttribute("d", "M" + x1 + " " + y1 + " C" + (x1 + dx * 0.55) + " " + (y1 + 30) + " " + (x2 - 50) + " " + (y2 + 30) + " " + x2 + " " + y2);
+      var e = document.getElementById("e"); e.setAttribute("cx", x2); e.setAttribute("cy", y2);
+    });
+  </script>
 </body></html>
