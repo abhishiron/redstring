@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.4.1 (unreleased)
+## 0.4.1 (2026-12-24)
 
-Patch release: documentation and error messages. Retrieval, prompts, answers and index schema unchanged; golden test
+See `docs/releases/v0.4.1.md`. Patch release: documentation and error messages. Retrieval, prompts, answers and index schema unchanged; golden test
 byte-identical.
 
 - `redstring index <folder>` with a missing folder stops with "Folder not found: <path>" before printing or creating

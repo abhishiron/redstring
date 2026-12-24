@@ -44,3 +44,11 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
 15. **README relative links on PyPI.** Fixed in 0.4.1: the PyPI description is built from README.md with relative
     links made absolute (`hatch-fancy-pypi-readme`, pyproject.toml); the repository README keeps relative links. Was: README relative links (docs/, LICENSE) don't resolve on PyPI; fix before the
     next release (absolute links in the PyPI description or a build-time rewrite).
+16. **MCP startup-timing test is flaky on a loaded laptop.** `tests/test_mcp_server.py::test_startup_under_three_seconds`
+    (median of 3 starts to the `initialize` reply, limit 3 s locally, 10 s on CI). Measured on 2026-12-24 on the
+    development laptop (Windows 11, Python 3.13). Under load (other work running): failed in a full-suite run on
+    v0.4.1, in 2 of 3 standalone runs on v0.4.1 and 1 of 2 on main (medians not recorded; those runs took 13-23 s
+    against about 9-11 s for a passing run). Quiet machine, all passed: v0.4.1 medians 2.33, 2.43, 2.33 s (runs
+    2.28-2.64 s); main medians 2.37, 2.53, 2.30 s (runs 2.23-2.58 s); full suite on v0.4.1 2.24 s. The margin is about
+    0.5 s, so the test reflects machine load as much as startup cost. Test and limit unchanged; candidate: profile the
+    import path, or a larger local limit.

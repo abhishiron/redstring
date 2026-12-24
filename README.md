@@ -188,7 +188,7 @@ Details and evidence: [docs/limitations.md](docs/limitations.md).
 
 ## Project status
 
-**Current version: 0.4.0** (2026-12-20), on PyPI as `redstring-kg`. Stable: indexing (text, PDF, DOCX), the default
+**Current version: 0.4.1** (2026-12-24), on PyPI as `redstring-kg`. Stable: indexing (text, PDF, DOCX), the default
 `ask` path (profile `v0.1`), citations, `inspect`, and the MCP server (since 0.3.0; graph tools new in 0.4.0, no
 measured answer benefit on MultiHop-RAG). Opt-in: `--profile v0.2` and `--chunker sentences-v2` (measured, not better enough to be defaults;
 [docs/profile_v0.2.md](docs/profile_v0.2.md)).
