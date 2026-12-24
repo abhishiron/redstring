@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from research.nonnews import GROUPS, check, extracted_text, reached
+from research.nonnews import GROUPS, check, extracted_text, reached, require_corpus
 
 TEXT = {"a.md": "---\ntitle: A\n---\nSection 4.2.1 requires a nightly backup\nof every database.\n",
         "b.txt": "The retention period is 90 days for logs.\n"}
@@ -76,3 +76,14 @@ def test_reached_is_the_quote_in_a_passage_sent():
     q = good()[0]
     assert reached(q, ["x requires a NIGHTLY backup\nof every database y"]) and not reached(q, ["90 days"])
     assert reached({"gold": []}, ["anything"]) is None
+
+
+def test_require_corpus_names_the_problem_and_ignores_file_names(tmp_path):
+    import hashlib
+    src = tmp_path / "SOURCES.csv"
+    src.write_text("file,sha256\n(withheld),%s\n" % hashlib.sha256(b"x").hexdigest(), encoding="utf-8")
+    with pytest.raises(SystemExit, match="1 of 1 files missing or changed .* not in the repository"):
+        require_corpus(tmp_path / "corpus", src)
+    (tmp_path / "corpus").mkdir()
+    (tmp_path / "corpus" / "any-name.txt").write_bytes(b"x")
+    require_corpus(tmp_path / "corpus", src)

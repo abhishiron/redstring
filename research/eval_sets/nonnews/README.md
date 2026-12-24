@@ -1,11 +1,15 @@
 # Non-news check for v0.5.0 (docs/v0.5.0_design.md D6)
 
-- `corpus/`: 40 documents from the `redstring_test` corpus that are not in the Stage B index (16 PDF, 8 DOCX, 8
+- `corpus/`: **not in the repository** (ignored by git): not every file's licence allows redistribution (one is a
+  translation marked "all rights reserved", and most Australian instruments embed the Coat of Arms). Put a local copy
+  here to rerun the check; `research.nonnews.require_corpus` stops the runner, checker and sampler with a message if a
+  file is missing or changed (matched by SHA-256). It holds 40 documents from the `redstring_test` corpus that are not in the Stage B index (16 PDF, 8 DOCX, 8
   Markdown, 8 text), chosen by `research/nonnews_select.py` (seed 20261224; rules and rejected candidates in
   `selection.json`). Copied without their metadata: Markdown front matter removed, PDF and DOCX document properties
   cleared, the `RS-...__` id prefix dropped from file names. Text as Redstring extracts it is unchanged (checked).
 - `SOURCES.csv`: title, publisher, URLs, licence and SHA-256 of each copied file. Attribution lives here, outside
-  `corpus/`, so it is not indexed.
+  `corpus/`, so it is not indexed. One row is withheld (file name, name in the title, links): a notice that names a
+  private individual.
 - `questions.json`: the owner's 12 questions (reduced from 30 before any run; design D7). Committed, and its SHA-256 recorded in the design document, before any
   evaluation run. Claude does not write or suggest questions or answers.
 

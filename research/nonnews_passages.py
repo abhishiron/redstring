@@ -13,7 +13,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-from research.nonnews import CORPUS, GROUPS, collapse, extracted_text
+from research.nonnews import CORPUS, GROUPS, collapse, extracted_text, require_corpus
 
 SEED = 20261225
 OUT = Path("my_questions.txt")
@@ -153,6 +153,7 @@ def render(slots: list[dict], names: list[str]) -> str:
 def main(argv: list[str]) -> int:
     if OUT.exists() and OUT.read_text(encoding="utf-8").strip() and "--force" not in argv:
         raise SystemExit(f"{OUT} is not empty; pass --force to overwrite it")
+    require_corpus()
     OUT.write_text(render(*pick()), encoding="utf-8")
     print(f"wrote {OUT}")
     return 0

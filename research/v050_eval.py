@@ -317,8 +317,9 @@ def nonnews_items() -> list[dict]:
 
 def run(accept_projection: bool = False) -> int:
     from redstring import Redstring
-    from research.nonnews import CORPUS, frozen
+    from research.nonnews import CORPUS, frozen, require_corpus
     from research.phase4_repro import MD_DIR
+    require_corpus()  # the files are not in the repository
     check_host()
     q_hash = frozen()  # before any retrieval on the non-news folder, and before any call
     dev, nn = dev_items(), nonnews_items()

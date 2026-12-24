@@ -9,3 +9,5 @@ data/multihop_md/
 dist/
 
 data/phase6/
+# not redistributable as a whole (licences): kept outside git; titles, links, SHA-256 in SOURCES.csv
+research/eval_sets/nonnews/corpus/

@@ -5,6 +5,7 @@ python -m research.nonnews check [questions.json]   structure, files and quotes;
 The checker reads only the files and their extracted text (redstring.ingest.file_text, as indexing does). It never
 indexes, searches, ranks or answers anything.
 """
+import csv
 import hashlib
 import json
 import subprocess
@@ -16,12 +17,24 @@ from redstring.ingest import file_text, split_front_matter
 from redstring.loaders import EXTRAS
 
 ROOT = Path("research/eval_sets/nonnews")
-CORPUS, QUESTIONS = ROOT / "corpus", ROOT / "questions.json"
+CORPUS, QUESTIONS, SOURCES = ROOT / "corpus", ROOT / "questions.json", ROOT / "SOURCES.csv"
 DESIGN = Path("docs/v0.5.0_design.md")
 # 12 questions (owner, 2026-12-24, before any run; was 30): a sanity check, not evidence of an improvement
 GROUPS = [("exact_term", 4), ("paraphrase", 5), ("named_document", 2), ("unanswerable", 1)]
 NAMED_BY_FILE_ONLY = 1
 MAX_QUOTE_WORDS = 20  # chunks overlap by 20 words: a longer quote could be split across two chunks
+
+
+def require_corpus(corpus: Path = CORPUS, sources: Path = SOURCES) -> None:
+    """Stop with a clear message unless every file in SOURCES.csv is in `corpus`, matched by SHA-256 (names may be
+    withheld there). The files are not in the repository: their licences do not all allow redistribution."""
+    want = {r["sha256"] for r in csv.DictReader(open(sources, encoding="utf-8"))}
+    files = [p for p in corpus.iterdir() if p.is_file()] if corpus.is_dir() else []
+    have = {hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    if missing := want - have:
+        raise SystemExit(f"non-news corpus: {len(missing)} of {len(want)} files missing or changed in {corpus}. The "
+                         f"files are not in the repository (licences); put your local copy there. Titles, links and "
+                         f"SHA-256: {sources}")
 
 
 def collapse(s: str) -> str:
@@ -141,6 +154,7 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     path = Path(argv[1]) if len(argv) > 1 else QUESTIONS
+    require_corpus()
     errs = check(json.loads(path.read_text(encoding="utf-8")))
     for e in errs:
         print(e)
