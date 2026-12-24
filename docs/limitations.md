@@ -18,8 +18,8 @@ were not built. Back to the [README](../README.md).
   similar but wrong source and the gold document dropped out of the context.
 - **Retrieval approach.** Dense vectors from one small English model, fused (0.5.0 default) with plain BM25 keyword
   ranking: no stemming, synonyms or re-ranker. The keyword index stores its own copy of each chunk's text (index about
-  29% larger). Hybrid ranking was measured on development questions only (87.7% vs 84.9% for v0.1, development result;
-  [v0.5.0_results.md](v0.5.0_results.md)). Brute-force search loads all vectors: comfortable up to about 200,000
+  29% larger). Hybrid ranking was measured on development questions only: +2.9 points over v0.1, but
+  +3.8 points on the 527 questions used to choose the design and +0.8 on the other 240, so a gain on unseen questions is not established ([v0.5.0_results.md](v0.5.0_results.md)). Brute-force search loads all vectors: comfortable up to about 200,000
   chunks.
 - **`extract` is not part of `ask`.** Claim/entity extraction is a separate, paid command; its output does not change
   any answer.

@@ -9,12 +9,11 @@ ranking, is the new default (profile `v0.5`). Design: [docs/v0.5.0_design.md](do
 - **Default profile `v0.5`** = `v0.1` plus hybrid ranking: in every sub-query ranking, the fill and the no-plan path,
   the vector order and the BM25 order are fused by reciprocal rank fusion (k = 60, top 200 of each; fixed before any
   run, never tuned). `--profile v0.1` reproduces 0.4.1 (golden test byte-identical; frozen 200 cache-only 84.0%).
-- **Results (development, not held-out):** on the 767 MultiHop-RAG dev questions, `ask` with v0.5 scored 87.7%
-  (development result) vs 84.9% with v0.1 (+2.9 points, McNemar p = 0.013), the gain mostly in comparison questions
-  (81.3% → 86.8%); null accuracy unchanged, false refusals 3.8% → 3.0%. Plain BM25 RAG 77.7%, plain vector RAG
-  68.7%. Most of the gain is on the 527 questions used to choose the design (+3.8 points); on the other 240 it is
-  +0.8 (p = 0.81). The held-out result stays 82.2%, measured with the v0.1 method; v0.5 has not been run on the test
-  split.
+- **Results (development, not held-out):** on the 767 MultiHop-RAG dev questions, `ask` with v0.5 was +2.9 points
+  ahead of v0.1 (McNemar p = 0.013), but +3.8 points on the 527 questions used to choose the design and +0.8 on the
+  other 240 (p = 0.81), so a gain on unseen questions is not established. The gain is mostly in comparison questions
+  (+5.4 points); null accuracy unchanged, false refusals 3.8% → 3.0%. Plain BM25 RAG 77.7%, plain vector RAG 68.7%.
+  The held-out result stays 82.2%, measured with the v0.1 method; v0.5 has not been run on the test split.
 - **Index schema 3:** `chunks_fts`, an SQLite FTS5 index (`unicode61 remove_diacritics 2`) of the embedded text, kept
   in step on every write. A schema-2 (0.4.x) index is upgraded on the first writable open: about +29% in size
   (+75.3 MB on a 261.5 MB index, 4.2 s). **0.4.x cannot open an upgraded index**: upgrade every install that uses the

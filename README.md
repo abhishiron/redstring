@@ -150,14 +150,14 @@ check the design.
 | plain vector RAG | 68.7% (65.5–72.0) | 51.0% | 93.1% | 52.0% | 85.6% | 23.2% |
 | plain BM25 RAG | 77.7% (74.7–80.6) | 68.5% | 97.6% | 57.1% | 90.0% | 17.1% |
 | `ask --profile v0.1` (the 0.4 default) | 84.9% (82.3–87.4) | 81.3% | 93.1% | 77.7% | 86.7% | 3.8% |
-| **`ask`, 0.5.0 default (v0.5, hybrid)** | **87.7% (85.4–90.0), development result** | **86.8%** | **95.1%** | **79.4%** | **86.7%** | **3.0%** |
+| `ask`, 0.5.0 default (v0.5, hybrid) | 87.7% (85.4–90.0), development result | 86.8% | 95.1% | 79.4% | 86.7% | 3.0% |
 
-- **Hybrid `ask` vs v0.1 `ask`:** 87.7% vs 84.9% (development result), +2.9 points; 47 questions only hybrid right, 25
-  only v0.1; McNemar p = 0.013. **The gain is mostly in comparison questions** (+5.5 points); inference +2.0, temporal
-  +1.6, null unchanged; false refusals 3.8% → 3.0%.
-- **Most of the gain is on the tuning questions:** +3.8 points on the 527 used to choose the design (p = 0.009), +0.8
-  on the other 240 dev questions (p = 0.81). How large the gain is on unseen questions is not established; the
-  held-out result is still the 82.2% above, measured with the v0.1 method.
+- **Hybrid `ask` vs v0.1 `ask`: +2.9 points overall** (development result; 47 questions only hybrid right, 25 only
+  v0.1; McNemar p = 0.013), **but +3.8 points on the 527 questions used to choose the design (p = 0.009) and +0.8 on
+  the other 240 (p = 0.81), so a gain on unseen questions is not established.** The held-out result is still the
+  82.2% above, measured with the v0.1 method.
+- **The gain is mostly in comparison questions** (+5.4 points); inference +2.0, temporal +1.7, null unchanged; false
+  refusals 3.8% → 3.0%.
 - **Plain BM25** (77.7%) beats plain vector RAG (68.7%) but is 7.2 points behind `ask` v0.1 (84.9%; p = 6.7e-6): it
   puts as many gold facts into the context, but loses on comparison and temporal questions and refuses more often.
 
@@ -251,8 +251,9 @@ The package grew out of a research project; its phases and results are in `docs/
 - **Phase 6** MCP graph tools: no measured answer benefit in a three-way agent test ([docs/phase6_results.md](docs/phase6_results.md)).
 - **Phase 7** final evaluation on the held-out test split (1,789 questions): `ask` 82.2% (v0.1 method) vs vector RAG 68.0%,
   closed-book 49.4% ([docs/phase7_results.md](docs/phase7_results.md)).
-- **0.5.0** hybrid (BM25 + vector) ranking: `ask` 87.7% vs 84.9% with v0.1 on 767 dev questions (development result,
-  mostly from comparison questions); plain BM25 77.7% ([docs/v0.5.0_results.md](docs/v0.5.0_results.md)).
+- **0.5.0** hybrid (BM25 + vector) ranking: `ask` +2.9 points over v0.1 on 767 dev questions (development result,
+  mostly comparison questions), but +3.8 points on the 527 questions used to choose the design and +0.8 on the other 240, so a gain on unseen questions is not established; plain BM25 77.7%
+  ([docs/v0.5.0_results.md](docs/v0.5.0_results.md)).
 - **0.2.1** real-corpus stress test and memory fix ([docs/v0.2.1_design.md](docs/v0.2.1_design.md),
   [docs/technical_case_study.md](docs/technical_case_study.md)).
 
