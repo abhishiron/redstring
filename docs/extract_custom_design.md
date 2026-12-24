@@ -48,3 +48,27 @@ rejections in all 1,563 packs. Hyphen and contraction matching for them is backl
 - **Pass rule:** the after run must keep more facts than the before run, **and** its share of wrong facts must not be
   higher. Share of wrong facts = facts rated wrong ÷ facts rated for that run (unclear counts as rated, not as wrong).
 - **Limits:** one PDF and 20 rated facts per run make this a coarse check, not a significance test.
+
+## Results (added 2026-12-24, after the owner rated the sheet)
+
+Counts only. The facts, quotes, indexes, rating sheet and answer key stay outside the repository.
+
+| | before (`main` ee3029c) | after (this branch, 3941a95) |
+|---|---|---|
+| Facts kept | 81 | 91 |
+| Rejected | 5 | 7 |
+| Topics | 107 | 114 |
+| Separate pieces | 30 | 24 |
+| Biggest piece: entities / facts | 16 / 19 | 43 / 42 |
+| Quotes cut mid-sentence | 31 | 19 |
+| Calls / failed packs | 16 / 0 | 16 / 0 |
+| Tokens in / out | 29,241 / 29,340 | 28,797 / 35,875 |
+| Cost at list price | $0.0220 | $0.0258 |
+| Rated correct / wrong / unclear (of 20) | 18 / 1 / 1 | 18 / 2 / 0 |
+| Share of wrong facts | 1 / 20 | 2 / 20 |
+
+- Rejections by reason, before: `type_not_allowed:subject:org` 1, `type_not_allowed:object:org` 1,
+  `object_not_in_document` 1, `no_entity_in_evidence` 1, `same_entity` 1.
+- Rejections by reason, after: `same_entity` 2, `type_not_allowed:object:tool` 2, `evidence_too_long` 2,
+  `object_not_in_document` 1.
+- Total: $0.0478 at list price, $0.0638 counted against the $0.10 cap; neither run was stopped.
