@@ -18,7 +18,7 @@ PARTS = ["[1] a.md:1-2 | 2026-01-15\nPolling is every 60 seconds. Omar owns the 
 
 # profiles ---------------------------------------------------------------------------------------------------------
 def test_profiles_default_and_overrides():
-    assert profiles.DEFAULT == "v0.1" and profiles.settings()["context_order"] == "rank"
+    assert profiles.DEFAULT == "v0.5" and profiles.settings() == {**profiles.PROFILES["v0.1"], "retrieval": "hybrid"}
     assert profiles.settings("v0.2", recency_boost=0.1)["recency_boost"] == 0.1
     with pytest.raises(ValueError):
         profiles.settings("v0.2", no_such=1)
@@ -208,7 +208,7 @@ def test_v02_ask_end_to_end(calls, tmp_path, monkeypatch):  # noqa: F811
     rs = Redstring(tmp_path, chunker="sentences-v2")
     report = rs.index()
     assert report.chunker == "sentences-v2"
-    a1 = rs.ask("What did the December 2 meeting decide about polling?")
+    a1 = rs.ask("What did the December 2 meeting decide about polling?", profile="v0.1")
     a2 = rs.ask("What did the December 2 meeting decide about polling?", profile="v0.2")
     assert a1.profile == "v0.1" and a2.profile == "v0.2"
     from redstring import scope

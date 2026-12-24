@@ -63,7 +63,7 @@ def tools(folder, **kw) -> Tools:
 
 
 def test_search_ranks_like_by_vec_and_pages_without_gaps(folder):
-    t = tools(folder)
+    t = Tools(Redstring(folder, read_only=True), profile="v0.1")  # vector order; v0.5 (default): test_hybrid
     s = t.rs.searcher()
     expect = s.by_vec("vendor contract")
     got, offset = [], 0
@@ -77,9 +77,9 @@ def test_search_ranks_like_by_vec_and_pages_without_gaps(folder):
 
 
 def test_search_has_score_and_no_relevance_flag(folder):
-    ps = tools(folder).search("vendor contract", k=50).passages
+    ps = Tools(Redstring(folder, read_only=True), profile="v0.1").search("vendor contract", k=50).passages
     assert ps and all(isinstance(p.score, float) for p in ps)
-    assert [p.score for p in ps] == sorted((p.score for p in ps), reverse=True)
+    assert [p.score for p in ps] == sorted((p.score for p in ps), reverse=True)  # v0.5 orders by fused rank
     assert all("weak_match" not in p.model_dump() for p in ps)
 
 

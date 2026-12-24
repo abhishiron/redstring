@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from redstring import llm, loaders, vector
+from redstring import llm, loaders, profiles, vector
 from redstring.answer import CONTEXT_TOKENS
 from redstring.ask import Answer, Searcher, ask
 from redstring.ingest import IGNORE_FILE, OUTSIDE, load_sidecar, read_document, rel_path, scan
@@ -216,11 +216,12 @@ class Redstring:
         return self._searcher
 
     def ask(self, question: str, style: str = "answer", provider: str | None = None, model: str | None = None,
-            budget: int = CONTEXT_TOKENS, decompose_prompt: str | None = None, profile: str = "v0.1",
+            budget: int = CONTEXT_TOKENS, decompose_prompt: str | None = None, profile: str = profiles.DEFAULT,
             verify_llm: bool = False, **settings) -> Answer:
         """Two LLM calls (decomposition, answer), both cached. style "answer": prose with [n] citations;
         "label": the short-label benchmark mode (Yes / No / a name / Insufficient information.).
-        profile: "v0.1" (default, the v0.1.0 behaviour) or "v0.2" (Phase 5 fixes); single settings can be overridden
+        profile: "v0.5" (default, v0.1 + hybrid ranking), "v0.1" (the v0.1.0 behaviour) or "v0.2" (Phase 5 fixes);
+        single settings can be overridden
         by name (redstring.profiles). verify_llm: a third call checking citations the local check cannot judge.
         decompose_prompt "v2" is the frozen benchmark prompt (news outlets, 2023), for reproduction only."""
         provider, model = llm.resolve(provider or self.provider, model or self.model)

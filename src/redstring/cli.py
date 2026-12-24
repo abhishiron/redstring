@@ -259,7 +259,7 @@ def main(argv=None) -> int:
     s.add_argument("--json", action="store_true")
     s.add_argument("--show-context", action="store_true", help="print the passages sent to the model")
     s.add_argument("--profile", choices=list(profiles.PROFILES), default=profiles.DEFAULT,
-                   help=f"answer settings (default {profiles.DEFAULT}); v0.2 = Phase 5 fixes")
+                   help=f"answer settings (default {profiles.DEFAULT} = hybrid ranking); v0.1 = vector only, v0.2 = Phase 5 fixes")
     s.add_argument("--set", action="append", metavar="KEY=VALUE",
                    help=f"override one profile setting ({', '.join(profiles.PROFILES[profiles.DEFAULT])})")
     s.add_argument("--verify", action="store_true",

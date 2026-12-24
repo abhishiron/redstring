@@ -70,5 +70,5 @@ def _hashes(msgs) -> tuple[str, str]:
 def test_v01_messages_unchanged(calls, tmp_path, style):
     rs = Redstring(tmp_path)
     rs.index()
-    rs.ask("What did the December 2 meeting decide about polling?", style=style)
+    rs.ask("What did the December 2 meeting decide about polling?", style=style, profile="v0.1")
     assert _hashes(calls) == GOLDEN[style], _hashes(calls)

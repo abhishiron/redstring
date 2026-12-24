@@ -10,7 +10,7 @@ import pytest
 
 from redstring import cli, store as store_mod, vector
 from redstring.api import Redstring
-from redstring.ask import KEYWORD_MISSING
+from redstring.ask import KEYWORD_MISSING, NO_FTS5
 from redstring.retrieval import fuse
 from redstring.tools import Tools
 from test_tools import fakes, folder, tools  # noqa: F401  (fixtures; fakes is autouse)
@@ -77,7 +77,7 @@ def test_keyword_query_is_always_quoted_and_codes_match_as_phrases(tmp_path):
 
 def test_v05_search_fuses_and_keeps_cosine_score(folder):  # noqa: F811
     q = "vendor contract item 7"
-    v01, v05 = tools(folder), Tools(Redstring(folder, read_only=True), profile="v0.5")
+    v01, v05 = Tools(Redstring(folder, read_only=True), profile="v0.1"), tools(folder)  # tools(): the default
     s = v05.rs.searcher()
     r1, r5 = v01.search(q, k=20), v05.search(q, k=20)
     assert [p.chunk_id for p in r1.passages] == [s.chunks[ci]["id"] for ci in s.by_vec(q)[:20]]
@@ -123,7 +123,30 @@ def test_schema_2_read_only_falls_back_with_a_note_then_index_upgrades(folder, m
     assert rs.store().fts
     a = rs.ask("Was the budget approved?", profile="v0.5")
     assert a.note is None and a.settings["retrieval_applied"] == "hybrid"
-    assert rs.ask("Was the budget approved?").settings["retrieval_applied"] == "vector"  # v0.1
+    assert rs.ask("Was the budget approved?", profile="v0.1").settings["retrieval_applied"] == "vector"
+
+
+@pytest.mark.parametrize("read_only", [True, False])
+def test_old_index_under_the_default_profile(folder, monkeypatch, fakes, read_only):  # noqa: F811
+    """A 0.4.x index (schema 2) opened by 0.5.0 with no profile given: read-only, vector ranking with a note;
+    writable, upgraded to schema 3 and hybrid ranking. v0.1 is unaffected either way."""
+    _to_schema_2(folder)
+    monkeypatch.setenv("GROQ_API_KEY", "sk-test-tools")
+    rs = Redstring(folder, read_only=read_only)
+    t = Tools(rs)
+    r, a = t.search("budget", k=5), rs.ask("Was the budget approved?")
+    version = rs.store().db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0]
+    if read_only:
+        assert version == "2" and not rs.store().fts
+        assert r.note == a.note == KEYWORD_MISSING and a.settings["retrieval_applied"] == "vector"
+        assert all(p.keyword_rank is None for p in r.passages)
+    else:
+        assert version == "3" and rs.store().fts
+        assert r.note is None and a.note is None and a.settings["retrieval_applied"] == "hybrid"
+        assert any(p.keyword_rank for p in r.passages)
+    assert a.profile == "v0.5"
+    v01 = rs.ask("Was the budget approved?", profile="v0.1")
+    assert v01.note is None and v01.settings["retrieval_applied"] == "vector"
 
 
 def test_without_fts5(tmp_path, monkeypatch, folder):  # noqa: F811
@@ -137,9 +160,9 @@ def test_without_fts5(tmp_path, monkeypatch, folder):  # noqa: F811
     rs.index()
     assert not rs.store().fts
     assert rs.store().db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0] == "2"
-    assert Tools(Redstring(f, read_only=True)).search("budget").passages  # v0.1 works
-    with pytest.raises(RuntimeError, match="FTS5"):
-        Tools(Redstring(f, read_only=True), profile="v0.5").search("budget")
+    assert Tools(Redstring(f, read_only=True), profile="v0.1").search("budget").note is None
+    r = Tools(Redstring(f, read_only=True)).search("budget")  # the default (hybrid): vector ranking and a note
+    assert r.passages and r.note == NO_FTS5
     rs.close()
     monkeypatch.setattr(store_mod, "FTS5", True)
     rs = Redstring(f)

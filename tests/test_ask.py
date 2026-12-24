@@ -80,7 +80,7 @@ def test_label_mode_sends_the_phase3_calls_byte_for_byte(tmp_path, monkeypatch, 
     monkeypatch.setenv("REDSTRING_CACHE", str(tmp_path / "cache"))  # the research run's cache
     rs = Redstring(tmp_path / "md")
     rs.index()
-    got = rs.ask(q, style="label", provider="wandb", decompose_prompt="v2")
+    got = rs.ask(q, style="label", provider="wandb", decompose_prompt="v2", profile="v0.1")
     assert len(fakes) == 2, "package calls differ from the Phase 3 calls (cache miss)"
     assert got.cached and got.text == "Yes" and got.model == "openai/gpt-oss-120b"
     assert [int(c.path.split(".")[0]) for c in got.citations] == ref["context_docs"]

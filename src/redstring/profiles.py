@@ -1,6 +1,7 @@
-"""Named answer settings. "v0.1" is the v0.1.0 behaviour, byte for byte (tests/test_profiles.py), and the default.
-"v0.2" turns on the Phase 5 fixes (docs/phase5_design.md). "v0.5" is v0.1 with hybrid (vector + BM25) ranking
-(docs/v0.5.0_design.md). Each key can be overridden on its own."""
+"""Named answer settings. "v0.5", the default since 0.5.0, is v0.1 with hybrid (vector + BM25) ranking
+(docs/v0.5.0_design.md, results in docs/v0.5.0_results.md). "v0.1" is the v0.1.0 behaviour, byte for byte
+(tests/test_profiles.py), and stays selectable. "v0.2" turns on the Phase 5 fixes (docs/phase5_design.md). Each key
+can be overridden on its own."""
 
 PROFILES = {
     "v0.1": {
@@ -37,7 +38,7 @@ PROFILES = {
     },
 }
 PROFILES["v0.5"] = {**PROFILES["v0.1"], "retrieval": "hybrid"}  # v0.1 + hybrid ranking (docs/v0.5.0_design.md)
-DEFAULT = "v0.1"
+DEFAULT = "v0.5"  # 0.5.0: all four pre-set rules passed (docs/v0.5.0_results.md)
 # what applies in label (benchmark) mode: retrieval and context layout only; the label prompt is frozen
 LABEL_KEYS = ("decompose_prompt", "recency_boost", "context_order", "retrieval")
 
