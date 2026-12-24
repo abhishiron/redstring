@@ -1,0 +1,221 @@
+{
+ "systems": {
+  "vec": {
+   "accuracy": 0.6871,
+   "ci95": [
+    0.6545,
+    0.7197
+   ],
+   "by_type": {
+    "comparison_query": 0.5097,
+    "inference_query": 0.9306,
+    "temporal_query": 0.52,
+    "null_query": 0.8556
+   },
+   "null_accuracy": 0.8556,
+   "false_refusals": 0.2319,
+   "fact_recall": 0.3486,
+   "tokens_mean": [
+    2154,
+    55
+   ],
+   "list_usd_per_question": 0.000356,
+   "median_wall_ms": 692
+  },
+  "bm25": {
+   "accuracy": 0.7771,
+   "ci95": [
+    0.7471,
+    0.8057
+   ],
+   "by_type": {
+    "comparison_query": 0.6848,
+    "inference_query": 0.9755,
+    "temporal_query": 0.5714,
+    "null_query": 0.9
+   },
+   "null_accuracy": 0.9,
+   "false_refusals": 0.1713,
+   "fact_recall": 0.5161,
+   "tokens_mean": [
+    2155,
+    53
+   ],
+   "list_usd_per_question": 0.000355,
+   "median_wall_ms": 730
+  },
+  "hyb": {
+   "accuracy": 0.7366,
+   "ci95": [
+    0.7053,
+    0.7666
+   ],
+   "by_type": {
+    "comparison_query": 0.5992,
+    "inference_query": 0.9429,
+    "temporal_query": 0.5714,
+    "null_query": 0.8889
+   },
+   "null_accuracy": 0.8889,
+   "false_refusals": 0.1817,
+   "fact_recall": 0.4803,
+   "tokens_mean": [
+    2155,
+    54
+   ],
+   "list_usd_per_question": 0.000355,
+   "median_wall_ms": 731
+  },
+  "hybs": {
+   "accuracy": 0.7744,
+   "ci95": [
+    0.7445,
+    0.8044
+   ],
+   "by_type": {
+    "comparison_query": 0.6693,
+    "inference_query": 0.9429,
+    "temporal_query": 0.64,
+    "null_query": 0.8778
+   },
+   "null_accuracy": 0.8778,
+   "false_refusals": 0.1359,
+   "fact_recall": 0.5118,
+   "tokens_mean": [
+    2161,
+    53
+   ],
+   "list_usd_per_question": 0.000356,
+   "median_wall_ms": 219
+  },
+  "ask1": {
+   "accuracy": 0.8488,
+   "ci95": [
+    0.8227,
+    0.8735
+   ],
+   "by_type": {
+    "comparison_query": 0.8132,
+    "inference_query": 0.9306,
+    "temporal_query": 0.7771,
+    "null_query": 0.8667
+   },
+   "null_accuracy": 0.8667,
+   "false_refusals": 0.0384,
+   "fact_recall": 0.5001,
+   "tokens_mean": [
+    2920,
+    259
+   ],
+   "list_usd_per_question": 0.000593,
+   "median_wall_ms": 1681
+  },
+  "askh": {
+   "accuracy": 0.8774,
+   "ci95": [
+    0.854,
+    0.8996
+   ],
+   "by_type": {
+    "comparison_query": 0.8677,
+    "inference_query": 0.951,
+    "temporal_query": 0.7943,
+    "null_query": 0.8667
+   },
+   "null_accuracy": 0.8667,
+   "false_refusals": 0.0295,
+   "fact_recall": 0.607,
+   "tokens_mean": [
+    2920,
+    258
+   ],
+   "list_usd_per_question": 0.000593,
+   "median_wall_ms": 1006
+  }
+ },
+ "nonnews": {
+  "vec": {
+   "reached": 8,
+   "answerable": 11,
+   "named_document_reached": 2,
+   "accuracy": 0.6667
+  },
+  "bm25": {
+   "reached": 8,
+   "answerable": 11,
+   "named_document_reached": 2,
+   "accuracy": 0.75
+  },
+  "hyb": {
+   "reached": 10,
+   "answerable": 11,
+   "named_document_reached": 2,
+   "accuracy": 0.75
+  },
+  "hybs": {
+   "reached": 10,
+   "answerable": 11,
+   "named_document_reached": 2,
+   "accuracy": 0.75
+  },
+  "ask1": {
+   "reached": 8,
+   "answerable": 11,
+   "named_document_reached": 2,
+   "accuracy": 0.5833
+  },
+  "askh": {
+   "reached": 10,
+   "answerable": 11,
+   "named_document_reached": 2,
+   "accuracy": 0.75
+  }
+ },
+ "comparisons": {
+  "askh vs ask1": {
+   "only_first": 47,
+   "only_second": 25,
+   "p": 0.012774595538064903
+  },
+  "askh vs hybs": {
+   "only_first": 101,
+   "only_second": 22,
+   "p": 2.7383052309526826e-13
+  },
+  "askh vs hyb": {
+   "only_first": 128,
+   "only_second": 20,
+   "p": 1.8041385810152942e-20
+  },
+  "vec vs ask1": {
+   "only_first": 25,
+   "only_second": 149,
+   "p": 1.0880793975070682e-22
+  },
+  "bm25 vs ask1": {
+   "only_first": 46,
+   "only_second": 101,
+   "p": 6.6718656940094816e-06
+  },
+  "hyb vs ask1": {
+   "only_first": 33,
+   "only_second": 119,
+   "p": 1.3021529165070942e-12
+  },
+  "hybs vs ask1": {
+   "only_first": 35,
+   "only_second": 92,
+   "p": 4.3609050114827164e-07
+  }
+ },
+ "incomplete": [],
+ "default_rule": {
+  "rules": {
+   "1_overall_better_p_lt_0.05": true,
+   "2_null_drop_le_5": true,
+   "3_false_refusal_rise_le_2": true,
+   "4_nonnews_reached_ge_ask1_minus_1": true
+  },
+  "passed": true
+ }
+}

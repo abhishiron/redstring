@@ -1,0 +1,20 @@
+﻿python.exe : could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+At line:1 char:725
++ ...  = 'utf-8'; & "C:\Users\msi\AppData\Local\Programs\Python\Python313\p ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (could not conve...use 0.0 instead:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+dev vec: 527/767 correct, counted $1.217
+dev bm25: 596/767 correct, counted $1.217
+dev hyb: 565/767 correct, counted $1.217
+dev hybs: 594/767 correct, counted $1.217
+  dev_ask1: 100/767 (24s, counted $1.291)
+  dev_ask1: 200/767 (45s, counted $1.369)

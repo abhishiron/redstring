@@ -1,0 +1,34 @@
+﻿python.exe : could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+At line:1 char:726
++ ...  = 'utf-8'; & "C:\Users\msi\AppData\Local\Programs\Python\Python313\p ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (could not conve...use 0.0 instead:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+dev vec: 527/767 correct, counted $1.369
+dev bm25: 596/767 correct, counted $1.369
+dev hyb: 565/767 correct, counted $1.369
+dev hybs: 594/767 correct, counted $1.369
+  dev_ask1: 100/540 (25s, counted $1.448)
+  dev_ask1: 200/540 (46s, counted $1.526)
+  dev_ask1: 300/540 (69s, counted $1.606)
+  dev_ask1: 400/540 (98s, counted $1.685)
+  dev_ask1: 500/540 (120s, counted $1.764)
+dev ask1: 651/767 correct, counted $1.796
+  dev_askh: 100/767 (16s, counted $1.876)
+  dev_askh: 200/767 (29s, counted $1.955)
+  dev_askh: 300/767 (41s, counted $2.034)
+  dev_askh: 400/767 (54s, counted $2.112)
+  dev_askh: 500/767 (68s, counted $2.191)
+  dev_askh: 600/767 (82s, counted $2.270)
+  dev_askh: 700/767 (95s, counted $2.348)
+dev askh: 673/767 correct, counted $2.402
+done: counted $2.433; python -m research.v050_eval analyze
+exit=0

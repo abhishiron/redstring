@@ -1,0 +1,43 @@
+{
+ "counted_usd": 2.4332569999999962,
+ "by_stage": {
+  "dev_vec": 0.3640460000000003,
+  "dev_bm25": 0.36300699999999997,
+  "dev_hyb": 0.3634952,
+  "dev_hybs": 0.12034479999999997,
+  "dev_ask1": 0.5851984,
+  "dev_askh": 0.6059526000000002,
+  "nonnews_vec": 0.0054732,
+  "nonnews_bm25": 0.005478800000000001,
+  "nonnews_hyb": 0.005381,
+  "nonnews_ask1": 0.0074824,
+  "nonnews_askh": 0.007397600000000001
+ },
+ "new_questions": {
+  "dev_vec": 767,
+  "dev_bm25": 767,
+  "dev_hyb": 767,
+  "dev_hybs": 254,
+  "dev_ask1": 732,
+  "dev_askh": 767,
+  "nonnews_vec": 12,
+  "nonnews_bm25": 12,
+  "nonnews_hyb": 12,
+  "nonnews_ask1": 12,
+  "nonnews_askh": 12
+ },
+ "backend_model": "openai/gpt-oss-120b",
+ "nonnews_questions_sha256": "e81e756eeb6b260c2a2736801ebc8ec1dbe1c9106b2ed4b8c747bee0c2057c5c",
+ "projection_usd": 3.5302,
+ "corrections": [
+  {
+   "date": "2026-12-24",
+   "stage": "dev_ask1",
+   "usd": 0.0061492,
+   "calls": 16,
+   "prompt_tokens": 23250,
+   "completion_tokens": 1874,
+   "why": "ASK1 calls made before the backend-model-name stop; the stop raised before they were counted (design G, model-name fix)"
+  }
+ ]
+}

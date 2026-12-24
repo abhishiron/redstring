@@ -1,0 +1,48 @@
+﻿python.exe : could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+At line:1 char:644
++ ...  = 'utf-8'; & "C:\Users\msi\AppData\Local\Programs\Python\Python313\p ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (could not conve...use 0.0 instead:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+could not convert string to float: b'0.00-30' : FloatObject (b'0.00-30') invalid; use 0.0 instead
+  dev_vec: 100/767 (13s, counted $0.048)
+  dev_vec: 200/767 (23s, counted $0.096)
+  dev_vec: 300/767 (32s, counted $0.143)
+  dev_vec: 400/767 (41s, counted $0.190)
+  dev_vec: 500/767 (51s, counted $0.238)
+  dev_vec: 600/767 (106s, counted $0.284)
+  dev_vec: 700/767 (115s, counted $0.332)
+dev vec: 527/767 correct, counted $0.364
+  dev_bm25: 100/767 (12s, counted $0.412)
+  dev_bm25: 200/767 (23s, counted $0.459)
+  dev_bm25: 300/767 (34s, counted $0.507)
+  dev_bm25: 400/767 (44s, counted $0.554)
+  dev_bm25: 500/767 (56s, counted $0.601)
+  dev_bm25: 600/767 (68s, counted $0.648)
+  dev_bm25: 700/767 (80s, counted $0.695)
+dev bm25: 596/767 correct, counted $0.727
+  dev_hyb: 100/767 (14s, counted $0.775)
+  dev_hyb: 200/767 (25s, counted $0.822)
+  dev_hyb: 300/767 (35s, counted $0.870)
+  dev_hyb: 400/767 (45s, counted $0.917)
+  dev_hyb: 500/767 (55s, counted $0.964)
+  dev_hyb: 600/767 (65s, counted $1.012)
+  dev_hyb: 700/767 (74s, counted $1.059)
+dev hyb: 565/767 correct, counted $1.091
+  dev_hybs: 100/767 (5s, counted $1.102)
+  dev_hybs: 200/767 (10s, counted $1.118)
+  dev_hybs: 300/767 (15s, counted $1.135)
+  dev_hybs: 400/767 (20s, counted $1.145)
+  dev_hybs: 500/767 (25s, counted $1.159)
+  dev_hybs: 600/767 (31s, counted $1.174)
+  dev_hybs: 700/767 (37s, counted $1.196)
+dev hybs: 594/767 correct, counted $1.211
+STOPPED: backend model changed: openai/gpt-oss-120b -> openai/gpt-oss-120b:amazon-bedrock
+exit=3
