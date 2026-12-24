@@ -2,152 +2,182 @@
  {
   "id": "N01",
   "group": "exact_term",
-  "question": "",
+  "question": "Does the passage mention RBAC access as a way of granting the pods service account access to secrets?",
   "gold": [
    {
-    "file": "",
-    "quote": ""
+    "file": "security-checklist.md",
+    "quote": "providing the pods service account RBAC access to secrets."
    }
   ],
-  "answer": "",
-  "accepted": []
+  "answer": "Yes",
+  "accepted": [
+   "yes, RBAC is mentioned"
+  ]
  },
  {
   "id": "N02",
   "group": "exact_term",
-  "question": "",
+  "question": "Which RFC describes carrying the ISO transport service over TCP/IP?",
   "gold": [
    {
-    "file": "",
-    "quote": ""
+    "file": "request-for-comments-summary-rfc-numbers-1000-1099.txt",
+    "quote": "RFC 1006 describes a mechanism for providing the ISO transport service on top of TCP/IP."
    }
   ],
-  "answer": "",
-  "accepted": []
+  "answer": "RFC 1006",
+  "accepted": [
+   "1006",
+   "RFC-1006"
+  ]
  },
  {
   "id": "N03",
   "group": "exact_term",
-  "question": "",
+  "question": "What does H represent in the calculation of the heading vector?",
   "gold": [
    {
-    "file": "",
-    "quote": ""
+    "file": "terrain-aware-low-altitude-path-planning.pdf",
+    "quote": "the position that is H steps ahead in the path"
    }
   ],
-  "answer": "",
-  "accepted": []
+  "answer": "The number of steps ahead in the path",
+  "accepted": [
+   "look-ahead steps",
+   "H-step look-ahead distance"
+  ]
  },
  {
   "id": "N04",
   "group": "exact_term",
-  "question": "",
+  "question": "What does PII stand for in the passage?",
   "gold": [
    {
-    "file": "",
-    "quote": ""
+    "file": "loading-manufacturer-usage-description-mud-urls-fr.pdf",
+    "quote": "Personally Identifiable Information (PII)."
    }
   ],
-  "answer": "",
-  "accepted": []
+  "answer": "Personally Identifiable Information",
+  "accepted": [
+   "personally identifiable data"
+  ]
  },
  {
   "id": "N05",
   "group": "paraphrase",
-  "question": "",
+  "question": "What physical arrangement allows a tactile reader to perceive each raised mark separately?",
   "gold": [
    {
-    "file": "",
-    "quote": ""
+    "file": "accessibility-and-spatial-patterns.md",
+    "quote": "dots that are too close or too far apart from one another."
    }
   ],
-  "answer": "",
-  "accepted": []
+  "answer": "Adequate spacing between the raised points",
+  "accepted": [
+   "proper separation of the raised points",
+   "sufficient gaps between tactile marks"
+  ]
  },
  {
   "id": "N06",
   "group": "paraphrase",
-  "question": "",
+  "question": "Were smaller firms readily able to borrow money in this period?",
   "gold": [
    {
-    "file": "",
-    "quote": ""
+    "file": "fomc-minutes-fomcminutes20210728.pdf",
+    "quote": "Financing conditions facing small businesses remained relatively tight"
    }
   ],
-  "answer": "",
-  "accepted": []
+  "answer": "No",
+  "accepted": [
+   "not readily",
+   "no, borrowing conditions were tight"
+  ]
  },
  {
   "id": "N07",
   "group": "paraphrase",
-  "question": "",
+  "question": "What material was used to prepare the language model before it was matched to spoken input?",
   "gold": [
    {
-    "file": "",
-    "quote": ""
+    "file": "asyncswitch-asynchronous-text-speech-adaptation-fo.pdf",
+    "quote": "By priming the decoder with code-switched and monolingual text before aligning with speech"
    }
   ],
-  "answer": "",
-  "accepted": []
+  "answer": "Code-switched and monolingual text",
+  "accepted": [
+   "code-switched text and monolingual text"
+  ]
  },
  {
   "id": "N08",
   "group": "paraphrase",
-  "question": "",
+  "question": "Which counting method does the brief choose when presenting its figures for racial groups?",
   "gold": [
    {
-    "file": "",
-    "quote": ""
+    "file": "monthly-and-episodic-poverty-2022.pdf",
+    "quote": "This brief presents data using the first approach (race alone)."
    }
   ],
-  "answer": "",
-  "accepted": []
+  "answer": "Race alone",
+  "accepted": [
+   "single-race approach",
+   "race-alone concept"
+  ]
  },
  {
   "id": "N09",
   "group": "paraphrase",
-  "question": "",
+  "question": "Which architecture creates the proposed chemical candidates once the input profile has been encoded?",
   "gold": [
    {
-    "file": "",
-    "quote": ""
+    "file": "de-novo-generation-of-hit-like-molecules-from-gene.pdf",
+    "quote": "the generator (i.e., the conditional LSTM model) is used to generate hit-like molecules"
    }
   ],
-  "answer": "",
-  "accepted": []
+  "answer": "Conditional LSTM model",
+  "accepted": [
+   "conditional LSTM",
+   "LSTM generator"
+  ]
  },
  {
   "id": "N10",
   "group": "named_document",
-  "question": "",
+  "question": "In dhcp-and-router-advertisement-options-for-the-disc.txt, which SvcParam should this field include at minimum?",
   "gold": [
    {
-    "file": "",
-    "quote": ""
+    "file": "dhcp-and-router-advertisement-options-for-the-disc.txt",
+    "quote": "This field SHOULD include at least the \"alpn\" SvcParam."
    }
   ],
-  "answer": "",
-  "accepted": [],
+  "answer": "alpn",
+  "accepted": [
+   "\"alpn\"",
+   "the alpn SvcParam"
+  ],
   "by_file_name_only": true
  },
  {
   "id": "N11",
   "group": "named_document",
-  "question": "",
+  "question": "According to “Clarifying Segment Routing over IPv6”, what property must the packet destination value have so forwarding can occur?",
   "gold": [
    {
-    "file": "",
-    "quote": ""
+    "file": "clarifying-segment-routing-over-ipv6-srv6-segment-.pdf",
+    "quote": "needs to be a routable IPv6 address since that is required for forwarding the packet."
    }
   ],
-  "answer": "",
-  "accepted": [],
+  "answer": "A routable IPv6 address",
+  "accepted": [
+   "routable IPv6 address",
+   "a routable address"
+  ],
   "by_file_name_only": false
  },
  {
   "id": "N12",
   "group": "unanswerable",
-  "question": "",
+  "question": "Which individual is currently designated as the change-control approver for the VNC URI scheme?",
   "gold": [],
   "answer": "Insufficient information.",
   "accepted": []

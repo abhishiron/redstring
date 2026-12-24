@@ -2,3 +2,4 @@
 tests/fixtures/loaders/** -text
 # non-news eval corpus: SHA-256 in SOURCES.csv and quote offsets depend on exact bytes
 research/eval_sets/nonnews/corpus/** -text
+research/eval_sets/nonnews/questions.json -text
