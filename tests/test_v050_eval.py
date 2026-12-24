@@ -47,7 +47,7 @@ def test_dev_counts_and_no_test_ids():
 
 def test_estimate_is_under_the_cap():
     e = ev.estimate()
-    assert e["counted_usd"] < ev.CAP_USD and e["list_usd"] == pytest.approx(1.9, abs=0.01)
+    assert e["counted_usd"] < ev.CAP_USD and e["list_usd"] == pytest.approx(1.86, abs=0.01)
 
 
 def test_all_six_systems_answer_and_spend_is_counted(folder, host, tmp_path, fakes):  # noqa: F811
@@ -87,7 +87,7 @@ def test_spend_cap_stops_before_any_call(folder, host, tmp_path, fakes):  # noqa
 def test_projection_stop():
     spend = ev.Spend(__import__("pathlib").Path("unused.json"))
     spend.data.update(counted_usd=0.5, by_stage={"dev_vec": 0.5}, new_questions={"dev_vec": 767})
-    p = ev.projection(spend, "dev_vec", {"bm25": 797})
+    p = ev.projection(spend, "dev_vec", {"bm25": 779})
     assert p > 0.5
     with pytest.raises(ev.ProjectionStop):
         ev.check_projection(3.6, accepted=False)

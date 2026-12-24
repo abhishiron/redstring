@@ -53,7 +53,7 @@
  },
  {
   "id": "N05",
-  "group": "exact_term",
+  "group": "paraphrase",
   "question": "",
   "gold": [
    {
@@ -66,7 +66,7 @@
  },
  {
   "id": "N06",
-  "group": "exact_term",
+  "group": "paraphrase",
   "question": "",
   "gold": [
    {
@@ -79,7 +79,7 @@
  },
  {
   "id": "N07",
-  "group": "exact_term",
+  "group": "paraphrase",
   "question": "",
   "gold": [
    {
@@ -92,7 +92,7 @@
  },
  {
   "id": "N08",
-  "group": "exact_term",
+  "group": "paraphrase",
   "question": "",
   "gold": [
    {
@@ -118,7 +118,7 @@
  },
  {
   "id": "N10",
-  "group": "paraphrase",
+  "group": "named_document",
   "question": "",
   "gold": [
    {
@@ -127,11 +127,12 @@
    }
   ],
   "answer": "",
-  "accepted": []
+  "accepted": [],
+  "by_file_name_only": true
  },
  {
   "id": "N11",
-  "group": "paraphrase",
+  "group": "named_document",
   "question": "",
   "gold": [
    {
@@ -140,251 +141,11 @@
    }
   ],
   "answer": "",
-  "accepted": []
+  "accepted": [],
+  "by_file_name_only": false
  },
  {
   "id": "N12",
-  "group": "paraphrase",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": []
- },
- {
-  "id": "N13",
-  "group": "paraphrase",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": []
- },
- {
-  "id": "N14",
-  "group": "paraphrase",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": []
- },
- {
-  "id": "N15",
-  "group": "paraphrase",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": []
- },
- {
-  "id": "N16",
-  "group": "paraphrase",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": []
- },
- {
-  "id": "N17",
-  "group": "two_document",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   },
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": []
- },
- {
-  "id": "N18",
-  "group": "two_document",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   },
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": []
- },
- {
-  "id": "N19",
-  "group": "two_document",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   },
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": []
- },
- {
-  "id": "N20",
-  "group": "two_document",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   },
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": []
- },
- {
-  "id": "N21",
-  "group": "named_document",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": [],
-  "by_file_name_only": true
- },
- {
-  "id": "N22",
-  "group": "named_document",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": [],
-  "by_file_name_only": true
- },
- {
-  "id": "N23",
-  "group": "named_document",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": [],
-  "by_file_name_only": false
- },
- {
-  "id": "N24",
-  "group": "named_document",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": [],
-  "by_file_name_only": false
- },
- {
-  "id": "N25",
-  "group": "named_document",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": [],
-  "by_file_name_only": false
- },
- {
-  "id": "N26",
-  "group": "named_document",
-  "question": "",
-  "gold": [
-   {
-    "file": "",
-    "quote": ""
-   }
-  ],
-  "answer": "",
-  "accepted": [],
-  "by_file_name_only": false
- },
- {
-  "id": "N27",
-  "group": "unanswerable",
-  "question": "",
-  "gold": [],
-  "answer": "Insufficient information.",
-  "accepted": []
- },
- {
-  "id": "N28",
-  "group": "unanswerable",
-  "question": "",
-  "gold": [],
-  "answer": "Insufficient information.",
-  "accepted": []
- },
- {
-  "id": "N29",
-  "group": "unanswerable",
-  "question": "",
-  "gold": [],
-  "answer": "Insufficient information.",
-  "accepted": []
- },
- {
-  "id": "N30",
   "group": "unanswerable",
   "question": "",
   "gold": [],

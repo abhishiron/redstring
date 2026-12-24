@@ -2,7 +2,7 @@
 the MultiHop-RAG test split is never loaded (only its ids, to assert there is no overlap).
 
 python -m research.v050_eval estimate                 cost estimate, no call
-python -m research.v050_eval run [--accept-projection]   the run: 767 dev x 6 systems, then 30 non-news x 6
+python -m research.v050_eval run [--accept-projection]   the run: 767 dev x 6 systems, then 12 non-news x 6
 python -m research.v050_eval analyze                  every D3 / D4 number from the result files, no call
 
 Before any call: the pinned host (Phase 7's: HF router, openai/gpt-oss-120b:amazon-bedrock), the dev counts, and the
@@ -38,7 +38,7 @@ LIST_PRICE, COUNT_PRICE = (0.15, 0.60), (0.20, 0.80)
 CAP_USD, PROJECTION_STOP_USD = 4.0, 3.50
 RESERVE_USD = 0.05  # 8 questions in flight x at most ~$0.005 each (two calls): stop before a call could pass the cap
 EST_LIST = {"vec": 0.00035, "bm25": 0.00035, "hyb": 0.00035, "hybs": 0.00035, "ask1": 0.00064, "askh": 0.00035}
-N_DEV, N_NONNEWS = 767, 30
+N_DEV, N_NONNEWS = 767, 12
 OUT, CACHE = Path("results/v050"), Path(".redstring/cache_v050")
 _lock = threading.RLock()
 

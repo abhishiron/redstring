@@ -6,23 +6,24 @@
   cleared, the `RS-...__` id prefix dropped from file names. Text as Redstring extracts it is unchanged (checked).
 - `SOURCES.csv`: title, publisher, URLs, licence and SHA-256 of each copied file. Attribution lives here, outside
   `corpus/`, so it is not indexed.
-- `questions.json`: the owner's 30 questions. Committed, and its SHA-256 recorded in the design document, before any
+- `questions.json`: the owner's 12 questions (reduced from 30 before any run; design D7). Committed, and its SHA-256 recorded in the design document, before any
   evaluation run. Claude does not write or suggest questions or answers.
 
 ## Filling in `questions.json`
 
 | ids | group | count |
 |---|---|---|
-| N01–N08 | `exact_term`: codes, section numbers, error codes, product names, acronyms | 8 |
-| N09–N16 | `paraphrase`: few words shared with the answer passage | 8 |
-| N17–N20 | `two_document`: two gold entries, one per file | 4 |
-| N21–N26 | `named_document`: the question names the document by title or file name; N21–N22 by file name only (`by_file_name_only: true`) | 6 |
-| N27–N30 | `unanswerable`: `gold` stays empty, `answer` stays "Insufficient information." | 4 |
+| N01–N04 | `exact_term`: codes, section numbers, error codes, product names, acronyms | 4 |
+| N05–N09 | `paraphrase`: few words shared with the answer passage | 5 |
+| N10–N11 | `named_document`: the question names the document by title or file name; N10 by file name only (`by_file_name_only: true`) | 2 |
+| N12 | `unanswerable`: `gold` stays empty, `answer` stays "Insufficient information." | 1 |
+
+11 answerable questions are a sanity check, not evidence of an improvement (design D7).
 
 Per question:
 
 - `question`: the question as a user would type it.
-- `gold`: per gold file, `file` (name as in `corpus/`) and `quote`, a short verbatim passage (a sentence or less)
+- `gold`: one entry, `file` (name as in `corpus/`) and `quote`, a short verbatim passage (a sentence or less)
   from the text **as Redstring extracts it**. Main measure: the question counts as reached when every quote,
   whitespace-squashed and case-folded, is a substring of a passage sent to the answer call. A quote longer than a
   sentence can fall across two chunks and never count. For PDF and DOCX, copy quotes from the extracted text:

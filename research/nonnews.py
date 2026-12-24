@@ -18,7 +18,9 @@ from redstring.loaders import EXTRAS
 ROOT = Path("research/eval_sets/nonnews")
 CORPUS, QUESTIONS = ROOT / "corpus", ROOT / "questions.json"
 DESIGN = Path("docs/v0.5.0_design.md")
-GROUPS = [("exact_term", 8), ("paraphrase", 8), ("two_document", 4), ("named_document", 6), ("unanswerable", 4)]
+# 12 questions (owner, 2026-12-24, before any run; was 30): a sanity check, not evidence of an improvement
+GROUPS = [("exact_term", 4), ("paraphrase", 5), ("named_document", 2), ("unanswerable", 1)]
+NAMED_BY_FILE_ONLY = 1
 MAX_QUOTE_WORDS = 20  # chunks overlap by 20 words: a longer quote could be split across two chunks
 
 
@@ -40,7 +42,7 @@ def quote_in_context(quote: str, passages: list[str]) -> bool:
 
 
 def reached(question: dict, passages: list[str]) -> bool | None:
-    """Every gold quote in the context (both files for a two-document question); None for unanswerable."""
+    """Every gold quote in the context; None for unanswerable."""
     if not question["gold"]:
         return None
     return all(quote_in_context(g["quote"], passages) for g in question["gold"])
@@ -50,7 +52,7 @@ def check(questions: object, corpus: Path = CORPUS) -> list[str]:
     """Every problem found, as text; empty = the file passes."""
     errs: list[str] = []
     if not isinstance(questions, list):
-        return ["the file must hold a JSON list of 30 questions"]
+        return [f"the file must hold a JSON list of {sum(k for _, k in GROUPS)} questions"]
     want = [(f"N{n:02d}", g) for n, g in enumerate((g for g, k in GROUPS for _ in range(k)), start=1)]
     if len(questions) != len(want):
         errs.append(f"{len(questions)} questions, expected {len(want)}")
@@ -84,12 +86,8 @@ def check(questions: object, corpus: Path = CORPUS) -> list[str]:
             if isinstance(q.get("answer"), str) and not is_refusal(q["answer"]):
                 errs.append(f"{where}: an unanswerable question's answer is \"Insufficient information.\"")
             continue
-        n_gold = 2 if group == "two_document" else 1
-        if len(gold) != n_gold:
-            errs.append(f"{where}: {len(gold)} gold entries, expected {n_gold}")
-        files = [g.get("file") for g in gold if isinstance(g, dict)]
-        if group == "two_document" and len(set(files)) != len(files):
-            errs.append(f"{where}: the two gold entries must name two different files")
+        if len(gold) != 1:
+            errs.append(f"{where}: {len(gold)} gold entries, expected 1")
         if isinstance(q.get("answer"), str) and q["answer"].strip() and is_refusal(q["answer"]):
             errs.append(f"{where}: an answerable question cannot have \"Insufficient information.\" as its answer")
         for k, g in enumerate(gold, start=1):
@@ -111,8 +109,9 @@ def check(questions: object, corpus: Path = CORPUS) -> list[str]:
             if collapse(quote) not in texts[name]:
                 errs.append(f"{where} gold {k}: quote not found in the extracted text of {name} (exact, whitespace "
                             f"runs collapsed)")
-    if named_by_file != 2:
-        errs.append(f"{named_by_file} named-document questions have by_file_name_only true, expected 2")
+    if named_by_file != NAMED_BY_FILE_ONLY:
+        errs.append(f"{named_by_file} named-document questions have by_file_name_only true, "
+                    f"expected {NAMED_BY_FILE_ONLY}")
     return errs
 
 

@@ -57,7 +57,8 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
     (separators to spaces, trailing version / date / number tokens dropped); names made only of generic words
     (notes, report, readme, draft, ...) never match; a name matches as a whole phrase, longest first; more than 5
     documents for one phrase = ambiguous, no filter; matched documents act as a filter beside source and date. Needed
-    or not: decided by the 6 named-document questions of the v0.5.0 non-news set.
+    or not: the v0.5.0 non-news set has only 2 named-document questions (reduced from 6, design D7), too few to
+    decide; the decision needs more named-document questions later.
 18. **Drop the copied text from the keyword index by saving headings.** 0.5.0's `chunks_fts` stores its own copy of
     each chunk's embedded text (+75.3 MB on Stage B, 68,906 chunks; contentless would be +25.2 MB), because
     sentences-v2 headings are embedded but not stored, and FTS5's contentless delete needs the exact original text.
