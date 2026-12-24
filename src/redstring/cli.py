@@ -46,7 +46,28 @@ def cmd_mcp(a) -> int:
         print('MCP support is not installed. Run: pip install "redstring-kg[mcp]"', file=sys.stderr)
         return 2
     return mcp_server.serve(db=a.db, folder=a.folder, provider=a.provider, model=a.model, allow_index=a.allow_index,
-                            graph_tools=a.graph_tools)
+                            graph_tools=a.graph_tools, profile=a.profile)
+
+
+def cmd_search(a) -> int:
+    """The MCP search tool's own code (tools.Tools.search), so both give the same results. Free: no API key."""
+    from redstring.tools import Tools
+    r = Tools(Redstring(db=a.db, read_only=True) if a.db else Redstring(read_only=True), profile=a.profile).search(
+        a.query, k=a.k)
+    if a.json:
+        print(r.model_dump_json(indent=1))
+        return 0
+    if r.note:
+        print(f"note: {r.note}", file=sys.stderr)
+    for p in r.passages:
+        where = (f" p. {p.page_start}" + (f"-{p.page_end}" if p.page_end != p.page_start else "") if p.page_start
+                 else f":{p.line_start}-{p.line_end}")
+        meta = " | ".join(x for x in (p.title, (p.date or "")[:10]) if x)
+        kw = f", keyword rank {p.keyword_rank}" if p.keyword_rank else ""
+        text = " ".join(p.text.split())
+        print(f"[{p.rank}] {p.doc_id}{where}  (score {p.score:.3f}{kw})" + (f"\n    {meta}" if meta else "")
+              + f"\n    {text[:200]}{'...' if len(text) > 200 else ''}\n")
+    return 0
 
 
 def cmd_setup(a) -> int:
@@ -79,6 +100,8 @@ def cmd_ask(a) -> int:
         overrides[k.strip()] = profiles.parse_value(v.strip())
     ans = rs.ask(a.question, style=a.style, provider=provider, model=model, budget=a.budget, profile=a.profile,
                  verify_llm=a.verify, **overrides)
+    if ans.note:
+        print(f"note: {ans.note}", file=sys.stderr)
     if a.json:
         print(json.dumps(ans.to_dict(), indent=1))
         return 0
@@ -246,6 +269,15 @@ def main(argv=None) -> int:
     s.add_argument("--db", help=db_help)
     s.set_defaults(fn=cmd_ask)
 
+    s = sub.add_parser("search", help="find passages (local, free, no API key): the same results as the MCP search tool")
+    s.add_argument("query")
+    s.add_argument("--k", type=_positive, default=10, help="passages to show (default 10)")
+    s.add_argument("--json", action="store_true", help="the MCP tool's JSON result")
+    s.add_argument("--profile", choices=list(profiles.PROFILES), default=profiles.DEFAULT,
+                   help=f"ranking settings (default {profiles.DEFAULT}); v0.5 = hybrid vector + keyword")
+    s.add_argument("--db", help=db_help)
+    s.set_defaults(fn=cmd_search)
+
     s = sub.add_parser("extract", help="optional claim extraction (costs tokens; shows an estimate first)")
     s.add_argument("--estimate", action="store_true", help="print the estimate only")
     s.add_argument("--yes", action="store_true", help="proceed without asking")
@@ -268,6 +300,8 @@ def main(argv=None) -> int:
                         "claims at startup)")
     s.add_argument("--provider", choices=["wandb", "groq", "openrouter", "custom"], help="for the ask tool")
     s.add_argument("--model", help="for the ask tool")
+    s.add_argument("--profile", choices=list(profiles.PROFILES), default=profiles.DEFAULT,
+                   help=f"settings for search and ask (default {profiles.DEFAULT}); v0.5 = hybrid vector + keyword")
     s.set_defaults(fn=cmd_mcp)
 
     s = sub.add_parser("setup", help="add a Redstring MCP server for <folder> to Claude Desktop, Cursor or Claude Code")

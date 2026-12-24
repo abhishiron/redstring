@@ -6,6 +6,7 @@ import threading
 import traceback
 from pathlib import Path
 
+from redstring import profiles
 from redstring.api import IndexLocked, IndexReport, Redstring, write_lock
 from redstring.tools import Tools
 
@@ -83,22 +84,27 @@ class Indexer:
                 self.on_done()
 
 
-def open_tools(db=None, folder=None, provider=None, model=None, allow_index: bool = False) -> Tools:
-    """The tools as the server runs them: with --folder and no --db, an empty index is created if missing and a
-    background Indexer is attached (not started)."""
+def open_tools(db=None, folder=None, provider=None, model=None, allow_index: bool = False,
+               profile: str = profiles.DEFAULT) -> Tools:
+    """The tools as the server runs them: with --folder and no --db, an empty index is created if missing (an older
+    one is upgraded, e.g. the schema-3 keyword index) and a background Indexer is attached (not started)."""
     indexer = None
     if folder and not db:  # --folder: keep this folder's index up to date in the background
         w = Redstring(folder)
         if not w.folder.is_dir():
             raise NotADirectoryError(w.folder)
-        if not w.db_path.exists():
-            w.init_store()  # empty index (tables only), so the tools can open it before anything is indexed
+        w.db_path.parent.mkdir(parents=True, exist_ok=True)
+        try:  # empty index (tables only) if missing, so the tools can open it before anything is indexed
+            with write_lock(w.db_path.with_name(w.db_path.name + ".lock")):
+                w.init_store()
+        except IndexLocked:  # another process is indexing (and upgrades the index); it exists, or soon will
+            pass
         w.close()
         indexer = Indexer(w.folder, w.db_path)
     elif allow_index:
         raise ValueError("--allow-index needs --folder <folder> (and no --db)")
     rs = Redstring(folder, db=db, provider=provider, model=model, read_only=True)
-    tools = Tools(rs, indexer)
+    tools = Tools(rs, indexer, profile)
     if indexer:
         indexer.on_done = tools.request_reload
     return tools

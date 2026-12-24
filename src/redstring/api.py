@@ -211,7 +211,8 @@ class Redstring:
 
     def searcher(self) -> Searcher:
         if self._searcher is None:
-            self._searcher = Searcher(*self.store().index())
+            st = self.store()
+            self._searcher = Searcher(*st.index(), keyword=st.keyword if st.fts else None)
         return self._searcher
 
     def ask(self, question: str, style: str = "answer", provider: str | None = None, model: str | None = None,

@@ -63,6 +63,22 @@ def publish_windows(dates: list) -> tuple[list, list]:
     return out, bad
 
 
+RRF_K, RRF_DEPTH = 60, 200  # fixed before any run (docs/v0.5.0_design.md A1); never tuned
+
+
+def fuse(by_vec: list[int], by_kw: list[int]) -> list[int]:
+    """Reciprocal rank fusion of the vector order and the BM25 order: sum of 1 / (RRF_K + rank) over the top RRF_DEPTH
+    of each, ties in vector order, then the rest of the vector order (a full ranking, so filters still see every
+    chunk)."""
+    score: dict[int, float] = defaultdict(float)
+    for order in (by_vec, by_kw):
+        for r, ci in enumerate(order[:RRF_DEPTH]):
+            score[ci] += 1 / (RRF_K + r)
+    pos = {ci: i for i, ci in enumerate(by_vec)}
+    top = sorted(score, key=lambda ci: (-score[ci], pos[ci]))
+    return top + [ci for ci in by_vec if ci not in score]
+
+
 def meta_rank(by_vec: list[int], keep, active: bool) -> list[int]:
     """Vector order with the chunks that pass the source/date filter (`keep`) first. Not `active` (nothing parsed)
     or nothing passing: plain vector order."""

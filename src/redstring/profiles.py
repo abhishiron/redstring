@@ -1,5 +1,6 @@
 """Named answer settings. "v0.1" is the v0.1.0 behaviour, byte for byte (tests/test_profiles.py), and the default.
-"v0.2" turns on the Phase 5 fixes (docs/phase5_design.md). Each key can be overridden on its own."""
+"v0.2" turns on the Phase 5 fixes (docs/phase5_design.md). "v0.5" is v0.1 with hybrid (vector + BM25) ranking
+(docs/v0.5.0_design.md). Each key can be overridden on its own."""
 
 PROFILES = {
     "v0.1": {
@@ -17,6 +18,7 @@ PROFILES = {
                                          # "repair-noretag" (redstring.scope)
         "conflict_check": False,         # Part 2 Step 2: report-only disagreements between passages; "report"
         "grade_evidence": False,         # Part 2 Step 3: rule-based sufficient / weak / missing, in --json only
+        "retrieval": "vector",           # "hybrid": vector + BM25 (FTS5) by reciprocal rank fusion (v0.5.0 design A1)
     },
     "v0.2": {
         "decompose_prompt": "docs-v2",
@@ -31,11 +33,13 @@ PROFILES = {
         "scope_check": False,  # off: Step 1 fix pass failed its precision criterion (docs/phase5_part2_step1_results.md)
         "conflict_check": False,  # Step 2: off until K1, K1b, K2, K3 pass (docs/phase5_part2_steps23_design.md)
         "grade_evidence": False,  # Step 3 dropped: failed the 10.5 keep rule (docs/phase5_part2_step3_results.md)
+        "retrieval": "vector",
     },
 }
+PROFILES["v0.5"] = {**PROFILES["v0.1"], "retrieval": "hybrid"}  # v0.1 + hybrid ranking (docs/v0.5.0_design.md)
 DEFAULT = "v0.1"
 # what applies in label (benchmark) mode: retrieval and context layout only; the label prompt is frozen
-LABEL_KEYS = ("decompose_prompt", "recency_boost", "context_order")
+LABEL_KEYS = ("decompose_prompt", "recency_boost", "context_order", "retrieval")
 
 
 def settings(profile: str = DEFAULT, **overrides) -> dict:

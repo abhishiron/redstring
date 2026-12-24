@@ -125,8 +125,9 @@ def test_v010_index_is_migrated_forward(tmp_path):
     s = Store(db)
     cols = {r["name"] for r in s.db.execute("PRAGMA table_info(chunks)")}
     assert {"page_start", "page_end"} <= cols
-    # v0.1.x compares schema_version with "1" and refuses the migrated index ("built with other settings")
-    assert s.db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0] == "2"
+    # older versions compare schema_version with their own and refuse the migrated index ("built with other settings")
+    assert s.db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0] == "3"
+    assert s.fts and s.db.execute("SELECT COUNT(*) FROM chunks_fts").fetchone()[0] == 2  # keyword index built
     chunks, vecs = s.index()
     assert len(chunks) == 2 and all(c["page_start"] is None for c in chunks) and vecs.shape[0] == 2
     assert "page_labels" in {r["name"] for r in s.db.execute("PRAGMA table_info(documents)")}

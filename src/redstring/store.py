@@ -1,6 +1,10 @@
-"""One SQLite file per indexed folder: documents, chunks with float32 embeddings, entities and claims."""
+"""One SQLite file per indexed folder: documents, chunks with float32 embeddings, an FTS5 keyword index of the chunks
+(schema 3), entities and claims."""
 import json
+import re
 import sqlite3
+import sys
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -8,7 +12,8 @@ import numpy as np
 
 from redstring import segment, vector
 
-SCHEMA_VERSION = "2"  # 2: chunks.page_start / page_end, documents.page_labels (PDF pages); 1 is migrated on open
+SCHEMA_VERSION = "3"  # 3: chunks_fts (BM25 keyword index); 2: chunks.page_start / page_end, documents.page_labels
+# (PDF pages). Older indexes are migrated on a writable open. A Python whose SQLite lacks FTS5 keeps indexes at 2.
 SCHEMA_2_COLUMNS = {"chunks": ("page_start INTEGER", "page_end INTEGER"), "documents": ("page_labels TEXT",)}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
@@ -29,6 +34,22 @@ CREATE TABLE IF NOT EXISTS claims (
   grounding_distance TEXT, properties TEXT, prompt_version TEXT, model TEXT);
 CREATE INDEX IF NOT EXISTS claims_doc ON claims(doc_id);
 """
+FTS_SCHEMA = ("CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(body,"
+              " tokenize='unicode61 remove_diacritics 2')")
+KEYWORD_K = 200  # BM25 candidates per query (the RRF depth)
+_TOKEN = re.compile(r"\w+")
+_CODE = re.compile(r"\w+(?:[.\-/:§]\w+)+")  # 4.2.1, ISO-27001: also matched as a phrase of their parts
+
+
+def _has_fts5() -> bool:
+    try:
+        sqlite3.connect(":memory:").execute("CREATE VIRTUAL TABLE t USING fts5(x)")
+        return True
+    except sqlite3.OperationalError:
+        return False
+
+
+FTS5 = _has_fts5()
 SETTINGS = {"schema_version": SCHEMA_VERSION, "embedding_model": vector.MODEL, "embedding_dim": str(vector.DIM),
             "chunk_words": str(vector.CHUNK_WORDS), "chunk_overlap": str(vector.OVERLAP)}
 
@@ -51,9 +72,11 @@ class Store:
             self.db.row_factory = sqlite3.Row
             self._check_current()
             self.db.execute("PRAGMA query_only = ON")
+            self._local = threading.local()
             stored = {r["key"]: r["value"] for r in self.db.execute("SELECT key, value FROM meta")}
             self._check_settings(stored, chunker)
             return
+        self._local = threading.local()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.path)
         self.db.row_factory = sqlite3.Row
@@ -61,25 +84,35 @@ class Store:
         self.db.execute("PRAGMA journal_mode = WAL")
         self.db.executescript(SCHEMA)
         stored = {r["key"]: r["value"] for r in self.db.execute("SELECT key, value FROM meta")}
-        if stored.get("schema_version") in ("1", "2"):  # 2: an index migrated before documents.page_labels existed
+        if stored.get("schema_version") in ("1", "2", "3"):  # 2: also one migrated before documents.page_labels
             self._migrate_to_2()
-            stored["schema_version"] = "2"
+            if stored["schema_version"] == "3" and not FTS5:
+                raise RuntimeError(f"{self.path} has a keyword index (schema 3), but this Python's SQLite has no FTS5, "
+                                   "so updating it would leave the keyword index out of date. Use a Python with FTS5.")
+            if FTS5:
+                self._migrate_to_3()
+            stored["schema_version"] = "3" if FTS5 else "2"
         if not stored:
-            self.db.executemany("INSERT INTO meta VALUES (?, ?)",
-                                [*SETTINGS.items(), ("chunker", chunker or segment.DEFAULT)])
+            if FTS5:
+                self.db.execute(FTS_SCHEMA)
+            new = {**SETTINGS, "schema_version": SCHEMA_VERSION if FTS5 else "2", "chunker": chunker or segment.DEFAULT}
+            self.db.executemany("INSERT INTO meta VALUES (?, ?)", list(new.items()))
             self.db.commit()
-            stored = {**SETTINGS, "chunker": chunker or segment.DEFAULT}
+            stored = new
         self._check_settings(stored, chunker)
 
     def _check_settings(self, stored: dict, chunker: str | None):
-        if any(stored.get(k) != v for k, v in SETTINGS.items()):
-            diff = {k: (stored.get(k), v) for k, v in SETTINGS.items() if stored.get(k) != v}
+        want = {**SETTINGS, "schema_version": stored.get("schema_version")
+                if stored.get("schema_version") in ("2", "3") else SCHEMA_VERSION}
+        if any(stored.get(k) != v for k, v in want.items()):
+            diff = {k: (stored.get(k), v) for k, v in want.items() if stored.get(k) != v}
             raise RuntimeError(f"{self.path} was built with other settings {diff}; delete it and index again")
         self.chunker = stored.get("chunker", "words-v1")
         if chunker and chunker != self.chunker:
             raise RuntimeError(f"{self.path} was built with chunker {self.chunker}, not {chunker}; delete it and index "
                                f"again, or use --db for a second index")
         self._index = None
+        self.fts = bool(self.db.execute("SELECT 1 FROM sqlite_master WHERE name = 'chunks_fts'").fetchone())
 
     def _check_current(self):
         """Read-only open: the index must not need the schema-2 migration (that would be a write)."""
@@ -89,7 +122,7 @@ class Store:
                    if "meta" in tables else None)
         if not {"meta", "documents", "chunks", "entities", "claims"} <= tables or version is None:
             raise RuntimeError(f"{self.path} is not a Redstring index. Run: redstring index <folder>")
-        if version[0] != SCHEMA_VERSION or any(c.split()[0] not in have[t] for t, cs in SCHEMA_2_COLUMNS.items()
+        if version[0] not in ("2", "3") or any(c.split()[0] not in have[t] for t, cs in SCHEMA_2_COLUMNS.items()
                                                for c in cs):
             raise RuntimeError(f"{self.path} was built by an older Redstring (index schema {version[0]}). Run "
                                f'"redstring index <folder>" once with this version to upgrade it, then restart.')
@@ -103,9 +136,28 @@ class Store:
                 for col in cols:
                     if col.split()[0] not in have:
                         self.db.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
-            self.db.execute("UPDATE meta SET value = '2' WHERE key = 'schema_version' AND value != '2'")
+            self.db.execute("UPDATE meta SET value = '2' WHERE key = 'schema_version' AND value = '1'")
+
+    def _migrate_to_3(self):
+        """Forward only: the FTS5 keyword index, built from the stored chunks (a no-op when it exists). Chunk headings
+        (sentences-v2) are not stored, so a migrated index lacks them until a file is re-indexed. 0.4.x refuses the
+        migrated index ("built with other settings")."""
+        if self.db.execute("SELECT 1 FROM sqlite_master WHERE name = 'chunks_fts'").fetchone():
+            return
+        rows = self.db.execute("SELECT c.id, c.text, d.source, d.title FROM chunks c"
+                               " JOIN documents d ON d.id = c.doc_id").fetchall()
+        if rows:
+            print(f"Adding the keyword index to {self.path} ({len(rows):,} chunks; once) ...", file=sys.stderr,
+                  flush=True)
+        with self.db:
+            self.db.execute(FTS_SCHEMA)
+            self.db.executemany("INSERT INTO chunks_fts (rowid, body) VALUES (?, ?)",
+                                [(r["id"], vector.embed_text(dict(r))) for r in rows])
+            self.db.execute("UPDATE meta SET value = '3' WHERE key = 'schema_version'")
 
     def close(self):
+        if getattr(self._local, "db", None) is not None:
+            self._local.db.close()
         self.db.close()
 
     # documents ------------------------------------------------------------------------------------------------
@@ -114,6 +166,7 @@ class Store:
 
     def put_document(self, doc: dict, vecs: np.ndarray):
         """Insert or replace one document with its chunks (one transaction per call is the caller's job)."""
+        self._delete_fts([doc["path"]])
         self.db.execute("DELETE FROM documents WHERE path = ?", (doc["path"],))  # cascades to chunks and claims
         cur = self.db.execute(
             "INSERT INTO documents (path, sha256, n_chars, n_words, title, source, date, metadata_from, body_offset,"
@@ -127,9 +180,20 @@ class Store:
             [(cur.lastrowid, c["ord"], c["text"], c["char_start"], c["char_end"], c["line_start"], c["line_end"],
               np.asarray(v, dtype=np.float32).tobytes(), c.get("page_start"), c.get("page_end"))
              for c, v in zip(doc["chunks"], vecs, strict=True)])
+        if self.fts:  # the text that is embedded (api.embed_text call), heading included
+            ids = dict(self.db.execute("SELECT ord, id FROM chunks WHERE doc_id = ?", (cur.lastrowid,)).fetchall())
+            self.db.executemany("INSERT INTO chunks_fts (rowid, body) VALUES (?, ?)", [
+                (ids[c["ord"]], vector.embed_text({**c, "source": doc["source"], "title": doc["title"]}))
+                for c in doc["chunks"]])
         self._index = None
 
+    def _delete_fts(self, paths: list[str]):
+        if self.fts:
+            self.db.executemany("DELETE FROM chunks_fts WHERE rowid IN (SELECT c.id FROM chunks c JOIN documents d"
+                                " ON d.id = c.doc_id WHERE d.path = ?)", [(p,) for p in paths])
+
     def delete_documents(self, paths: list[str]):
+        self._delete_fts(paths)
         self.db.executemany("DELETE FROM documents WHERE path = ?", [(p,) for p in paths])
         self._index = None
 
@@ -187,6 +251,21 @@ class Store:
             chunks = [{k: r[k] for k in r.keys() if k != "embedding"} for r in rows]
             self._index = chunks, vecs
         return self._index
+
+    def keyword(self, text: str, k: int = KEYWORD_K) -> list[int]:
+        """Chunk ids by BM25 (FTS5 bm25(): k1 = 1.2, b = 0.75), best first, at most k: any distinct word of `text`, each
+        quoted, plus each code (4.2.1, ISO-27001) as a phrase. User text never reaches FTS5 syntax unquoted. One
+        read-only connection per thread (callers may search from worker threads)."""
+        low = text.casefold()
+        terms = [t for t in dict.fromkeys(_TOKEN.findall(low) + _CODE.findall(low)) if any(ch.isalnum() for ch in t)]
+        if not terms or not self.fts:
+            return []
+        db = getattr(self._local, "db", None)
+        if db is None:
+            db = self._local.db = sqlite3.connect(f"{self.path.resolve().as_uri()}?mode=ro", uri=True)
+        return [r[0] for r in db.execute(
+            "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY bm25(chunks_fts), rowid LIMIT ?",
+            (" OR ".join(f'"{t}"' for t in terms), k))]
 
     # stats ----------------------------------------------------------------------------------------------------
     def stats(self) -> dict:
