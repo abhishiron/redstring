@@ -113,7 +113,7 @@ def _with_429_wait(fn, *a, **kw):
 
 
 def defined_names(body: str) -> dict[str, tuple[str, str]]:
-    """For each "Long name (ABC)" the document defines: the norm of "ABC", of "Long name" and of both written together
+    """For each "Long name (ABC)" or "ABC (Long name)" the document defines: the norm of "ABC", of "Long name" and of both written together
     -> (key, name) of the one entity they become, named "Long name (ABC)" so either form finds it. No other names
     are merged."""
     out = {}

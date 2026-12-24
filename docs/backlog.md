@@ -96,8 +96,8 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
 24. **Suggest likely duplicate entity names without merging them** (from user feedback, 24 Dec). Entities are merged
     only on case, punctuation and a leading "The" (`retrieval.norm`), so "Express" and "Express.js", or "Postgres" and
     "PostgreSQL", stay separate. Candidate: list likely pairs (for example in `redstring inspect entities`) for the
-    user to review; never merge automatically. A short form the document defines as "Long name (ABC)" is already
-    merged (`extract_folder.defined_names`).
+    user to review; never merge automatically. A short form the document defines as "Long name (ABC)" or "ABC (Long
+    name)" is already merged (`extract_folder.defined_names`).
 25. **A `redstring graph` command that writes an offline page to explore the facts** (from user feedback, 24 Dec;
     waiting for more user feedback). One self-contained HTML file, no server: entities, their facts and each fact's
     evidence line.

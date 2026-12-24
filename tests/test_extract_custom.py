@@ -1,6 +1,7 @@
 """redstring extract with a custom schema (user feedback, 24 Dec): built-in prompts unchanged byte for byte; custom
 prompts with type descriptions and the schema's own description; wrapped PDF lines kept as one sentence; "Let's
-Encrypt" and Unicode hyphens; "Long name (ABC)" merged; rejection reasons printed. Fake LLM, fake embeddings."""
+Encrypt" and Unicode hyphens; "Long name (ABC)" and "ABC (Long name)" merged; rejection reasons printed. Fake LLM,
+fake embeddings."""
 import importlib.util
 import json
 import re
@@ -69,6 +70,10 @@ def test_custom_prompt_sends_type_descriptions_and_the_schemas_description(tech)
         assert "news" not in text and "outlet" not in text
     sp = system_prompt(s)
     assert "uses (tool|concept>tool|concept): is built on, calls or requires" in sp
+    assert "is_a (tool|concept>tool|concept): is a kind of" in sp
+    assert "part_of (tool|concept>tool|concept|org): is a module or feature of" in sp
+    assert "created_by (tool|concept>person|org): was made by\n" in sp
+    assert "owned_by (tool|concept>person|org): is owned or maintained by" in sp
     assert "stated/reported" not in sp  # this schema has neither relation
     with_stated = Schema(name="m", description="Meeting minutes.", entity_types={"person": "a named human"},
                          relations={"stated": {"description": "said", "subject": ["person"], "object": ["person"]}})
@@ -117,6 +122,35 @@ def test_wrapped_lines_join_but_headings_lists_tables_and_code_do_not():
         "The Certificate Transparency logs record every certificate that a public authority issues, so a domain owner "
         "can watch for certificates issued without permission.",
     ]
+
+
+# Lines of prose that start with a word code also starts with, or name a call: each wraps onto the next line.
+PROSE = """The browser sends each request to the web server and then waits for an answer
+from the server before it draws the page again for the person who asked.
+In Express, whatever the handler sends becomes the reply, so a handler does not
+return a value but calls a method on the reply object, which ends the request.
+Older React tutorials still teach the lifecycle methods that were part of
+class components, even though hooks are now the usual way to write them.
+HTTPS needs a certificate, and the certificate holds one half of a pair of
+public and private keys that the browser uses to check who the server is.
+Pages that only a signed-in user may open are what the course notes call
+private routes, and the router checks the session before it shows them.
+When the session has expired, the app should send the user to the login page and
+let the router remember the page that was asked for, so it can go back there.
+To ask the server for data without reloading the page, call the function
+fetch() from a script and wait for the promise that it gives back to settle."""
+
+
+def test_prose_that_starts_like_code_is_joined_but_real_code_is_not():
+    lines = PROSE.split("\n")
+    j = join_wrapped_lines(PROSE)
+    assert [j[s:e] for s, e in sentence_spans(j)] == [f"{a} {b}" for a, b in zip(lines[::2], lines[1::2])]
+    lead = "The notes build the smallest server step by step, and the next line shows"
+    for code in ("from flask import Flask", "return res.json(data);", "let count = 0;", "class User(db.Model):",
+                 "private int count;", "public static void main(String[] args) {", "items = fetch()",
+                 "fetch('/api/users').then(r => r.json())", "def renew():"):
+        text = f"{lead}\n{code}\nthe line that comes after it in the same listing"
+        assert join_wrapped_lines(text) == text, code
 
 
 # -- folder with a fake LLM ----------------------------------------------------------------------------------------
@@ -229,6 +263,16 @@ def test_abbreviations_need_a_real_definition():
     assert "transparency" not in d and "google" not in defined_names("Google (GOOG) rose.")
 
 
+def test_short_form_first_needs_the_same_real_definition():
+    text = ("JSON (JavaScript Object Notation) is text. DOM (Document Object Model, the page tree) changes. "
+            "Express (a Node framework) runs. React (see chapter 4). HTTP (port 80). Google (the search company) "
+            "grew. SQL (Structured Query Language) and later SQL (Some Query Lingo). XML (the markup language).")
+    assert abbreviations(text) == {"JSON": "JavaScript Object Notation", "DOM": "Document Object Model",
+                                   "SQL": "Structured Query Language"}  # the first definition wins
+    assert defined_names("JSON (JavaScript Object Notation) stores data.")["json"] == \
+        ("javascript object notation", "JavaScript Object Notation (JSON)")
+
+
 def test_defined_abbreviation_and_long_name_are_one_entity(fake, tmp_path, tech):
     (tmp_path / "ct.md").write_text("Certificate Transparency (CT) records every public certificate. CT uses Merkle "
                                     "trees. Google created Certificate Transparency. Express and Express.js differ.\n",
@@ -251,11 +295,12 @@ def test_defined_abbreviation_and_long_name_are_one_entity(fake, tmp_path, tech)
     assert found[0].name == "Certificate Transparency (CT)"
 
 
-def test_a_short_form_is_merged_only_by_its_own_documents_definition(fake, tmp_path, tech):
-    (tmp_path / "a.md").write_text("Certificate Transparency (CT) records every public certificate. CT uses Merkle "
-                                   "trees for its public logs.\n", encoding="utf-8")
-    (tmp_path / "b.md").write_text("Computed Tomography (CT) builds images from many X-ray slices. CT uses a "
-                                   "rotating gantry around the patient.\n", encoding="utf-8")
+@pytest.mark.parametrize("define", ["{long} ({short})", "{short} ({long})"])
+def test_a_short_form_is_merged_only_by_its_own_documents_definition(fake, tmp_path, tech, define):
+    (tmp_path / "a.md").write_text(define.format(long="Certificate Transparency", short="CT") + " records every public "
+                                   "certificate. CT uses Merkle trees for its public logs.\n", encoding="utf-8")
+    (tmp_path / "b.md").write_text(define.format(long="Computed Tomography", short="CT") + " builds images from many "
+                                   "X-ray slices. CT uses a rotating gantry around the patient.\n", encoding="utf-8")
     (tmp_path / "c.md").write_text("Our checklist mentions CT only once. CT uses a shared dashboard for every "
                                    "team member.\n", encoding="utf-8")
     Redstring(tmp_path).index()

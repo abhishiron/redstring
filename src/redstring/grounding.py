@@ -48,13 +48,18 @@ def sentence_spans(text: str, lo: int = 0, hi: int | None = None) -> list[tuple[
 _ITEM = re.compile(r"\s*(?:[-*•‣◦▪●–]\s|\(?\w{1,3}[.)]\s|\d+(?:\.\d+)*\s+[A-Z])")  # bullet, "1." "a)" "(iv)", "2.1 Methods"
 _TERMINAL = re.compile(r"[.!?:;][\"'”’)\]]*$")
 _TABLE = re.compile(r"\t|\||\S {3,}\S")  # cells: a tab, a pipe, or a run of 3+ spaces
-_CODE = re.compile(r"^(?: {4,}|\t)\S|[{}]\s*$|=>|==|!=|::|\(\)|^\s*(?:def|class|import|from|return|function|const|let|var|"
-                   r"public|private|#include|SELECT|\$|>>>)\s")
+_CODE = re.compile(r"^(?: {4,}|\t)\S|[{}]\s*$|=>|==|!=|::|"
+                   r"^\s*(?:def|import|function|const|var|#include|SELECT|\$|>>>)\s")
+# Prose also starts lines with these words and names calls ("from the server", "call fetch() to"): code only with a
+# code mark as well (";" at the end, "=", brackets, a call with arguments ending the line, "from x import").
+_CODE_WORD = re.compile(r"^\s*(?:from|return|let|class|public|private)\s|\w\(\)")
+_CODE_MARK = re.compile(r";\s*$|[=\[\]{}]|\w\([^()]+\)\s*:?\s*$|^\s*from\s+[\w.]+\s+import\s")
 
 
 def _structured(line: str) -> bool:
     """A table row or a line of code: never joined to a neighbour."""
-    return bool(_TABLE.search(line) or _CODE.search(line)) or len(re.findall(r"(?<![\w.])\d[\d.,%]*", line)) >= 3
+    return bool(_TABLE.search(line) or _CODE.search(line) or (_CODE_WORD.search(line) and _CODE_MARK.search(line))) \
+        or len(re.findall(r"(?<![\w.])\d[\d.,%]*", line)) >= 3
 
 
 def join_wrapped_lines(text: str) -> str:

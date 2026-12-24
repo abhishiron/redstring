@@ -30,12 +30,13 @@ were not built. Back to the [README](../README.md).
   entity type with its description); that prompt is new and has not been measured on any test set. With the built-in
   schemas each line of a PDF is still a separate sentence, so a sentence that wraps is cut in two (custom schemas join
   it).
-- **The graph can be patchy and literal.** Extraction keeps only facts that fit a relation in the schema, so a
-  document can yield few facts or none, and coverage varies between documents. Names are merged only when they differ
-  in case, punctuation or a leading "The", or when a document defines a short form as "Long name (ABC)" (then "ABC"
-  and "Long name" are one entity, named "Long name (ABC)"): "Express" and "Express.js" stay two entities, as do
-  "Postgres" and "PostgreSQL". Every fact points to a real source line, but the fact itself can still be wrong or too literal: the
-  model can pick the wrong relation or direction, or turn a passing remark into a fact. Check the evidence sentence.
+- **The graph can be patchy and literal.** Extraction keeps only facts that fit a relation in the schema, so a document
+  can yield few facts or none, and coverage varies between documents. Names are merged only when they differ in case,
+  punctuation or a leading "The", or when a document defines a short form as "Long name (ABC)" or "ABC (Long name)"
+  (then "ABC" and "Long name" are one entity, named "Long name (ABC)"): "Express" and "Express.js" stay two entities, as
+  do "Postgres" and "PostgreSQL". Every fact points to a real source line, but the fact itself can still be wrong or too
+  literal: the model can pick the wrong relation or direction, or turn a passing remark into a fact. Check the evidence
+  sentence.
 - **Evaluation.** Small question sets; one model per evaluation; the MultiHop-RAG number is for the short `label`
   style, not free-form answers; Test 3 verdicts are partly manual.
 - **Inputs.** No OCR (scanned PDFs are skipped), no `.doc`, no HTML; tables and multi-column PDFs lose layout. Dates

@@ -10,11 +10,13 @@ For a schema the user writes (any schema not loaded from `redstring/schemas/`):
 - The prompt describes the documents with the schema's `description` instead of "news articles", lists every entity
   type with its description, and allows only those types.
 - In PDFs, a line that wraps inside a sentence is joined to the next (the newline becomes a space, so offsets do not
-  move). Headings, list items, table rows and code are not joined.
+  move). Headings, list items, table rows and code are not joined. A line that only starts with `from`, `return`,
+  `let`, `class`, `public` or `private`, or names a call such as `fetch()`, is code only if it also has a code mark
+  (`;` at the end, `=`, brackets, a call with arguments at the end, `from x import`).
 - "Let's Encrypt" keeps its "'s"; Unicode hyphens match "-".
 
-For every schema: a short form defined in a document as "Long name (ABC)" becomes one entity with the long name, using
-only that document's own definition; `redstring extract` lists rejected claims by reason.
+For every schema: a short form defined in a document as "Long name (ABC)" or "ABC (Long name)" becomes one entity with
+the long name, using only that document's own definition; `redstring extract` lists rejected claims by reason.
 
 The built-in schemas (`news`, `redocred`) are unchanged: their prompts are byte-identical (sha256 test in
 `tests/test_extract_custom.py`), and a cache-only replay of the Phase 2 news run gives the same 4,081 claims and
@@ -50,6 +52,9 @@ rejections in all 1,563 packs. Hyphen and contraction matching for them is backl
 - **Limits:** one PDF and 20 rated facts per run make this a coarse check, not a significance test.
 
 ## Results (added 2026-12-24, after the owner rated the sheet)
+
+**Result: FAILED against its pass rule.** More facts kept: met (91 against 81). Share of wrong facts not higher:
+not met (2 of 20 against 1 of 20).
 
 Counts only. The facts, quotes, indexes, rating sheet and answer key stay outside the repository.
 

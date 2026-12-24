@@ -163,6 +163,7 @@ def strip_the(name: str) -> str:
 
 
 _PAREN = re.compile(r"\(([^()\s]{2,10})\)")
+_SHORT_FIRST = re.compile(r"(?<!\S)([^()\s]{2,10}) \(([^()]+)\)")  # "JSON (JavaScript Object Notation)"
 
 
 def _long_form(short: str, before: str) -> str | None:
@@ -183,16 +184,23 @@ def _long_form(short: str, before: str) -> str | None:
 
 
 def abbreviations(text: str) -> dict[str, str]:
-    """Short forms the text defines as "Long name (ABC)": {"ABC": "Long name"}, the first definition of each. The short
-    form has a capital letter and spells the long form (2+ words) as above, so "Google (GOOG)", "the deal (2023)" or
-    "Alphabet (Google)" define nothing."""
-    out = {}
+    """Short forms the text defines as "Long name (ABC)" or "ABC (Long name)": {"ABC": "Long name"}, the first
+    definition of each. The short form has a capital letter and spells the long form (2+ words, at most
+    min(len + 5, 2 x len) of them) as above, so "Google (GOOG)", "the deal (2023)", "Alphabet (Google)" or
+    "Express (a Node framework)" define nothing. In "ABC (Long name)" the long form is the whole parenthesis, up to
+    its first comma or other clause mark."""
+    found = []  # (position, short, long or None)
     for m in _PAREN.finditer(text):
-        short = m[1]
-        if short in out or not short[0].isalnum() or not any(ch.isupper() for ch in short):
-            continue
+        n = min(len(m[1]) + 5, 2 * len(m[1]))
         words = re.split(r"[.;:!?()]", text[max(0, m.start() - 300):m.start()])[-1].split()  # this clause only
-        long = _long_form(short, " ".join(words[-min(len(short) + 5, 2 * len(short)):]))
-        if long and len(long.split()) >= 2:
+        found.append((m.start(), m[1], _long_form(m[1], " ".join(words[-n:]))))
+    for m in _SHORT_FIRST.finditer(text):
+        inner = " ".join(re.split(r"[.,;:!?]", m[2])[0].split())
+        ok = len(inner.split()) <= min(len(m[1]) + 5, 2 * len(m[1])) and _long_form(m[1], inner) == inner
+        found.append((m.start(), m[1], inner if ok else None))
+    out = {}
+    for _, short, long in sorted(found, key=lambda f: f[0]):
+        if (short not in out and short[0].isalnum() and any(ch.isupper() for ch in short)
+                and long and len(long.split()) >= 2):
             out[short] = long
     return out

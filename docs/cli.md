@@ -44,10 +44,12 @@ entity_types:
   org: a company, team, project or standards body
 relations:
   uses: {subject: [tool, concept], object: [tool, concept], description: "is built on, calls or requires"}
-  part_of: {subject: [tool, concept], object: [tool, concept, org], description: "is a module, feature or kind of"}
+  is_a: {subject: [tool, concept], object: [tool, concept], description: "is a kind of"}
+  part_of: {subject: [tool, concept], object: [tool, concept, org], description: "is a module or feature of"}
   alternative_to: {subject: [tool, concept], object: [tool, concept], description: "can be used instead of"}
   replaced_by: {subject: [tool, concept], object: [tool, concept], description: "is deprecated in favour of"}
-  created_by: {subject: [tool, concept], object: [person, org], description: "was made or is maintained by"}
+  created_by: {subject: [tool, concept], object: [person, org], description: "was made by"}
+  owned_by: {subject: [tool, concept], object: [person, org], description: "is owned or maintained by"}
 ```
 
 Save it as `tech-notes.yaml`, then:
