@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from redstring import conflicts
+from research.phase5_checks import conflicts
 
 
 def _p(path, d, text):
@@ -189,13 +189,14 @@ def test_bad_mode_raises():
 
 # --- integration through Redstring.ask (shared fake client and corpus from test_scope) ---------------------------
 
-from test_scope import rs  # noqa: E402,F401  (fixture)
+from research.phase5_checks.test_scope import rs  # noqa: E402,F401  (fixture)
 
 
 def _conflict_calls(sent):
     return [m for m in sent if m[0]["content"] == conflicts.SYSTEM]
 
 
+@pytest.mark.skip(reason="the check is not wired into ask since 0.5.0 (run v0.4.1 to reproduce)")
 def test_v01_v02_and_label_mode_make_no_conflict_call(rs):  # noqa: F811
     for kw in ({}, {"profile": "v0.2"}, {"style": "label", "profile": "v0.2", "conflict_check": "report"}):
         a = rs.ask("What did the 2 December meeting decide?", **kw)
@@ -203,6 +204,7 @@ def test_v01_v02_and_label_mode_make_no_conflict_call(rs):  # noqa: F811
     assert not _conflict_calls(rs.sent)
 
 
+@pytest.mark.skip(reason="the check is not wired into ask since 0.5.0 (run v0.4.1 to reproduce)")
 def test_report_mode_keeps_the_answer_text(rs):  # noqa: F811
     off = rs.ask("What did the 2 December meeting decide?", profile="v0.2")
     on = rs.ask("What did the 2 December meeting decide?", profile="v0.2", conflict_check="report")

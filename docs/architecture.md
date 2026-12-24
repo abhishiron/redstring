@@ -71,8 +71,9 @@ described in [phase5_design.md](phase5_design.md).
   note; a local word-level citation check (`verify.py`) that can move a citation; one re-ask when an answer has no
   citation.
 - **`--verify`:** one extra LLM call to check sentences the word-level check cannot judge.
-- **Experimental, off in every profile:** `scope_check`, `conflict_check`, `grade_evidence`. Each failed its own
-  acceptance test ([CHANGELOG.md](../CHANGELOG.md)).
+- **Removed in 0.5.0:** `scope_check`, `conflict_check`, `grade_evidence`. Each failed its own acceptance test
+  ([CHANGELOG.md](../CHANGELOG.md)); the code and tests are in `research/phase5_checks/`. The setting names are
+  accepted, ignored and warned about in 0.5.x, and unknown from 0.6.0.
 
 ## MCP server (unreleased, Phase 6 Step A)
 

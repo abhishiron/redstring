@@ -8,9 +8,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from redstring import conflicts, llm, scope, vector
+from redstring import llm, vector
+from research.phase5_checks import conflicts, scope
 from redstring.ask import _answer_part
-from redstring.scope import Span
+from research.phase5_checks.scope import Span
 
 REF = date(2026, 11, 28)
 RANGE = ("2026-01-05", "2026-11-28")
@@ -392,6 +393,7 @@ def _tag_calls(sent):
     return [m for m in sent if m[0]["content"] == scope.TAG_SYSTEM]
 
 
+@pytest.mark.skip(reason="the check is not wired into ask since 0.5.0 (run v0.4.1 to reproduce)")
 def test_v01_and_label_mode_never_run_the_check(rs):
     a = rs.ask("What did the 2 December meeting decide?")
     assert a.scope is None and a.scope_violations == 0 and not _tag_calls(rs.sent)
@@ -399,6 +401,7 @@ def test_v01_and_label_mode_never_run_the_check(rs):
     assert a.scope is None and not _tag_calls(rs.sent)
 
 
+@pytest.mark.skip(reason="the check is not wired into ask since 0.5.0 (run v0.4.1 to reproduce)")
 def test_v02_default_is_off_but_opt_in_runs_after_citation_repair(rs):
     off = rs.ask("What did the 2 December meeting decide?", profile="v0.2")
     assert off.settings["scope_check"] is False and off.scope is None and not _tag_calls(rs.sent)
@@ -410,6 +413,7 @@ def test_v02_default_is_off_but_opt_in_runs_after_citation_repair(rs):
     assert a.scope_violations == a.scope["violations"]
 
 
+@pytest.mark.skip(reason="the check is not wired into ask since 0.5.0 (run v0.4.1 to reproduce)")
 def test_report_override_keeps_text(rs):
     off = rs.ask("What did the 2 December meeting decide?", profile="v0.2", scope_check=False)
     a = rs.ask("What did the 2 December meeting decide?", profile="v0.2", scope_check="report")

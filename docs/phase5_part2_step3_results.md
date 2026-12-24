@@ -1,5 +1,7 @@
 # Phase 5 Part 2, Step 3 results: rule-based grade_evidence
 
+> **0.5.0:** these checks were removed from the package (docs/v0.5.0_design.md E). Their code and tests are in `research/phase5_checks/`; paths and settings below are as they were. To reproduce these runs, use v0.4.1.
+
 Date 2026-12-07. Code: commit 4c4254b (`src/redstring/evidence.py`, opt-in, no LLM call). Scoring code:
 `research/phase5_grade.py`, commit c910f2e, **scoring code fixed before results** (committed while the runs were in
 progress, before any result was read; not changed afterwards). Design and keep rule:

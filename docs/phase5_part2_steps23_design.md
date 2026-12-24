@@ -1,5 +1,7 @@
 # Phase 5 Part 2, Steps 2 and 3: conflict detection and rule-based grade_evidence (design)
 
+> **0.5.0:** these checks were removed from the package (docs/v0.5.0_design.md E). Their code and tests are in `research/phase5_checks/`; paths and settings below are as they were. To reproduce these runs, use v0.4.1.
+
 Status: **approved 2026-12-07 with changes** (K1 two-level precision, K1b recall, partial-abstention report,
 Step 4 skip rule; folded in below). Nothing is built. Written from `main` at fb4b254 plus the Appendix A
 analysis in `docs/phase5_part2_step1_results.md`. Rules carried over unchanged: W&B `openai/gpt-oss-120b`,

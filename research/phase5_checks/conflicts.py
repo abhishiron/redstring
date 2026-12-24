@@ -13,7 +13,7 @@ from datetime import date
 
 from redstring import verify
 from redstring.llm import complete
-from redstring.scope import mentions
+from research.phase5_checks.scope import mentions
 
 VERSION = "conflict-v1"
 MODES = ("report",)

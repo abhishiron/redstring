@@ -1,7 +1,7 @@
 """Phase 5 Part 2 Step 3: rule-based grade_evidence (docs/phase5_part2_steps23_design.md section 4). No LLM."""
 import pytest
 
-from redstring import evidence
+from research.phase5_checks import evidence
 
 
 def _p(path, d, text, source=None):
@@ -82,9 +82,10 @@ def test_thresholds_are_the_approved_ones(thr):
 
 # --- integration through Redstring.ask (shared fake client and corpus from test_scope) ---------------------------
 
-from test_scope import rs  # noqa: E402,F401  (fixture)
+from research.phase5_checks.test_scope import rs  # noqa: E402,F401  (fixture)
 
 
+@pytest.mark.skip(reason="the check is not wired into ask since 0.5.0 (run v0.4.1 to reproduce)")
 def test_grade_is_opt_in_report_only_and_makes_no_call(rs):  # noqa: F811
     q = "What did the 2 December meeting decide?"
     assert rs.ask(q).evidence_grade is None and rs.ask(q, profile="v0.2").evidence_grade is None

@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 from test_profiles import calls  # noqa: F401  (fixture: fake embeddings and LLM, the DOCS folder)
 
-from redstring import ask as ask_mod
+from redstring import ask as ask_mod, cli
 from redstring import decompose, ingest, llm, profiles, segment, verify
 from redstring.api import Redstring
 from redstring.store import Store
@@ -27,6 +27,24 @@ def test_profiles_default_and_overrides():
     assert [profiles.parse_value(v) for v in ("true", "0.05", "3", "by_document")] == [True, 0.05, 3, "by_document"]
     assert set(profiles.LABEL_KEYS) <= set(profiles.PROFILES["v0.2"])
 
+
+
+def test_removed_check_settings_are_ignored_with_a_warning(calls, tmp_path):  # noqa: F811
+    """0.5.0 removed scope_check, conflict_check and grade_evidence (design E): accepted and ignored for one release."""
+    for name, value in (("scope_check", "report"), ("conflict_check", "report"), ("grade_evidence", True)):
+        with pytest.warns(FutureWarning, match=f"{name}.*deprecated and ignored"):
+            assert profiles.settings("v0.2", **{name: value}) == profiles.PROFILES["v0.2"]
+    rs = Redstring(tmp_path)
+    rs.index()
+    plain = rs.ask("What did the December 2 meeting decide about polling?", profile="v0.1")
+    n = len(calls)
+    with pytest.warns(FutureWarning, match="scope_check"):
+        old = rs.ask("What did the December 2 meeting decide about polling?", profile="v0.1", scope_check="repair")
+    assert old.text == plain.text and len(calls) == n  # same answer, served from the cache, no extra call
+    assert not hasattr(old, "scope") and "scope_check" not in old.settings
+    with pytest.warns(FutureWarning, match="grade_evidence"):
+        assert cli.main(["ask", "What did the December 2 meeting decide about polling?", "--profile", "v0.1",
+                         "--set", "grade_evidence=true", "--db", str(tmp_path / ".redstring" / "redstring.db")]) == 0
 
 # citation repair --------------------------------------------------------------------------------------------------
 def test_set_cites():
@@ -211,8 +229,7 @@ def test_v02_ask_end_to_end(calls, tmp_path, monkeypatch):  # noqa: F811
     a1 = rs.ask("What did the December 2 meeting decide about polling?", profile="v0.1")
     a2 = rs.ask("What did the December 2 meeting decide about polling?", profile="v0.2")
     assert a1.profile == "v0.1" and a2.profile == "v0.2"
-    from redstring import scope
-    last = [c for c in calls if c[0]["content"] != scope.TAG_SYSTEM][-1]  # v0.2 adds the scope tag call after it
+    last = calls[-1]
     sys2, user2 = last[0]["content"], last[1]["content"]
     assert "before an event cannot establish" in sys2 and "Evidence:" in sys2
     assert "Dates: the passages below are dated" in user2 and "2026-12-02" in user2

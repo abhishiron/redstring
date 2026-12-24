@@ -186,8 +186,8 @@ def cmd_answers(profile: str, chunker: str, overrides: dict, name: str):
                      "recited": len((a.verification or {}).get("recited", [])), "usage": a.usage,
                      "latency_ms": a.latency_ms, "cost_usd": a.cost_usd, "cached": a.cached,
                      "latest_flag": a.settings["latest_flag"], "recency_applied": a.settings["recency_applied"],
-                     "guard": a.guard, "uncited": a.uncited, "model": a.model, "scope": a.scope,
-                     "scope_violations": a.scope_violations, "conflicts": a.conflicts})
+                     "guard": a.guard, "uncited": a.uncited, "model": a.model, "scope": getattr(a, "scope", None),  # removed in 0.5.0
+                     "scope_violations": getattr(a, "scope_violations", 0), "conflicts": getattr(a, "conflicts", None)})
     n = len(rows)
 
     def tot(key, k):

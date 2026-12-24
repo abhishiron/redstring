@@ -1,5 +1,7 @@
 # Phase 5 Part 2, Step 1 results: the post-answer scope check
 
+> **0.5.0:** these checks were removed from the package (docs/v0.5.0_design.md E). Their code and tests are in `research/phase5_checks/`; paths and settings below are as they were. To reproduce these runs, use v0.4.1.
+
 Date 2026-12-07. Code: commit 4d909da (Step 1) plus the note-visibility change in this commit. Design:
 `docs/phase5_part2_design.md` (5fdbe97, probes 9a2303e, build deviations in section 15). All scores and TP/FP
 labels below are **self-graded diagnostics** (I wrote the check and know which side is which); they inform, they do

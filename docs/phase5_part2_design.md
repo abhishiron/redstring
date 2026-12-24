@@ -1,5 +1,7 @@
 # Phase 5 design, part 2: temporal and scope validation (Step 1), and the plan for Steps 2–7
 
+> **0.5.0:** these checks were removed from the package (docs/v0.5.0_design.md E). Their code and tests are in `research/phase5_checks/`; paths and settings below are as they were. To reproduce these runs, use v0.4.1.
+
 Status: **approved 2026-12-07 with changes** (section 14; folded into the sections below). Nothing is implemented
 yet: the tuning probes (10.1) are written and committed first and reviewed before any Step 1 code. Written from the
 code at commit `3ea50c1` (branch `main`). The local `.claude/settings.json` change is never committed (it is marked

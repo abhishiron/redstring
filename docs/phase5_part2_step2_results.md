@@ -1,5 +1,7 @@
 # Phase 5 Part 2, Step 2 results: conflict detection (report-only)
 
+> **0.5.0:** these checks were removed from the package (docs/v0.5.0_design.md E). Their code and tests are in `research/phase5_checks/`; paths and settings below are as they were. To reproduce these runs, use v0.4.1.
+
 Date 2026-12-07. Code: commit c4ca293. Design: `docs/phase5_part2_steps23_design.md` (approved with changes,
 3c3f3e6; criteria in section 3, disagreement and trap list in 2.4, fixed before running). Runs:
 `results/northstar/c2_*.json`, `results/phase5/answers_c2_v0.2_words.json`,

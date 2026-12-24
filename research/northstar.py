@@ -97,10 +97,10 @@ def run(name: str, provider: str, ids: list[int] | None, profile: str = "v0.1", 
                      "cached": a.cached, "profile": a.profile, "settings": a.settings, "evidence": a.evidence,
                      "unsupported_count": a.unsupported_count, "verification": a.verification,
                      "latency_ms": a.latency_ms, "checks": run_checks(q, a.text),
-                     "guard": a.guard, "uncited": a.uncited, "scope": a.scope, "scope_violations": a.scope_violations,
-                     "conflicts": a.conflicts,
+                     "guard": a.guard, "uncited": a.uncited, "scope": getattr(a, "scope", None),
+                     "scope_violations": getattr(a, "scope_violations", 0), "conflicts": getattr(a, "conflicts", None),
                      "detector": q.get("detector")})
-        sc = a.scope or {}
+        sc = getattr(a, "scope", None) or {}  # Answer.scope: removed in 0.5.0
         print(f"{q['id']:>3} {rows[-1]['gold_in_context']:<4} cc={cc['counts']} ${a.cost_usd} "
               f"{'cached' if a.cached else 'new'}"
               + (f" scope={sc.get('status')}/{sc.get('skip_reason') or sc.get('violations_found', 0)}" if sc else ""),

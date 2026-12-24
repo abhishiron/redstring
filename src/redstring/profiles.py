@@ -3,6 +3,8 @@
 (tests/test_profiles.py), and stays selectable. "v0.2" turns on the Phase 5 fixes (docs/phase5_design.md). Each key
 can be overridden on its own."""
 
+import warnings
+
 PROFILES = {
     "v0.1": {
         "decompose_prompt": "docs-v1",   # docs-v2 adds a "latest" flag for latest/current questions
@@ -15,10 +17,6 @@ PROFILES = {
                                          # dates and quotes; the rest reported in --json
         "mark_unsupported": False,       # also append [unsupported] to those sentences in the shown answer
         "cite_guard": False,             # an answer with no valid citation is re-asked once with a reminder
-        "scope_check": False,            # Part 2 Step 1: claims vs the dates of their evidence; "report" | "repair" |
-                                         # "repair-noretag" (redstring.scope)
-        "conflict_check": False,         # Part 2 Step 2: report-only disagreements between passages; "report"
-        "grade_evidence": False,         # Part 2 Step 3: rule-based sufficient / weak / missing, in --json only
         "retrieval": "vector",           # "hybrid": vector + BM25 (FTS5) by reciprocal rank fusion (v0.5.0 design A1)
     },
     "v0.2": {
@@ -31,14 +29,14 @@ PROFILES = {
         "verify_citations": True,
         "mark_unsupported": False,
         "cite_guard": True,
-        "scope_check": False,  # off: Step 1 fix pass failed its precision criterion (docs/phase5_part2_step1_results.md)
-        "conflict_check": False,  # Step 2: off until K1, K1b, K2, K3 pass (docs/phase5_part2_steps23_design.md)
-        "grade_evidence": False,  # Step 3 dropped: failed the 10.5 keep rule (docs/phase5_part2_step3_results.md)
         "retrieval": "vector",
     },
 }
 PROFILES["v0.5"] = {**PROFILES["v0.1"], "retrieval": "hybrid"}  # v0.1 + hybrid ranking (docs/v0.5.0_design.md)
 DEFAULT = "v0.5"  # 0.5.0: all four pre-set rules passed (docs/v0.5.0_results.md)
+# Phase 5 Part 2 checks, removed in 0.5.0 (each failed its acceptance test; code in research/phase5_checks/).
+# Accepted and ignored with a warning in 0.5.x; unknown settings from 0.6.0.
+REMOVED = ("scope_check", "conflict_check", "grade_evidence")
 # what applies in label (benchmark) mode: retrieval and context layout only; the label prompt is frozen
 LABEL_KEYS = ("decompose_prompt", "recency_boost", "context_order", "retrieval")
 
@@ -46,6 +44,12 @@ LABEL_KEYS = ("decompose_prompt", "recency_boost", "context_order", "retrieval")
 def settings(profile: str = DEFAULT, **overrides) -> dict:
     if profile not in PROFILES:
         raise ValueError(f"profile must be one of {', '.join(PROFILES)}")
+    for name in REMOVED:
+        if name in overrides:
+            overrides.pop(name)
+            warnings.warn(f"setting {name!r} is deprecated and ignored: its check was removed in 0.5.0 "
+                          "(docs/v0.5.0_design.md E). It will be an unknown setting from 0.6.0.", FutureWarning,
+                          stacklevel=2)
     unknown = set(overrides) - set(PROFILES[profile])
     if unknown:
         raise ValueError(f"unknown setting(s) {sorted(unknown)}; known: {sorted(PROFILES[profile])}")
