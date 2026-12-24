@@ -52,3 +52,9 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
     2.28-2.64 s); main medians 2.37, 2.53, 2.30 s (runs 2.23-2.58 s); full suite on v0.4.1 2.24 s. The margin is about
     0.5 s, so the test reflects machine load as much as startup cost. Test and limit unchanged; candidate: profile the
     import path, or a larger local limit.
+17. **Matching a document by its title or file name** (out of 0.5.0; docs/v0.5.0_design.md section B). "The design
+    paper" matches nothing unless the file has a `source` field. Draft rules: names from the title and the file stem
+    (separators to spaces, trailing version / date / number tokens dropped); names made only of generic words
+    (notes, report, readme, draft, ...) never match; a name matches as a whole phrase, longest first; more than 5
+    documents for one phrase = ambiguous, no filter; matched documents act as a filter beside source and date. Needed
+    or not: decided by the 6 named-document questions of the v0.5.0 non-news set.
