@@ -1,0 +1,9 @@
+{
+ "build_s_ascii_fast_path": 18.46,
+ "ascii_chunk_share": 0.538,
+ "blob_mb": 560.9,
+ "blob_save_s": 2.92,
+ "blob_load_s": 0.81,
+ "fts5_growth_mb": 25.2,
+ "db_mb_without_fts": 261.5
+}
