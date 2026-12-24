@@ -77,3 +77,8 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
     the pipe early, the next write raises and Python prints a traceback instead of exiting quietly. Not reproduced on
     Windows with the largest output (`--k 50 --json`, 54 KB), which fits the pipe buffer. Candidate: in `cli.main`,
     catch `BrokenPipeError`, point stdout at `os.devnull` and exit without a traceback (the usual Python recipe).
+22. **`redstring search --k` above 50 shows a raw validation error.** The CLI checks only `--k >= 1` (`cli._positive`);
+    the cap is the MCP tool's (`tools.K`, `le=50`), so `--k 400` ends with "Error: 1 validation error for Tools.search
+    ... Input should be less than or equal to 50" and a pydantic link. It should be a normal argparse usage error
+    naming the allowed range (1-50), and `--help` should state the limit ("passages to show, 1-50 (default 10)").
+    Candidate: a range type in `cli.py` that reads the bounds from `tools.K`, with a test on the message.
