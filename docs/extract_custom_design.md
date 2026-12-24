@@ -77,3 +77,33 @@ Counts only. The facts, quotes, indexes, rating sheet and answer key stay outsid
 - Rejections by reason, after: `same_entity` 2, `type_not_allowed:object:tool` 2, `evidence_too_long` 2,
   `object_not_in_document` 1.
 - Total: $0.0478 at list price, $0.0638 counted against the $0.10 cap; neither run was stopped.
+
+## Second before-and-after test (written 2026-12-25, before any paid call)
+
+This is the last round. If this test fails, the new custom-schema behaviour is not merged.
+
+- **Changes since the first test** (commit `bf8eee9`): "ABC (Long name)" is joined like "Long name (ABC)"; prose lines
+  that start with `from`, `return`, `let`, `class`, `public` or `private`, or name a call such as `fetch()`, are no
+  longer taken for code; the docs example schema has `is_a` and `owned_by`, with `part_of` and `created_by` narrowed.
+- **Input:** the same PDF as the first test (sha256 `605e99b91562064e...`), not in the repository.
+- **Schema:** a study schema written by another user (`study-schema.yaml`, sha256 `1f60fd1d3252375f...`; 3 entity
+  types, 8 relations), the same file for both runs. It is not in the repository.
+- **Runs:** before = `main` at `ee3029c`; after = this branch with the extraction code as of `bf8eee9`. Provider,
+  model, settings and budget as in the first test: the `custom` provider on the Hugging Face router,
+  `openai/gpt-oss-120b:amazon-bedrock`, the package's extraction parameters, one worker, a fresh index and a fresh
+  cache for each run, $0.10 in total across both runs, counted and stopped as in the first test.
+- **Measured for each run:** as in the first test, plus rejections for unknown types: rejected claims whose reason
+  starts with `unknown_type:` (an entity type that is not in the schema).
+- **Rating:** 40 kept facts drawn at random from each run (seed 20261225; all of them if a run keeps fewer than 40). A
+  fact drawn for both runs (the same relation, and the same subject and object names after `retrieval.norm`) is shown
+  once, with the quote of one of the two picked at random with the same seed, and its rating counts for both runs.
+  The rows are shuffled, the sheet does not say which run a fact came from, and the answer key is a separate file.
+  The owner rates each fact correct, wrong or unclear. Claude does not rate the facts, and no code changes after the
+  results are seen.
+- **Pass rule:** the test passes only if all three hold:
+  1. rejections for unknown types fall by at least half: after <= before / 2 (so if the before run has none, the
+     after run must have none);
+  2. the after run keeps more facts than the before run;
+  3. the after run's share of wrong facts is at most 10 percentage points higher than the before run's. Share of
+     wrong facts = facts rated wrong / facts rated for that run (unclear counts as rated, not as wrong).
+- **Limits:** one PDF and 40 rated facts per run; a coarse check, not a significance test.
