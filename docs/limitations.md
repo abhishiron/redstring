@@ -22,7 +22,17 @@ were not built. Back to the [README](../README.md).
   +3.8 points on the 527 questions used to choose the design and +0.8 on the other 240, so a gain on unseen questions is not established ([v0.5.0_results.md](v0.5.0_results.md)). Brute-force search loads all vectors: comfortable up to about 200,000
   chunks.
 - **`extract` is not part of `ask`.** Claim/entity extraction is a separate, paid command; its output does not change
-  any answer.
+  any answer. `ask` and `search` never read the graph; only the MCP graph tools and `redstring inspect` do.
+- **`extract` assumes news by default.** Its default schema (`news`) was made for news articles: people, companies,
+  products, deals, lawsuits. Other kinds of documents (study notes, technical docs, research papers) need their own
+  schema, given with `--schema`; [cli.md](cli.md#extract-on-documents-that-are-not-news) has a working example for
+  study notes and technical docs. The rest of the extraction prompt was tested only on news and still calls every
+  document a "news article", whatever the schema.
+- **The graph can be patchy and literal.** Extraction keeps only facts that fit a relation in the schema, so a
+  document can yield few facts or none, and coverage varies between documents. Names are merged only when they differ
+  in case, punctuation or a leading "The": "Express" and "Express.js" stay two entities, as do "Postgres" and
+  "PostgreSQL". Every fact points to a real source line, but the fact itself can still be wrong or too literal: the
+  model can pick the wrong relation or direction, or turn a passing remark into a fact. Check the evidence sentence.
 - **Evaluation.** Small question sets; one model per evaluation; the MultiHop-RAG number is for the short `label`
   style, not free-form answers; Test 3 verdicts are partly manual.
 - **Inputs.** No OCR (scanned PDFs are skipped), no `.doc`, no HTML; tables and multi-column PDFs lose layout. Dates

@@ -11,7 +11,7 @@ This page covers every `redstring` command with its flags, and what is and is no
 | `redstring ask "<question>"` | splits the question into 1–3 searches, retrieves passages, answers with `[n]` citations. `--style label` gives a short answer (Yes / No / a name); `--json`, `--show-context`, `-v`, `--budget`, `--profile`, `--provider`, `--model` | 2 LLM calls, cached |
 | `redstring search "<query>"` | passages for a query, ranked as `ask` ranks them, without an LLM call: the MCP `search` tool's own code. `--k N` (default 10), `--json`, `--profile`, `--db` | free, no API calls |
 | `redstring inspect` | stats; `inspect docs`, `inspect chunks <file>`, `inspect entities`, `inspect claims [<file>]` | free |
-| `redstring extract` | optional and **separate from `ask`**: extracts claims (subject, relation, object, with the evidence sentence) into the index. Shows documents, chunks, calls and an approximate cost and asks before spending; `--estimate`, `--yes` | tokens |
+| `redstring extract` | optional and **separate from `ask`**: extracts claims (subject, relation, object, with the evidence sentence) into the index. Shows documents, chunks, calls and an approximate cost and asks before spending; `--estimate`, `--yes`, `--schema` (default `news`; see [below](#extract-on-documents-that-are-not-news)), `--workers` | tokens |
 
 Commands other than `index` find the index from the current folder upwards; `--db` points at one explicitly.
 
@@ -24,6 +24,42 @@ redstring ask "What did we decide about the Acme contract?" --show-context -v
 redstring ask "What did we decide about the Acme contract?" --json      # citations, sub-queries, usage, latency
 redstring inspect                                                       # index stats
 ```
+
+## `extract` on documents that are not news
+
+By default `redstring extract` uses the `news` schema, made for news articles: people, companies, products, deals,
+lawsuits, announcements. On study notes, code documentation or other kinds of documents it finds few useful facts, so
+give it a schema of your own with `--schema`. A schema is a YAML file with entity types and relations; for each
+relation, `subject` and `object` list the entity types allowed on each side. This one is for study notes and
+technical docs:
+
+```yaml
+name: tech-notes
+description: Facts from study notes and technical documentation.
+grounding: loose  # one entity in the evidence sentence, the other anywhere in the document
+entity_types:
+  tool: a named library, framework, language, service, command or file format
+  concept: a technique, algorithm, pattern or term
+  person: a named human
+  org: a company, team, project or standards body
+relations:
+  uses: {subject: [tool, concept], object: [tool, concept], description: "is built on, calls or requires"}
+  part_of: {subject: [tool, concept], object: [tool, concept, org], description: "is a module, feature or kind of"}
+  alternative_to: {subject: [tool, concept], object: [tool, concept], description: "can be used instead of"}
+  replaced_by: {subject: [tool, concept], object: [tool, concept], description: "is deprecated in favour of"}
+  created_by: {subject: [tool, concept], object: [person, org], description: "was made or is maintained by"}
+```
+
+Save it as `tech-notes.yaml`, then:
+
+```bash
+redstring extract --schema tech-notes.yaml --estimate   # documents, calls and cost; nothing is spent
+redstring extract --schema tech-notes.yaml
+```
+
+The prompt shows each relation with its type names (`uses (tool|concept>tool|concept)`), not the type descriptions,
+so use type names that explain themselves. The rest of the extraction prompt was written and tested for news and
+still calls the documents "news articles". What the graph can and cannot do: [limitations.md](limitations.md#known-limitations).
 
 ## What is and is not in the package
 

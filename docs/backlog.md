@@ -87,3 +87,15 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
     Candidate: a range type in `cli.py` that reads the bounds from `tools.K`, with a test on the message.
     **Done in 0.5.1:** `--k 0` or `--k 51` is a usage error naming 1 to 50, and `--help` states the range; a test
     checks that `cli.MAX_K` and `tools.K` agree.
+23. **A built-in general schema for `extract`, and a note when the news schema is used** (from user feedback, 24 Dec).
+    `extract` defaults to `--schema news`, so notes and technical docs yield few facts unless the user writes a schema
+    (docs/cli.md has an example). Candidate: a bundled general schema (`--schema general`) and a one-line note in the
+    estimate when the default news schema is used. The prompt's domain text is fixed to "news articles"
+    (`extract_folder.DOMAIN`); a general schema should change it too, and needs its own small check before it ships.
+24. **Suggest likely duplicate entity names without merging them** (from user feedback, 24 Dec). Entities are merged
+    only on case, punctuation and a leading "The" (`retrieval.norm`), so "Express" and "Express.js", or "Postgres" and
+    "PostgreSQL", stay separate. Candidate: list likely pairs (for example in `redstring inspect entities`) for the
+    user to review; never merge automatically.
+25. **A `redstring graph` command that writes an offline page to explore the facts** (from user feedback, 24 Dec;
+    waiting for more user feedback). One self-contained HTML file, no server: entities, their facts and each fact's
+    evidence line.
