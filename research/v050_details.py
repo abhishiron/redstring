@@ -1,6 +1,6 @@
 """v0.5.0 results details, from the result rows only (no call): per-type 95% bootstrap intervals, the 12 non-news
-questions one by one, and (descriptive, added after the results) ASKH vs ASK1 on the 527 tuning questions and the
-other 240 dev questions.
+questions one by one, and (descriptive, added after the results) ASKH vs ASK1 and ASKH vs HYBS on the 527 tuning
+questions and the other 240 dev questions.
 
 python -m research.v050_details      writes results/v050/details.json and prints the tables
 """
@@ -27,12 +27,15 @@ def by_type_ci(dev: dict) -> dict:
 
 
 def tuning_split(dev: dict, tuning: set) -> dict:
-    """ASKH vs ASK1 on the tuning questions (used in Step 0 and the gate) and on the rest of the dev split."""
+    """ASKH vs ASK1, and (added later) ASKH vs HYBS, on the tuning questions (used in Step 0 and the gate), on the
+    rest of the dev split, and on the rest's answerable questions."""
+    other = sorted(set(dev["ask1"]) - tuning)
     res = {}
-    for name, ids in (("tuning_527", sorted(tuning)), ("other_240", sorted(set(dev["ask1"]) - tuning))):
-        a, h = [dev["ask1"][i]["correct"] for i in ids], [dev["askh"][i]["correct"] for i in ids]
-        res[name] = {"n": len(ids), "ask1": round(float(np.mean(a)), 4), "askh": round(float(np.mean(h)), 4),
-                     "askh_vs_ask1": mcnemar(h, a)}
+    for name, ids in (("tuning_527", sorted(tuning)), ("other_240", other),
+                      ("other_240_answerable", [i for i in other if dev["ask1"][i]["type"] != "null_query"])):
+        c = {s: [dev[s][i]["correct"] for i in ids] for s in ("ask1", "askh", "hybs")}
+        res[name] = {"n": len(ids)} | {s: round(float(np.mean(v)), 4) for s, v in c.items()} | {
+            "askh_vs_ask1": mcnemar(c["askh"], c["ask1"]), "askh_vs_hybs": mcnemar(c["askh"], c["hybs"])}
     return res
 
 

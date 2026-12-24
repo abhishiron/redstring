@@ -138,20 +138,48 @@
    "n": 527,
    "ask1": 0.8463,
    "askh": 0.8843,
+   "hybs": 0.7609,
    "askh_vs_ask1": {
     "only_first": 37,
     "only_second": 17,
     "p": 0.009073340339587177
+   },
+   "askh_vs_hybs": {
+    "only_first": 79,
+    "only_second": 14,
+    "p": 3.61778074860062e-12
    }
   },
   "other_240": {
    "n": 240,
    "ask1": 0.8542,
    "askh": 0.8625,
+   "hybs": 0.8042,
    "askh_vs_ask1": {
     "only_first": 10,
     "only_second": 8,
     "p": 0.8145294189453125
+   },
+   "askh_vs_hybs": {
+    "only_first": 22,
+    "only_second": 8,
+    "p": 0.016124801710247993
+   }
+  },
+  "other_240_answerable": {
+   "n": 150,
+   "ask1": 0.8467,
+   "askh": 0.86,
+   "hybs": 0.76,
+   "askh_vs_ask1": {
+    "only_first": 7,
+    "only_second": 5,
+    "p": 0.7744140625
+   },
+   "askh_vs_hybs": {
+    "only_first": 19,
+    "only_second": 4,
+    "p": 0.002599477767944336
    }
   }
  },
