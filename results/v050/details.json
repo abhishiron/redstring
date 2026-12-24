@@ -133,497 +133,435 @@
    ]
   }
  },
+ "tuning_split": {
+  "tuning_527": {
+   "n": 527,
+   "ask1": 0.8463,
+   "askh": 0.8843,
+   "askh_vs_ask1": {
+    "only_first": 37,
+    "only_second": 17,
+    "p": 0.009073340339587177
+   }
+  },
+  "other_240": {
+   "n": 240,
+   "ask1": 0.8542,
+   "askh": 0.8625,
+   "askh_vs_ask1": {
+    "only_first": 10,
+    "only_second": 8,
+    "p": 0.8145294189453125
+   }
+  }
+ },
  "nonnews": {
-  "N03": {
-   "group": "exact_term",
-   "gold": "The number of steps ahead in the path",
-   "file": "terrain-aware-low-altitude-path-planning.pdf",
-   "vec": {
-    "reached": true,
-    "pred": "number of steps ahead in the path",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "bm25": {
-    "reached": true,
-    "pred": "number of steps ahead in the path",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "hyb": {
-    "reached": true,
-    "pred": "the number of steps ahead in the path",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "hybs": {
-    "reached": true,
-    "pred": "the number of steps ahead in the path",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "ask1": {
-    "reached": true,
-    "pred": null,
-    "correct": false,
-    "gold_file_in_context": true
-   },
-   "askh": {
-    "reached": true,
-    "pred": null,
-    "correct": false,
-    "gold_file_in_context": true
-   }
-  },
-  "N08": {
-   "group": "paraphrase",
-   "gold": "Race alone",
-   "file": "monthly-and-episodic-poverty-2022.pdf",
-   "vec": {
-    "reached": true,
-    "pred": "race alone",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "bm25": {
-    "reached": true,
-    "pred": "race alone",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "hyb": {
-    "reached": true,
-    "pred": "race-alone (single-race) concept",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "hybs": {
-    "reached": true,
-    "pred": "race-alone (single-race) concept",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "ask1": {
-    "reached": true,
-    "pred": "race-alone (single-race) concept",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "askh": {
-    "reached": true,
-    "pred": "race-alone",
-    "correct": true,
-    "gold_file_in_context": true
-   }
-  },
-  "N04": {
-   "group": "exact_term",
-   "gold": "Personally Identifiable Information",
-   "file": "loading-manufacturer-usage-description-mud-urls-fr.pdf",
-   "vec": {
-    "reached": false,
-    "pred": "Insufficient information",
-    "correct": false,
-    "gold_file_in_context": false
-   },
-   "bm25": {
-    "reached": true,
-    "pred": "Personally Identifiable Information",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "hyb": {
-    "reached": true,
-    "pred": "Personally Identifiable Information",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "hybs": {
-    "reached": true,
-    "pred": "Personally Identifiable Information",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "ask1": {
-    "reached": false,
-    "pred": "Insufficient information",
-    "correct": false,
-    "gold_file_in_context": true
-   },
-   "askh": {
-    "reached": true,
-    "pred": "Personally Identifiable Information",
-    "correct": true,
-    "gold_file_in_context": true
-   }
-  },
-  "N06": {
-   "group": "paraphrase",
-   "gold": "No",
-   "file": "fomc-minutes-fomcminutes20210728.pdf",
-   "vec": {
-    "reached": true,
-    "pred": "No",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "bm25": {
-    "reached": true,
-    "pred": "No",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "hyb": {
-    "reached": true,
-    "pred": "No",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "hybs": {
-    "reached": true,
-    "pred": "No",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "ask1": {
-    "reached": true,
-    "pred": "No",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "askh": {
-    "reached": true,
-    "pred": "No",
-    "correct": true,
-    "gold_file_in_context": true
-   }
-  },
-  "N05": {
-   "group": "paraphrase",
-   "gold": "Adequate spacing between the raised points",
-   "file": "accessibility-and-spatial-patterns.md",
-   "vec": {
-    "reached": true,
-    "pred": "dots spaced apart\u0000",
-    "correct": false,
-    "gold_file_in_context": true
-   },
-   "bm25": {
-    "reached": false,
-    "pred": "Insufficient information",
-    "correct": false,
-    "gold_file_in_context": false
-   },
-   "hyb": {
-    "reached": true,
-    "pred": "Space surrounding the braille character",
-    "correct": false,
-    "gold_file_in_context": true
-   },
-   "hybs": {
-    "reached": true,
-    "pred": "Space surrounding the braille character",
-    "correct": false,
-    "gold_file_in_context": true
-   },
-   "ask1": {
-    "reached": true,
-    "pred": "Braille dots spaced apart with surrounding space",
-    "correct": false,
-    "gold_file_in_context": true
-   },
-   "askh": {
-    "reached": true,
-    "pred": "dots spaced apart",
-    "correct": false,
-    "gold_file_in_context": true
-   }
-  },
   "N01": {
    "group": "exact_term",
    "gold": "Yes",
-   "file": "security-checklist.md",
    "vec": {
     "reached": true,
     "pred": "Yes",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    },
    "bm25": {
     "reached": true,
     "pred": "Yes",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    },
    "hyb": {
     "reached": true,
     "pred": "Yes",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    },
    "hybs": {
     "reached": true,
     "pred": "Yes",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    },
    "ask1": {
     "reached": true,
     "pred": "Yes",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    },
    "askh": {
     "reached": true,
     "pred": "Yes",
-    "correct": true,
-    "gold_file_in_context": true
-   }
-  },
-  "N07": {
-   "group": "paraphrase",
-   "gold": "Code-switched and monolingual text",
-   "file": "asyncswitch-asynchronous-text-speech-adaptation-fo.pdf",
-   "vec": {
-    "reached": false,
-    "pred": "text",
-    "correct": false,
-    "gold_file_in_context": true
-   },
-   "bm25": {
-    "reached": false,
-    "pred": "text-only adaptation",
-    "correct": false,
-    "gold_file_in_context": true
-   },
-   "hyb": {
-    "reached": true,
-    "pred": "text",
-    "correct": false,
-    "gold_file_in_context": true
-   },
-   "hybs": {
-    "reached": true,
-    "pred": "text",
-    "correct": false,
-    "gold_file_in_context": true
-   },
-   "ask1": {
-    "reached": false,
-    "pred": "textual data",
-    "correct": false,
-    "gold_file_in_context": true
-   },
-   "askh": {
-    "reached": true,
-    "pred": "code-switched and monolingual text",
-    "correct": true,
-    "gold_file_in_context": true
-   }
-  },
-  "N10": {
-   "group": "named_document",
-   "gold": "alpn",
-   "file": "dhcp-and-router-advertisement-options-for-the-disc.txt",
-   "vec": {
-    "reached": true,
-    "pred": "alpn",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "bm25": {
-    "reached": true,
-    "pred": "alpn",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "hyb": {
-    "reached": true,
-    "pred": "alpn",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "hybs": {
-    "reached": true,
-    "pred": "alpn",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "ask1": {
-    "reached": true,
-    "pred": "alpn",
-    "correct": true,
-    "gold_file_in_context": true
-   },
-   "askh": {
-    "reached": true,
-    "pred": "alpn",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    }
   },
   "N02": {
    "group": "exact_term",
    "gold": "RFC 1006",
-   "file": "request-for-comments-summary-rfc-numbers-1000-1099.txt",
    "vec": {
     "reached": true,
     "pred": "1006",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    },
    "bm25": {
     "reached": true,
     "pred": "RFC 1006",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    },
    "hyb": {
     "reached": true,
     "pred": "RFC 1006",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    },
    "hybs": {
     "reached": true,
     "pred": "RFC 1006",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    },
    "ask1": {
     "reached": true,
     "pred": "1006",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    },
    "askh": {
     "reached": true,
     "pred": "RFC 1006",
-    "correct": true,
-    "gold_file_in_context": true
+    "correct": true
    }
   },
-  "N11": {
-   "group": "named_document",
-   "gold": "A routable IPv6 address",
-   "file": "clarifying-segment-routing-over-ipv6-srv6-segment-.pdf",
+  "N03": {
+   "group": "exact_term",
+   "gold": "The number of steps ahead in the path",
    "vec": {
     "reached": true,
-    "pred": "routable IPv6 address",
-    "correct": true,
-    "gold_file_in_context": true
+    "pred": "number of steps ahead in the path",
+    "correct": true
    },
    "bm25": {
     "reached": true,
-    "pred": "routable IPv6 address",
-    "correct": true,
-    "gold_file_in_context": true
+    "pred": "number of steps ahead in the path",
+    "correct": true
    },
    "hyb": {
     "reached": true,
-    "pred": "routable IPv6 address",
-    "correct": true,
-    "gold_file_in_context": true
+    "pred": "the number of steps ahead in the path",
+    "correct": true
    },
    "hybs": {
     "reached": true,
-    "pred": "routable IPv6 address",
-    "correct": true,
-    "gold_file_in_context": true
+    "pred": "the number of steps ahead in the path",
+    "correct": true
    },
    "ask1": {
     "reached": true,
-    "pred": "routable IPv6 address",
-    "correct": true,
-    "gold_file_in_context": true
+    "pred": null,
+    "correct": false
    },
    "askh": {
     "reached": true,
-    "pred": "routable IPv6 address",
-    "correct": true,
-    "gold_file_in_context": true
+    "pred": null,
+    "correct": false
    }
   },
-  "N12": {
-   "group": "unanswerable",
-   "gold": "Insufficient information.",
-   "file": null,
+  "N04": {
+   "group": "exact_term",
+   "gold": "Personally Identifiable Information",
    "vec": {
-    "reached": null,
+    "reached": false,
     "pred": "Insufficient information",
-    "correct": true,
-    "gold_file_in_context": null
+    "correct": false
    },
    "bm25": {
-    "reached": null,
-    "pred": "Insufficient information",
-    "correct": true,
-    "gold_file_in_context": null
+    "reached": true,
+    "pred": "Personally Identifiable Information",
+    "correct": true
    },
    "hyb": {
-    "reached": null,
-    "pred": "Insufficient information",
-    "correct": true,
-    "gold_file_in_context": null
+    "reached": true,
+    "pred": "Personally Identifiable Information",
+    "correct": true
    },
    "hybs": {
-    "reached": null,
-    "pred": "Insufficient information",
-    "correct": true,
-    "gold_file_in_context": null
+    "reached": true,
+    "pred": "Personally Identifiable Information",
+    "correct": true
    },
    "ask1": {
-    "reached": null,
+    "reached": false,
     "pred": "Insufficient information",
-    "correct": true,
-    "gold_file_in_context": null
+    "correct": false
    },
    "askh": {
-    "reached": null,
+    "reached": true,
+    "pred": "Personally Identifiable Information",
+    "correct": true
+   }
+  },
+  "N05": {
+   "group": "paraphrase",
+   "gold": "Adequate spacing between the raised points",
+   "vec": {
+    "reached": true,
+    "pred": "dots spaced apart\u0000",
+    "correct": false
+   },
+   "bm25": {
+    "reached": false,
     "pred": "Insufficient information",
-    "correct": true,
-    "gold_file_in_context": null
+    "correct": false
+   },
+   "hyb": {
+    "reached": true,
+    "pred": "Space surrounding the braille character",
+    "correct": false
+   },
+   "hybs": {
+    "reached": true,
+    "pred": "Space surrounding the braille character",
+    "correct": false
+   },
+   "ask1": {
+    "reached": true,
+    "pred": "Braille dots spaced apart with surrounding space",
+    "correct": false
+   },
+   "askh": {
+    "reached": true,
+    "pred": "dots spaced apart",
+    "correct": false
+   }
+  },
+  "N06": {
+   "group": "paraphrase",
+   "gold": "No",
+   "vec": {
+    "reached": true,
+    "pred": "No",
+    "correct": true
+   },
+   "bm25": {
+    "reached": true,
+    "pred": "No",
+    "correct": true
+   },
+   "hyb": {
+    "reached": true,
+    "pred": "No",
+    "correct": true
+   },
+   "hybs": {
+    "reached": true,
+    "pred": "No",
+    "correct": true
+   },
+   "ask1": {
+    "reached": true,
+    "pred": "No",
+    "correct": true
+   },
+   "askh": {
+    "reached": true,
+    "pred": "No",
+    "correct": true
+   }
+  },
+  "N07": {
+   "group": "paraphrase",
+   "gold": "Code-switched and monolingual text",
+   "vec": {
+    "reached": false,
+    "pred": "text",
+    "correct": false
+   },
+   "bm25": {
+    "reached": false,
+    "pred": "text-only adaptation",
+    "correct": false
+   },
+   "hyb": {
+    "reached": true,
+    "pred": "text",
+    "correct": false
+   },
+   "hybs": {
+    "reached": true,
+    "pred": "text",
+    "correct": false
+   },
+   "ask1": {
+    "reached": false,
+    "pred": "textual data",
+    "correct": false
+   },
+   "askh": {
+    "reached": true,
+    "pred": "code-switched and monolingual text",
+    "correct": true
+   }
+  },
+  "N08": {
+   "group": "paraphrase",
+   "gold": "Race alone",
+   "vec": {
+    "reached": true,
+    "pred": "race alone",
+    "correct": true
+   },
+   "bm25": {
+    "reached": true,
+    "pred": "race alone",
+    "correct": true
+   },
+   "hyb": {
+    "reached": true,
+    "pred": "race-alone (single-race) concept",
+    "correct": true
+   },
+   "hybs": {
+    "reached": true,
+    "pred": "race-alone (single-race) concept",
+    "correct": true
+   },
+   "ask1": {
+    "reached": true,
+    "pred": "race-alone (single-race) concept",
+    "correct": true
+   },
+   "askh": {
+    "reached": true,
+    "pred": "race-alone",
+    "correct": true
    }
   },
   "N09": {
    "group": "paraphrase",
    "gold": "Conditional LSTM model",
-   "file": "de-novo-generation-of-hit-like-molecules-from-gene.pdf",
    "vec": {
     "reached": false,
     "pred": "LSTM",
-    "correct": false,
-    "gold_file_in_context": true
+    "correct": false
    },
    "bm25": {
     "reached": false,
     "pred": "LSTM chemical generator",
-    "correct": false,
-    "gold_file_in_context": true
+    "correct": false
    },
    "hyb": {
     "reached": false,
     "pred": "LSTM",
-    "correct": false,
-    "gold_file_in_context": true
+    "correct": false
    },
    "hybs": {
     "reached": false,
     "pred": "LSTM",
-    "correct": false,
-    "gold_file_in_context": true
+    "correct": false
    },
    "ask1": {
     "reached": false,
     "pred": "LSTM",
-    "correct": false,
-    "gold_file_in_context": true
+    "correct": false
    },
    "askh": {
     "reached": false,
     "pred": "LSTM",
-    "correct": false,
-    "gold_file_in_context": true
+    "correct": false
+   }
+  },
+  "N10": {
+   "group": "named_document",
+   "gold": "alpn",
+   "vec": {
+    "reached": true,
+    "pred": "alpn",
+    "correct": true
+   },
+   "bm25": {
+    "reached": true,
+    "pred": "alpn",
+    "correct": true
+   },
+   "hyb": {
+    "reached": true,
+    "pred": "alpn",
+    "correct": true
+   },
+   "hybs": {
+    "reached": true,
+    "pred": "alpn",
+    "correct": true
+   },
+   "ask1": {
+    "reached": true,
+    "pred": "alpn",
+    "correct": true
+   },
+   "askh": {
+    "reached": true,
+    "pred": "alpn",
+    "correct": true
+   }
+  },
+  "N11": {
+   "group": "named_document",
+   "gold": "A routable IPv6 address",
+   "vec": {
+    "reached": true,
+    "pred": "routable IPv6 address",
+    "correct": true
+   },
+   "bm25": {
+    "reached": true,
+    "pred": "routable IPv6 address",
+    "correct": true
+   },
+   "hyb": {
+    "reached": true,
+    "pred": "routable IPv6 address",
+    "correct": true
+   },
+   "hybs": {
+    "reached": true,
+    "pred": "routable IPv6 address",
+    "correct": true
+   },
+   "ask1": {
+    "reached": true,
+    "pred": "routable IPv6 address",
+    "correct": true
+   },
+   "askh": {
+    "reached": true,
+    "pred": "routable IPv6 address",
+    "correct": true
+   }
+  },
+  "N12": {
+   "group": "unanswerable",
+   "gold": "Insufficient information.",
+   "vec": {
+    "reached": null,
+    "pred": "Insufficient information",
+    "correct": true
+   },
+   "bm25": {
+    "reached": null,
+    "pred": "Insufficient information",
+    "correct": true
+   },
+   "hyb": {
+    "reached": null,
+    "pred": "Insufficient information",
+    "correct": true
+   },
+   "hybs": {
+    "reached": null,
+    "pred": "Insufficient information",
+    "correct": true
+   },
+   "ask1": {
+    "reached": null,
+    "pred": "Insufficient information",
+    "correct": true
+   },
+   "askh": {
+    "reached": null,
+    "pred": "Insufficient information",
+    "correct": true
    }
   }
  },
