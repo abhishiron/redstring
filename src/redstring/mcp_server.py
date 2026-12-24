@@ -12,7 +12,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError as MCPToolError
 from mcp.types import ToolAnnotations
 
-from redstring import profiles, tools as t
+from redstring import __version__, profiles, tools as t
 from redstring.indexer import open_tools
 
 INSTRUCTIONS = ("Redstring answers questions over the user's own indexed documents, with citations to file and line. "
@@ -76,6 +76,7 @@ def build_server(tools: t.Tools, allow_index: bool = False, graph_tools: bool | 
     """graph_tools: True = register the graph tools; None = only if the index has claims now (checked once)."""
     graph = tools.has_claims() if graph_tools is None else graph_tools
     mcp = FastMCP("redstring", instructions=INSTRUCTIONS + (GRAPH_INSTRUCTIONS if graph else ""), log_level="WARNING")
+    mcp._mcp_server.version = __version__  # initialize reports it (else mcp's own); shortcut: private API, pinned mcp<2
     local = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 
     @mcp.tool(description=SEARCH, annotations=local)

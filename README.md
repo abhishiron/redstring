@@ -36,11 +36,28 @@ will word the answer differently.)
 
 Requires **Python 3.11+**. Tested on Windows (local experiments) and Ubuntu (CI, Python 3.12).
 
-On your own folder of notes, PDFs or Word files:
+On your own folder of notes, PDFs or Word files: install, then set a provider key (Groq here; others in
+[docs/providers.md](docs/providers.md)). A key set like this lasts only until the terminal window is closed.
 
 ```bash
-pip install redstring-kg                 # add [pdf], [docx] or [pdf,docx] for those file types
-export GROQ_API_KEY=...                  # or WANDB_API_KEY + WANDB_PROJECT, OPENROUTER_API_KEY, or REDSTRING_BASE_URL
+pip install redstring-kg                 # PDF and Word files: pip install "redstring-kg[pdf,docx]"
+```
+
+macOS / Linux:
+
+```bash
+export GROQ_API_KEY=your-key
+```
+
+Windows PowerShell:
+
+```powershell
+$env:GROQ_API_KEY = "your-key"
+```
+
+Then, in the same window (`redstring search` needs no key):
+
+```bash
 redstring index ~/Documents/notes        # your folder; local, no API calls; the embedding model downloads once
 cd ~/Documents/notes
 redstring ask "What did we decide about the vendor contract?"
@@ -56,9 +73,10 @@ cd examples/notes
 redstring ask "What did we decide about the Acme contract, and did Acme owe us anything later?"
 ```
 
-Set **one** provider key; Redstring reads keys from environment variables only ([docs/providers.md](docs/providers.md)).
-Loading keys from a `.env` file, including on PowerShell: [docs/dev.md](docs/dev.md). PDF and DOCX:
-[docs/pdf_docx.md](docs/pdf_docx.md). Dates, sources and titles: [docs/metadata.md](docs/metadata.md).
+Apart from setting the key, these commands work as written in bash, zsh and Windows PowerShell. Set **one** provider
+key; Redstring reads keys from environment variables only. To keep a key after the window is closed, see
+[docs/providers.md](docs/providers.md). Loading keys from a `.env` file, including on PowerShell:
+[docs/dev.md](docs/dev.md). PDF and DOCX: [docs/pdf_docx.md](docs/pdf_docx.md). Dates, sources and titles: [docs/metadata.md](docs/metadata.md).
 
 ## Use with Claude Desktop, Cursor or Claude Code
 

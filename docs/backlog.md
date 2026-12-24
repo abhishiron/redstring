@@ -73,12 +73,17 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
 20. **The MCP server reports the `mcp` library's version, not Redstring's.** `initialize` returns `serverInfo.version`
     1.30.0 (the installed `mcp` package) for Redstring 0.5.0, because `mcp_server.py` builds `FastMCP("redstring", ...)`
     without a version. Candidate: pass `redstring.__version__` to the server, with a test on the `initialize` reply.
+    **Done in 0.5.1:** `initialize` reports Redstring's version (tests/test_mcp_server.py).
 21. **`redstring search ... | head` can end in a `BrokenPipeError` traceback** (owner report). When the reader closes
     the pipe early, the next write raises and Python prints a traceback instead of exiting quietly. Not reproduced on
     Windows with the largest output (`--k 50 --json`, 54 KB), which fits the pipe buffer. Candidate: in `cli.main`,
     catch `BrokenPipeError`, point stdout at `os.devnull` and exit without a traceback (the usual Python recipe).
+    **Done in 0.5.1:** a closed pipe exits with code 1 and no traceback, also on Windows, where it shows up as
+    `OSError` EINVAL (tests/test_cli_fixes.py).
 22. **`redstring search --k` above 50 shows a raw validation error.** The CLI checks only `--k >= 1` (`cli._positive`);
     the cap is the MCP tool's (`tools.K`, `le=50`), so `--k 400` ends with "Error: 1 validation error for Tools.search
     ... Input should be less than or equal to 50" and a pydantic link. It should be a normal argparse usage error
     naming the allowed range (1-50), and `--help` should state the limit ("passages to show, 1-50 (default 10)").
     Candidate: a range type in `cli.py` that reads the bounds from `tools.K`, with a test on the message.
+    **Done in 0.5.1:** `--k 0` or `--k 51` is a usage error naming 1 to 50, and `--help` states the range; a test
+    checks that `cli.MAX_K` and `tools.K` agree.

@@ -1,5 +1,6 @@
 """Public Python API: Redstring(folder).index() / .ask() / .extract() / .stats(). The CLI is a thin layer over this."""
 import os
+import stat
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -89,15 +90,64 @@ def write_lock(path: Path):
         f.close()
 
 
+SKIP_DIRS = {"node_modules", "__pycache__", "site-packages"}
+
+
+def _is_link(e: os.DirEntry) -> bool:
+    """Symlink, or on Windows any reparse point (junctions are not symlinks to Python 3.11)."""
+    return e.is_symlink() or (os.name == "nt" and bool(
+        getattr(e.stat(follow_symlinks=False), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT))
+
+
+def indexes_below(root: Path, depth: int = 3, budget: int = 2000) -> list[Path]:
+    """Folders at most `depth` levels below `root` that hold an index, sorted. Hidden folders (the index's own
+    .redstring is checked directly), node_modules and virtual environments are skipped and links never followed;
+    the look stops after `budget` folders so a large tree stays fast."""
+    found, level = [], [root]
+    for _ in range(depth):
+        below = []
+        for d in level:
+            try:
+                entries = sorted(os.scandir(d), key=lambda e: e.name)
+            except OSError:
+                continue
+            for e in entries:
+                if e.name.startswith(".") or e.name in SKIP_DIRS or not e.is_dir(follow_symlinks=False) or _is_link(e):
+                    continue
+                p = Path(e.path)
+                if (p / "pyvenv.cfg").exists() or (p / "conda-meta").is_dir():
+                    continue
+                if (p / STORE_DIR / DB_NAME).is_file():
+                    found.append(p)
+                budget -= 1
+                if budget <= 0:
+                    return sorted(found)
+                below.append(p)
+        level = below
+    return sorted(found)
+
+
+def not_found(here: Path) -> str:
+    """The "no index" message, pointing at indexes in subfolders when there are any."""
+    msg = "No Redstring index here or in a parent folder."
+    found = [p.relative_to(here).as_posix() for p in indexes_below(here)]
+    if len(found) == 1:
+        return f'{msg} Found one in {found[0]}. Run: cd "{found[0]}"'
+    if found:
+        more = f" and {len(found) - 3} more" if len(found) > 3 else ""
+        return f"{msg} Found {len(found)} in subfolders: {', '.join(found[:3])}{more}. Run: cd \"<one of them>\""
+    return f"{msg} Run: redstring index <folder>"
+
+
 def find_db(start: Path | None = None) -> Path:
     """REDSTRING_DB, else the nearest .redstring/redstring.db in the current directory or a parent."""
     if os.environ.get("REDSTRING_DB"):
-        return Path(os.environ["REDSTRING_DB"])
+        return Path(os.environ["REDSTRING_DB"]).expanduser()
     here = (start or Path.cwd()).resolve()
     for d in (here, *here.parents):
         if (d / STORE_DIR / DB_NAME).exists():
             return d / STORE_DIR / DB_NAME
-    raise FileNotFoundError("No Redstring index here or in a parent folder. Run: redstring index <folder>")
+    raise FileNotFoundError(not_found(here))
 
 
 class Redstring:
@@ -112,8 +162,9 @@ class Redstring:
         self.provider, self.model, self.chunker, self.read_only = provider, model, chunker, read_only
         if folder is None and db is None:
             db = find_db()
-        self.db_path = Path(db) if db else Path(folder) / STORE_DIR / DB_NAME
-        self.folder = Path(folder) if folder is not None else (
+        folder = Path(folder).expanduser() if folder is not None else None  # PowerShell passes ~ through as typed
+        self.db_path = Path(db).expanduser() if db else folder / STORE_DIR / DB_NAME
+        self.folder = folder if folder is not None else (
             self.db_path.parent.parent if self.db_path.parent.name == STORE_DIR else Path.cwd())
         self.cache_dir = Path(os.environ.get("REDSTRING_CACHE") or self.db_path.parent / "cache")
         self._store: Store | None = None

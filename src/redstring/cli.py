@@ -1,6 +1,8 @@
 """redstring command line: argument parsing and printing only; the work is done by redstring.api.Redstring."""
 import argparse
+import errno
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -21,11 +23,36 @@ def _positive(v: str) -> int:
     return n
 
 
+MAX_K = 50  # the MCP search tool's limit (tools.K); tests/test_cli_fixes.py checks they agree
+
+
+def _k(v: str) -> int:
+    n = int(v)
+    if not 1 <= n <= MAX_K:
+        raise argparse.ArgumentTypeError(f"{n} is out of range: use 1 to {MAX_K}")
+    return n
+
+
+def _pipe_closed(e: OSError) -> bool:
+    """The reader of stdout went away (redstring search | head). Windows can report EINVAL instead of EPIPE, so an
+    EINVAL counts only when stdout itself takes no more bytes (Windows drops the buffer, so flush() would pass)."""
+    if isinstance(e, BrokenPipeError):
+        return True
+    if e.errno != errno.EINVAL or e.filename is not None:
+        return False
+    try:
+        os.write(sys.stdout.fileno(), b"\n")  # an open stdout gets a blank line before the traceback: harmless
+    except (OSError, ValueError):
+        return True
+    return False
+
+
 def cmd_index(a) -> int:
-    if not Path(a.folder).is_dir():  # before anything is printed or created
-        raise NotADirectoryError(f"Folder not found: {Path(a.folder).resolve()}")
-    rs = Redstring(a.folder, db=a.db, chunker=a.chunker)
-    print(f"Indexing {Path(a.folder).resolve()} -> {rs.db_path}", file=sys.stderr)
+    folder = Path(a.folder).expanduser()
+    if not folder.is_dir():  # before anything is printed or created
+        raise NotADirectoryError(f"Folder not found: {folder.resolve()}")
+    rs = Redstring(folder, db=a.db, chunker=a.chunker)
+    print(f"Indexing {folder.resolve()} -> {rs.db_path}", file=sys.stderr)
     r = rs.index(progress=None if a.quiet else _progress, embed_batch_size=a.embed_batch_size)
     for path, why in r.skipped:
         print(f"  skipped {path}: {why}", file=sys.stderr)
@@ -271,7 +298,7 @@ def main(argv=None) -> int:
 
     s = sub.add_parser("search", help="find passages (local, free, no API key): the same results as the MCP search tool")
     s.add_argument("query")
-    s.add_argument("--k", type=_positive, default=10, help="passages to show (default 10)")
+    s.add_argument("--k", type=_k, default=10, help=f"passages to show, 1-{MAX_K} (default 10)")
     s.add_argument("--json", action="store_true", help="the MCP tool's JSON result")
     s.add_argument("--profile", choices=list(profiles.PROFILES), default=profiles.DEFAULT,
                    help=f"ranking settings (default {profiles.DEFAULT}); v0.5 = hybrid vector + keyword")
@@ -326,12 +353,23 @@ def main(argv=None) -> int:
 
     a = p.parse_args(argv)
     try:
-        return a.fn(a)
+        rc = a.fn(a)
+        if not sys.stdout.closed:  # the MCP stdio transport closes stdout when it ends
+            sys.stdout.flush()  # a closed pipe shows up here, not in Python's own exit-time flush
+        return rc
     except (FileNotFoundError, NotADirectoryError, ValueError, RuntimeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     except openai.OpenAIError as e:  # message and status only; keys are never part of it
         print(f"error from the LLM provider: {type(e).__name__}: {e}", file=sys.stderr)
+        return 1
+    except OSError as e:
+        if not _pipe_closed(e):
+            raise
+        try:  # the leftover buffer goes nowhere instead of raising again when Python exits
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        except (OSError, ValueError):
+            pass
         return 1
 
 

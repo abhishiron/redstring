@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.1 (2026-12-24)
+
+See `docs/releases/v0.5.1.md`. First-run fixes from user feedback. Ranking, prompts, profiles, answers and the index
+format are unchanged; the frozen 200 cache-only replay gives 84.0% with labels identical to the reference.
+
+- README and site show how to set a key in both macOS / Linux (`export GROQ_API_KEY=your-key`) and Windows PowerShell
+  (`$env:GROQ_API_KEY = "your-key"`), each with its own copy button on the site, and say it lasts only until the
+  window is closed. docs/providers.md adds how to keep it (`setx`, then a new terminal). The PDF/Word install line is
+  quoted, so it also works in PowerShell.
+- "No LLM provider configured" starts with a one-line example for your shell (PowerShell on Windows, `export`
+  elsewhere), then lists the variables, and says that `redstring search` needs no key.
+- "No Redstring index here" looks for an index in subfolders (up to 3 levels down; skips hidden folders, `node_modules`
+  and virtual environments; never follows links; stops after 2,000 folders) and prints the `cd` command, or lists up
+  to 3 when there are several.
+- `~` is expanded in every folder and `--db` path and in `REDSTRING_DB` (Windows PowerShell passes it through as typed).
+- `redstring search --k` outside 1-50 is a usage error naming the range; `--help` states it (backlog 22).
+- `redstring search ... | head` exits without a traceback, also on Windows (backlog 21).
+- The MCP server reports Redstring's version in `initialize`, not the `mcp` library's (backlog 20).
+
 ## 0.5.0 (2026-12-24)
 
 See `docs/releases/v0.5.0.md`. Hybrid ranking: a keyword (BM25) index next to the vectors, fused with the vector

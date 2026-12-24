@@ -86,8 +86,13 @@ def test_stdio_stdout_carries_only_json_rpc(folder):
     rest = p.stdout.read()
     replies = [json.loads(line) for line in out + rest.splitlines() if line.strip()]
     assert [r["id"] for r in replies] == [1, 2, 3]
+    import redstring
+    info = replies[0]["result"]["serverInfo"]  # Redstring's own version, not the mcp library's (backlog 20)
+    assert (info["name"], info["version"]) == ("redstring", redstring.__version__)
     assert replies[2]["result"]["structuredContent"]["text"].startswith("deep file")
-    assert "redstring mcp:" in p.stderr.read()
+    err = p.stderr.read()
+    assert "redstring mcp:" in err
+    assert p.returncode == 0 and "error:" not in err  # stdin closed: a clean exit (stdout is closed by then)
 
 
 def test_cli_without_the_extra_says_how_to_install(monkeypatch, capsys):

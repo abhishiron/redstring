@@ -38,9 +38,17 @@ ROUTES = {
 
 # Package presets (redstring ask / extract): one provider and model per call, never failover.
 PRESETS = {"wandb": "openai/gpt-oss-120b", "groq": "openai/gpt-oss-120b", "openrouter": "openai/gpt-oss-120b"}
-NO_PROVIDER = ("No LLM provider configured. Set one of: WANDB_API_KEY + WANDB_PROJECT=<team>/<project>, GROQ_API_KEY, "
-               "OPENROUTER_API_KEY, or REDSTRING_BASE_URL (+ REDSTRING_API_KEY) + REDSTRING_MODEL for any "
-               "OpenAI-compatible endpoint. REDSTRING_PROVIDER picks one when several are set.")
+
+
+def no_provider(windows: bool = os.name == "nt") -> str:
+    """The error when no key is set: a one-line example for this shell first, then every variable."""
+    example = '$env:GROQ_API_KEY = "your-key"   (PowerShell)' if windows else "export GROQ_API_KEY=your-key"
+    return (f"No LLM provider configured. For example:\n  {example}\n"
+            "This lasts until the terminal window is closed. Or set one of: WANDB_API_KEY + "
+            "WANDB_PROJECT=<team>/<project>, GROQ_API_KEY, OPENROUTER_API_KEY, or REDSTRING_BASE_URL "
+            "(+ REDSTRING_API_KEY) + REDSTRING_MODEL for any OpenAI-compatible endpoint; REDSTRING_PROVIDER picks one "
+            "when several are set. `redstring search` needs no key.")
+
 
 CACHE_DIR = Path(os.environ.get("REDSTRING_CACHE", ".redstring/cache"))
 
@@ -68,7 +76,7 @@ def resolve(provider: str | None = None, model: str | None = None) -> tuple[str,
         provider = next((p for p in PRESETS if os.environ.get(PROVIDERS[p][1])), None)
         provider = provider or ("custom" if os.environ.get("REDSTRING_BASE_URL") else None)
     if provider is None:
-        raise RuntimeError(NO_PROVIDER)
+        raise RuntimeError(no_provider())
     if provider not in (*PRESETS, "custom"):
         raise ValueError(f"Unknown provider {provider!r}: use one of {', '.join((*PRESETS, 'custom'))}")
     model = model or os.environ.get("REDSTRING_MODEL") or PRESETS.get(provider)
