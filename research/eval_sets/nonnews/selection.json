@@ -1,0 +1,425 @@
+{
+ "seed": 20261224,
+ "quota": {
+  "pdf": 16,
+  "docx": 8,
+  "md": 8,
+  "txt": 8
+ },
+ "max_pages": 15,
+ "max_words_non_pdf": 7500,
+ "min_words": 300,
+ "licences": [
+  "Apache-2.0",
+  "CC BY 4.0",
+  "CC BY 4.0 (attribute Federal Register of Legislation with download date)",
+  "CC BY-SA 2.5 (prose)",
+  "IETF Trust Legal Provisions (BCP 78)",
+  "US federal government work (not subject to US copyright; 17 U.S.C. 105)",
+  "http://creativecommons.org/licenses/by/4.0/"
+ ],
+ "candidates": 1500,
+ "chosen": 40,
+ "rejected_before_quota_filled": [
+  {
+   "doc_id": "RS-TPDF-0335",
+   "format": "pdf",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-DOCX-0337",
+   "format": "docx",
+   "reason": "only 161 words"
+  },
+  {
+   "doc_id": "RS-CPDF-0267",
+   "format": "pdf",
+   "reason": "30 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0088",
+   "format": "pdf",
+   "reason": "71 pages"
+  },
+  {
+   "doc_id": "RS-TXT-0062",
+   "format": "txt",
+   "reason": "only 179 words"
+  },
+  {
+   "doc_id": "RS-TXT-0098",
+   "format": "txt",
+   "reason": "only 172 words"
+  },
+  {
+   "doc_id": "RS-MD-0078",
+   "format": "md",
+   "reason": "only 46 words"
+  },
+  {
+   "doc_id": "RS-TXT-0228",
+   "format": "txt",
+   "reason": "7873 words"
+  },
+  {
+   "doc_id": "RS-MD-0014",
+   "format": "md",
+   "reason": "only 74 words"
+  },
+  {
+   "doc_id": "RS-TPDF-0134",
+   "format": "pdf",
+   "reason": "20 pages"
+  },
+  {
+   "doc_id": "RS-CPDF-0218",
+   "format": "pdf",
+   "reason": "21 pages"
+  },
+  {
+   "doc_id": "RS-DOCX-0194",
+   "format": "docx",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-TPDF-0504",
+   "format": "pdf",
+   "reason": "licence: US federal government work (not subject to US copyright; 17 U.S.C. 105) (CRS; CRS notes reports may include copyrighted third-party material)"
+  },
+  {
+   "doc_id": "RS-TPDF-0249",
+   "format": "pdf",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-MD-0055",
+   "format": "md",
+   "reason": "only 70 words"
+  },
+  {
+   "doc_id": "RS-MD-0164",
+   "format": "md",
+   "reason": "only 91 words"
+  },
+  {
+   "doc_id": "RS-TPDF-0647",
+   "format": "pdf",
+   "reason": "licence: US federal government work (not subject to US copyright; 17 U.S.C. 105) (CRS; CRS notes reports may include copyrighted third-party material)"
+  },
+  {
+   "doc_id": "RS-TPDF-0465",
+   "format": "pdf",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-DOCX-0096",
+   "format": "docx",
+   "reason": "only 219 words"
+  },
+  {
+   "doc_id": "RS-TPDF-0136",
+   "format": "pdf",
+   "reason": "71 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0467",
+   "format": "pdf",
+   "reason": "22 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0276",
+   "format": "pdf",
+   "reason": "licence: US federal government work (not subject to US copyright; 17 U.S.C. 105) (CRS; CRS notes reports may include copyrighted third-party material)"
+  },
+  {
+   "doc_id": "RS-TXT-0243",
+   "format": "txt",
+   "reason": "13656 words"
+  },
+  {
+   "doc_id": "RS-TPDF-0040",
+   "format": "pdf",
+   "reason": "62 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0536",
+   "format": "pdf",
+   "reason": "55 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0252",
+   "format": "pdf",
+   "reason": "21 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0679",
+   "format": "pdf",
+   "reason": "40 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0358",
+   "format": "pdf",
+   "reason": "26 pages"
+  },
+  {
+   "doc_id": "RS-SCAN-0045",
+   "format": "pdf",
+   "reason": "not indexable text / not English"
+  },
+  {
+   "doc_id": "RS-DOCX-0010",
+   "format": "docx",
+   "reason": "licence: US federal government work (not subject to US copyright; 17 U.S.C. 105) (verify no third-party content)"
+  },
+  {
+   "doc_id": "RS-CPDF-0194",
+   "format": "pdf",
+   "reason": "28 pages"
+  },
+  {
+   "doc_id": "RS-CPDF-0095",
+   "format": "pdf",
+   "reason": "20 pages"
+  },
+  {
+   "doc_id": "RS-DOCX-0094",
+   "format": "docx",
+   "reason": "149941 words"
+  },
+  {
+   "doc_id": "RS-TPDF-0586",
+   "format": "pdf",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-CPDF-0168",
+   "format": "pdf",
+   "reason": "41 pages"
+  },
+  {
+   "doc_id": "RS-MD-0034",
+   "format": "md",
+   "reason": "only 180 words"
+  },
+  {
+   "doc_id": "RS-TPDF-0461",
+   "format": "pdf",
+   "reason": "licence: US federal government work (not subject to US copyright; 17 U.S.C. 105) (CRS; CRS notes reports may include copyrighted third-party material)"
+  },
+  {
+   "doc_id": "RS-TPDF-0638",
+   "format": "pdf",
+   "reason": "licence: US federal government work (not subject to US copyright; 17 U.S.C. 105) (CRS; CRS notes reports may include copyrighted third-party material)"
+  },
+  {
+   "doc_id": "RS-TPDF-0493",
+   "format": "pdf",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-TPDF-0010",
+   "format": "pdf",
+   "reason": "56 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0051",
+   "format": "pdf",
+   "reason": "60 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0264",
+   "format": "pdf",
+   "reason": "28 pages"
+  },
+  {
+   "doc_id": "RS-SCAN-0048",
+   "format": "pdf",
+   "reason": "not indexable text / not English"
+  },
+  {
+   "doc_id": "RS-TPDF-0429",
+   "format": "pdf",
+   "reason": "52 pages"
+  },
+  {
+   "doc_id": "RS-CPDF-0215",
+   "format": "pdf",
+   "reason": "22 pages"
+  },
+  {
+   "doc_id": "RS-CPDF-0121",
+   "format": "pdf",
+   "reason": "64 pages"
+  },
+  {
+   "doc_id": "RS-DOCX-0387",
+   "format": "docx",
+   "reason": "only 278 words"
+  },
+  {
+   "doc_id": "RS-DOCX-0226",
+   "format": "docx",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-TPDF-0094",
+   "format": "pdf",
+   "reason": "30 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0563",
+   "format": "pdf",
+   "reason": "143 pages"
+  },
+  {
+   "doc_id": "RS-CPDF-0126",
+   "format": "pdf",
+   "reason": "28 pages"
+  },
+  {
+   "doc_id": "RS-DOCX-0160",
+   "format": "docx",
+   "reason": "64021 words"
+  },
+  {
+   "doc_id": "RS-TPDF-0059",
+   "format": "pdf",
+   "reason": "only 292 words"
+  },
+  {
+   "doc_id": "RS-TPDF-0641",
+   "format": "pdf",
+   "reason": "licence: US federal government work (not subject to US copyright; 17 U.S.C. 105) (CRS; CRS notes reports may include copyrighted third-party material)"
+  },
+  {
+   "doc_id": "RS-TPDF-0658",
+   "format": "pdf",
+   "reason": "licence: US federal government work (not subject to US copyright; 17 U.S.C. 105) (CRS; CRS notes reports may include copyrighted third-party material)"
+  },
+  {
+   "doc_id": "RS-TPDF-0259",
+   "format": "pdf",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-TPDF-0665",
+   "format": "pdf",
+   "reason": "licence: US federal government work (not subject to US copyright; 17 U.S.C. 105) (CRS; CRS notes reports may include copyrighted third-party material)"
+  },
+  {
+   "doc_id": "RS-TPDF-0205",
+   "format": "pdf",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-SCAN-0023",
+   "format": "pdf",
+   "reason": "not indexable text / not English"
+  },
+  {
+   "doc_id": "RS-TPDF-0566",
+   "format": "pdf",
+   "reason": "41 pages"
+  },
+  {
+   "doc_id": "RS-DOCX-0228",
+   "format": "docx",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-MD-0266",
+   "format": "md",
+   "reason": "20388 words"
+  },
+  {
+   "doc_id": "RS-MD-0142",
+   "format": "md",
+   "reason": "only 45 words"
+  },
+  {
+   "doc_id": "RS-CPDF-0242",
+   "format": "pdf",
+   "reason": "20 pages"
+  },
+  {
+   "doc_id": "RS-DOCX-0211",
+   "format": "docx",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-TPDF-0077",
+   "format": "pdf",
+   "reason": "45 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0403",
+   "format": "pdf",
+   "reason": "23 pages"
+  },
+  {
+   "doc_id": "RS-SCAN-0006",
+   "format": "pdf",
+   "reason": "not indexable text / not English"
+  },
+  {
+   "doc_id": "RS-CPDF-0178",
+   "format": "pdf",
+   "reason": "19 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0133",
+   "format": "pdf",
+   "reason": "licence: CC BY 4.0 under Commission reuse policy (Decision 2011/833/EU), unless otherwise stated in the document"
+  },
+  {
+   "doc_id": "RS-TPDF-0432",
+   "format": "pdf",
+   "reason": "licence: Open Government Licence v3.0 (GOV.UK default unless stated otherwise in the document)"
+  },
+  {
+   "doc_id": "RS-SCAN-0015",
+   "format": "pdf",
+   "reason": "not indexable text / not English"
+  },
+  {
+   "doc_id": "RS-DOCX-0122",
+   "format": "docx",
+   "reason": "only 173 words"
+  },
+  {
+   "doc_id": "RS-DOCX-0363",
+   "format": "docx",
+   "reason": "only 277 words"
+  },
+  {
+   "doc_id": "RS-TPDF-0523",
+   "format": "pdf",
+   "reason": "30 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0516",
+   "format": "pdf",
+   "reason": "81 pages"
+  },
+  {
+   "doc_id": "RS-TPDF-0318",
+   "format": "pdf",
+   "reason": "licence: CC BY 4.0 under Commission reuse policy (Decision 2011/833/EU), unless otherwise stated in the document"
+  },
+  {
+   "doc_id": "RS-CPDF-0157",
+   "format": "pdf",
+   "reason": "licence: http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "doc_id": "RS-CPDF-0054",
+   "format": "pdf",
+   "reason": "19 pages"
+  },
+  {
+   "doc_id": "RS-MD-0129",
+   "format": "md",
+   "reason": "only 138 words"
+  }
+ ]
+}
