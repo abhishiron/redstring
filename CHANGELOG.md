@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+See `docs/releases/v0.5.0.md`. Hybrid ranking: a keyword (BM25) index next to the vectors, fused with the vector
+ranking, is the new default (profile `v0.5`). Design: [docs/v0.5.0_design.md](docs/v0.5.0_design.md); results:
+[docs/v0.5.0_results.md](docs/v0.5.0_results.md).
+
+- **Default profile `v0.5`** = `v0.1` plus hybrid ranking: in every sub-query ranking, the fill and the no-plan path,
+  the vector order and the BM25 order are fused by reciprocal rank fusion (k = 60, top 200 of each; fixed before any
+  run, never tuned). `--profile v0.1` reproduces 0.4.1 (golden test byte-identical; frozen 200 cache-only 84.0%).
+- **Results (development, not held-out):** on the 767 MultiHop-RAG dev questions, `ask` with v0.5 scored 87.7%
+  (development result) vs 84.9% with v0.1 (+2.9 points, McNemar p = 0.013), the gain mostly in comparison questions
+  (81.3% → 86.8%); null accuracy unchanged, false refusals 3.8% → 3.0%. Plain BM25 RAG 77.7%, plain vector RAG
+  68.7%. Most of the gain is on the 527 questions used to choose the design (+3.8 points); on the other 240 it is
+  +0.8 (p = 0.81). The held-out result stays 82.2%, measured with the v0.1 method; v0.5 has not been run on the test
+  split.
+- **Index schema 3:** `chunks_fts`, an SQLite FTS5 index (`unicode61 remove_diacritics 2`) of the embedded text, kept
+  in step on every write. A schema-2 (0.4.x) index is upgraded on the first writable open: about +29% in size
+  (+75.3 MB on a 261.5 MB index, 4.2 s). **0.4.x cannot open an upgraded index**: upgrade every install that uses the
+  folder; do not delete the index.
+- A read-only open of a 0.4.x index, or a Python whose SQLite has no FTS5, ranks by vector only and says so in a note
+  Without FTS5, indexes stay at schema 2 and a schema-3
+  index refuses writes.
+- **`redstring search "<query>"`** (`--k`, `--json`, `--profile`, `--db`): passages without an LLM call, from the MCP
+  `search` tool's own code. `redstring mcp --profile`.
+- **MCP `search`** follows the server's profile (hybrid by default); `score` stays cosine similarity, new
+  `keyword_rank`; results are ordered by rank, not score.
+- Fix: a keyword hit on a chunk indexed after the in-memory snapshot was loaded raised `KeyError` during ranking; it
+  is now skipped until the snapshot reloads.
+- **Removed:** `scope_check`, `conflict_check` and `grade_evidence` (each failed its own acceptance test in Phase 5
+  Part 2), and the `scope`, `scope_violations`, `conflicts` and `evidence_grade` fields of `Answer`. The setting
+  names still parse and are ignored with a `FutureWarning` until 0.6.0. Code and tests moved to
+  `research/phase5_checks/`.
+- Not in 0.5.0: matching a document by its title or file name (backlog item 17).
+
 ## 0.4.1 (2026-12-24)
 
 See `docs/releases/v0.4.1.md`. Patch release: documentation and error messages. Retrieval, prompts, answers and index schema unchanged; golden test

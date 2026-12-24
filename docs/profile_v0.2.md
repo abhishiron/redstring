@@ -4,7 +4,8 @@ This page covers the opt-in `v0.2` answer profile and the opt-in `sentences-v2` 
 were measured, and their limits. Back to the [README](../README.md).
 
 `redstring ask "..." --profile v0.2` turns on the Phase 5 answer fixes ([phase5_design.md](phase5_design.md));
-`--set KEY=VALUE` overrides one setting. v0.1 stays the default.
+`--set KEY=VALUE` overrides one setting. v0.1 stayed the default until 0.4.1; since 0.5.0 the default is v0.5
+(v0.1 plus hybrid ranking), and v0.2 keeps v0.1's vector ranking.
 
 ## Held-out result (Round 3)
 

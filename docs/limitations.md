@@ -16,9 +16,11 @@ were not built. Back to the [README](../README.md).
   type) can fill the context. In Test 3 the model did not use the misleading ones, but the risk grows with corpora full
   of templates, and the source/date priority depends on the decomposer naming the right source: in one case it chose a
   similar but wrong source and the gold document dropped out of the context.
-- **Retrieval approach.** Dense vectors from one small English model; no lexical matching, so exact codes, section
-  numbers and rare identifiers depend on the embedding. Brute-force search loads all vectors: comfortable up to about
-  200,000 chunks.
+- **Retrieval approach.** Dense vectors from one small English model, fused (0.5.0 default) with plain BM25 keyword
+  ranking: no stemming, synonyms or re-ranker. The keyword index stores its own copy of each chunk's text (index about
+  29% larger). Hybrid ranking was measured on development questions only (87.7% vs 84.9% for v0.1, development result;
+  [v0.5.0_results.md](v0.5.0_results.md)). Brute-force search loads all vectors: comfortable up to about 200,000
+  chunks.
 - **`extract` is not part of `ask`.** Claim/entity extraction is a separate, paid command; its output does not change
   any answer.
 - **Evaluation.** Small question sets; one model per evaluation; the MultiHop-RAG number is for the short `label`
@@ -30,7 +32,6 @@ were not built. Back to the [README](../README.md).
 ## Future scope (not built)
 
 - **Context packing:** select passages within a long document by more than rank order (the main Test 3 failure).
-- **Lexical or hybrid retrieval** for exact identifiers, section numbers and codes.
 - **Streaming ingest:** extract and embed file by file instead of holding every new chunk's text until embedding.
 - **Resumable indexing:** checkpoints within a run, so an interrupted group need not be embedded again.
 - **Query-time memory:** search loads the full vector matrix; very large indexes would need a memory-mapped or

@@ -1,4 +1,4 @@
-# Redstring architecture (0.2.1)
+# Redstring architecture (0.5.0)
 
 This page describes what the code in `src/redstring/` does today. Two paths share one SQLite index: **index** (local,
 no API calls) and **ask** (two LLM calls). A third, optional path, **extract**, writes claims and entities into the
@@ -14,21 +14,21 @@ flowchart TD
         M["Metadata per file: title, source, date<br/>metadata.jsonl → front matter → file name"]
         C["Chunk<br/>words-v1: 100 words, 20 overlap (default)<br/>char, line and PDF page positions"]
         E["Embed locally<br/>fastembed ONNX, BAAI/bge-small-en-v1.5, 384-d<br/>source and title + chunk text, 32 texts per call"]
-        S[("SQLite index<br/>.redstring/redstring.db<br/>documents, chunks, float32 vectors")]
+        S[("SQLite index<br/>.redstring/redstring.db<br/>documents, chunks, float32 vectors,<br/>FTS5 keyword index of chunk text")]
         F --> L --> M --> C --> E --> S
     end
 
     subgraph ASK["redstring ask — 2 LLM calls, replies cached"]
         Q["Question"]
         D["Decompose: LLM call 1<br/>decompose.py<br/>1–3 sub-queries, each with the sources and dates<br/>the question names (corpus source list in the prompt if ≤ 50)"]
-        R["Rank per sub-query: retrieval.py, ask.Searcher<br/>brute-force cosine over all chunk vectors;<br/>chunks from matching sources / date windows first,<br/>then the rest in vector order"]
+        R["Rank per sub-query: retrieval.py, ask.Searcher<br/>brute-force cosine over all chunk vectors,<br/>fused with BM25 keyword ranking (default v0.5);<br/>chunks from matching sources / date windows first,<br/>then the rest in fused order"]
         P["Pack context: answer.py, ask.answer_pack<br/>2,000-token budget split evenly across sub-queries,<br/>filled from the whole question's ranking;<br/>whole chunks in rank order, numbered [1]..[n]"]
         A["Answer: LLM call 2<br/>'use only the numbered passages, cite each statement,<br/>say the documents do not answer if they do not'"]
         O["Cited answer<br/>[n] → path:lines or path p. N,<br/>title, source, date"]
         Q --> D --> R --> P --> A --> O
     end
 
-    S -- "chunks + vectors loaded" --> R
+    S -- "chunks + vectors loaded; keyword index read live" --> R
     LLM(["OpenAI-compatible endpoint<br/>W&B, Groq, OpenRouter or custom<br/>llm.py: one provider per run, reply cache"])
     D -. "call" .-> LLM
     A -. "call" .-> LLM
@@ -54,16 +54,16 @@ flowchart TD
 | Metadata | `ingest.resolve_metadata` | Title, source and date from `metadata.jsonl`, then front matter, then the file name | File modification time is never used as a date |
 | Chunk | `vector.windows`, `segment.py` | `words-v1`: 100-word windows, 20-word overlap, with character/line/page offsets. `sentences-v2` (opt-in) keeps sentences, list items and table rows whole | The chunker is fixed per index |
 | Embed | `vector.embed_passages` | fastembed ONNX, `BAAI/bge-small-en-v1.5`, L2-normalised float32; the embedded text is `source \| title` plus the chunk | Default 32 texts per call (0.2.1; was 256). Groups of up to 2,048 chunks are embedded and committed per transaction; a failing group is retried per document |
-| Store | `store.py` | One SQLite file: documents, chunks with vectors, and (after `extract`) entities and claims | Index schema 2; `.redstring/` has its own `.gitignore` |
+| Store | `store.py` | One SQLite file: documents, chunks with vectors, and (after `extract`) entities and claims | Index schema 3 (0.5.0): adds `chunks_fts`, an FTS5 keyword index of the chunk text, built once from the stored chunks on the first writable open of a schema-2 index; `.redstring/` has its own `.gitignore` |
 | Decompose | `decompose.py` | LLM call returning up to 3 sub-queries with `sources` and `dates`; the prompt names the corpus's sources (if ≤ 50) and date range and forbids guessing answers | Unparseable reply: falls back to the whole question, with any sources it names and no date filter |
-| Rank | `retrieval.meta_rank`, `ask.Searcher` | For each sub-query: cosine similarity against every chunk; chunks whose source and date window match come first | A priority ordering, not a hard filter: if nothing matches, plain vector order. No lexical / BM25 component |
+| Rank | `retrieval.meta_rank`, `ask.Searcher` | For each sub-query: cosine similarity against every chunk and, in the default profile `v0.5`, BM25 over `chunks_fts`, fused by reciprocal rank fusion (`retrieval.fuse`, k = 60, top 200 of each); chunks whose source and date window match come first | A priority ordering, not a hard filter: if nothing matches, plain fused order. `v0.1` is vector only. No FTS5, or a schema-2 index opened read-only: vector order with a note |
 | Merge and pack | `retrieval.merged_ranking`, `ask.answer_pack` | Each sub-query's ranking fills `budget / n` tokens, skipping chunks already taken; the question's own vector order fills the rest; the top 60 are packed whole, in rank order, until the 2,000-token budget is reached | The main measured weakness: in long documents the passage with the answer may be ranked below other chunks of the same document and miss the budget |
 | Answer | `ask.ask`, `llm.complete` | Numbered passages (path, lines, source, date, title, text) and the question; temperature 0, `reasoning_effort` low | Prompt `answer-cited-v1` in the default profile |
 | Citations | `ask.cited_numbers`, `ask.Citation` | `[n]` (and gpt-oss's `【n】` markers) mapped to the n-th passage's path, line range, PDF pages, title, source and date | Numbers outside the context are reported as invalid |
 
 ## Optional layers on the ask path
 
-Off in the default profile (`v0.1`); `--profile v0.2` turns on the first group. They run inside `ask` and are
+Off in the default profile (`v0.5`, which is `v0.1` plus hybrid ranking); `--profile v0.2` turns on the first group. They run inside `ask` and are
 described in [phase5_design.md](phase5_design.md).
 
 - **v0.2 profile:** decomposition prompt with a "latest" flag and a small recency boost; context ordered by document
@@ -87,7 +87,7 @@ the client config. Design: [phase6_design.md](phase6_design.md) (Step A, A.2).
 
 ## What is not in the architecture
 
-- No lexical (BM25) or hybrid retrieval, no re-ranker, no approximate-nearest-neighbour index.
+- No re-ranker, no approximate-nearest-neighbour index, no stemming in the keyword index.
 - No knowledge-graph traversal at question time. The claims/entities from `extract` are stored and listable, but no
   code on the ask path reads them. A claim-graph entity index was tried in research (Phase 3) and added no answer
   value on MultiHop-RAG ([phase3_retrieval.md](phase3_retrieval.md)).

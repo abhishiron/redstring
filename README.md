@@ -72,7 +72,7 @@ background on first start and answers from what is indexed so far.
 
 | tool | what it does | cost |
 |---|---|---|
-| `search` | passages ranked by similarity, with title, source, date, line range and score | free: local, no LLM call |
+| `search` | passages ranked by keyword (BM25) and vector search combined, with title, source, date, line range and score | free: local, no LLM call |
 | `get_document` | the text of one indexed document, by lines (line numbers match citations) | free: local, no LLM call |
 | `ask` | `redstring ask` with the default profile: answer with `[n]` citations | 2 LLM calls on your key |
 
@@ -85,7 +85,7 @@ behaviour, untrusted content, graph tools): [docs/mcp.md](docs/mcp.md).
 ```
 question
   → decompose   (1 LLM call: 1–3 sub-queries, each with the sources and dates the question names)
-  → retrieve    (per sub-query: cosine ranking over all chunks, chunks from matching sources/dates first)
+  → retrieve    (per sub-query: vector and keyword (BM25) rankings fused, chunks from matching sources/dates first)
   → pack        (2,000-token budget shared evenly between sub-queries, filled with the question's own ranking)
   → answer      (1 LLM call: numbered passages + question, "use only these passages, cite by number")
   → cited answer ([n] → file:lines or file p. N)
@@ -100,13 +100,15 @@ The 1,789 held-out MultiHop-RAG test questions, never used for tuning, run once 
 `openai/gpt-oss-120b` via Hugging Face / Amazon Bedrock, temperature 0, label mode (exact match). The main rows show
 the mean of 3 independent runs; the other rows ran once. Brackets give 95% bootstrap CIs. **Overall** uses the test
 set's natural mix of question types (34% comparison, 32% inference, 23% temporal, 12% null). **Type average** is the
-mean of the four type accuracies.
+mean of the four type accuracies. **These held-out results were measured with the v0.1 method** (vector ranking, the
+default up to 0.4.1). The 0.5.0 default (hybrid ranking) has not been run on the test split; its development results
+are [below](#050-hybrid-ranking-development-results-not-held-out).
 
 | system | overall | type average | comparison | inference | temporal | null | false refusals | $ / question |
 |---|---|---|---|---|---|---|---|---|
 | closed-book (no documents) | 49.4% (47.3–51.5) | 48.3% (46.1–50.5) | 29.7% | 79.2% | 38.6% | 45.8% | 34.6% | $0.00007 |
 | plain vector RAG (2,000 tokens) | 68.0% (65.9–70.1) | 69.6% (67.6–71.6) | 48.5% | 91.9% | 55.7% | 82.5% | 21.1% | $0.00035 |
-| **Redstring `ask` (v0.1 default)** | **82.2% (80.5–83.8)** | **81.8% (80.1–83.5)** | **77.1%** | **93.1%** | **73.9%** | **83.3%** | **3.5%** | $0.00056 |
+| **Redstring `ask`, v0.1 method (the 0.4 default)** | **82.2% (80.5–83.8)** | **81.8% (80.1–83.5)** | **77.1%** | **93.1%** | **73.9%** | **83.3%** | **3.5%** | $0.00056 |
 | `ask --profile v0.2` (1 run) | 83.0% (81.2–84.7) | 83.0% (81.1–84.8) | 77.3% | 93.5% | 74.8% | 86.3% | 3.3% | $0.00056 |
 | search-tool agent, same model (1 run) | 70.5% (68.4–72.7) | 65.2% (62.8–67.5) | 65.6% | 93.0% | 62.3% | 39.8% | 10.3% | $0.00077 |
 | *reference: gold evidence given directly (answerable questions, 1 run)* | *87.1% (85.4–88.8)* | – | *86.3%* | *96.3%* | *75.5%* | – | *2.3%* | *$0.00010* |
@@ -121,7 +123,8 @@ mean of the four type accuracies.
 - **Cost:** `ask` spends about $0.0014 extra per extra correct answer compared with vector RAG (2 LLM calls, about
   2,900 tokens per question).
 - **Caveats:** one benchmark (English news), one model, one host; scores are exact-match labels, not free-form answers.
-  - The baseline is dense vector search only; no BM25 or hybrid baseline has been run.
+  - The test-split baseline is dense vector search only; BM25 and hybrid ranking were run on the dev split only
+    ([below](#050-hybrid-ranking-development-results-not-held-out)).
   - Benchmark runs use the news-specific planning prompt `decompose-v2`; users get `decompose-docs-v1`, which matched
     it on retrieval for 527 dev questions ([docs/phase4_package_design.md](docs/phase4_package_design.md)).
   - 99% of the answerable test questions (1,567 of 1,578) name a source, so folders without a source field may gain
@@ -134,6 +137,31 @@ Full analysis: [docs/phase7_results.md](docs/phase7_results.md). Other measureme
   correct and grounded, 7/7 correctly declined, 2/3 false premises fully corrected (owner-adjudicated).
 - **Indexing memory (0.2.1):** peak memory on the same 100-file slice fell from 9,719 MB to 1,741 MB, with a
   byte-identical index. Large folders: [docs/indexing.md](docs/indexing.md).
+
+### 0.5.0: hybrid ranking (development results, not held-out)
+
+0.5.0 adds a keyword (BM25) index and fuses its ranking with the vector ranking (reciprocal rank fusion): profile
+`v0.5`, now the default. It was compared on the 767 MultiHop-RAG **dev** questions, one run, same model, host and label
+mode. **These are development results, not held-out:** the dev split includes the 527 questions used to choose and
+check the design.
+
+| system (dev split, 767 questions, 1 run) | overall | comparison | inference | temporal | null | false refusals |
+|---|---|---|---|---|---|---|
+| plain vector RAG | 68.7% (65.5–72.0) | 51.0% | 93.1% | 52.0% | 85.6% | 23.2% |
+| plain BM25 RAG | 77.7% (74.7–80.6) | 68.5% | 97.6% | 57.1% | 90.0% | 17.1% |
+| `ask --profile v0.1` (the 0.4 default) | 84.9% (82.3–87.4) | 81.3% | 93.1% | 77.7% | 86.7% | 3.8% |
+| **`ask`, 0.5.0 default (v0.5, hybrid)** | **87.7% (85.4–90.0), development result** | **86.8%** | **95.1%** | **79.4%** | **86.7%** | **3.0%** |
+
+- **Hybrid `ask` vs v0.1 `ask`:** 87.7% vs 84.9% (development result), +2.9 points; 47 questions only hybrid right, 25
+  only v0.1; McNemar p = 0.013. **The gain is mostly in comparison questions** (+5.5 points); inference +2.0, temporal
+  +1.6, null unchanged; false refusals 3.8% → 3.0%.
+- **Most of the gain is on the tuning questions:** +3.8 points on the 527 used to choose the design (p = 0.009), +0.8
+  on the other 240 dev questions (p = 0.81). How large the gain is on unseen questions is not established; the
+  held-out result is still the 82.2% above, measured with the v0.1 method.
+- **Plain BM25** (77.7%) beats plain vector RAG (68.7%) but is 7.2 points behind `ask` v0.1 (84.9%; p = 6.7e-6): it
+  puts as many gold facts into the context, but loses on comparison and temporal questions and refuses more often.
+
+Full analysis: [docs/v0.5.0_results.md](docs/v0.5.0_results.md).
 
 ## Python
 
@@ -157,6 +185,7 @@ rs.stats(); rs.documents(); rs.chunks("memos/2024-03.md"); rs.claims()
 |---|---|---|
 | `redstring index <folder>` | chunks and embeds the folder locally; re-runs only process new, changed and deleted files | free, no API calls |
 | `redstring ask "<question>"` | answers with `[n]` citations; `--style label` for a short answer | 2 LLM calls, cached |
+| `redstring search "<query>"` | passages ranked as `ask` ranks them (hybrid by default); the same results as the MCP `search` tool | free, no API calls |
 | `redstring inspect` | index stats, documents, chunks, entities, claims | free |
 | `redstring extract` | optional, separate from `ask`: extracts claims into the index; asks before spending | tokens |
 
@@ -165,7 +194,8 @@ All flags, and what is and is not in the package: [docs/cli.md](docs/cli.md).
 ## Limitations
 
 - No OCR: scanned PDFs are skipped. No `.doc` or HTML.
-- No lexical or hybrid search: exact codes and rare identifiers depend on the embedding.
+- Keyword ranking is plain BM25 over words (no stemming, no synonyms), fused with the vector ranking; it needs a
+  Python whose SQLite has FTS5 (otherwise ranking falls back to vector search and says so).
 - Context packing is the weak point: the right document can be found while the answer passage misses the 2,000-token context.
 - Evaluated with one model per evaluation and one public benchmark (English news, label mode).
 - One local user per index; no server.
@@ -188,14 +218,21 @@ Details and evidence: [docs/limitations.md](docs/limitations.md).
 
 ## Project status
 
-**Current version: 0.4.1** (2026-12-24), on PyPI as `redstring-kg`. Stable: indexing (text, PDF, DOCX), the default
-`ask` path (profile `v0.1`), citations, `inspect`, and the MCP server (since 0.3.0; graph tools new in 0.4.0, no
-measured answer benefit on MultiHop-RAG). Opt-in: `--profile v0.2` and `--chunker sentences-v2` (measured, not better enough to be defaults;
+**Current version: 0.5.0**, on PyPI as `redstring-kg`. Stable: indexing (text, PDF, DOCX), the default `ask` path
+(profile `v0.5`: the 0.4 path with hybrid keyword + vector ranking; `--profile v0.1` keeps 0.4's vector ranking),
+citations, `search`, `inspect`, and the MCP server (since 0.3.0; graph tools new in 0.4.0, no measured answer benefit
+on MultiHop-RAG). Opt-in: `--profile v0.2` and `--chunker sentences-v2` (measured, not better enough to be defaults;
 [docs/profile_v0.2.md](docs/profile_v0.2.md)).
 Removed in 0.5.0: `scope_check`, `conflict_check`, `grade_evidence` (each failed its own acceptance test; the names are ignored with a warning until 0.6.0; code in [research/phase5_checks/](research/phase5_checks/)). `extract` works; `ask`
 does not use its claims (the graph tools do).
 No further features are planned for this portfolio version ([future scope](docs/limitations.md#future-scope-not-built));
 further answer-stage fixes are being evaluated on a separate branch.
+
+**Upgrading from 0.4.x:** the first time 0.5.0 opens an index for writing (`redstring index`, or `redstring mcp
+--folder`) it adds the keyword index, once: the index file grows by about 29% (+75.3 MB on a 261.5 MB index, 4.2 s).
+**0.4.x cannot open the upgraded index** and suggests deleting it: do not delete it; upgrade every install that uses
+the folder (other machines, MCP client configs that run another Python or `uvx`). Details:
+[docs/releases/v0.5.0.md](docs/releases/v0.5.0.md).
 
 ## Research and development
 
@@ -212,8 +249,10 @@ The package grew out of a research project; its phases and results are in `docs/
 - **Phase 4** this package ([docs/phase4_package_design.md](docs/phase4_package_design.md)).
 - **Phase 5** answer-quality profile v0.2 and three experimental checks ([docs/phase5_summary.md](docs/phase5_summary.md)).
 - **Phase 6** MCP graph tools: no measured answer benefit in a three-way agent test ([docs/phase6_results.md](docs/phase6_results.md)).
-- **Phase 7** final evaluation on the held-out test split (1,789 questions): `ask` 82.2% vs vector RAG 68.0%,
+- **Phase 7** final evaluation on the held-out test split (1,789 questions): `ask` 82.2% (v0.1 method) vs vector RAG 68.0%,
   closed-book 49.4% ([docs/phase7_results.md](docs/phase7_results.md)).
+- **0.5.0** hybrid (BM25 + vector) ranking: `ask` 87.7% vs 84.9% with v0.1 on 767 dev questions (development result,
+  mostly from comparison questions); plain BM25 77.7% ([docs/v0.5.0_results.md](docs/v0.5.0_results.md)).
 - **0.2.1** real-corpus stress test and memory fix ([docs/v0.2.1_design.md](docs/v0.2.1_design.md),
   [docs/technical_case_study.md](docs/technical_case_study.md)).
 
@@ -225,7 +264,7 @@ Editable install, tests, CI, datasets and repository layout: [docs/dev.md](docs/
 
 The name `redstring-kg` comes from the project's start as a claim/knowledge-graph extraction experiment
 ([Phase 2](docs/phase2_results.md)); the question-answering path that shipped is decomposition plus metadata-aware
-vector retrieval; the knowledge-graph experiments are described under [Research and development](#research-and-development).
+hybrid (vector + keyword) retrieval; the knowledge-graph experiments are described under [Research and development](#research-and-development).
 A different PyPI project is named `redstring`; installing both in one environment would clash on the
 import name.
 

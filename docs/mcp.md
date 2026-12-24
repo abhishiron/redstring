@@ -37,7 +37,7 @@ and changed files.
 
 | tool | what it does | cost |
 |---|---|---|
-| `search(query, k, offset, source, date_from, date_to)` | always k passages ranked by similarity, even when none is relevant, with `doc_id`, title, source, date, line range and `score` (no fixed score means relevant: read the passages); `source` (a publisher name as passages show it) / dates rank matching passages first, and when at least k match all results come from them; page with `next_offset` | free: local, no LLM call |
+| `search(query, k, offset, source, date_from, date_to)` | always k passages ranked by keyword (BM25) and vector search combined (the default profile; vector only with `--profile v0.1`), even when none is relevant, with `doc_id`, title, source, date, line range, `score` (cosine similarity; results are ordered by rank, not score) and `keyword_rank` (no fixed score means relevant: read the passages); `source` (a publisher name as passages show it) / dates rank matching passages first, and when at least k match all results come from them; page with `next_offset` | free: local, no LLM call |
 | `get_document(doc_id, start_line, max_lines)` | the text of one **indexed** document, by lines (line numbers match citations); page with `next_start_line` | free: local, no LLM call |
 | `ask(question)` | `redstring ask` with the default profile: answer with `[n]` citations | 2 LLM calls on your key (about $0.0006 with gpt-oss-120b) |
 | `resolve_entity(name, limit)` | entity ids for a name: exact, then every word in the name, then similar spelling; **no aliases** ("SBF" does not find "Sam Bankman-Fried") | free: local, no LLM call |

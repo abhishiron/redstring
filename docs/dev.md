@@ -41,7 +41,7 @@ src/redstring/   the published package (user-facing code only)
   loaders.py     PDF / DOCX text extraction and cleaning         vector.py  chunk windows, local embeddings
   ask.py         ask pipeline and citations                      retrieval.py  source/date parsing, ranking
   decompose.py   question decomposition                          answer.py  answer prompts, context packing
-  profiles.py    answer settings (v0.1 default, v0.2 opt-in)      verify.py  word-level citation check (v0.2)
+  profiles.py    answer settings (v0.5 default, v0.1, v0.2)       verify.py  word-level citation check (v0.2)
   llm.py         every LLM call: providers, cache, optional tracing
   extract.py ... claim extraction (Phase 2); extract_folder.py runs it over an index (not used by ask)
 research/        benchmark code, not published; imports the package (python -m research.evaluate ...)

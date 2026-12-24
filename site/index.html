@@ -110,7 +110,7 @@
 <p class="lead">A plain search looks once for text that resembles your whole question. Redstring works out what to look for first.</p>
 <ol class="steps">
 <li><h3>Split the question</h3><p>Up to three searches, one for each document or claim it needs.</p><p class="where">Your chosen model</p></li>
-<li><h3>Search your files</h3><p>Passages whose source or date matches the question come first.</p><p class="where">Your machine</p></li>
+<li><h3>Search your files</h3><p>Each search matches both meaning and exact words. Passages whose source or date matches the question come first.</p><p class="where">Your machine</p></li>
 <li><h3>Gather the evidence</h3><p>Each search gets an equal share, so one long file can’t crowd out the rest.</p><p class="where">Your machine</p></li>
 <li><h3>Answer and cite</h3><p>Only from those passages, with the file and line or page for each claim.</p><p class="where">Your chosen model</p></li>
 </ol></section>
@@ -118,7 +118,8 @@
 <div><h2>82% right on questions it had never seen</h2><p class="lead">1,789 test questions from MultiHop-RAG, a public benchmark of news questions. Every system used the same model.</p>
 <div class="kinds" role="tablist" aria-label="Question type"><button type="button" role="tab" id="tab-k0" aria-controls="chart" aria-selected="true">All questions</button><button type="button" role="tab" id="tab-k1" aria-controls="chart" aria-selected="false" tabindex="-1">Comparisons</button><button type="button" role="tab" id="tab-k2" aria-controls="chart" aria-selected="false" tabindex="-1">Time</button><button type="button" role="tab" id="tab-k3" aria-controls="chart" aria-selected="false" tabindex="-1">Inference</button><button type="button" role="tab" id="tab-k4" aria-controls="chart" aria-selected="false" tabindex="-1">No answer exists</button></div></div>
 <div role="tabpanel" id="chart" aria-labelledby="tab-k0"><div class="chart"><div class="r me"><span class="nm">Redstring</span><div class="t"><div class="b0"></div></div><span class="v">82.2%</span></div><div class="r"><span class="nm">Search agent</span><div class="t"><div class="b1"></div></div><span class="v">70.5%</span></div><div class="r"><span class="nm">Vector search</span><div class="t"><div class="b2"></div></div><span class="v">68.0%</span></div><div class="r"><span class="nm">No documents</span><div class="t"><div class="b3"></div></div><span class="v">49.4%</span></div></div>
-<p class="fine"><span id="kind-note">All question types, in the test set’s own mix.</span> Exact-match scoring with gpt-oss-120b. Mean of three runs; the search agent ran once. <a href="https://github.com/abhishiron/redstring/blob/main/docs/phase7_results.md">Read the full results</a></p></div>
+<p class="fine"><span id="kind-note">All question types, in the test set’s own mix.</span> Exact-match scoring with gpt-oss-120b. Mean of three runs; the search agent ran once. Redstring’s 82.2% was measured with the v0.1 method (vector search only), the default up to version 0.4. <a href="https://github.com/abhishiron/redstring/blob/main/docs/phase7_results.md">Read the full results</a></p>
+<p class="fine">Version 0.5 adds keyword (BM25) search to the vector search. On 767 development questions (not held-out; some were used to tune it) it scored 87.7%, a development result, against 84.9% for the v0.1 method, with most of the gain in comparison questions. Plain BM25 search alone scored 77.7%. The index file is about 29% larger, and version 0.4 can’t open an index that 0.5 has upgraded. <a href="https://github.com/abhishiron/redstring/blob/main/docs/v0.5.0_results.md">Development results</a></p></div>
 </div></section>
 <section class="wrap sec" id="faq"><h2>Good to know</h2>
 <div class="faq">
@@ -130,7 +131,7 @@
 <div><h3>Can I use it from Python?</h3><p>Yes. Import Redstring, point it at a folder and call ask. The <a href="https://github.com/abhishiron/redstring#readme">README</a> has a short example.</p></div>
 </div></section>
 </main>
-<footer class="foot"><div class="wrap"><span>Redstring 0.4.1, MIT licensed. Built by Abhishek Kumar.</span><a href="https://github.com/abhishiron/redstring">GitHub</a><a href="https://pypi.org/project/redstring-kg/">PyPI</a><a href="https://github.com/abhishiron/redstring/tree/main/docs">Docs</a><a href="https://www.linkedin.com/in/abhishek-kumar-4b535322b/">LinkedIn</a></div></footer>
+<footer class="foot"><div class="wrap"><span>Redstring 0.5.0, MIT licensed. Built by Abhishek Kumar.</span><a href="https://github.com/abhishiron/redstring">GitHub</a><a href="https://pypi.org/project/redstring-kg/">PyPI</a><a href="https://github.com/abhishiron/redstring/tree/main/docs">Docs</a><a href="https://www.linkedin.com/in/abhishek-kumar-4b535322b/">LinkedIn</a></div></footer>
 <p class="sr-only" role="status" aria-live="polite" id="live"></p>
 </div>
 </body>
