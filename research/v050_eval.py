@@ -143,6 +143,35 @@ def check_projection(value: float, accepted: bool) -> None:
 
 # ---------- one question ----------
 
+# ask1 / askh: Answer.model is the requested name; the server's name is in each llm.complete reply (plan and answer).
+# Fix of 2026-12-24 (design G, after VEC, BM25, HYB, HYBS had finished): record every reply of one ask per thread.
+_replies = threading.local()
+
+
+def _record_replies() -> None:
+    from redstring import ask, decompose
+    with _lock:
+        for mod in (ask, decompose):
+            if not getattr(mod.complete, "v050_recorded", False):
+                def recorded(*a, _fn=mod.complete, **kw):
+                    r = _fn(*a, **kw)
+                    if getattr(_replies, "log", None) is not None:
+                        _replies.log.append(r)
+                    return r
+                recorded.v050_recorded = True
+                mod.complete = recorded
+
+
+def reply_model(replies: list[dict]) -> str:
+    """The one model name the server's replies give (cached replies included); stops on none or on two."""
+    names = {r.get("backend_model") for r in replies}
+    if not replies or None in names or "" in names:
+        raise HostChanged(f"a reply has no model name: {sorted(map(str, names))}")
+    if len(names) > 1:
+        raise HostChanged(f"backend model changed within one question: {sorted(names)}")
+    return names.pop()
+
+
 def answer_one(rs, system: str, query: str, cache_dir: Path) -> dict:
     """Label-mode answer of one system: ranking (+ plan for ask1 / askh), 60 ranked chunks, 2,000-token packing,
     the baseline-v2-vector prompt. Raises FallbackStop if the ranking is not the one the system names."""
@@ -169,13 +198,19 @@ def answer_one(rs, system: str, query: str, cache_dir: Path) -> dict:
                 "passages": [c["text"] for c in ranked[:len(parts)]], "paths": [c["path"] for c in ranked[:len(parts)]],
                 "retrieval": WANT_RETRIEVAL[system], "sub_queries": None}
     rs.cache_dir = cache_dir
-    a = with_retries(rs.ask, query, style="label", provider=PROVIDER, model=MODEL, profile=PROFILE[system])
+    _record_replies()
+    _replies.log = []
+    try:
+        a = with_retries(rs.ask, query, style="label", provider=PROVIDER, model=MODEL, profile=PROFILE[system])
+    finally:
+        replies, _replies.log = _replies.log, None
+    backend = reply_model(replies)
     if a.settings["retrieval_applied"] != WANT_RETRIEVAL[system]:
         raise FallbackStop(f"{system}: ranking was {a.settings['retrieval_applied']} ({a.note})")
     return {"text": a.text, "cached": a.cached,
             "prompt_tokens": sum((u or {}).get("prompt_tokens") or 0 for u in a.usage.values()),
             "completion_tokens": sum((u or {}).get("completion_tokens") or 0 for u in a.usage.values()),
-            "calls": len(a.usage), "backend": a.model, "parts": a.context,
+            "calls": len(a.usage), "backend": backend, "parts": a.context,
             "passages": [c.text for c in a.citations], "paths": [c.path for c in a.citations],
             "retrieval": a.settings["retrieval_applied"], "sub_queries": a.sub_queries}
 

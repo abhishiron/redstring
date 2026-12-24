@@ -111,6 +111,37 @@ def test_fallback_to_vector_stops_the_run(folder, host, tmp_path, fakes):  # noq
                          cache_dir=tmp_path / "c", workers=1)  # v0.1 needs no keyword index
 
 
+def test_ask_rows_take_the_model_name_from_the_server_reply(folder, host, tmp_path, monkeypatch):  # noqa: F811
+    """The 2026-12-24 stop: the server names the model without the ':amazon-bedrock' route suffix of the request.
+    ask1 / askh must check the reply's name for the plan and the answer call, like the no-plan rows."""
+    served = {"name": "openai/gpt-oss-120b"}
+    assert served["name"] != ev.MODEL
+
+    def client(provider):
+        def create(model, messages, **kw):
+            text = (json.dumps({"sub_queries": [{"query": "budget", "entities": [], "sources": [], "dates": []}]})
+                    if messages[0]["content"].startswith("You turn a question") else "The budget was approved [1].")
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=text))],
+                                   usage=SimpleNamespace(model_dump=lambda: {"prompt_tokens": 100,
+                                                                             "completion_tokens": 10}),
+                                   model=served["name"])
+        return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+
+    monkeypatch.setattr(llm, "_client", client)
+    rs, spend = Redstring(folder), ev.Spend(tmp_path / "spend.json")
+    for s in ("vec", "ask1", "askh"):  # askh: plan from the cache, answer new; both checked
+        rows = ev.run_system(rs, s, items(2), f"dev_{s}", spend, out=tmp_path, cache_dir=tmp_path / "c", workers=1)
+        assert all(r["error"] is None and r["backend_model"] == served["name"] for r in rows.values()), rows
+    assert spend.data["backend_model"] == served["name"]
+    served["name"] = None  # no name in the reply: llm.complete falls back to the requested name, which differs
+    with pytest.raises(ev.HostChanged):
+        ev.run_system(rs, "ask1", items(3)[2:], "dev_ask1", spend, out=tmp_path, cache_dir=tmp_path / "c2", workers=1)
+    with pytest.raises(ev.HostChanged, match="no model name"):
+        ev.reply_model([{"backend_model": "a"}, {"backend_model": None}])
+    with pytest.raises(ev.HostChanged, match="within one question"):
+        ev.reply_model([{"backend_model": "a"}, {"backend_model": "b"}])
+
+
 def test_resume_after_an_interruption(folder, host, tmp_path, monkeypatch):  # noqa: F811
     calls = []
 
