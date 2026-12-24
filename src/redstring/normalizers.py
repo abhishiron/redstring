@@ -117,16 +117,24 @@ def normalize_title(text: str) -> str | None:
     return None if m is None else _ROLE_OF[m[1]]  # longest alias first, so "vice president" beats "president"
 
 
-_OWNER = re.compile(r"^.+?['’]s\s+(?=[A-Z0-9])")  # "Microsoft’s Bing" -> "Bing"
+_OWNER = re.compile(r"['’]s\s+(?=[A-Z0-9])")  # "Microsoft’s Bing" -> "Bing"
+# 's after these words is "us" or "is", not an owner: "Let's Encrypt", "What's New" are whole names
+_CONTRACTED = {"let", "it", "that", "what", "here", "there", "who", "where", "how", "he", "she"}
 
 
-def strip_possessive(name: str) -> str:
+def strip_possessive(name: str, contractions: bool = False) -> str:
     """Entity name without an owner prefix: "Microsoft’s Bing" -> "Bing". A lowercase remainder is a description,
     not a name, so it is left alone ("U.S. government’s antitrust trial"); a bare trailing possessive is kept
-    ("McDonald's"). Callers keep the original as an alias."""
+    ("McDonald's"). contractions (custom schemas): 's after "Let", "What"... is part of the name ("Let's Encrypt");
+    built-in schemas cut it as in Phase 2. Callers keep the original as an alias."""
     # shortcut: also cuts brand names with an inner possessive ("Moody's Analytics" -> "Analytics"); add an
     # exception list if such names show up in the claims.
-    return _OWNER.sub("", name.strip())
+    name = name.strip()
+    for m in _OWNER.finditer(name):
+        word = re.search(r"\w+$", name[:m.start()])
+        if m.start() and not (contractions and word and word[0].casefold() in _CONTRACTED):
+            return name[m.end():]
+    return name
 
 
 _DESCRIPTOR = re.compile(r"^(?:[a-z][a-z’'-]*\s+)+(?=[A-Z0-9])")  # "billionaire Elon Musk"; not "iPhone 15"
@@ -152,3 +160,39 @@ def split_title(name: str) -> tuple[str, str | None]:
 def strip_the(name: str) -> str:
     """'The DOJ' -> 'DOJ'. Callers keep the written form as an alias."""
     return _THE.sub("", name.strip()) if len(name.split()) > 1 else name.strip()
+
+
+_PAREN = re.compile(r"\(([^()\s]{2,10})\)")
+
+
+def _long_form(short: str, before: str) -> str | None:
+    """Schwartz & Hearst (2003): the shortest run of words at the end of `before` that contains the short form's
+    letters in order, its first letter at the start of a word; None if there is none."""
+    s, i = len(short) - 1, len(before) - 1
+    while s >= 0:
+        c = short[s].lower()
+        if not c.isalnum():
+            s -= 1
+            continue
+        while i >= 0 and (before[i].lower() != c or (s == 0 and i > 0 and before[i - 1].isalnum())):
+            i -= 1
+        if i < 0:
+            return None
+        i, s = i - 1, s - 1
+    return before[before.rfind(" ", 0, i + 1) + 1:]
+
+
+def abbreviations(text: str) -> dict[str, str]:
+    """Short forms the text defines as "Long name (ABC)": {"ABC": "Long name"}, the first definition of each. The short
+    form has a capital letter and spells the long form (2+ words) as above, so "Google (GOOG)", "the deal (2023)" or
+    "Alphabet (Google)" define nothing."""
+    out = {}
+    for m in _PAREN.finditer(text):
+        short = m[1]
+        if short in out or not short[0].isalnum() or not any(ch.isupper() for ch in short):
+            continue
+        words = re.split(r"[.;:!?()]", text[max(0, m.start() - 300):m.start()])[-1].split()  # this clause only
+        long = _long_form(short, " ".join(words[-min(len(short) + 5, 2 * len(short)):]))
+        if long and len(long.split()) >= 2:
+            out[short] = long
+    return out

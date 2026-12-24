@@ -26,12 +26,15 @@ were not built. Back to the [README](../README.md).
 - **`extract` assumes news by default.** Its default schema (`news`) was made for news articles: people, companies,
   products, deals, lawsuits. Other kinds of documents (study notes, technical docs, research papers) need their own
   schema, given with `--schema`; [cli.md](cli.md#extract-on-documents-that-are-not-news) has a working example for
-  study notes and technical docs. The rest of the extraction prompt was tested only on news and still calls every
-  document a "news article", whatever the schema.
+  study notes and technical docs. A custom schema gets its own prompt (its description of the documents and every
+  entity type with its description); that prompt is new and has not been measured on any test set. With the built-in
+  schemas each line of a PDF is still a separate sentence, so a sentence that wraps is cut in two (custom schemas join
+  it).
 - **The graph can be patchy and literal.** Extraction keeps only facts that fit a relation in the schema, so a
   document can yield few facts or none, and coverage varies between documents. Names are merged only when they differ
-  in case, punctuation or a leading "The": "Express" and "Express.js" stay two entities, as do "Postgres" and
-  "PostgreSQL". Every fact points to a real source line, but the fact itself can still be wrong or too literal: the
+  in case, punctuation or a leading "The", or when a document defines a short form as "Long name (ABC)" (then "ABC"
+  and "Long name" are one entity, named "Long name (ABC)"): "Express" and "Express.js" stay two entities, as do
+  "Postgres" and "PostgreSQL". Every fact points to a real source line, but the fact itself can still be wrong or too literal: the
   model can pick the wrong relation or direction, or turn a passing remark into a fact. Check the evidence sentence.
 - **Evaluation.** Small question sets; one model per evaluation; the MultiHop-RAG number is for the short `label`
   style, not free-form answers; Test 3 verdicts are partly manual.

@@ -90,12 +90,19 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
 23. **A built-in general schema for `extract`, and a note when the news schema is used** (from user feedback, 24 Dec).
     `extract` defaults to `--schema news`, so notes and technical docs yield few facts unless the user writes a schema
     (docs/cli.md has an example). Candidate: a bundled general schema (`--schema general`) and a one-line note in the
-    estimate when the default news schema is used. The prompt's domain text is fixed to "news articles"
-    (`extract_folder.DOMAIN`); a general schema should change it too, and needs its own small check before it ships.
+    estimate when the default news schema is used. Custom schemas now get their own prompt (their description, every
+    entity type with its description), so a bundled general schema would get it too; it needs its own small check
+    before it ships.
 24. **Suggest likely duplicate entity names without merging them** (from user feedback, 24 Dec). Entities are merged
     only on case, punctuation and a leading "The" (`retrieval.norm`), so "Express" and "Express.js", or "Postgres" and
     "PostgreSQL", stay separate. Candidate: list likely pairs (for example in `redstring inspect entities`) for the
-    user to review; never merge automatically.
+    user to review; never merge automatically. A short form the document defines as "Long name (ABC)" is already
+    merged (`extract_folder.defined_names`).
 25. **A `redstring graph` command that writes an offline page to explore the facts** (from user feedback, 24 Dec;
     waiting for more user feedback). One self-contained HTML file, no server: entities, their facts and each fact's
     evidence line.
+26. **The built-in schemas still miss names written with Unicode hyphens or a contraction.** Custom schemas count
+    U+2010-U+2013 and U+2212 as "-" when matching names, and keep "Let's Encrypt" whole; `news` and `redocred` match
+    exactly as in Phase 2. On a cache-only replay of the Phase 2 news run, doing the same for `news` would keep 17
+    more claims (4,098 instead of 4,081 in 18 of 1,563 packs; mostly names with U+2011 such as "13-inch MacBook Air",
+    and "It's What I Do" kept whole). Correct-looking, but it changes the Phase 2 numbers: decide before switching.

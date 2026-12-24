@@ -11,7 +11,7 @@ This page covers every `redstring` command with its flags, and what is and is no
 | `redstring ask "<question>"` | splits the question into 1–3 searches, retrieves passages, answers with `[n]` citations. `--style label` gives a short answer (Yes / No / a name); `--json`, `--show-context`, `-v`, `--budget`, `--profile`, `--provider`, `--model` | 2 LLM calls, cached |
 | `redstring search "<query>"` | passages for a query, ranked as `ask` ranks them, without an LLM call: the MCP `search` tool's own code. `--k N` (default 10), `--json`, `--profile`, `--db` | free, no API calls |
 | `redstring inspect` | stats; `inspect docs`, `inspect chunks <file>`, `inspect entities`, `inspect claims [<file>]` | free |
-| `redstring extract` | optional and **separate from `ask`**: extracts claims (subject, relation, object, with the evidence sentence) into the index. Shows documents, chunks, calls and an approximate cost and asks before spending; `--estimate`, `--yes`, `--schema` (default `news`; see [below](#extract-on-documents-that-are-not-news)), `--workers` | tokens |
+| `redstring extract` | optional and **separate from `ask`**: extracts claims (subject, relation, object, with the evidence sentence) into the index. Shows documents, chunks, calls and an approximate cost and asks before spending; `--estimate`, `--yes`, `--schema` (default `news`; see [below](#extract-on-documents-that-are-not-news)), `--workers`; prints the rejected claims by reason | tokens |
 
 Commands other than `index` find the index from the current folder upwards; `--db` points at one explicitly.
 
@@ -57,9 +57,14 @@ redstring extract --schema tech-notes.yaml --estimate   # documents, calls and c
 redstring extract --schema tech-notes.yaml
 ```
 
-The prompt shows each relation with its type names (`uses (tool|concept>tool|concept)`), not the type descriptions,
-so use type names that explain themselves. The rest of the extraction prompt was written and tested for news and
-still calls the documents "news articles". What the graph can and cannot do: [limitations.md](limitations.md#known-limitations).
+With a schema of your own, the prompt describes the documents with the schema's `description`, lists every entity
+type with its description and allows only those types, and shows each relation with its types
+(`uses (tool|concept>tool|concept)`). In PDFs, a sentence that wraps onto the next line is sent as one sentence;
+headings, list items, table rows and code lines are left as they are. A name such as "Let's Encrypt" keeps its "'s",
+and a Unicode hyphen in the text matches "-" in a name. The built-in schemas (`news`, `redocred`) keep the prompt and
+the line-by-line sentences they were measured with. After a run, `redstring extract` lists the rejected claims by
+reason with counts (for example `unknown_relation:depends_on` or `object_not_in_document`), which shows where a schema
+does not fit the documents. What the graph can and cannot do: [limitations.md](limitations.md#known-limitations).
 
 ## What is and is not in the package
 

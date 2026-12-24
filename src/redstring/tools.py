@@ -536,8 +536,8 @@ class Tools:
         for r in rows:
             if r["norm"] == q:
                 kind = "exact"
-            elif words <= set(r["norm"].split()):
-                kind = "tokens"
+            elif words <= set(r["norm"].split()) or words <= set(norm(r["name"]).split()):  # "CT" finds
+                kind = "tokens"  # "Certificate Transparency (CT)" (extract_folder.defined_names)
             else:
                 sm = difflib.SequenceMatcher(None, q, r["norm"])
                 if not (sm.real_quick_ratio() >= FUZZY and sm.quick_ratio() >= FUZZY and sm.ratio() >= FUZZY):

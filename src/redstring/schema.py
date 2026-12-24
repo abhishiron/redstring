@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
 from redstring.claims import Claim
 
@@ -37,6 +37,12 @@ class Schema(BaseModel):
     # strict: both entities in the evidence or the sentence before/after (news); loose: one in the evidence, the
     # other anywhere in the document (Re-DocRED, whose facts span the document)
     grounding: Literal["strict", "loose"] = "strict"
+    _builtin: bool = PrivateAttr(default=False)
+
+    @property
+    def builtin(self) -> bool:
+        """Loaded from redstring/schemas/ (news, redocred): prompt and sentences stay exactly as in Phase 2."""
+        return self._builtin
 
     @model_validator(mode="after")
     def _types_declared(self):
@@ -74,4 +80,6 @@ def load_schema(name_or_path: str | Path) -> Schema:
     path = Path(name_or_path)
     if not path.suffix:
         path = SCHEMA_DIR / f"{name_or_path}.yaml"
-    return Schema.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    schema = Schema.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    schema._builtin = path.resolve().parent == SCHEMA_DIR.resolve()
+    return schema

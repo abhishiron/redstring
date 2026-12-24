@@ -190,6 +190,8 @@ def cmd_extract(a) -> int:
     cost = f", ${r.cost_usd:.4f}" if r.cost_usd is not None else ""
     print(f"{r.claims:,} claims kept, {r.rejected:,} rejected, {r.failed_packs} failed calls; "
           f"{r.prompt_tokens:,} + {r.completion_tokens:,} new tokens{cost}")
+    if r.rejections:
+        print("Rejected, by reason:\n" + "\n".join(f"  {n:>5,}  {why}" for why, n in r.rejections.items()))
     if r.failed_packs:
         print("Documents with a failed call stay pending: rerun redstring extract (finished calls are cached).")
     return 0
