@@ -36,10 +36,22 @@ will word the answer differently.)
 
 Requires **Python 3.11+**. Tested on Windows (local experiments) and Ubuntu (CI, Python 3.12).
 
+On your own folder of notes, PDFs or Word files:
+
 ```bash
 pip install redstring-kg                 # add [pdf], [docx] or [pdf,docx] for those file types
 export GROQ_API_KEY=...                  # or WANDB_API_KEY + WANDB_PROJECT, OPENROUTER_API_KEY, or REDSTRING_BASE_URL
-redstring index examples/notes           # local, no API calls; the embedding model downloads once
+redstring index ~/Documents/notes        # your folder; local, no API calls; the embedding model downloads once
+cd ~/Documents/notes
+redstring ask "What did we decide about the vendor contract?"
+```
+
+**Try it on the sample notes.** The four example files are in this repository, not in the pip package:
+
+```bash
+git clone https://github.com/abhishiron/redstring
+cd redstring
+redstring index examples/notes
 cd examples/notes
 redstring ask "What did we decide about the Acme contract, and did Acme owe us anything later?"
 ```
@@ -109,6 +121,11 @@ mean of the four type accuracies.
 - **Cost:** `ask` spends about $0.0014 extra per extra correct answer compared with vector RAG (2 LLM calls, about
   2,900 tokens per question).
 - **Caveats:** one benchmark (English news), one model, one host; scores are exact-match labels, not free-form answers.
+  - The baseline is dense vector search only; no BM25 or hybrid baseline has been run.
+  - Benchmark runs use the news-specific planning prompt `decompose-v2`; users get `decompose-docs-v1`, which matched
+    it on retrieval for 527 dev questions ([docs/phase4_package_design.md](docs/phase4_package_design.md)).
+  - 99% of the answerable test questions (1,567 of 1,578) name a source, so folders without a source field may gain
+    less.
 
 Full analysis: [docs/phase7_results.md](docs/phase7_results.md). Other measurements
 ([docs/real_corpus.md](docs/real_corpus.md)):

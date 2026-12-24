@@ -129,6 +129,16 @@ def test_custom_db_location_gets_no_gitignore(tmp_path):
     assert not (tmp_path / ".gitignore").exists() and (tmp_path / "elsewhere.db").exists()
 
 
+def test_missing_folder_clear_error_and_nothing_written(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["index", "no_such_folder"]) == 1
+    err = capsys.readouterr().err
+    assert err.strip() == f"error: Folder not found: {(tmp_path / 'no_such_folder').resolve()}"
+    with pytest.raises(NotADirectoryError, match="Folder not found: "):
+        Redstring(tmp_path / "also_missing").index()
+    assert list(tmp_path.iterdir()) == []  # no folder, index or lock file created
+
+
 def test_cli_index_and_inspect(tmp_path, capsys, monkeypatch):
     write(tmp_path / "notes", "2024-01-02-a.md", "# Title A\nsome words here")
     assert cli.main(["index", str(tmp_path / "notes"), "--quiet"]) == 0

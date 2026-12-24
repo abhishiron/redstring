@@ -138,7 +138,7 @@ class Redstring:
         if self.read_only:
             raise RuntimeError("This index was opened read-only")
         if not self.folder.is_dir():
-            raise NotADirectoryError(self.folder)
+            raise NotADirectoryError(f"Folder not found: {self.folder.resolve()}")
         store = self.init_store()
         with write_lock(self.db_path.with_name(self.db_path.name + ".lock")):
             return self._index(store, progress, embed_batch_size)

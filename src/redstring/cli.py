@@ -22,6 +22,8 @@ def _positive(v: str) -> int:
 
 
 def cmd_index(a) -> int:
+    if not Path(a.folder).is_dir():  # before anything is printed or created
+        raise NotADirectoryError(f"Folder not found: {Path(a.folder).resolve()}")
     rs = Redstring(a.folder, db=a.db, chunker=a.chunker)
     print(f"Indexing {Path(a.folder).resolve()} -> {rs.db_path}", file=sys.stderr)
     r = rs.index(progress=None if a.quiet else _progress, embed_batch_size=a.embed_batch_size)

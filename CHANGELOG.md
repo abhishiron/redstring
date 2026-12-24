@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.1 (unreleased)
+
+Patch release: documentation and error messages. Retrieval, prompts, answers and index schema unchanged; golden test
+byte-identical.
+
+- `redstring index <folder>` with a missing folder stops with "Folder not found: <path>" before printing or creating
+  anything (it printed the bare path after an "Indexing ..." line). `Redstring.index()` raises the same message.
+- README quick start works after `pip install` alone: it indexes your own folder; the sample notes are a separate step
+  that starts with `git clone` (the folder is in the repository, not the package). Same fix on the site.
+- Corrected claim (README, docs, site): passages are ranked first when their source or date matches the question;
+  titles and file names are not matched.
+- README results caveats: vector-only baseline (no BM25 / hybrid run), benchmark prompt `decompose-v2` vs the users'
+  `decompose-docs-v1`, and 99% of answerable test questions naming a source.
+- Packaging: `[project.urls]` (Homepage https://redstring.quest, Source, Documentation, Changelog, Issues), a
+  description of what the tool does, and the PyPI description built from README.md with relative links made absolute
+  (`hatch-fancy-pypi-readme`, build time only), so docs/ and LICENSE links work on PyPI.
+
 ## 0.4.0 (2026-12-20)
 
 See `docs/releases/v0.4.0.md`. Phase 6 Steps B and C ([docs/phase6_design.md](docs/phase6_design.md), "Step B as

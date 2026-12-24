@@ -1,12 +1,11 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-fancy-pypi-readme>=24"]  # fancy-pypi-readme: absolute links in the PyPI description
 build-backend = "hatchling.build"
 
 [project]
 name = "redstring-kg"
-dynamic = ["version"]
-description = "Connect the clues across your documents."
-readme = "README.md"
+dynamic = ["version", "readme"]
+description = "Ask questions across a folder of your documents; every answer cites the file and line, or PDF page."
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -25,6 +24,13 @@ dependencies = [
     "pyyaml>=6",
     "httpx",
 ]
+
+[project.urls]
+Homepage = "https://redstring.quest"
+Source = "https://github.com/abhishiron/redstring"
+Documentation = "https://github.com/abhishiron/redstring/tree/main/docs"
+Changelog = "https://github.com/abhishiron/redstring/blob/main/CHANGELOG.md"
+Issues = "https://github.com/abhishiron/redstring/issues"
 
 [project.scripts]
 redstring = "redstring.cli:main"
@@ -55,3 +61,19 @@ optional_dependencies_dev_groups = ["dev"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
+
+# PyPI description = README.md with its relative links (docs/..., LICENSE, examples/...) made absolute to GitHub,
+# so they work on pypi.org; the README in the repo keeps relative links. Anchors (#...) go to the GitHub README.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?://|#|mailto:)([^)]+)\)'
+replacement = '](https://github.com/abhishiron/redstring/blob/main/\1)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((#[^)]+)\)'
+replacement = '](https://github.com/abhishiron/redstring\1)'
