@@ -160,6 +160,9 @@ check the design.
   refusals 3.8% → 3.0%.
 - **Plain BM25** (77.7%) beats plain vector RAG (68.7%) but is 7.2 points behind `ask` v0.1 (84.9%; p = 6.7e-6): it
   puts as many gold facts into the context, but loses on comparison and temporal questions and refuses more often.
+- **Hybrid `ask` vs plain BM25** (development result, added after the results): +10.0 points on all 767 (107
+  questions only `ask` right, 30 only BM25), +11.0 on the 527 used to choose the design (79 vs 21), +7.9 on the other
+  240 (28 vs 9, p = 0.003).
 
 Full analysis: [docs/v0.5.0_results.md](docs/v0.5.0_results.md).
 

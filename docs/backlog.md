@@ -64,3 +64,9 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
     sentences-v2 headings are embedded but not stored, and FTS5's contentless delete needs the exact original text.
     Candidate: a `chunks.heading` column, then a contentless table; migrated sentences-v2 indexes still lack headings
     until re-indexed (docs/v0.5.0_design.md G).
+19. **Chunk ids can be reused after a file is deleted.** `chunks.id` is `INTEGER PRIMARY KEY` without `AUTOINCREMENT`,
+    so SQLite gives a new chunk the id of a deleted one when the deleted chunks had the highest ids. Ranking reads the
+    keyword index live but the chunks and vectors from a snapshot (`ask.Searcher`): until the snapshot reloads, a
+    keyword hit on the new chunk can briefly boost the wrong old passage. 0.5.0 only skips ids missing from the
+    snapshot. Candidates: `AUTOINCREMENT` for new indexes, or ignore keyword hits whose chunk changed since the
+    snapshot.

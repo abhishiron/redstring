@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (unreleased)
+## 0.5.0 (2026-12-24)
 
 See `docs/releases/v0.5.0.md`. Hybrid ranking: a keyword (BM25) index next to the vectors, fused with the vector
 ranking, is the new default (profile `v0.5`). Design: [docs/v0.5.0_design.md](docs/v0.5.0_design.md); results:
@@ -18,9 +18,8 @@ ranking, is the new default (profile `v0.5`). Design: [docs/v0.5.0_design.md](do
   in step on every write. A schema-2 (0.4.x) index is upgraded on the first writable open: about +29% in size
   (+75.3 MB on a 261.5 MB index, 4.2 s). **0.4.x cannot open an upgraded index**: upgrade every install that uses the
   folder; do not delete the index.
-- A read-only open of a 0.4.x index, or a Python whose SQLite has no FTS5, ranks by vector only and says so in a note
-  Without FTS5, indexes stay at schema 2 and a schema-3
-  index refuses writes.
+- A read-only open of a 0.4.x index, or a Python whose SQLite has no FTS5, ranks by vector only and says so in a note.
+  Without FTS5, indexes stay at schema 2 and a schema-3 index refuses writes.
 - **`redstring search "<query>"`** (`--k`, `--json`, `--profile`, `--db`): passages without an LLM call, from the MCP
   `search` tool's own code. `redstring mcp --profile`.
 - **MCP `search`** follows the server's profile (hybrid by default); `score` stays cosine similarity, new
