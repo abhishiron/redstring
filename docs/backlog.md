@@ -70,3 +70,10 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
     keyword hit on the new chunk can briefly boost the wrong old passage. 0.5.0 only skips ids missing from the
     snapshot. Candidates: `AUTOINCREMENT` for new indexes, or ignore keyword hits whose chunk changed since the
     snapshot.
+20. **The MCP server reports the `mcp` library's version, not Redstring's.** `initialize` returns `serverInfo.version`
+    1.30.0 (the installed `mcp` package) for Redstring 0.5.0, because `mcp_server.py` builds `FastMCP("redstring", ...)`
+    without a version. Candidate: pass `redstring.__version__` to the server, with a test on the `initialize` reply.
+21. **`redstring search ... | head` can end in a `BrokenPipeError` traceback** (owner report). When the reader closes
+    the pipe early, the next write raises and Python prints a traceback instead of exiting quietly. Not reproduced on
+    Windows with the largest output (`--k 50 --json`, 54 KB), which fits the pipe buffer. Candidate: in `cli.main`,
+    catch `BrokenPipeError`, point stdout at `os.devnull` and exit without a traceback (the usual Python recipe).
