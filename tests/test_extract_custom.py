@@ -251,6 +251,29 @@ def test_defined_abbreviation_and_long_name_are_one_entity(fake, tmp_path, tech)
     assert found[0].name == "Certificate Transparency (CT)"
 
 
+def test_a_short_form_is_merged_only_by_its_own_documents_definition(fake, tmp_path, tech):
+    (tmp_path / "a.md").write_text("Certificate Transparency (CT) records every public certificate. CT uses Merkle "
+                                   "trees for its public logs.\n", encoding="utf-8")
+    (tmp_path / "b.md").write_text("Computed Tomography (CT) builds images from many X-ray slices. CT uses a "
+                                   "rotating gantry around the patient.\n", encoding="utf-8")
+    (tmp_path / "c.md").write_text("Our checklist mentions CT only once. CT uses a shared dashboard for every "
+                                   "team member.\n", encoding="utf-8")
+    Redstring(tmp_path).index()
+    objects = {"Certificate Transparency": "Merkle trees", "Computed Tomography": "rotating gantry",
+               "Our checklist": "shared dashboard"}
+
+    def items(system, user):
+        obj = next(o for k, o in objects.items() if k in user)
+        return [{"e": [2], "s": {"n": "CT", "t": "concept", "a": []}, "r": "uses",
+                 "o": {"n": obj, "t": "concept", "a": []}, "status": "asserted", "p": [], "k": 0.9}]
+    fake.items = items
+    rs = Redstring(tmp_path, provider="wandb")
+    assert rs.extract(schema=str(tech)).claims == 3
+    by_doc = {c["path"]: c["subject"] for c in rs.claims()}
+    assert by_doc == {"a.md": "Certificate Transparency (CT)", "b.md": "Computed Tomography (CT)", "c.md": "CT"}
+    assert len({e["name"] for e in rs.entities()} & set(by_doc.values())) == 3  # three entities, none merged
+
+
 # -- 6. rejection reasons ------------------------------------------------------------------------------------------
 def test_extract_prints_rejection_reasons_with_counts(fake, tmp_path, tech, monkeypatch, capsys):
     (tmp_path / "a.md").write_text("Flask uses Werkzeug for routing and Jinja for its HTML templates.\n", encoding="utf-8")
