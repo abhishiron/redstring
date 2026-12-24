@@ -107,3 +107,5 @@ This is the last round. If this test fails, the new custom-schema behaviour is n
   3. the after run's share of wrong facts is at most 10 percentage points higher than the before run's. Share of
      wrong facts = facts rated wrong / facts rated for that run (unclear counts as rated, not as wrong).
 - **Limits:** one PDF and 40 rated facts per run; a coarse check, not a significance test.
+
+**Status (2026-12-25): paused, not run.** (One call made before the Hugging Face key failed; output not looked at.)
