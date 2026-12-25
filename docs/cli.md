@@ -11,6 +11,7 @@ This page covers every `redstring` command with its flags, and what is and is no
 | `redstring ask "<question>"` | splits the question into 1–3 searches, retrieves passages, answers with `[n]` citations. `--style label` gives a short answer (Yes / No / a name); `--json`, `--show-context`, `-v`, `--budget`, `--profile`, `--provider`, `--model` | 2 LLM calls, cached |
 | `redstring search "<query>"` | passages for a query, ranked as `ask` ranks them, without an LLM call: the MCP `search` tool's own code. `--k N` (default 10), `--json`, `--profile`, `--db` | free, no API calls |
 | `redstring inspect` | stats; `inspect docs`, `inspect chunks <file>`, `inspect entities`, `inspect claims [<file>]` | free |
+| `redstring map [folder]` | one offline HTML page of how the documents connect ([below](#map-how-the-documents-connect)). `--out FILE` (default `map.html` in the current folder; an existing file is replaced only with `--force`), `--open` | free, no API calls |
 | `redstring extract` | optional and **separate from `ask`**: extracts claims (subject, relation, object, with the evidence sentence) into the index. Shows documents, chunks, calls and an approximate cost and asks before spending; `--estimate`, `--yes`, `--schema` (default `news`; see [below](#extract-on-documents-that-are-not-news)), `--workers` | tokens |
 
 Commands other than `index` find the index from the current folder upwards; `--db` points at one explicitly.
@@ -24,6 +25,31 @@ redstring ask "What did we decide about the Acme contract?" --show-context -v
 redstring ask "What did we decide about the Acme contract?" --json      # citations, sub-queries, usage, latency
 redstring inspect                                                       # index stats
 ```
+
+## `map`: how the documents connect
+
+```bash
+redstring map ~/notes --open      # writes map.html here and opens it
+```
+
+`redstring map` reads the index only (no API key, no LLM, nothing written to the index) and writes one HTML file that
+works offline. Each card is a document; a line joins two documents whose passages are close in the stored embeddings:
+pairs of passages where each is among the other's 5 nearest passages in other documents. Each document keeps its 3
+strongest links. Click a card to see what it connects to, or a line to read the passages behind it, each with its file
+and lines or page.
+
+- **What a line means:** similar passages, not a proven fact. Two documents can share wording without saying the same
+  thing. `ask` and `search` do not use the map.
+- **One or two documents:** the cards are sections instead (Markdown `#` to `###` headings, Word Title and Heading 1-3
+  styles) or pages (PDF), and passages next to each other in a document are never linked, because they share words.
+  The index keeps no headings, so they are read from the files themselves; a file that changed since it was indexed
+  gets one card until you run `redstring index` again.
+- **Large folders:** similarity is computed a block of passages at a time, so memory grows with the number of passages,
+  not with its square. On a copy of the Stage B index (487 documents, 68,906 passages; [indexing.md](indexing.md)) it
+  took 57 s on the test laptop, and the process peaked at 419 MB, 289 MB above where it started (the embeddings alone
+  are 106 MB); the page was 664 KB. Above 150 documents the page shows the 150 most connected and says so.
+- **Privacy:** the page contains excerpts from your documents, so share it with care. Document text is shown as plain
+  text, never as HTML, and the page makes no network requests (its content security policy blocks them).
 
 ## `extract` on documents that are not news
 

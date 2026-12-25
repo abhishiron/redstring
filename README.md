@@ -198,6 +198,7 @@ for c in a.citations:
 rs.ask("Did the March memo approve the budget?", style="label").text   # "Yes"
 rs.extract(estimate_only=True)          # tokens and cost, no calls
 rs.stats(); rs.documents(); rs.chunks("memos/2024-03.md"); rs.claims()
+rs.map("map.html")                      # offline page of how the documents connect; no calls
 ```
 
 ## Commands
@@ -208,6 +209,7 @@ rs.stats(); rs.documents(); rs.chunks("memos/2024-03.md"); rs.claims()
 | `redstring ask "<question>"` | answers with `[n]` citations; `--style label` for a short answer | 2 LLM calls, cached |
 | `redstring search "<query>"` | passages ranked as `ask` ranks them (hybrid by default); the same results as the MCP `search` tool | free, no API calls |
 | `redstring inspect` | index stats, documents, chunks, entities, claims | free |
+| `redstring map [folder]` | writes one offline HTML page of how the documents connect: a line joins two documents with similar passages (similar passages, not a proven fact; `ask` and `search` do not use it). The page contains excerpts: share it with care | free, no API calls |
 | `redstring extract` | optional, separate from `ask`: extracts claims into the index; asks before spending | tokens |
 
 All flags, and what is and is not in the package: [docs/cli.md](docs/cli.md).

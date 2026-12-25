@@ -292,6 +292,12 @@ class Redstring:
             return extract_folder.estimate(self.store(), self.folder, model, schema)
         return extract_folder.run(self.store(), self.folder, provider, model, schema, workers, self.cache_dir, progress)
 
+    def map(self, out: str | Path, force: bool = False):
+        """Write one offline HTML page of how the documents connect (redstring map) and return a docmap.MapReport.
+        Reads the index only: no API key, no network. An existing file is replaced only with force."""
+        from redstring import docmap
+        return docmap.write(self, Path(out).expanduser(), force)
+
     def entities(self, top: int | None = None) -> list[dict]:
         return self.store().entities(top)
 

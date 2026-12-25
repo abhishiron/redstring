@@ -96,6 +96,7 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
     only on case, punctuation and a leading "The" (`retrieval.norm`), so "Express" and "Express.js", or "Postgres" and
     "PostgreSQL", stay separate. Candidate: list likely pairs (for example in `redstring inspect entities`) for the
     user to review; never merge automatically.
-25. **A `redstring graph` command that writes an offline page to explore the facts** (from user feedback, 24 Dec;
-    waiting for more user feedback). One self-contained HTML file, no server: entities, their facts and each fact's
-    evidence line.
+25. **`redstring map`: an offline page of how the documents connect** (from user feedback, 24 Dec; built on the
+    `redstring-map` branch, not released). Lines are similar passages from the stored embeddings, not facts. Not built:
+    a page of the extracted facts (entities, their facts and each fact's evidence line), which needs an index with
+    claims.

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redstring map</title>
+<style>
+:root{--ink:#111418;--mid:#59606B;--line:#E3E6EA;--wash:#F4F5F7;--red:#D3222A;--hi:#FFF0A3}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);display:flex;height:100vh;background:#fff}
+#board{flex:1;min-width:0;background:var(--wash);touch-action:none;cursor:grab;display:block}#board:active{cursor:grabbing}
+aside{width:400px;border-left:1px solid var(--line);overflow:auto;padding:22px 22px 40px}
+h1{font-size:19px;margin:0 0 2px;letter-spacing:-.01em}h2{font-size:17px;margin:20px 0 2px;overflow-wrap:anywhere}p{margin:0 0 12px}.m{color:var(--mid);font-size:13.5px}
+input[type=search]{width:100%;font:inherit;padding:9px 11px;border:1px solid #C9CED5;border-radius:6px;margin:8px 0 12px}
+label.r{display:block;font-size:13.5px;color:var(--mid)}input[type=range]{width:100%;accent-color:var(--red)}
+button.go{font:inherit;text-align:left;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;cursor:pointer;color:inherit}
+button.go:hover b{color:var(--red)}button.go b{font-weight:600;display:block;overflow-wrap:anywhere}button.go span{color:var(--mid);font-size:13.5px}
+.pair{border-top:1px solid var(--line);padding:14px 0}.q{border-left:3px solid var(--red);padding:2px 0 2px 11px;margin:0 0 10px;font-size:14px;overflow-wrap:anywhere}
+.q cite{display:block;font-style:normal;font-weight:600;font-size:13px;margin-bottom:2px}mark{background:var(--hi);color:inherit;padding:0 1px}
+.back{font:inherit;background:none;border:0;padding:0;color:var(--red);cursor:pointer;text-decoration:underline}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.e{stroke:var(--red);fill:none;pointer-events:none}.hit{stroke:transparent;stroke-width:14;fill:none;cursor:pointer}
+.n{cursor:pointer}.n rect{fill:#fff;stroke:#C9CED5}  .n text{font-size:15px;fill:var(--ink)}.n circle{fill:var(--red)}
+.n.on rect{stroke:var(--red);stroke-width:2}.dim{opacity:.1}
+@media(max-width:760px){body{flex-direction:column}#board{flex:none;height:52vh}aside{width:auto;border-left:0;border-top:1px solid var(--line);flex:1}}
+</style></head><body>
+<svg id="board" role="img" aria-label="Map of documents and the passages that connect them"><g id="v"><g id="es"></g><g id="ns"></g><g id="hs"></g></g></svg>
+<aside><h1 id="ti"></h1><p class="m" id="sum"></p><p class="m" id="note" hidden></p>
+<p class="m">A line means two passages are similar, not that a fact links them; ask and search do not use these links. This page contains excerpts from the documents, so share it with care.</p>
+<input id="q" type="search" placeholder="Find a document" aria-label="Find a document">
+<label class="r">Show weaker links<input id="th" type="range" min="0" max="100" value="100"></label><div id="info"></div></aside>
+<script>
+const G=/*DATA*/;
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const el=(t,a={},s)=>{const x=document.createElement(t);for(const k in a)x[k]=a[k];if(s!=null)x.textContent=s;return x};
+const sv=(t,a)=>{const x=document.createElementNS(NS,t);for(const k in a)x.setAttribute(k,a[k]);return x};
+const N=G.nodes,by=new Map(N.map(n=>[n.id,n])),E=G.edges.map(e=>({...e,A:by.get(e.a),B:by.get(e.b)}));
+const cut=(s,m)=>s.length>m?s.slice(0,m-1)+'…':s;
+N.forEach((n,i)=>{const a=i*2.4,r=46*Math.sqrt(i+1);n.x=r*Math.cos(a);n.y=r*Math.sin(a)*.75;n.f=cut((G.unit!=='document'?n.p:n.p.split('/').pop()).replace(/\.(md|txt|pdf|docx)$/i,''),24);n.w=n.f.length*8.1+26;n.h=34;n.vx=n.vy=0});
+for(let t=0;t<700;t++){const k=1-t/700;
+ for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j];let x=a.x-b.x,y=a.y-b.y,q=x*x+y*y+60,f=1500/q;a.vx+=x*f*.1;a.vy+=y*f*.1;b.vx-=x*f*.1;b.vy-=y*f*.1;
+  const ox=(a.w+b.w)/2+16-Math.abs(x),oy=48-Math.abs(y);if(ox>0&&oy>0){if(oy<ox){const s=(y<0?-1:1)*oy*.28;a.y+=s;b.y-=s}else{const s=(x<0?-1:1)*ox*.28;a.x+=s;b.x-=s}}}
+ for(const e of E){const x=e.B.x-e.A.x,y=e.B.y-e.A.y,l=Math.hypot(x,y)||1,f=(l-120)/l*.012*(1+e.s*.4);e.A.vx+=x*f;e.A.vy+=y*f;e.B.vx-=x*f;e.B.vy-=y*f}
+ for(const n of N){n.vx-=n.x*.006;n.vy-=n.y*.009;const v=Math.hypot(n.vx,n.vy),m=Math.min(1,22*k/(v||1));n.x+=n.vx*m;n.y+=n.vy*m;n.vx*=.8;n.vy*=.8}}
+$('ti').textContent=G.title;document.title=G.title+' \u00b7 Redstring map';if(G.note){$('note').textContent=G.note;$('note').hidden=false}$('q').placeholder='Find a '+G.unit;let sel=null,z=1,px=0,py=0;
+const smax=Math.max(...E.map(e=>e.s),1),ranked=[...E].sort((a,b)=>b.s-a.s);
+E.forEach(e=>{e.v=sv('path',{class:'e','stroke-width':(1+2.4*e.s/smax).toFixed(2)});e.hit=sv('path',{class:'hit'});$('es').append(e.v);$('hs').append(e.hit);e.hit.onclick=()=>pickE(e)});
+N.forEach(n=>{const g=n.g=sv('g',{class:'n'});g.append(sv('rect',{x:-n.w/2,y:-n.h/2,width:n.w,height:n.h,rx:4}),sv('circle',{cx:0,cy:-n.h/2,r:4}));const t=sv('text',{'text-anchor':'middle',y:5});t.textContent=n.f;const h=sv('title',{});h.textContent=n.n;g.append(t,h);$('ns').append(g)});
+$('v').append($('ns'));
+function place(){N.forEach(n=>n.g.setAttribute('transform',`translate(${n.x},${n.y})`));E.forEach(e=>{const y1=e.A.y-e.A.h/2,y2=e.B.y-e.B.h/2,sag=Math.min(34,Math.hypot(e.A.x-e.B.x,y1-y2)*.12),d=`M${e.A.x},${y1}Q${(e.A.x+e.B.x)/2},${(y1+y2)/2+sag} ${e.B.x},${y2}`;e.v.setAttribute('d',d);e.hit.setAttribute('d',d)});$('v').setAttribute('transform',`translate(${px},${py}) scale(${z})`)}
+function shown(){const k=Math.max(1,Math.round(ranked.length*$('th').value/100));return new Set(ranked.slice(0,k))}
+function paint(){const S=shown();let on=new Set(N),es=S;if(sel){if(sel.A){on=new Set([sel.A,sel.B]);es=new Set([sel])}else{es=new Set([...S].filter(e=>e.A===sel||e.B===sel));on=new Set([sel]);es.forEach(e=>{on.add(e.A);on.add(e.B)})}}
+ E.forEach(e=>{const d=S.has(e)||e===sel?'':'none';e.v.style.display=e.hit.style.display=d;e.v.classList.toggle('dim',!es.has(e))});N.forEach(n=>{n.g.classList.toggle('dim',!on.has(n));n.g.classList.toggle('on',n===sel||!!(sel&&sel.A&&on.has(n)))});
+ $('sum').textContent=`${N.length} ${G.unit}s, ${S.size} links, from ${G.passages.toLocaleString()} passages`}
+const other=(e,n)=>e.A===n?e.B:e.A,words=l=>l.w.length?'Both mention '+l.w.slice(0,3).join(', '):'Similar meaning';
+function quote(s,w){const b=el('blockquote',{className:'q'});b.append(el('cite',{},s.f+', '+s.w));const esc=w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ if(esc.length)s.x.split(new RegExp('((?<!\\w)(?:'+esc.join('|')+')(?!\\w))','gi')).forEach((t,i)=>b.append(i%2?el('mark',{},t):t));else b.append(s.x);b.append('…');return b}
+function row(e,n){const b=el('button',{className:'go',type:'button'});b.append(el('b',{},n?other(e,n).p:e.A.p+' and '+e.B.p),el('span',{},words(e.l[0])));b.onclick=()=>pickE(e,n);return b}
+function home(){sel=null;const o=$('info');o.replaceChildren(el('p',{className:'m'},'Click a '+G.unit+' to see what it connects to, or a string to read the two passages behind it. Drag to move, scroll to zoom.'),el('h2',{},'Strongest links'));ranked.slice(0,8).forEach(e=>o.append(row(e)));paint()}
+function pickN(n){sel=n;const o=$('info'),b=el('button',{className:'back',type:'button'},'All '+G.unit+'s');b.onclick=home;o.replaceChildren(b,el('h2',{},n.n),el('p',{className:'m'},`${n.p}, ${n.c} passages`));[...shown()].filter(e=>e.A===n||e.B===n).sort((a,b)=>b.s-a.s).forEach(e=>o.append(row(e,n)));paint()}
+function pickE(e,from){sel=e;const o=$('info'),b=el('button',{className:'back',type:'button'},from?'Back to '+cut(from.p,34):'All '+G.unit+'s');b.onclick=()=>from?pickN(from):home();o.replaceChildren(b,el('h2',{},e.A.p+' and '+e.B.p),el('p',{className:'m'},`${e.n} close match${e.n>1?'es':''} between these two.${e.n>3?' The best three are below.':''}`));
+ e.l.forEach(l=>{const d=el('div',{className:'pair'});d.append(quote(l.a,l.w),quote(l.b,l.w));o.append(d)});o.parentNode.scrollTop=0;paint()}
+const B=$('board');function fit(){const r=B.getBoundingClientRect(),x0=Math.min(...N.map(n=>n.x-n.w/2)),x1=Math.max(...N.map(n=>n.x+n.w/2)),y0=Math.min(...N.map(n=>n.y))-30,y1=Math.max(...N.map(n=>n.y))+30;z=Math.min(1.5,(r.width-40)/(x1-x0),(r.height-40)/(y1-y0));px=r.width/2-(x0+x1)/2*z;py=r.height/2-(y0+y1)/2*z;place()}
+let dn=null;B.onpointerdown=e=>{const g=e.target.closest('.n');dn={x:e.clientX,y:e.clientY,px,py,n:g&&N.find(n=>n.g===g),bg:e.target===B,m:0};if(dn.n){dn.nx=dn.n.x;dn.ny=dn.n.y}};
+onpointermove=e=>{if(!dn)return;const x=e.clientX-dn.x,y=e.clientY-dn.y;if(Math.hypot(x,y)>4)dn.m=1;if(!dn.m)return;if(dn.n){dn.n.x=dn.nx+x/z;dn.n.y=dn.ny+y/z}else{px=dn.px+x;py=dn.py+y}place()};
+onpointerup=()=>{if(dn&&!dn.m){if(dn.n)pickN(dn.n);else if(dn.bg)home()}dn=null};
+B.addEventListener('wheel',e=>{e.preventDefault();const r=B.getBoundingClientRect(),f=Math.exp(-e.deltaY*.0015),x=e.clientX-r.left,y=e.clientY-r.top,k=Math.max(.15,Math.min(4,z*f))/z;px=x-(x-px)*k;py=y-(y-py)*k;z*=k;place()},{passive:false});
+$('th').oninput=()=>{if(sel&&!sel.A)pickN(sel);else paint()};
+$('q').oninput=e=>{const s=e.target.value.toLowerCase().trim();if(!s)return home();const n=N.find(n=>n.p.toLowerCase().includes(s)||n.n.toLowerCase().includes(s));if(n)pickN(n);else $('info').replaceChildren(el('p',{className:'m'},'Nothing matches that. Try part of the name.'))};
+onresize=fit;fit();home();
+</script></body></html>

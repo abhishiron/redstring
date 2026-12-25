@@ -4,6 +4,7 @@ import errno
 import json
 import os
 import sys
+import webbrowser
 from pathlib import Path
 
 import openai
@@ -94,6 +95,25 @@ def cmd_search(a) -> int:
         text = " ".join(p.text.split())
         print(f"[{p.rank}] {p.doc_id}{where}  (score {p.score:.3f}{kw})" + (f"\n    {meta}" if meta else "")
               + f"\n    {text[:200]}{'...' if len(text) > 200 else ''}\n")
+    return 0
+
+
+def cmd_map(a) -> int:
+    """One offline HTML page of how the indexed documents connect. Reads the index only: no API key, no network."""
+    rs = Redstring(a.folder, read_only=True) if a.folder else Redstring(read_only=True)
+    out = Path(a.out).expanduser()
+    try:
+        r = rs.map(out, force=a.force)
+    except FileExistsError:
+        print(f"error: {out} already exists; add --force to replace it", file=sys.stderr)
+        return 1
+    print(f"Wrote {out}: {r.nodes} {r.unit}s, {r.links} links, from {r.passages:,} passages.")
+    if r.note:
+        print(r.note)
+    print("A link means similar passages, not a proven fact; ask and search do not use it. The page contains excerpts "
+          "from your documents: share it with care.")
+    if a.open:
+        webbrowser.open(out.resolve().as_uri())
     return 0
 
 
@@ -304,6 +324,15 @@ def main(argv=None) -> int:
                    help=f"ranking settings (default {profiles.DEFAULT}); v0.5 = hybrid vector + keyword")
     s.add_argument("--db", help=db_help)
     s.set_defaults(fn=cmd_search)
+
+    s = sub.add_parser("map", help="write one offline HTML page of how the indexed documents connect (local, free, "
+                                   "no API key)")
+    s.add_argument("folder", nargs="?", help="the indexed folder (default: the index found from the current folder "
+                                             "upwards)")
+    s.add_argument("--out", default="map.html", help="the page to write (default: map.html in the current folder)")
+    s.add_argument("--open", action="store_true", help="open the page in the browser")
+    s.add_argument("--force", action="store_true", help="replace the --out file if it exists")
+    s.set_defaults(fn=cmd_map)
 
     s = sub.add_parser("extract", help="optional claim extraction (costs tokens; shows an estimate first)")
     s.add_argument("--estimate", action="store_true", help="print the estimate only")

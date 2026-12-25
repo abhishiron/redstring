@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `redstring map [folder] [--out map.html] [--open] [--force]` writes one offline HTML page of how the indexed
+  documents connect, from the stored embeddings only (no API key, no LLM, no network). A line joins two documents
+  whose passages are among each other's 5 nearest; each document keeps its 3 strongest links, and clicking one shows
+  both passages with file and line or page. With one or two documents the cards are sections (Markdown and Word
+  headings) or PDF pages. Above 150 documents the 150 most connected are shown. A line means similar passages, not a
+  proven fact, and `ask` and `search` do not use it; the page contains excerpts, so share it with care. Backlog 25.
+
 ## 0.5.1 (2026-12-24)
 
 See `docs/releases/v0.5.1.md`. First-run fixes from user feedback. Ranking, prompts, profiles, answers and the index
