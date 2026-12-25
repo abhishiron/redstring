@@ -100,3 +100,16 @@ Recorded 2026-12-14, after 0.2.1. Listed, not being fixed now.
     0.6.0). Lines are similar passages from the stored embeddings, not facts. Not built:
     a page of the extracted facts (entities, their facts and each fact's evidence line), which needs an index with
     claims.
+
+(26 is used on the `extract-custom-schemas` branch.)
+
+27. **`redstring map`: PDF headings without a two-level number are not detected** (found in the 0.6.0 review). Page
+    names come only from headings like `2.3 Database design`. An unnumbered heading, such as a closing revision
+    section ("Mnemonics for Quick Revision"), is missed, so its pages inherit the last numbered heading with
+    "(continued)" and get the wrong name. Possible fix: read heading lines by font size from the PDF, which pypdf
+    exposes; check it on several PDFs before relying on it.
+28. **`redstring map`: a heading number repeated later can move a page name to the wrong page** (found in the 0.6.0
+    review). When a number appears twice, its last use counts, so that a contents page without page numbers cannot
+    name pages. A recap or summary that repeats `2.1 Relational databases` near the end therefore takes the name, and
+    the page where section 2.1 starts becomes "(continued)". Possible fix: prefer the first use unless it sits on a
+    page that looks like a contents page.
