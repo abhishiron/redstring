@@ -1,5 +1,5 @@
 """Redstring: connect the clues across your documents."""
-__version__ = "0.5.1"
+__version__ = "0.6.0"
 
 from redstring.api import Redstring  # noqa: E402
 

@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (2026-12-25)
+
+See `docs/releases/v0.6.0.md`. New command: `redstring map`. Ranking, prompts, profiles, answers and the index format
+are unchanged.
 
 - `redstring map [folder] [--out map.html] [--open] [--force]` writes one offline HTML page of how the indexed
   documents connect, from the stored embeddings only (no API key, no LLM, no network). A line joins two documents
@@ -8,6 +11,13 @@
   both passages with file and line or page. With one or two documents the cards are sections (Markdown and Word
   headings) or PDF pages. Above 150 documents the 150 most connected are shown. A line means similar passages, not a
   proven fact, and `ask` and `search` do not use it; the page contains excerpts, so share it with care. Backlog 25.
+- Small folders (3 or more documents, fewer than 200 passages) are compared by plain cosine similarity with a floor of
+  0.70, without centring: centring removed the meaning such folders share, and the four example notes got no links.
+  Larger folders are unchanged (on Stage B: the same cards, links and excerpts). Both limits were chosen on a few small folders,
+  not measured on a test set.
+- With no links, the page hides "Strongest links" and the slider and says "No strong links found. These documents may
+  be about different things."
+- README shows the map of the example notes.
 
 ## 0.5.1 (2026-12-24)
 

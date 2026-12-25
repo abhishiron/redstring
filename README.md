@@ -69,9 +69,15 @@ redstring ask "What did we decide about the vendor contract?"
 git clone https://github.com/abhishiron/redstring
 cd redstring
 redstring index examples/notes
+redstring map examples/notes --open    # free: writes map.html, a page of how the notes connect
 cd examples/notes
 redstring ask "What did we decide about the Acme contract, and did Acme owe us anything later?"
 ```
+
+The map of the example notes, with the link between the vendor call and the ops log open (a line means similar
+passages, not a proven fact):
+
+![Redstring map of the four example notes: the vendor call and the ops log are linked, and their two passages about late Acme shipments are shown](https://raw.githubusercontent.com/abhishiron/redstring/main/docs/images/map_example_notes.png)
 
 Apart from setting the key, these commands work as written in bash, zsh and Windows PowerShell. Set **one** provider
 key; Redstring reads keys from environment variables only. To keep a key after the window is closed, see
@@ -241,10 +247,11 @@ Details and evidence: [docs/limitations.md](docs/limitations.md).
 
 ## Project status
 
-**Current version: 0.5.1**, on PyPI as `redstring-kg`. Stable: indexing (text, PDF, DOCX), the default `ask` path
+**Current version: 0.6.0**, on PyPI as `redstring-kg`. Stable: indexing (text, PDF, DOCX), the default `ask` path
 (profile `v0.5`: the 0.4 path with hybrid keyword + vector ranking; `--profile v0.1` keeps 0.4's vector ranking),
 citations, `search`, `inspect`, and the MCP server (since 0.3.0; graph tools new in 0.4.0, no measured answer benefit
-on MultiHop-RAG). Opt-in: `--profile v0.2` and `--chunker sentences-v2` (measured, not better enough to be defaults;
+on MultiHop-RAG). New in 0.6.0: `redstring map`, an offline page of how the documents connect. Opt-in:
+`--profile v0.2` and `--chunker sentences-v2` (measured, not better enough to be defaults;
 [docs/profile_v0.2.md](docs/profile_v0.2.md)).
 Removed in 0.5.0: `scope_check`, `conflict_check`, `grade_evidence` (each failed its own acceptance test; the names are ignored with a warning until 0.6.0; code in [research/phase5_checks/](research/phase5_checks/)). `extract` works; `ask`
 does not use its claims (the graph tools do).

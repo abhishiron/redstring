@@ -85,7 +85,9 @@ def folder(tmp_path):
 
 
 # -- the command ---------------------------------------------------------------------------------------------------
-def test_folder_map_links_documents_with_similar_passages(folder, tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("small", [docmap.SMALL, 0], ids=["small folder, plain cosine", "large folder, centred"])
+def test_folder_map_links_documents_with_similar_passages(folder, tmp_path, monkeypatch, capsys, small):
+    monkeypatch.setattr(docmap, "SMALL", small)
     out = tmp_path / "map.html"
     opened = []
     monkeypatch.setattr(cli.webbrowser, "open", opened.append)
@@ -103,6 +105,19 @@ def test_folder_map_links_documents_with_similar_passages(folder, tmp_path, monk
             for side, end in ((pair["a"], e["a"]), (pair["b"], e["b"])):
                 assert side["d"] == end and side["f"] == names(g)[end]  # each passage with its own file
                 assert re.fullmatch(r"lines? \d+(-\d+)?", side["w"]) and side["x"]
+
+
+def test_no_links_says_so(tmp_path):
+    f = tmp_path / "mixed"
+    f.mkdir()
+    for topic in TOPICS:
+        (f / f"{topic}.md").write_text(f"# {topic}\n\n{text(topic, rounds=1)}\n", encoding="utf-8")
+    Redstring(f).index()
+    r = Redstring(f, read_only=True).map(tmp_path / "m.html")
+    page = r.path.read_text(encoding="utf-8")
+    assert r.links == 0 and data(page)["edges"] == []
+    assert "No strong links found. These documents may be about different things." in page
+    assert "if(!E.length)$('thl').style.display='none'" in page  # the slider is hidden, as is "Strongest links"
 
 
 def test_never_overwrites_without_force(folder, tmp_path, capsys):
@@ -221,15 +236,18 @@ def test_document_text_shows_as_plain_text(tmp_path):
     f.mkdir()
     head = "Notes </script><b>x</b>"
     bad = '</script><script>alert(1)</script><img src=x onerror="alert(2)"> <!-- &amp; <b>bold</b>'
-    cert = TOPICS["cert"]
-    (f / "a.md").write_text(f"# {head}\n\n{bad} {text('cert')}\n", encoding="utf-8")
-    (f / "b.md").write_text(f"# Other\n\n{text('cert', 2)}\n", encoding="utf-8")
-    (f / "c.md").write_text(f"# Bread\n\n{text('bread')}\n", encoding="utf-8")
+    cert = " ".join(TOPICS["cert"][:2])  # short: each passage is shown whole when the link is opened
+    (f / "a.md").write_text(f"# {head}\n\n{bad} {cert}\n", encoding="utf-8")
+    (f / "b.md").write_text(f"# Other\n\n{bad} {cert}\n", encoding="utf-8")
+    (f / "c.md").write_text(f"# Bread\n\n{text('bread', rounds=1)}\n", encoding="utf-8")
     Redstring(f).index()
     page = Redstring(f, read_only=True).map(tmp_path / "m.html").path.read_text(encoding="utf-8")
     assert_only_template_tags(page)
-    assert any(head in n["n"] for n in data(page)["nodes"])  # the same text, as text
-    assert bad in docmap.excerpt(f"{bad} {TOPICS['cert'][0]}", ["certificates"])  # excerpts keep it as written
+    g = data(page)
+    assert any(head in n["n"] for n in g["nodes"])  # titles: the same text, as text
+    (edge,) = [e for e in g["edges"] if {names(g)[e["a"]], names(g)[e["b"]]} == {"a.md", "b.md"}]
+    opened = [s["x"] for pair in edge["l"] for s in (pair["a"], pair["b"])]  # what clicking the link shows
+    assert len(opened) == 2 and all(bad in x for x in opened)  # excerpts: the same text, as text
 
 
 def assert_only_template_tags(page: str):

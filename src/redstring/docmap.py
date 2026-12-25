@@ -21,6 +21,8 @@ SCORE_PAIRS = 5  # a link's strength: the sum of its 5 closest pairs
 MAX_NODES = 150  # more cards than this: the most connected 150 are shown, and the page says so
 FLOOR = 0.45  # cosine similarity after centring on all passages, between documents
 FLOOR_SECTIONS = 0.25  # within one or two documents: centred on their own passages, similarities run lower
+SMALL = 200  # 3+ documents but fewer passages than this: centring would remove the meaning they share, so skip it
+FLOOR_SMALL = 0.70  # plain cosine floor for those small folders; SMALL and FLOOR_SMALL chosen on a few small folders
 NEIGHBOURS = 2  # passages this close in one document are never linked: they overlap and share words
 BLOCK_BYTES = 32 << 20  # similarity rows at a time: memory for a block is a few times this, besides the embeddings
 EXCERPT = 330  # characters of a passage shown
@@ -74,11 +76,13 @@ def build(store, folder: Path, title: str, block_bytes: int | None = None) -> di
                                      " embedding FROM chunks ORDER BY doc_id, ord")):
         X[i] = np.frombuffer(r["embedding"], np.float32)
         meta.append(tuple(r)[:8])
-    X -= X.mean(axis=0, dtype=np.float64).astype(np.float32)  # centring removes what every passage shares
+    single = len(docs) < 3
+    small = not single and n < SMALL
+    if not small:
+        X -= X.mean(axis=0, dtype=np.float64).astype(np.float32)  # centring removes what every passage shares
     norms = np.linalg.norm(X, axis=1, keepdims=True)
     X /= np.where(norms > 0, norms, 1)
 
-    single = len(docs) < 3
     if single:
         node_of, nodes, unit = _sections(store, folder, docs, meta)
     else:
@@ -88,7 +92,7 @@ def build(store, folder: Path, title: str, block_bytes: int | None = None) -> di
     node = np.array(node_of)
     top, sim = nearest(X, node, np.array([m[1] for m in meta]), np.array([m[2] for m in meta]), single, block_bytes)
     del X
-    kept = links(mutual_pairs(top, sim, FLOOR_SECTIONS if single else FLOOR), node_of)
+    kept = links(mutual_pairs(top, sim, FLOOR_SECTIONS if single else FLOOR_SMALL if small else FLOOR), node_of)
 
     total, note = len(nodes), None
     if total > MAX_NODES:

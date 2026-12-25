@@ -24,7 +24,7 @@ button.go:hover b{color:var(--red)}button.go b{font-weight:600;display:block;ove
 <aside><h1 id="ti"></h1><p class="m" id="sum"></p><p class="m" id="note" hidden></p>
 <p class="m">A line means two passages are similar, not that a fact links them; ask and search do not use these links. This page contains excerpts from the documents, so share it with care.</p>
 <input id="q" type="search" placeholder="Find a document" aria-label="Find a document">
-<label class="r">Show weaker links<input id="th" type="range" min="0" max="100" value="100"></label><div id="info"></div></aside>
+<label class="r" id="thl">Show weaker links<input id="th" type="range" min="0" max="100" value="100"></label><div id="info"></div></aside>
 <script>
 const G=/*DATA*/;
 const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
@@ -52,7 +52,8 @@ const other=(e,n)=>e.A===n?e.B:e.A,words=l=>l.w.length?'Both mention '+l.w.slice
 function quote(s,w){const b=el('blockquote',{className:'q'});b.append(el('cite',{},s.f+', '+s.w));const esc=w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
  if(esc.length)s.x.split(new RegExp('((?<!\\w)(?:'+esc.join('|')+')(?!\\w))','gi')).forEach((t,i)=>b.append(i%2?el('mark',{},t):t));else b.append(s.x);b.append('…');return b}
 function row(e,n){const b=el('button',{className:'go',type:'button'});b.append(el('b',{},n?other(e,n).p:e.A.p+' and '+e.B.p),el('span',{},words(e.l[0])));b.onclick=()=>pickE(e,n);return b}
-function home(){sel=null;const o=$('info');o.replaceChildren(el('p',{className:'m'},'Click a '+G.unit+' to see what it connects to, or a string to read the two passages behind it. Drag to move, scroll to zoom.'),el('h2',{},'Strongest links'));ranked.slice(0,8).forEach(e=>o.append(row(e)));paint()}
+function home(){sel=null;const o=$('info');o.replaceChildren(el('p',{className:'m'},'Click a '+G.unit+' to see what it connects to, or a string to read the two passages behind it. Drag to move, scroll to zoom.'));
+ if(E.length){o.append(el('h2',{},'Strongest links'));ranked.slice(0,8).forEach(e=>o.append(row(e)))}else o.append(el('p',{},'No strong links found. These documents may be about different things.'));paint()}
 function pickN(n){sel=n;const o=$('info'),b=el('button',{className:'back',type:'button'},'All '+G.unit+'s');b.onclick=home;o.replaceChildren(b,el('h2',{},n.n),el('p',{className:'m'},`${n.p}, ${n.c} passages`));[...shown()].filter(e=>e.A===n||e.B===n).sort((a,b)=>b.s-a.s).forEach(e=>o.append(row(e,n)));paint()}
 function pickE(e,from){sel=e;const o=$('info'),b=el('button',{className:'back',type:'button'},from?'Back to '+cut(from.p,34):'All '+G.unit+'s');b.onclick=()=>from?pickN(from):home();o.replaceChildren(b,el('h2',{},e.A.p+' and '+e.B.p),el('p',{className:'m'},`${e.n} close match${e.n>1?'es':''} between these two.${e.n>3?' The best three are below.':''}`));
  e.l.forEach(l=>{const d=el('div',{className:'pair'});d.append(quote(l.a,l.w),quote(l.b,l.w));o.append(d)});o.parentNode.scrollTop=0;paint()}
@@ -63,5 +64,6 @@ onpointerup=()=>{if(dn&&!dn.m){if(dn.n)pickN(dn.n);else if(dn.bg)home()}dn=null}
 B.addEventListener('wheel',e=>{e.preventDefault();const r=B.getBoundingClientRect(),f=Math.exp(-e.deltaY*.0015),x=e.clientX-r.left,y=e.clientY-r.top,k=Math.max(.15,Math.min(4,z*f))/z;px=x-(x-px)*k;py=y-(y-py)*k;z*=k;place()},{passive:false});
 $('th').oninput=()=>{if(sel&&!sel.A)pickN(sel);else paint()};
 $('q').oninput=e=>{const s=e.target.value.toLowerCase().trim();if(!s)return home();const n=N.find(n=>n.p.toLowerCase().includes(s)||n.n.toLowerCase().includes(s));if(n)pickN(n);else $('info').replaceChildren(el('p',{className:'m'},'Nothing matches that. Try part of the name.'))};
+if(!E.length)$('thl').style.display='none';
 onresize=fit;fit();home();
 </script></body></html>

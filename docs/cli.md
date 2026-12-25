@@ -44,6 +44,12 @@ and lines or page.
   styles) or pages (PDF), and passages next to each other in a document are never linked, because they share words.
   The index keeps no headings, so they are read from the files themselves; a file that changed since it was indexed
   gets one card until you run `redstring index` again.
+- **Small folders:** with 3 or more documents but fewer than 200 passages, passages are compared by plain cosine
+  similarity with a floor of 0.70. Larger folders are first centred on the mean of all passages, which removes what
+  every passage shares, with a floor of 0.45; in a small folder that shared meaning is most of what links documents,
+  so centring would leave no links (the four example notes got none). The 200 and 0.70 limits were chosen by looking
+  at a few small folders, not measured on a test set. With no link above the floor, the page says "No strong links
+  found. These documents may be about different things."
 - **Large folders:** similarity is computed a block of passages at a time, so memory grows with the number of passages,
   not with its square. On a copy of the Stage B index (487 documents, 68,906 passages; [indexing.md](indexing.md)) it
   took 57 s on the test laptop, and the process peaked at 419 MB, 289 MB above where it started (the embeddings alone
