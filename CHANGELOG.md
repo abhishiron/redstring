@@ -3,7 +3,10 @@
 ## 0.6.0 (2026-12-25)
 
 See `docs/releases/v0.6.0.md`. New command: `redstring map`. Ranking, prompts, profiles, answers and the index format
-are unchanged.
+are unchanged; the frozen 200 cache-only replay gives 84.0% with labels identical to the reference.
+
+- **Removed:** the setting names `scope_check`, `conflict_check` and `grade_evidence` (their checks were removed in
+  0.5.0) now give the normal unknown-setting error, as announced; in 0.5.x they were ignored with a warning.
 
 - `redstring map [folder] [--out map.html] [--open] [--force]` writes one offline HTML page of how the indexed
   documents connect, from the stored embeddings only (no API key, no LLM, no network). A line joins two documents
@@ -17,6 +20,13 @@ are unchanged.
   not measured on a test set.
 - With no links, the page hides "Strongest links" and the slider and says "No strong links found. These documents may
   be about different things."
+- With one or two documents, consecutive pages or sections are never linked; the distant links are the useful ones.
+- PDF page cards are named by their first numbered heading, such as "11: Relational databases" ("2.1 Relational
+  databases"); a page without one takes the last heading before it plus "(continued)"; with fewer than 2 headings,
+  "Page 11". `1.` list items, contents lines and out-of-order numbers are not headings.
+- With one document the page is named after it (its title or file name), not its folder.
+- An opened link shows no passage twice: of its closest pairs, those with passages not already shown.
+- "…" only where text was cut (by the excerpt, or because the document goes on before or after the passage).
 - README shows the map of the example notes.
 
 ## 0.5.1 (2026-12-24)

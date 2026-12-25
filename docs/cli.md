@@ -36,14 +36,22 @@ redstring map ~/notes --open      # writes map.html here and opens it
 works offline. Each card is a document; a line joins two documents whose passages are close in the stored embeddings:
 pairs of passages where each is among the other's 5 nearest passages in other documents. Each document keeps its 3
 strongest links. Click a card to see what it connects to, or a line to read the passages behind it, each with its file
-and lines or page.
+and lines or page; no passage is shown twice, and "…" marks where text was cut.
 
 - **What a line means:** similar passages, not a proven fact. Two documents can share wording without saying the same
   thing. `ask` and `search` do not use the map.
 - **One or two documents:** the cards are sections instead (Markdown `#` to `###` headings, Word Title and Heading 1-3
-  styles) or pages (PDF), and passages next to each other in a document are never linked, because they share words.
-  The index keeps no headings, so they are read from the files themselves; a file that changed since it was indexed
-  gets one card until you run `redstring index` again.
+  styles) or pages (PDF). Consecutive pages or sections are never linked, nor are passages next to each other: they
+  share words, and the links between distant parts are the useful ones. With one document the page is named after
+  it, not its folder.
+- **PDF page names:** each page is named by its first numbered heading, such as "11: Relational databases" for
+  "2.1 Relational databases". Only headings numbered on two levels or more count (`2.3 Database design`, not a `1.`
+  list item), with a capital letter after the number, at most 12 words, no full stop at the end and no page number
+  (a contents line), and only when the number comes after the previous heading's. A page without a heading takes the
+  last heading before it plus "(continued)"; with fewer than 2 headings in the PDF, pages keep "Page 11". Unnumbered
+  headings are not detected, so a page that starts an unnumbered part is named as a continuation.
+- The index keeps no headings, so they are read from the files themselves; a file that changed since it was indexed
+  gets one card (or page numbers) until you run `redstring index` again.
 - **Small folders:** with 3 or more documents but fewer than 200 passages, passages are compared by plain cosine
   similarity with a floor of 0.70. Larger folders are first centred on the mean of all passages, which removes what
   every passage shares, with a floor of 0.45; in a small folder that shared meaning is most of what links documents,

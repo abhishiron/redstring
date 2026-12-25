@@ -29,22 +29,21 @@ def test_profiles_default_and_overrides():
 
 
 
-def test_removed_check_settings_are_ignored_with_a_warning(calls, tmp_path):  # noqa: F811
-    """0.5.0 removed scope_check, conflict_check and grade_evidence (design E): accepted and ignored for one release."""
+def test_removed_check_settings_are_unknown(calls, tmp_path, capsys):  # noqa: F811
+    """0.5.0 removed scope_check, conflict_check and grade_evidence (design E); ignored with a warning in 0.5.x, unknown
+    settings from 0.6.0, like any other name."""
     for name, value in (("scope_check", "report"), ("conflict_check", "report"), ("grade_evidence", True)):
-        with pytest.warns(FutureWarning, match=f"{name}.*deprecated and ignored"):
-            assert profiles.settings("v0.2", **{name: value}) == profiles.PROFILES["v0.2"]
+        with pytest.raises(ValueError, match=rf"unknown setting\(s\) \['{name}'\]"):
+            profiles.settings("v0.2", **{name: value})
     rs = Redstring(tmp_path)
     rs.index()
-    plain = rs.ask("What did the December 2 meeting decide about polling?", profile="v0.1")
     n = len(calls)
-    with pytest.warns(FutureWarning, match="scope_check"):
-        old = rs.ask("What did the December 2 meeting decide about polling?", profile="v0.1", scope_check="repair")
-    assert old.text == plain.text and len(calls) == n  # same answer, served from the cache, no extra call
-    assert not hasattr(old, "scope") and "scope_check" not in old.settings
-    with pytest.warns(FutureWarning, match="grade_evidence"):
-        assert cli.main(["ask", "What did the December 2 meeting decide about polling?", "--profile", "v0.1",
-                         "--set", "grade_evidence=true", "--db", str(tmp_path / ".redstring" / "redstring.db")]) == 0
+    with pytest.raises(ValueError, match="unknown setting"):
+        rs.ask("What did the December 2 meeting decide about polling?", profile="v0.1", scope_check="repair")
+    assert len(calls) == n  # refused before any call
+    assert cli.main(["ask", "What did the December 2 meeting decide about polling?", "--profile", "v0.1",
+                     "--set", "grade_evidence=true", "--db", str(tmp_path / ".redstring" / "redstring.db")]) != 0
+    assert "unknown setting(s) ['grade_evidence']" in capsys.readouterr().err
 
 # citation repair --------------------------------------------------------------------------------------------------
 def test_set_cites():

@@ -2,7 +2,8 @@
 LLM, no API key, no network). Two documents are linked by their closest passages: pairs where each passage is among
 the other's K nearest passages in other documents (mutual nearest neighbours) and the similarity passes a floor. A link
 means "similar passages", not a proven fact; ask and search never use it. With one or two documents the cards are their
-sections (Markdown or Word headings) or pages (PDF) instead."""
+sections (Markdown or Word headings) or pages (PDF, named by their numbered headings) instead, and consecutive cards
+are never linked."""
 import json
 import re
 from collections import Counter, defaultdict
@@ -24,6 +25,8 @@ FLOOR_SECTIONS = 0.25  # within one or two documents: centred on their own passa
 SMALL = 200  # 3+ documents but fewer passages than this: centring would remove the meaning they share, so skip it
 FLOOR_SMALL = 0.70  # plain cosine floor for those small folders; SMALL and FLOOR_SMALL chosen on a few small folders
 NEIGHBOURS = 2  # passages this close in one document are never linked: they overlap and share words
+# with one or two documents, cards next to each other (pages, sections) are never linked either: the distant links are
+# the useful ones
 BLOCK_BYTES = 32 << 20  # similarity rows at a time: memory for a block is a few times this, besides the embeddings
 EXCERPT = 330  # characters of a passage shown
 TEMPLATE = Path(__file__).with_name("map_page.html")
@@ -78,19 +81,24 @@ def build(store, folder: Path, title: str, block_bytes: int | None = None) -> di
         meta.append(tuple(r)[:8])
     single = len(docs) < 3
     small = not single and n < SMALL
+    if len(docs) == 1:  # one document: the page is named after it, not its folder
+        only = next(iter(docs.values()))
+        title = only["title"] or Path(only["path"]).name
     if not small:
         X -= X.mean(axis=0, dtype=np.float64).astype(np.float32)  # centring removes what every passage shares
     norms = np.linalg.norm(X, axis=1, keepdims=True)
     X /= np.where(norms > 0, norms, 1)
 
+    pos = None
     if single:
-        node_of, nodes, unit = _sections(store, folder, docs, meta)
+        node_of, pos_of, nodes, unit = _sections(store, folder, docs, meta)
+        pos = np.array(pos_of)
     else:
         node_of = [m[1] for m in meta]
         nodes = {d: {"n": doc["title"] or doc["path"], "p": doc["path"]} for d, doc in docs.items()}
         unit = "document"
     node = np.array(node_of)
-    top, sim = nearest(X, node, np.array([m[1] for m in meta]), np.array([m[2] for m in meta]), single, block_bytes)
+    top, sim = nearest(X, node, np.array([m[1] for m in meta]), np.array([m[2] for m in meta]), pos, block_bytes)
     del X
     kept = links(mutual_pairs(top, sim, FLOOR_SECTIONS if single else FLOOR_SMALL if small else FLOOR), node_of)
 
@@ -106,26 +114,28 @@ def build(store, folder: Path, title: str, block_bytes: int | None = None) -> di
         kept = {k: v for k, v in kept.items() if k[0] in shown and k[1] in shown}
         note = f"Showing the {MAX_NODES} most connected of {total:,} {unit}s."
 
-    texts = _texts(db, {meta[x][0] for _, pairs in kept.values() for p in pairs[:PAIRS_SHOWN] for x in p[1:]})
+    shown = {k: distinct(pairs) for k, (_, pairs) in kept.items()}
+    texts = _texts(db, {meta[x][0] for pairs in shown.values() for p in pairs for x in p[1:]})
     df = Counter()
     for r in db.execute("SELECT text FROM chunks"):  # one pass: word counts only, texts are not kept
         df.update(_tokens(r[0]))
     rare = max(12, n * 0.03)
     paths = {d: doc["path"] for d, doc in docs.items()}
     labels = {d: json.loads(doc["page_labels"]) if doc["page_labels"] else None for d, doc in docs.items()}
+    last = {m[1]: m[2] for m in meta}  # each document's last passage (meta is in document order)
 
     def side(i, words):
-        cid, d, _, ls, le, page, _, _ = meta[i]
+        cid, d, o, ls, le, page, _, _ = meta[i]
         if page:
             where = f"page {labels[d][page - 1] if labels[d] and page <= len(labels[d]) else page}"
         else:
             where = f"line {ls}" if ls == le else f"lines {ls}-{le}"
-        return {"d": node_of[i], "f": paths[d], "w": where, "x": excerpt(texts[cid], words)}
+        return {"d": node_of[i], "f": paths[d], "w": where, "x": excerpt(texts[cid], words, o > 0, o < last[d])}
 
     edges = []
     for (a, b), (score, pairs) in sorted(kept.items()):
         shown_pairs = []
-        for s, i, j in pairs[:PAIRS_SHOWN]:
+        for s, i, j in shown[(a, b)]:
             common = _tokens(texts[meta[i][0]]) & _tokens(texts[meta[j][0]])
             words = sorted((w for w in common if df[w] <= rare and len(w) > 3), key=lambda w: (df[w], -len(w), w))[:5]
             shown_pairs.append({"s": round(s, 2), "a": side(i, words), "b": side(j, words), "w": words})
@@ -135,11 +145,12 @@ def build(store, folder: Path, title: str, block_bytes: int | None = None) -> di
             "nodes": [{"id": k, "n": v["n"], "p": v["p"], "c": count[k]} for k, v in nodes.items()]}
 
 
-def nearest(X: np.ndarray, node: np.ndarray, doc: np.ndarray, ordn: np.ndarray, single: bool,
+def nearest(X: np.ndarray, node: np.ndarray, doc: np.ndarray, ordn: np.ndarray, pos: np.ndarray | None = None,
             block_bytes: int | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Each passage's K nearest passages on other cards, as (indices, similarities); -inf where there are fewer. Rows
-    are done a block at a time, so memory stays near block_bytes however many passages there are. single: also skip
-    passages within NEIGHBOURS of each other in one document."""
+    are done a block at a time, so memory stays near block_bytes however many passages there are. pos (one or two
+    documents: each passage's card position in its document): also skip passages within NEIGHBOURS of each other, and
+    passages on consecutive cards, in one document."""
     n = len(X)
     k = min(K, n - 1)
     top, sim = np.zeros((n, max(k, 0)), np.int64), np.full((n, max(k, 0)), -np.inf, np.float32)
@@ -150,8 +161,9 @@ def nearest(X: np.ndarray, node: np.ndarray, doc: np.ndarray, ordn: np.ndarray, 
         b = min(n, a + rows)
         S = X[a:b] @ X.T
         S[node[a:b, None] == node[None, :]] = -np.inf
-        if single:
-            S[(doc[a:b, None] == doc[None, :]) & (np.abs(ordn[a:b, None] - ordn[None, :]) <= NEIGHBOURS)] = -np.inf
+        if pos is not None:
+            near = (np.abs(ordn[a:b, None] - ordn[None, :]) <= NEIGHBOURS) | (np.abs(pos[a:b, None] - pos[None, :]) <= 1)
+            S[(doc[a:b, None] == doc[None, :]) & near] = -np.inf
         idx = np.argpartition(S, -k, axis=1)[:, -k:]
         top[a:b], sim[a:b] = idx, np.take_along_axis(S, idx, axis=1)
     return top, sim
@@ -180,17 +192,28 @@ def links(pairs: list[tuple[float, int, int]], node_of: list) -> dict:
     return {k: (score[k], sorted(by[k], key=lambda p: (-p[0], p[1], p[2]))) for k in keep}
 
 
-def excerpt(text: str, words: list[str]) -> str:
-    """About EXCERPT characters of a passage, placed to show as many of the shared words as it can."""
+def distinct(pairs: list[tuple[float, int, int]]) -> list[tuple[float, int, int]]:
+    """The closest PAIRS_SHOWN pairs that show no passage twice."""
+    out, seen = [], set()
+    for p in pairs:
+        if len(out) < PAIRS_SHOWN and not seen & {p[1], p[2]}:
+            out.append(p)
+            seen.update(p[1:])
+    return out
+
+
+def excerpt(text: str, words: list[str], before: bool = False, after: bool = False) -> str:
+    """About EXCERPT characters of a passage, placed to show as many of the shared words as it can, with "…" only
+    where text was cut: by the excerpt, or because the document goes on before or after the passage."""
     x = " ".join(re.sub(r"\*\*|`|(?<!\w)#+ |\|[-:| ]+\|", " ", text).split())
     if len(x) <= EXCERPT:
-        return x
+        return ("… " if before else "") + x + (" …" if after else "")
     hits = sorted(m.start() for w in words for m in re.finditer(r"(?<!\w)" + re.escape(w) + r"(?!\w)", x, re.I))
     a = max((max(0, h - 60) for h in hits), key=lambda s: sum(s <= h < s + EXCERPT - 20 for h in hits), default=0)
     a = min(a, len(x) - EXCERPT)
     if a:
         a = x.find(" ", a) + 1
-    return ("… " if a else "") + x[a:a + EXCERPT]
+    return ("… " if a or before else "") + x[a:a + EXCERPT] + (" …" if a + EXCERPT < len(x) or after else "")
 
 
 def render(graph: dict) -> str:
@@ -219,46 +242,54 @@ def _texts(db, ids: set[int]) -> dict[int, str]:
     return out
 
 
-def _sections(store, folder: Path, docs: dict, meta: list) -> tuple[list[int], dict, str]:
+def _sections(store, folder: Path, docs: dict, meta: list) -> tuple[list[int], list[int], dict, str]:
     """One card per PDF page, or per Markdown / Word section (the middle character of the passage falls under its
-    heading); passages before the first heading go on a card named after the document."""
+    heading); passages before the first heading go on a card named after the document. Also each passage's card
+    position in its document (page number, or heading number), so consecutive cards can be left unlinked."""
     by_doc = defaultdict(list)
     for m in meta:
         by_doc[m[1]].append(m)
     heads = {d: _headings(store, folder, docs[d], by_doc[d]) for d in by_doc}
-    ids, nodes, node_of, pages_only = {}, {}, [], True
+    ids, nodes, node_of, pos_of, pages_only = {}, {}, [], [], True
     for _, d, _, _, _, page, cs, ce in meta:
         doc = docs[d]
         if page:
             lab = json.loads(doc["page_labels"]) if doc["page_labels"] else None
-            key, name = (d, "page", page), f"Page {lab[page - 1] if lab and page <= len(lab) else page}"
+            label = lab[page - 1] if lab and page <= len(lab) else page
+            head = heads[d].get(page) if isinstance(heads[d], dict) else None
+            key, name, at = (d, "page", page), f"{label}: {head}" if head else f"Page {label}", page
         else:
             pages_only = False
             above = [h for h in heads[d] if h[0] <= (cs + ce) / 2]
+            at = len(above)
             key, name = ((d, "head", above[-1][0]), above[-1][1]) if above else ((d, "start", 0),
                                                                                   doc["title"] or doc["path"])
         if key not in ids:
             ids[key] = len(ids) + 1
             nodes[ids[key]] = {"n": f"{name} ({doc['path']})", "p": name}
         node_of.append(ids[key])
-    return node_of, nodes, "page" if pages_only else "section"
+        pos_of.append(at)
+    return node_of, pos_of, nodes, "page" if pages_only else "section"
 
 
-def _headings(store, folder: Path, doc: dict, chunks: list) -> list[tuple[int, str]]:
+def _headings(store, folder: Path, doc: dict, chunks: list) -> list[tuple[int, str]] | dict[int, str]:
     """(character offset, heading) for the Markdown (#, ##, ###) or Word (Title, Heading 1-3) headings of one
-    document. The index keeps no line breaks (words-v1) and no Word styles, so they come from the file, read like the
-    indexer reads it; none if the file is gone or changed since it was indexed (its passages then go on one card)."""
+    document, or {page: name} for a PDF (_page_names). The index keeps no line breaks (words-v1) and no Word styles, so
+    they come from the file, read like the indexer reads it; none if the file is gone or changed since it was indexed
+    (its passages then go on one card, or its pages keep their numbers)."""
     path = folder / doc["path"]
-    if path.suffix.lower() not in (".md", ".txt", ".docx") or not chunks:
+    if path.suffix.lower() not in (".md", ".txt", ".docx", ".pdf") or not chunks:
         return []
     try:
-        text = file_text(path, path.read_bytes())[0]
+        text, starts, _, _ = file_text(path, path.read_bytes())
     except (OSError, UnicodeDecodeError, loaders.MissingExtra, loaders.Unreadable):
         return []
     for cid in (chunks[0][0], chunks[-1][0]):  # changed file: its lines no longer match the index
         r = store.db.execute("SELECT text, char_start, char_end FROM chunks WHERE id = ?", (cid,)).fetchone()
         if " ".join(text[r["char_start"]:r["char_end"]].split()) != " ".join(r["text"].split()):
             return []
+    if path.suffix.lower() == ".pdf":
+        return _page_names([text[a:b] for a, b in zip(starts, starts[1:] + [len(text)])])
     lines = text.split("\n")
     starts = np.cumsum([0] + [len(line) + 1 for line in lines]).tolist()  # offset of each line in the text
     if path.suffix.lower() == ".docx":
@@ -279,6 +310,41 @@ def _headings(store, folder: Path, doc: dict, chunks: list) -> list[tuple[int, s
             if name:
                 out.append((starts[i], name))
     return out
+
+
+# a numbered heading: "2.3 Database design" (two levels or more, so "1. Install it" list items are not headings), a
+# capital after the number, at most 12 words, no full stop at the end (a sentence) and no page number (a contents line)
+_NUMBERED = re.compile(r"(\d+(?:\.\d+)+)\.? +([A-Z](?:\S* +){0,11}\S*)")
+
+
+def _page_names(pages: list[str]) -> dict[int, str]:
+    """{page: name}: the first numbered heading on the page, else the last one before it with "(continued)". A
+    heading counts only if its number comes after the previous heading's, so a contents page or a cross-reference
+    cannot name pages; when a number repeats (a contents page without page numbers), its last use counts. Fewer than
+    2 headings: no names, the pages keep their numbers."""
+    found = {}  # number -> (page, line, title): later uses replace earlier ones
+    for p, page in enumerate(pages, 1):
+        for i, line in enumerate(page.split("\n")):
+            m = _NUMBERED.fullmatch(" ".join(line.split()))
+            if m and not re.search(r"[.:;,]$| \d+$", m[2]):
+                found[tuple(map(int, m[1].split(".")))] = (p, i, m[2])
+    heads, last = [], ()
+    for num, (p, i, title) in sorted(found.items(), key=lambda kv: kv[1][:2]):  # in reading order
+        if num > last:
+            heads.append((p, title))
+            last = num
+    if len(heads) < 2:
+        return {}
+    names, h = {}, 0
+    for p in range(1, len(pages) + 1):
+        own = [t for q, t in heads if q == p]
+        while h < len(heads) and heads[h][0] <= p:
+            h += 1
+        if own:
+            names[p] = own[0]
+        elif h:
+            names[p] = f"{heads[h - 1][1]} (continued)"
+    return names
 
 
 def _docx_headings(path: Path) -> list[str]:

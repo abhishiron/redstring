@@ -253,7 +253,7 @@ citations, `search`, `inspect`, and the MCP server (since 0.3.0; graph tools new
 on MultiHop-RAG). New in 0.6.0: `redstring map`, an offline page of how the documents connect. Opt-in:
 `--profile v0.2` and `--chunker sentences-v2` (measured, not better enough to be defaults;
 [docs/profile_v0.2.md](docs/profile_v0.2.md)).
-Removed in 0.5.0: `scope_check`, `conflict_check`, `grade_evidence` (each failed its own acceptance test; the names are ignored with a warning until 0.6.0; code in [research/phase5_checks/](research/phase5_checks/)). `extract` works; `ask`
+Removed in 0.5.0: `scope_check`, `conflict_check`, `grade_evidence` (each failed its own acceptance test; from 0.6.0 the names are unknown settings; code in [research/phase5_checks/](research/phase5_checks/)). `extract` works; `ask`
 does not use its claims (the graph tools do).
 No further features are planned for this portfolio version ([future scope](docs/limitations.md#future-scope-not-built));
 further answer-stage fixes are being evaluated on a separate branch.

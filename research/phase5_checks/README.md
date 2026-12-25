@@ -6,6 +6,6 @@ profile: each failed its own acceptance test (docs/phase5_part2_step1_results.md
 
     python -m pytest research/phase5_checks
 
-The tests of their wiring into `ask` are skipped: `ask` no longer calls them. The setting names are accepted,
-ignored and warned about in 0.5.x (`redstring.profiles.REMOVED`), and unknown from 0.6.0. To reproduce the Phase 5
+The tests of their wiring into `ask` are skipped: `ask` no longer calls them. The setting names were accepted,
+ignored and warned about in 0.5.x, and are unknown settings from 0.6.0. To reproduce the Phase 5
 Part 2 runs (`research/phase5_grade.py`, the scope and conflict runs of `research/northstar.py`), use v0.4.1.

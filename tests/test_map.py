@@ -171,6 +171,27 @@ def lines_of(t: str, width: int = 70) -> list[str]:
     return out + [line]
 
 
+def test_pdf_pages_are_named_by_their_numbered_headings(tmp_path):
+    f = tmp_path / "book"
+    f.mkdir()
+    pages = [["Contents", "1.1 Certificates 2", "1.2 Bread 3", "1.3 Garden 5"],  # contents lines: not headings
+             ["1.1 Certificates"] + lines_of(text("cert")),
+             ["1.2 Bread"] + lines_of(text("bread")) + ["1. Knead the dough until it is smooth."],  # a list item
+             lines_of(text("cert", 2)),
+             ["1.3 Garden"] + lines_of(text("garden")),
+             lines_of(text("garden", 2)),  # like page 5, but next to it
+             lines_of(text("bread", 3))]
+    (f / "book.pdf").write_bytes(_text_pdf()(pages))
+    Redstring(f).index()
+    g = data(Redstring(f, read_only=True).map(tmp_path / "m.html").path.read_text(encoding="utf-8"))
+    assert g["title"] == "book"  # one document: its title (here from the file name), not the folder name
+    assert list(names(g).values()) == ["Page 1", "2: Certificates", "3: Bread", "4: Bread (continued)", "5: Garden",
+                                       "6: Garden (continued)", "7: Garden (continued)"]
+    assert frozenset(("2: Certificates", "4: Bread (continued)")) in linked(g)
+    assert frozenset(("3: Bread", "7: Garden (continued)")) in linked(g)
+    assert frozenset(("5: Garden", "6: Garden (continued)")) not in linked(g)  # consecutive pages
+
+
 def test_one_pdf_gets_a_card_per_page_and_neighbours_are_not_linked(tmp_path):
     f = tmp_path / "book"
     f.mkdir()
@@ -213,7 +234,7 @@ def test_markdown_sections_skip_code_comments_and_a_changed_file_falls_back(tmp_
     (f / "notes.md").write_text(body, encoding="utf-8")
     Redstring(f).index()
     g = data(Redstring(f, read_only=True).map(tmp_path / "m.html").path.read_text(encoding="utf-8"))
-    assert g["unit"] == "section" and "install the tools" not in names(g).values()
+    assert g["unit"] == "section" and "install the tools" not in names(g).values() and g["title"] == "Notes"
     assert {"Certificates", "Bread", "Garden", "Renewal"} <= set(names(g).values())
     assert frozenset(("Certificates", "Renewal")) in linked(g)
     (f / "notes.md").write_text("Rewritten since it was indexed.\n" + body, encoding="utf-8")
@@ -284,11 +305,12 @@ def test_page_makes_no_network_requests():
 
 
 # -- the similarity computation ------------------------------------------------------------------------------------
-def brute_nearest(X, node, doc, ordn, single):
+def brute_nearest(X, node, doc, ordn, pos):
     S = X @ X.T
     S[node[:, None] == node[None, :]] = -np.inf
-    if single:
-        S[(doc[:, None] == doc[None, :]) & (np.abs(ordn[:, None] - ordn[None, :]) <= docmap.NEIGHBOURS)] = -np.inf
+    if pos is not None:
+        near = (np.abs(ordn[:, None] - ordn[None, :]) <= docmap.NEIGHBOURS) | (np.abs(pos[:, None] - pos[None, :]) <= 1)
+        S[(doc[:, None] == doc[None, :]) & near] = -np.inf
     return [set(np.argsort(-row, kind="stable")[:docmap.K]) for row in S]
 
 
@@ -298,18 +320,36 @@ def test_blocks_give_the_same_neighbours_as_the_full_matrix(single):
     X = rng.standard_normal((60, 8)).astype(np.float32)
     X /= np.linalg.norm(X, axis=1, keepdims=True)
     node = rng.integers(0, 6, 60)
-    doc, ordn = node // 3, np.arange(60)
-    top, sim = docmap.nearest(X, node, doc, ordn, single, block_bytes=4 * 60 * 7)  # 7 rows per block
-    assert [set(t) for t in top] == brute_nearest(X, node, doc, ordn, single)
+    doc, ordn, pos = node // 3, np.arange(60), node if single else None
+    top, sim = docmap.nearest(X, node, doc, ordn, pos, block_bytes=4 * 60 * 7)  # 7 rows per block
+    assert [set(t) for t in top] == brute_nearest(X, node, doc, ordn, pos)
     assert np.allclose(np.sort(sim, axis=1), np.sort(np.take_along_axis(X @ X.T, top, axis=1), axis=1))
 
 
-def test_neighbouring_passages_of_one_document_are_never_nearest():
+def test_neighbouring_passages_and_consecutive_cards_are_never_nearest():
     X = np.repeat(np.eye(4, dtype=np.float32), 5, axis=0)  # runs of identical passages
-    node = np.arange(20)  # every passage its own card
-    top, sim = docmap.nearest(X, node, np.zeros(20, int), np.arange(20), single=True)
+    node = np.arange(20)  # every passage its own card, cards far apart
+    top, sim = docmap.nearest(X, node, np.zeros(20, int), np.arange(20), pos=node * 10)
     for i, row in enumerate(top):
         assert all(abs(int(j) - i) > docmap.NEIGHBOURS for j, s in zip(row, sim[i]) if s > -np.inf)
+    node = np.arange(20) // 2  # two passages a card, passages far apart
+    top, sim = docmap.nearest(X, node, np.zeros(20, int), np.arange(20) * 10, pos=node)
+    for i, row in enumerate(top):
+        assert all(abs(node[j] - node[i]) > 1 for j, s in zip(row, sim[i]) if s > -np.inf)
+
+
+def test_an_opened_link_shows_each_passage_once():
+    pairs = [(0.9, 1, 2), (0.8, 1, 3), (0.7, 4, 2), (0.6, 4, 5), (0.5, 6, 7), (0.4, 8, 9)]
+    assert docmap.distinct(pairs) == [(0.9, 1, 2), (0.6, 4, 5), (0.5, 6, 7)]
+
+
+def test_ellipsis_only_where_text_was_cut():
+    assert docmap.excerpt("A whole passage.", []) == "A whole passage."
+    assert docmap.excerpt("A middle passage.", [], before=True, after=True) == "… A middle passage. …"
+    long = " ".join(f"word{i}" for i in range(200))
+    assert docmap.excerpt(long, []).endswith(" …") and not docmap.excerpt(long, []).startswith("…")
+    assert docmap.excerpt(long, ["word150"]).startswith("… ")
+    assert "b.append('…')" not in docmap.TEMPLATE.read_text(encoding="utf-8")  # the page adds none of its own
 
 
 def test_mutual_pairs_and_three_links_per_card():
